@@ -1,0 +1,12 @@
+sprint/
+node_modules/
+node_modules
+dist/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+next-env.d.ts

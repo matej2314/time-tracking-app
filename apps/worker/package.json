@@ -1,0 +1,40 @@
+{
+  "name": "@time-tracking/worker",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "nest build",
+    "dev": "nest start --watch",
+    "start": "node dist/main.js",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:cov": "jest --coverage"
+  },
+  "dependencies": {
+    "@nestjs/authentication": "^0.1.8",
+    "@nestjs/common": "^12.0.0",
+    "@nestjs/core": "^12.0.0",
+    "@prisma/client": "^6.19.0",
+    "@time-tracking/shared": "workspace:*",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.2",
+    "google-auth-library": "^10.5.0",
+    "googleapis": "^166.0.0",
+    "pg-boss": "^10.3.2",
+    "pino": "^10.1.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "uuid": "^11.1.0"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.0.0",
+    "@nestjs/schematics": "^12.0.0",
+    "@nestjs/testing": "^12.6.1",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.19.1",
+    "jest": "^30.5.2",
+    "prisma": "^6.19.0",
+    "ts-jest": "^29.4.15",
+    "typescript": "^5.9.3"
+  }
+}

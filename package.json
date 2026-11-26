@@ -1,14 +1,29 @@
 {
   "name": "time-tracking-app",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
+  "private": true,
+  "description": "Time tracking PoC monorepo",
   "license": "ISC",
+  "scripts": {
+    "dev:api": "pnpm --filter @time-tracking/shared build && pnpm --filter @time-tracking/api dev",
+    "dev:worker": "pnpm --filter @time-tracking/shared build && pnpm --filter @time-tracking/worker dev",
+    "dev:frontend": "pnpm --filter @time-tracking/shared build && pnpm --filter @time-tracking/frontend dev",
+    "build": "pnpm -r run build",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:api": "pnpm --filter @time-tracking/api test",
+    "test:worker": "pnpm --filter @time-tracking/worker test",
+    "prepare": "pnpm --filter @time-tracking/shared build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^22.19.1",
+    "eslint": "^9.39.1",
+    "globals": "^16.5.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.0",
+    "vitest": "^3.2.4"
+  },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
@@ -16,6 +31,5 @@
       "onFail": "download"
     }
   },
-  "packageManager": "pnpm@12.23.0",
-  "type": "module"
+  "packageManager": "pnpm@12.23.0"
 }
