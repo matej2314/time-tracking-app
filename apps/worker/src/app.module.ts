@@ -1,10 +1,17 @@
 import { Module } from "@nestjs/common";
-import { PING } from "@time-tracking/shared";
+import { BossService } from "./boss/boss.service";
+import { PrismaModule } from "./prisma/prisma.module";
+import { MockSheetsAdapter } from "./sheets/mock-sheets.adapter";
+import { SHEETS_PORT } from "./sheets/sheets.tokens";
+import { SyncRowHandler } from "./sync/sync-row.handler";
 
-@Module({})
-export class AppModule {
-  constructor() {
-    // Touch shared package so workspace resolve is exercised at boot.
-    void PING;
-  }
-}
+@Module({
+  imports: [PrismaModule],
+  providers: [
+    MockSheetsAdapter,
+    { provide: SHEETS_PORT, useExisting: MockSheetsAdapter },
+    SyncRowHandler,
+    BossService,
+  ],
+})
+export class AppModule {}

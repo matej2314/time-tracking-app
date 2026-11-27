@@ -1,0 +1,241 @@
+import { jest } from "@jest/globals";
+import { BadRequestException, ForbiddenException } from "@nestjs/common";
+import { TrackingService } from "./tracking.service";
+
+type IntervalRow = {
+  id: string;
+  trackingId: string;
+  startedAt: Date;
+  endedAt: Date | null;
+};
+
+type TrackingRow = {
+  id: string;
+  userId: string;
+  projectId: string;
+  startedAt: Date;
+  stoppedAt: Date | null;
+  isSynced: boolean;
+  intervals: IntervalRow[];
+};
+
+function createHarness() {
+  const trackings: TrackingRow[] = [];
+  let idSeq = 1;
+  const nextId = (): string =>
+    `00000000-0000-4000-8000-${String(idSeq++).padStart(12, "0")}`;
+
+  const prisma = {
+    project: {
+      findFirst: jest.fn(
+        async ({ where }: { where: { id: string; userId: string } }) => {
+          if (where.id === "proj-1" && where.userId === "user-1") {
+            return { id: "proj-1", userId: "user-1" };
+          }
+          return null;
+        },
+      ),
+    },
+    tracking: {
+      findFirst: jest.fn(
+        async ({ where }: { where: { userId: string; stoppedAt: null } }) =>
+          trackings.find(
+            (t) => t.userId === where.userId && t.stoppedAt === null,
+          ) ?? null,
+      ),
+      create: jest.fn(
+        async ({
+          data,
+        }: {
+          data: {
+            userId: string;
+            projectId: string;
+            startedAt: Date;
+            intervals: { create: Array<{ startedAt: Date }> };
+          };
+        }) => {
+          const id = nextId();
+          const row: TrackingRow = {
+            id,
+            userId: data.userId,
+            projectId: data.projectId,
+            startedAt: data.startedAt,
+            stoppedAt: null,
+            isSynced: false,
+            intervals: data.intervals.create.map((i) => ({
+              id: nextId(),
+              trackingId: id,
+              startedAt: i.startedAt,
+              endedAt: null,
+            })),
+          };
+          trackings.push(row);
+          return row;
+        },
+      ),
+      findUniqueOrThrow: jest.fn(async ({ where }: { where: { id: string } }) => {
+        const found = trackings.find((t) => t.id === where.id);
+        if (!found) throw new Error("not found");
+        return found;
+      }),
+      update: jest.fn(
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: Partial<TrackingRow>;
+        }) => {
+          const row = trackings.find((t) => t.id === where.id);
+          if (!row) throw new Error("not found");
+          Object.assign(row, data);
+          return row;
+        },
+      ),
+    },
+    trackingInterval: {
+      update: jest.fn(
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: { endedAt: Date };
+        }) => {
+          for (const t of trackings) {
+            const interval = t.intervals.find((i) => i.id === where.id);
+            if (interval) {
+              interval.endedAt = data.endedAt;
+              return interval;
+            }
+          }
+          throw new Error("interval not found");
+        },
+      ),
+      create: jest.fn(
+        async ({
+          data,
+        }: {
+          data: { trackingId: string; startedAt: Date };
+        }) => {
+          const row = trackings.find((t) => t.id === data.trackingId);
+          if (!row) throw new Error("tracking not found");
+          const interval: IntervalRow = {
+            id: nextId(),
+            trackingId: data.trackingId,
+            startedAt: data.startedAt,
+            endedAt: null,
+          };
+          row.intervals.push(interval);
+          return interval;
+        },
+      ),
+    },
+    $transaction: jest.fn(async (fn: (tx: typeof prisma) => Promise<void>) =>
+      fn(prisma),
+    ),
+  };
+
+  const enqueued: string[] = [];
+  const queue = {
+    enqueueSheetsSync: jest.fn(async (trackingId: string) => {
+      enqueued.push(trackingId);
+      return `job-${enqueued.length}`;
+    }),
+  };
+
+  const service = new TrackingService(prisma as never, queue as never);
+  return { service, trackings, enqueued };
+}
+
+describe("tracking_start_creates_tracking_and_open_interval", () => {
+  it("creates tracking with one open interval", async () => {
+    const { service, trackings } = createHarness();
+    const session = await service.start("user-1", "proj-1");
+    expect(session.status).toBe("running");
+    expect(trackings).toHaveLength(1);
+    expect(trackings[0]?.intervals).toHaveLength(1);
+    expect(trackings[0]?.intervals[0]?.endedAt).toBeNull();
+  });
+});
+
+describe("tracking_pause_closes_open_interval", () => {
+  it("closes the open interval", async () => {
+    const { service, trackings } = createHarness();
+    await service.start("user-1", "proj-1");
+    const paused = await service.pause("user-1");
+    expect(paused.status).toBe("paused");
+    expect(trackings[0]?.intervals[0]?.endedAt).not.toBeNull();
+    expect(trackings[0]?.intervals.every((i) => i.endedAt !== null)).toBe(true);
+  });
+});
+
+describe("tracking_resume_opens_new_interval", () => {
+  it("opens a new interval after pause", async () => {
+    const { service, trackings } = createHarness();
+    await service.start("user-1", "proj-1");
+    await service.pause("user-1");
+    const resumed = await service.resume("user-1");
+    expect(resumed.status).toBe("running");
+    expect(trackings[0]?.intervals).toHaveLength(2);
+    expect(trackings[0]?.intervals[1]?.endedAt).toBeNull();
+  });
+});
+
+describe("tracking_stop_closes_interval_and_sets_stopped_at", () => {
+  it("stops and sets stoppedAt", async () => {
+    const { service, trackings } = createHarness();
+    await service.start("user-1", "proj-1");
+    const stopped = await service.stop("user-1");
+    expect(stopped.status).toBe("stopped");
+    expect(trackings[0]?.stoppedAt).not.toBeNull();
+    expect(trackings[0]?.intervals.every((i) => i.endedAt !== null)).toBe(true);
+  });
+});
+
+describe("tracking_stop_enqueues_sheets_sync_job", () => {
+  it("enqueues sync after stop", async () => {
+    const { service, enqueued, trackings } = createHarness();
+    await service.start("user-1", "proj-1");
+    await service.stop("user-1");
+    expect(enqueued).toEqual([trackings[0]?.id]);
+  });
+});
+
+describe("tracking_start_second_active_session_returns_403", () => {
+  it("rejects second start", async () => {
+    const { service } = createHarness();
+    await service.start("user-1", "proj-1");
+    await expect(service.start("user-1", "proj-1")).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+  });
+});
+
+describe("tracking_pause_without_running_session_fails", () => {
+  it("fails pause without running", async () => {
+    const { service } = createHarness();
+    await expect(service.pause("user-1")).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+  });
+});
+
+describe("tracking_resume_without_paused_session_fails", () => {
+  it("fails resume without paused", async () => {
+    const { service } = createHarness();
+    await service.start("user-1", "proj-1");
+    await expect(service.resume("user-1")).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+  });
+});
+
+describe("tracking_stop_without_active_session_fails", () => {
+  it("fails stop without active", async () => {
+    const { service } = createHarness();
+    await expect(service.stop("user-1")).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+  });
+});

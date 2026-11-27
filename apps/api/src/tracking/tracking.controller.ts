@@ -1,0 +1,59 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  Res,
+  UseGuards,
+} from "@nestjs/common";
+import type { Response } from "express";
+import type { TrackingSession } from "@time-tracking/shared";
+import { AuthGuard } from "../auth/auth.guard";
+import { CurrentUser } from "../auth/current-user.decorator";
+import type { AuthUser } from "../auth/auth-user";
+import { StartTrackingDto } from "./dto/start-tracking.dto";
+import { TrackingService } from "./tracking.service";
+
+@Controller("tracking")
+@UseGuards(AuthGuard)
+export class TrackingController {
+  constructor(private readonly tracking: TrackingService) {}
+
+  @Post("start")
+  @HttpCode(201)
+  start(
+    @CurrentUser() user: AuthUser,
+    @Body() body: StartTrackingDto,
+  ): Promise<TrackingSession> {
+    return this.tracking.start(user.id, body.projectId);
+  }
+
+  @Post("pause")
+  pause(@CurrentUser() user: AuthUser): Promise<TrackingSession> {
+    return this.tracking.pause(user.id);
+  }
+
+  @Post("resume")
+  resume(@CurrentUser() user: AuthUser): Promise<TrackingSession> {
+    return this.tracking.resume(user.id);
+  }
+
+  @Post("stop")
+  stop(@CurrentUser() user: AuthUser): Promise<TrackingSession> {
+    return this.tracking.stop(user.id);
+  }
+
+  @Get("active")
+  async active(
+    @CurrentUser() user: AuthUser,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<TrackingSession | void> {
+    const session = await this.tracking.getActive(user.id);
+    if (!session) {
+      res.status(204);
+      return;
+    }
+    return session;
+  }
+}

@@ -1,0 +1,79 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: time_tracking
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d time_tracking"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    volumes:
+      - ./:/app
+      # keep host node_modules intact (migrate installs as root in container)
+      - migrate_node_modules:/app/node_modules
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/time_tracking
+    command: >
+      bash -lc "apt-get update -y && apt-get install -y openssl
+      && corepack enable
+      && pnpm install --frozen-lockfile --ignore-scripts
+      && pnpm --filter @time-tracking/shared build
+      && pnpm --filter @time-tracking/db prisma:generate
+      && pnpm --filter @time-tracking/db build
+      && pnpm --filter @time-tracking/db exec prisma migrate deploy
+      && pnpm --filter @time-tracking/db seed"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/time_tracking
+      JWT_SECRET: compose-dev-jwt-secret-min-32-chars
+      PORT: "3001"
+      COOKIE_SECURE: "false"
+    ports:
+      - "3001:3001"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/time_tracking
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+    environment:
+      API_URL: http://api:3001
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  migrate_node_modules:

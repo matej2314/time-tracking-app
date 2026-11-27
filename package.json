@@ -5,15 +5,20 @@
   "description": "Time tracking PoC monorepo",
   "license": "ISC",
   "scripts": {
-    "dev:api": "pnpm --filter @time-tracking/shared build && pnpm --filter @time-tracking/api dev",
-    "dev:worker": "pnpm --filter @time-tracking/shared build && pnpm --filter @time-tracking/worker dev",
+    "dev:api": "pnpm --filter @time-tracking/shared build && pnpm --filter @time-tracking/db build && pnpm --filter @time-tracking/api dev",
+    "dev:worker": "pnpm --filter @time-tracking/shared build && pnpm --filter @time-tracking/db build && pnpm --filter @time-tracking/worker dev",
     "dev:frontend": "pnpm --filter @time-tracking/shared build && pnpm --filter @time-tracking/frontend dev",
+    "dev:stack:up": "docker compose up --build -d",
+    "dev:stack:down": "docker compose down",
     "build": "pnpm -r run build",
     "lint": "eslint .",
-    "test": "vitest run",
+    "test": "pnpm test:shared && pnpm test:api && pnpm test:worker",
+    "test:shared": "pnpm --filter @time-tracking/shared test",
     "test:api": "pnpm --filter @time-tracking/api test",
     "test:worker": "pnpm --filter @time-tracking/worker test",
-    "prepare": "pnpm --filter @time-tracking/shared build"
+    "test:integration": "node -e \"console.log('test:integration stub OK')\"",
+    "prisma:studio": "pnpm --filter @time-tracking/db prisma:studio",
+    "prepare": "pnpm --filter @time-tracking/shared build && pnpm --filter @time-tracking/db prisma:generate"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
@@ -21,8 +26,7 @@
     "eslint": "^9.39.1",
     "globals": "^16.5.0",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.48.0",
-    "vitest": "^3.2.4"
+    "typescript-eslint": "^8.48.0"
   },
   "devEngines": {
     "packageManager": {

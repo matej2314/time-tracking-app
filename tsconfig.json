@@ -10,8 +10,16 @@
   },
   "include": [
     "packages/shared/src/**/*.ts",
+    "packages/db/src/**/*.ts",
     "apps/api/src/**/*.ts",
     "apps/worker/src/**/*.ts"
   ],
-  "exclude": ["node_modules", "**/dist", "**/.next"]
+  "exclude": [
+    "node_modules",
+    "**/dist",
+    "**/.next",
+    "**/*.test.ts",
+    "**/*.spec.ts"
+  ]
 }
+
