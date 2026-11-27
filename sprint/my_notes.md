@@ -89,7 +89,7 @@ Relacje:
 
 nextjs, shadcn, warstwa bff, walidacja na froncie
 
-obowiązkowo licznik czasu pracy/pauzy w adekwatnym widoku; jeden timer zmieniający stan w zależności od stanu sesji; bazowo czas pracy => rozpoczęcie pauzy = reset licznika, zmiana stanu i odliczanie czasu pauzy; po resume powrót do interfejsu "praca"
+obowiązkowo licznik czasu pracy/pauzy w adekwatnym widoku; jeden timer zmieniający stan w zależności od stanu sesji; bazowo czas pracy => rozpoczęcie pauzy = reset licznika, zmiana stanu i odliczanie czasu pauzy; po resume powrót do interfejsu "praca" ze zresetowanym do 0 licznikiem (liczymy czas nowego segmentu pracy)
 
 # Reguły trackingu #
 
