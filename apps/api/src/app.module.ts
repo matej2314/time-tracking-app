@@ -1,6 +1,8 @@
 import { Module } from "@nestjs/common";
 import { AuthModule } from "./auth/auth.module";
+import { EmployersModule } from "./employers/employers.module";
 import { HealthModule } from "./health/health.module";
+import { MetricsModule } from "./metrics/metrics.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { ProjectsModule } from "./projects/projects.module";
 import { QueueModule } from "./queue/queue.module";
@@ -13,7 +15,9 @@ import { TrackingModule } from "./tracking/tracking.module";
     AuthModule,
     TrackingModule,
     ProjectsModule,
+    EmployersModule,
     HealthModule,
+    MetricsModule,
   ],
 })
 export class AppModule {}

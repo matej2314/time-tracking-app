@@ -26,9 +26,19 @@ export type {
   TrackingSession,
 } from "./session";
 
-export { SHEETS_SYNC_QUEUE } from "./sheets-port";
+export {
+  SHEETS_CREATE_QUEUE,
+  SHEETS_DELETE_QUEUE,
+  SHEETS_JOB_RETRY,
+  SHEETS_SYNC_QUEUE,
+} from "./sheets-port";
 export type {
   AppendSessionRowInput,
+  CreateSpreadsheetInput,
+  CreateSpreadsheetResult,
+  DeleteSpreadsheetInput,
+  SheetsCreateJobPayload,
+  SheetsDeleteJobPayload,
   SheetsPort,
   SheetsSyncJobPayload,
 } from "./sheets-port";

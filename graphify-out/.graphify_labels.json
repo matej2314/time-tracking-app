@@ -1,6 +1,6 @@
 {
-  "0": "AuthUser",
-  "1": "api/src/app.module.ts",
+  "0": "AuthService",
+  "1": "QueueService",
   "2": "worker/package.json",
   "3": "package.json",
   "4": "shared/src/index.ts",
@@ -38,6 +38,22 @@
   "36": "jest",
   "37": "next.config.ts",
   "38": "postcss.config.mjs",
-  "39": "vitest.config.ts",
-  "40": "api/src/main.ts"
+  "39": "MetricsService",
+  "40": "PinoLogger",
+  "41": "EmployersController",
+  "42": "ProjectsController",
+  "43": "ProjectsService",
+  "44": "CurrentUser",
+  "45": "api/src/app.module.ts",
+  "46": "AuthUser",
+  "47": "PrismaService",
+  "48": "EmployersService",
+  "49": "auth.service.ts",
+  "50": "health.controller.ts",
+  "51": "CreateProjectDto",
+  "52": "UpdateProjectDto",
+  "53": "CatalogPanel",
+  "54": "CreateEmployerDto",
+  "55": "UpdateEmployerDto",
+  "56": "StartTrackingDto"
 }

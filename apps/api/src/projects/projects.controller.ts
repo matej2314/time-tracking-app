@@ -1,33 +1,63 @@
-import { Controller, Get, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  UseGuards,
+} from "@nestjs/common";
 import { AuthGuard } from "../auth/auth.guard";
 import { CurrentUser } from "../auth/current-user.decorator";
 import type { AuthUser } from "../auth/auth-user";
-import { PrismaService } from "../prisma/prisma.service";
+import { CreateProjectDto } from "./dto/create-project.dto";
+import { UpdateProjectDto } from "./dto/update-project.dto";
+import { ProjectsService, type ProjectView } from "./projects.service";
 
 @Controller("projects")
 @UseGuards(AuthGuard)
 export class ProjectsController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly projects: ProjectsService) {}
 
   @Get()
-  async list(@CurrentUser() user: AuthUser): Promise<
-    Array<{
-      id: string;
-      name: string;
-      stack: string | null;
-      employerName: string;
-    }>
-  > {
-    const projects = await this.prisma.project.findMany({
-      where: { userId: user.id },
-      include: { employer: true },
-      orderBy: { name: "asc" },
-    });
-    return projects.map((p) => ({
-      id: p.id,
-      name: p.name,
-      stack: p.stack,
-      employerName: p.employer.name,
-    }));
+  list(@CurrentUser() user: AuthUser): Promise<ProjectView[]> {
+    return this.projects.list(user.id);
+  }
+
+  @Post()
+  create(
+    @CurrentUser() user: AuthUser,
+    @Body() body: CreateProjectDto,
+  ): Promise<ProjectView> {
+    return this.projects.create(user.id, body);
+  }
+
+  @Get(":id")
+  get(
+    @CurrentUser() user: AuthUser,
+    @Param("id", ParseUUIDPipe) id: string,
+  ): Promise<ProjectView> {
+    return this.projects.get(user.id, id);
+  }
+
+  @Patch(":id")
+  update(
+    @CurrentUser() user: AuthUser,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() body: UpdateProjectDto,
+  ): Promise<ProjectView> {
+    return this.projects.update(user.id, id, body);
+  }
+
+  @Delete(":id")
+  @HttpCode(204)
+  async remove(
+    @CurrentUser() user: AuthUser,
+    @Param("id", ParseUUIDPipe) id: string,
+  ): Promise<void> {
+    await this.projects.remove(user.id, id);
   }
 }

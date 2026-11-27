@@ -6,15 +6,25 @@ import {
 } from "@nestjs/common";
 import PgBoss from "pg-boss";
 import {
+  SHEETS_CREATE_QUEUE,
+  SHEETS_DELETE_QUEUE,
+  SHEETS_JOB_RETRY,
   SHEETS_SYNC_QUEUE,
+  type SheetsCreateJobPayload,
+  type SheetsDeleteJobPayload,
   type SheetsSyncJobPayload,
 } from "@time-tracking/shared";
+
+type MemoryJob =
+  | { queue: typeof SHEETS_SYNC_QUEUE; payload: SheetsSyncJobPayload }
+  | { queue: typeof SHEETS_CREATE_QUEUE; payload: SheetsCreateJobPayload }
+  | { queue: typeof SHEETS_DELETE_QUEUE; payload: SheetsDeleteJobPayload };
 
 @Injectable()
 export class QueueService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(QueueService.name);
   private boss: PgBoss | null = null;
-  private readonly memoryJobs: SheetsSyncJobPayload[] = [];
+  private readonly memoryJobs: MemoryJob[] = [];
   private readonly useMemory: boolean;
 
   constructor() {
@@ -34,6 +44,14 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     boss.on("error", (err: Error) => this.logger.error(err));
     await boss.start();
     await boss.createQueue(SHEETS_SYNC_QUEUE);
+    await boss.createQueue(SHEETS_CREATE_QUEUE, {
+      name: SHEETS_CREATE_QUEUE,
+      ...SHEETS_JOB_RETRY,
+    });
+    await boss.createQueue(SHEETS_DELETE_QUEUE, {
+      name: SHEETS_DELETE_QUEUE,
+      ...SHEETS_JOB_RETRY,
+    });
     this.boss = boss;
   }
 
@@ -47,14 +65,82 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
   async enqueueSheetsSync(trackingId: string): Promise<string | null> {
     const payload: SheetsSyncJobPayload = { trackingId };
     if (this.useMemory || !this.boss) {
-      this.memoryJobs.push(payload);
+      this.memoryJobs.push({ queue: SHEETS_SYNC_QUEUE, payload });
       return `memory-${this.memoryJobs.length}`;
     }
     return this.boss.send(SHEETS_SYNC_QUEUE, payload);
   }
 
+  async enqueueSheetsCreate(projectId: string): Promise<string | null> {
+    const payload: SheetsCreateJobPayload = { projectId };
+    if (this.useMemory || !this.boss) {
+      this.memoryJobs.push({ queue: SHEETS_CREATE_QUEUE, payload });
+      return `memory-${this.memoryJobs.length}`;
+    }
+    return this.boss.send(SHEETS_CREATE_QUEUE, payload, { ...SHEETS_JOB_RETRY });
+  }
+
+  async enqueueSheetsDelete(
+    projectId: string,
+    spreadsheetId: string,
+  ): Promise<string | null> {
+    const payload: SheetsDeleteJobPayload = { projectId, spreadsheetId };
+    if (this.useMemory || !this.boss) {
+      this.memoryJobs.push({ queue: SHEETS_DELETE_QUEUE, payload });
+      return `memory-${this.memoryJobs.length}`;
+    }
+    return this.boss.send(SHEETS_DELETE_QUEUE, payload, { ...SHEETS_JOB_RETRY });
+  }
+
   /** Test helper — memory driver only. */
   drainMemoryJobs(): SheetsSyncJobPayload[] {
-    return this.memoryJobs.splice(0, this.memoryJobs.length);
+    const sync: SheetsSyncJobPayload[] = [];
+    const rest: MemoryJob[] = [];
+    for (const job of this.memoryJobs) {
+      if (job.queue === SHEETS_SYNC_QUEUE) {
+        sync.push(job.payload);
+      } else {
+        rest.push(job);
+      }
+    }
+    this.memoryJobs.length = 0;
+    this.memoryJobs.push(...rest);
+    return sync;
+  }
+
+  /** Test helper — memory driver only. */
+  drainMemoryCreateJobs(): SheetsCreateJobPayload[] {
+    const matched: SheetsCreateJobPayload[] = [];
+    const rest: MemoryJob[] = [];
+    for (const job of this.memoryJobs) {
+      if (job.queue === SHEETS_CREATE_QUEUE) {
+        matched.push(job.payload);
+      } else {
+        rest.push(job);
+      }
+    }
+    this.memoryJobs.length = 0;
+    this.memoryJobs.push(...rest);
+    return matched;
+  }
+
+  /** Test helper — memory driver only. */
+  drainMemoryDeleteJobs(): SheetsDeleteJobPayload[] {
+    const matched: SheetsDeleteJobPayload[] = [];
+    const rest: MemoryJob[] = [];
+    for (const job of this.memoryJobs) {
+      if (job.queue === SHEETS_DELETE_QUEUE) {
+        matched.push(job.payload);
+      } else {
+        rest.push(job);
+      }
+    }
+    this.memoryJobs.length = 0;
+    this.memoryJobs.push(...rest);
+    return matched;
+  }
+
+  jobRetryLimit(): number {
+    return SHEETS_JOB_RETRY.retryLimit;
   }
 }

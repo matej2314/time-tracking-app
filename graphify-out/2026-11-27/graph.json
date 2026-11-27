@@ -108,19 +108,6 @@
       "source_location": "L20"
     },
     {
-      "id": "apps_api_src_app_module_appmodule",
-      "label": "AppModule",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "api/src/app.module.ts",
-      "file_type": "code",
-      "norm_label": "appmodule",
-      "source_file": "apps/api/src/app.module.ts",
-      "source_location": "L19"
-    },
-    {
       "id": "apps_api_src_auth_auth_module_authmodule",
       "label": "AuthModule",
       "_callable": true,
@@ -498,6 +485,19 @@
       "source_location": "L19"
     },
     {
+      "id": "apps_api_src_app_module_appmodule",
+      "label": "AppModule",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 40,
+      "community_name": "api/src/main.ts",
+      "file_type": "code",
+      "norm_label": "appmodule",
+      "source_file": "apps/api/src/app.module.ts",
+      "source_location": "L19"
+    },
+    {
       "id": "apps_worker_src_app_module_appmodule",
       "label": "AppModule",
       "_callable": true,
@@ -862,18 +862,6 @@
       "norm_label": ".constructor()",
       "source_file": "apps/api/src/health/health.controller.ts",
       "source_location": "L11"
-    },
-    {
-      "id": "apps_api_src_main_bootstrap",
-      "label": "bootstrap()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "api/src/app.module.ts",
-      "file_type": "code",
-      "norm_label": "bootstrap()",
-      "source_file": "apps/api/src/main.ts",
-      "source_location": "L7"
     },
     {
       "id": "apps_api_src_prisma_prisma_service_prismaservice_onmoduledestroy",
@@ -1366,6 +1354,18 @@
       "norm_label": ".appendsessionrow()",
       "source_file": "packages/shared/src/sheets-port.ts",
       "source_location": "L14"
+    },
+    {
+      "id": "apps_api_src_main_bootstrap",
+      "label": "bootstrap()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 40,
+      "community_name": "api/src/main.ts",
+      "file_type": "code",
+      "norm_label": "bootstrap()",
+      "source_file": "apps/api/src/main.ts",
+      "source_location": "L7"
     },
     {
       "id": "apps_worker_src_boss_boss_service_bossservice_constructor",
@@ -2012,17 +2012,6 @@
       "source_location": "L1"
     },
     {
-      "id": "apps_api_src_app_module_ts_module",
-      "label": "Module",
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "api/src/app.module.ts",
-      "file_type": "code",
-      "norm_label": "module",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
       "id": "apps_api_src_auth_auth_module",
       "label": "auth.module.ts",
       "_origin": "ast",
@@ -2098,17 +2087,6 @@
       "norm_label": "module",
       "source_file": "",
       "source_location": ""
-    },
-    {
-      "id": "apps_api_src_main",
-      "label": "api/src/main.ts",
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "api/src/app.module.ts",
-      "file_type": "code",
-      "norm_label": "api/src/main.ts",
-      "source_file": "apps/api/src/main.ts",
-      "source_location": "L1"
     },
     {
       "id": "apps_api_src_prisma_prisma_module",
@@ -2307,17 +2285,6 @@
       "norm_label": "healthcheck",
       "source_file": "",
       "source_location": ""
-    },
-    {
-      "id": "ref_cookie_parser",
-      "label": "cookie-parser",
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "api/src/app.module.ts",
-      "file_type": "concept",
-      "norm_label": "cookie-parser",
-      "source_file": "apps/api/package.json",
-      "source_location": "L24"
     },
     {
       "id": "ref_nestjs_terminus",
@@ -3053,7 +3020,7 @@
       "file_type": "concept",
       "norm_label": "vitest",
       "source_file": "package.json",
-      "source_location": "L28"
+      "source_location": "L29"
     },
     {
       "id": "apps_frontend_package",
@@ -5124,7 +5091,7 @@
       "node_kind": "heading",
       "norm_label": "jakosc",
       "source_file": "README.md",
-      "source_location": "L44"
+      "source_location": "L55"
     },
     {
       "id": "readme_mcp_jenkins",
@@ -5136,7 +5103,19 @@
       "node_kind": "heading",
       "norm_label": "mcp / jenkins",
       "source_file": "README.md",
-      "source_location": "L54"
+      "source_location": "L65"
+    },
+    {
+      "id": "readme_prisma_studio",
+      "label": "Prisma Studio",
+      "_origin": "ast",
+      "community": 25,
+      "community_name": "Time Tracking App (PoC)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "prisma studio",
+      "source_file": "README.md",
+      "source_location": "L44"
     },
     {
       "id": "readme_stack_lokalny_compose_seed",
@@ -5503,7 +5482,7 @@
       "file_type": "code",
       "norm_label": "devdependencies",
       "source_file": "package.json",
-      "source_location": "L21"
+      "source_location": "L22"
     },
     {
       "id": "package_devdependencies_eslint",
@@ -5514,7 +5493,7 @@
       "file_type": "code",
       "norm_label": "eslint",
       "source_file": "package.json",
-      "source_location": "L24"
+      "source_location": "L25"
     },
     {
       "id": "package_devdependencies_eslint_js",
@@ -5525,7 +5504,7 @@
       "file_type": "code",
       "norm_label": "@eslint/js",
       "source_file": "package.json",
-      "source_location": "L22"
+      "source_location": "L23"
     },
     {
       "id": "package_devdependencies_globals",
@@ -5536,7 +5515,7 @@
       "file_type": "code",
       "norm_label": "globals",
       "source_file": "package.json",
-      "source_location": "L25"
+      "source_location": "L26"
     },
     {
       "id": "package_devdependencies_types_node",
@@ -5547,7 +5526,7 @@
       "file_type": "code",
       "norm_label": "@types/node",
       "source_file": "package.json",
-      "source_location": "L23"
+      "source_location": "L24"
     },
     {
       "id": "package_devdependencies_typescript",
@@ -5558,7 +5537,7 @@
       "file_type": "code",
       "norm_label": "typescript",
       "source_file": "package.json",
-      "source_location": "L26"
+      "source_location": "L27"
     },
     {
       "id": "package_devdependencies_typescript_eslint",
@@ -5569,7 +5548,7 @@
       "file_type": "code",
       "norm_label": "typescript-eslint",
       "source_file": "package.json",
-      "source_location": "L27"
+      "source_location": "L28"
     },
     {
       "id": "package_devdependencies_vitest",
@@ -5580,7 +5559,7 @@
       "file_type": "code",
       "norm_label": "vitest",
       "source_file": "package.json",
-      "source_location": "L28"
+      "source_location": "L29"
     },
     {
       "id": "package_devengines",
@@ -5591,7 +5570,7 @@
       "file_type": "code",
       "norm_label": "devengines",
       "source_file": "package.json",
-      "source_location": "L30"
+      "source_location": "L31"
     },
     {
       "id": "package_devengines_packagemanager",
@@ -5602,7 +5581,7 @@
       "file_type": "code",
       "norm_label": "packagemanager",
       "source_file": "package.json",
-      "source_location": "L31"
+      "source_location": "L32"
     },
     {
       "id": "package_license",
@@ -5635,7 +5614,7 @@
       "file_type": "code",
       "norm_label": "packagemanager",
       "source_file": "package.json",
-      "source_location": "L37"
+      "source_location": "L38"
     },
     {
       "id": "package_packagemanager_name",
@@ -5646,7 +5625,7 @@
       "file_type": "code",
       "norm_label": "name",
       "source_file": "package.json",
-      "source_location": "L32"
+      "source_location": "L33"
     },
     {
       "id": "package_packagemanager_onfail",
@@ -5657,7 +5636,7 @@
       "file_type": "code",
       "norm_label": "onfail",
       "source_file": "package.json",
-      "source_location": "L34"
+      "source_location": "L35"
     },
     {
       "id": "package_packagemanager_version",
@@ -5668,7 +5647,7 @@
       "file_type": "code",
       "norm_label": "version",
       "source_file": "package.json",
-      "source_location": "L33"
+      "source_location": "L34"
     },
     {
       "id": "package_private",
@@ -5778,7 +5757,18 @@
       "file_type": "code",
       "norm_label": "prepare",
       "source_file": "package.json",
-      "source_location": "L19"
+      "source_location": "L20"
+    },
+    {
+      "id": "package_scripts_prisma_studio",
+      "label": "prisma:studio",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "prisma:studio",
+      "source_file": "package.json",
+      "source_location": "L16"
     },
     {
       "id": "package_scripts_test",
@@ -5800,7 +5790,7 @@
       "file_type": "code",
       "norm_label": "test:api",
       "source_file": "package.json",
-      "source_location": "L16"
+      "source_location": "L17"
     },
     {
       "id": "package_scripts_test_integration",
@@ -5811,7 +5801,7 @@
       "file_type": "code",
       "norm_label": "test:integration",
       "source_file": "package.json",
-      "source_location": "L18"
+      "source_location": "L19"
     },
     {
       "id": "package_scripts_test_worker",
@@ -5822,7 +5812,7 @@
       "file_type": "code",
       "norm_label": "test:worker",
       "source_file": "package.json",
-      "source_location": "L17"
+      "source_location": "L18"
     },
     {
       "id": "package_version",
@@ -5844,7 +5834,7 @@
       "file_type": "concept",
       "norm_label": "@types/node",
       "source_file": "package.json",
-      "source_location": "L23"
+      "source_location": "L24"
     },
     {
       "id": "package_json_ref_typescript",
@@ -5855,7 +5845,7 @@
       "file_type": "concept",
       "norm_label": "typescript",
       "source_file": "package.json",
-      "source_location": "L26"
+      "source_location": "L27"
     },
     {
       "id": "ref_eslint",
@@ -5866,7 +5856,7 @@
       "file_type": "concept",
       "norm_label": "eslint",
       "source_file": "package.json",
-      "source_location": "L24"
+      "source_location": "L25"
     },
     {
       "id": "ref_eslint_js",
@@ -5877,7 +5867,7 @@
       "file_type": "concept",
       "norm_label": "@eslint/js",
       "source_file": "package.json",
-      "source_location": "L22"
+      "source_location": "L23"
     },
     {
       "id": "ref_globals",
@@ -5888,7 +5878,7 @@
       "file_type": "concept",
       "norm_label": "globals",
       "source_file": "package.json",
-      "source_location": "L25"
+      "source_location": "L26"
     },
     {
       "id": "ref_typescript_eslint",
@@ -5899,7 +5889,7 @@
       "file_type": "concept",
       "norm_label": "typescript-eslint",
       "source_file": "package.json",
-      "source_location": "L27"
+      "source_location": "L28"
     },
     {
       "id": "apps_frontend_src_app_page",
@@ -6386,6 +6376,39 @@
       "source_location": "L17"
     },
     {
+      "id": "apps_api_src_app_module_ts_module",
+      "label": "Module",
+      "_origin": "ast",
+      "community": 40,
+      "community_name": "api/src/main.ts",
+      "file_type": "code",
+      "norm_label": "module",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_main",
+      "label": "api/src/main.ts",
+      "_origin": "ast",
+      "community": 40,
+      "community_name": "api/src/main.ts",
+      "file_type": "code",
+      "norm_label": "api/src/main.ts",
+      "source_file": "apps/api/src/main.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "ref_cookie_parser",
+      "label": "cookie-parser",
+      "_origin": "ast",
+      "community": 40,
+      "community_name": "api/src/main.ts",
+      "file_type": "concept",
+      "norm_label": "cookie-parser",
+      "source_file": "apps/api/package.json",
+      "source_location": "L24"
+    },
+    {
       "id": "apps_api_package",
       "label": "api/package.json",
       "_origin": "ast",
@@ -6746,7 +6769,7 @@
       "file_type": "code",
       "norm_label": "dependencies",
       "source_file": "packages/db/package.json",
-      "source_location": "L21"
+      "source_location": "L22"
     },
     {
       "id": "packages_db_package_dependencies_nestjs_authentication",
@@ -6757,7 +6780,7 @@
       "file_type": "code",
       "norm_label": "@nestjs/authentication",
       "source_file": "packages/db/package.json",
-      "source_location": "L22"
+      "source_location": "L23"
     },
     {
       "id": "packages_db_package_dependencies_prisma_client",
@@ -6768,7 +6791,7 @@
       "file_type": "code",
       "norm_label": "@prisma/client",
       "source_file": "packages/db/package.json",
-      "source_location": "L23"
+      "source_location": "L24"
     },
     {
       "id": "packages_db_package_devdependencies",
@@ -6779,7 +6802,7 @@
       "file_type": "code",
       "norm_label": "devdependencies",
       "source_file": "packages/db/package.json",
-      "source_location": "L25"
+      "source_location": "L26"
     },
     {
       "id": "packages_db_package_devdependencies_prisma",
@@ -6790,7 +6813,7 @@
       "file_type": "code",
       "norm_label": "prisma",
       "source_file": "packages/db/package.json",
-      "source_location": "L27"
+      "source_location": "L28"
     },
     {
       "id": "packages_db_package_devdependencies_tsx",
@@ -6801,7 +6824,7 @@
       "file_type": "code",
       "norm_label": "tsx",
       "source_file": "packages/db/package.json",
-      "source_location": "L28"
+      "source_location": "L29"
     },
     {
       "id": "packages_db_package_devdependencies_types_node",
@@ -6812,7 +6835,7 @@
       "file_type": "code",
       "norm_label": "@types/node",
       "source_file": "packages/db/package.json",
-      "source_location": "L26"
+      "source_location": "L27"
     },
     {
       "id": "packages_db_package_devdependencies_typescript",
@@ -6823,7 +6846,7 @@
       "file_type": "code",
       "norm_label": "typescript",
       "source_file": "packages/db/package.json",
-      "source_location": "L29"
+      "source_location": "L30"
     },
     {
       "id": "packages_db_package_exports",
@@ -6845,7 +6868,7 @@
       "file_type": "code",
       "norm_label": "files",
       "source_file": "packages/db/package.json",
-      "source_location": "L34"
+      "source_location": "L35"
     },
     {
       "id": "packages_db_package_main",
@@ -6878,7 +6901,7 @@
       "file_type": "code",
       "norm_label": "prisma",
       "source_file": "packages/db/package.json",
-      "source_location": "L31"
+      "source_location": "L32"
     },
     {
       "id": "packages_db_package_prisma_seed",
@@ -6889,7 +6912,7 @@
       "file_type": "code",
       "norm_label": "seed",
       "source_file": "packages/db/package.json",
-      "source_location": "L32"
+      "source_location": "L33"
     },
     {
       "id": "packages_db_package_private",
@@ -6969,6 +6992,17 @@
       "source_location": "L18"
     },
     {
+      "id": "packages_db_package_scripts_prisma_studio",
+      "label": "prisma:studio",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "db/package.json",
+      "file_type": "code",
+      "norm_label": "prisma:studio",
+      "source_file": "packages/db/package.json",
+      "source_location": "L19"
+    },
+    {
       "id": "packages_db_package_scripts_seed",
       "label": "seed",
       "_origin": "ast",
@@ -6977,7 +7011,7 @@
       "file_type": "code",
       "norm_label": "seed",
       "source_file": "packages/db/package.json",
-      "source_location": "L19"
+      "source_location": "L20"
     },
     {
       "id": "packages_db_package_types",
@@ -7010,7 +7044,7 @@
       "file_type": "concept",
       "norm_label": "@nestjs/authentication",
       "source_file": "packages/db/package.json",
-      "source_location": "L22"
+      "source_location": "L23"
     },
     {
       "id": "packages_db_package_json_ref_prisma",
@@ -7021,7 +7055,7 @@
       "file_type": "concept",
       "norm_label": "prisma",
       "source_file": "packages/db/package.json",
-      "source_location": "L27"
+      "source_location": "L28"
     },
     {
       "id": "packages_db_package_json_ref_prisma_client",
@@ -7032,7 +7066,7 @@
       "file_type": "concept",
       "norm_label": "@prisma/client",
       "source_file": "packages/db/package.json",
-      "source_location": "L23"
+      "source_location": "L24"
     },
     {
       "id": "packages_db_package_json_ref_types_node",
@@ -7043,7 +7077,7 @@
       "file_type": "concept",
       "norm_label": "@types/node",
       "source_file": "packages/db/package.json",
-      "source_location": "L26"
+      "source_location": "L27"
     },
     {
       "id": "packages_db_package_json_ref_typescript",
@@ -7054,7 +7088,7 @@
       "file_type": "concept",
       "norm_label": "typescript",
       "source_file": "packages/db/package.json",
-      "source_location": "L29"
+      "source_location": "L30"
     },
     {
       "id": "ref_tsx",
@@ -7065,7 +7099,7 @@
       "file_type": "concept",
       "norm_label": "tsx",
       "source_file": "packages/db/package.json",
-      "source_location": "L28"
+      "source_location": "L29"
     },
     {
       "id": "apps_worker_src_app_module",
@@ -10893,7 +10927,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "package.json",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 1.0
     },
     {
@@ -10905,7 +10939,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "package.json",
-      "source_location": "L23",
+      "source_location": "L24",
       "weight": 1.0
     },
     {
@@ -10917,7 +10951,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "package.json",
-      "source_location": "L24",
+      "source_location": "L25",
       "weight": 1.0
     },
     {
@@ -10929,7 +10963,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "package.json",
-      "source_location": "L25",
+      "source_location": "L26",
       "weight": 1.0
     },
     {
@@ -10941,7 +10975,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "package.json",
-      "source_location": "L26",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -10953,7 +10987,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "package.json",
-      "source_location": "L27",
+      "source_location": "L28",
       "weight": 1.0
     },
     {
@@ -10965,7 +10999,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "package.json",
-      "source_location": "L28",
+      "source_location": "L29",
       "weight": 1.0
     },
     {
@@ -10977,7 +11011,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "packages/db/package.json",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 1.0
     },
     {
@@ -10989,7 +11023,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "packages/db/package.json",
-      "source_location": "L23",
+      "source_location": "L24",
       "weight": 1.0
     },
     {
@@ -11001,7 +11035,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "packages/db/package.json",
-      "source_location": "L26",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -11013,7 +11047,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "packages/db/package.json",
-      "source_location": "L27",
+      "source_location": "L28",
       "weight": 1.0
     },
     {
@@ -11025,7 +11059,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "packages/db/package.json",
-      "source_location": "L28",
+      "source_location": "L29",
       "weight": 1.0
     },
     {
@@ -11037,7 +11071,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "packages/db/package.json",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -15580,7 +15614,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "package.json",
-      "source_location": "L21",
+      "source_location": "L22",
       "weight": 1.0
     },
     {
@@ -15602,7 +15636,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "package.json",
-      "source_location": "L30",
+      "source_location": "L31",
       "weight": 1.0
     },
     {
@@ -15613,7 +15647,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "package.json",
-      "source_location": "L37",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -15668,7 +15702,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "package.json",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 1.0
     },
     {
@@ -15679,7 +15713,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "package.json",
-      "source_location": "L23",
+      "source_location": "L24",
       "weight": 1.0
     },
     {
@@ -15690,7 +15724,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "package.json",
-      "source_location": "L24",
+      "source_location": "L25",
       "weight": 1.0
     },
     {
@@ -15701,7 +15735,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "package.json",
-      "source_location": "L25",
+      "source_location": "L26",
       "weight": 1.0
     },
     {
@@ -15712,7 +15746,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "package.json",
-      "source_location": "L26",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -15723,7 +15757,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "package.json",
-      "source_location": "L27",
+      "source_location": "L28",
       "weight": 1.0
     },
     {
@@ -15734,7 +15768,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "package.json",
-      "source_location": "L28",
+      "source_location": "L29",
       "weight": 1.0
     },
     {
@@ -15745,7 +15779,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "package.json",
-      "source_location": "L31",
+      "source_location": "L32",
       "weight": 1.0
     },
     {
@@ -15756,7 +15790,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "package.json",
-      "source_location": "L32",
+      "source_location": "L33",
       "weight": 1.0
     },
     {
@@ -15767,7 +15801,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "package.json",
-      "source_location": "L33",
+      "source_location": "L34",
       "weight": 1.0
     },
     {
@@ -15778,7 +15812,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "package.json",
-      "source_location": "L34",
+      "source_location": "L35",
       "weight": 1.0
     },
     {
@@ -15849,7 +15883,7 @@
     },
     {
       "source": "package_scripts",
-      "target": "package_scripts_test_api",
+      "target": "package_scripts_prisma_studio",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -15860,7 +15894,7 @@
     },
     {
       "source": "package_scripts",
-      "target": "package_scripts_test_worker",
+      "target": "package_scripts_test_api",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -15871,7 +15905,7 @@
     },
     {
       "source": "package_scripts",
-      "target": "package_scripts_test_integration",
+      "target": "package_scripts_test_worker",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -15882,13 +15916,24 @@
     },
     {
       "source": "package_scripts",
-      "target": "package_scripts_prepare",
+      "target": "package_scripts_test_integration",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "package.json",
       "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "package_scripts",
+      "target": "package_scripts_prepare",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "package.json",
+      "source_location": "L20",
       "weight": 1.0
     },
     {
@@ -15943,7 +15988,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "packages/db/package.json",
-      "source_location": "L21",
+      "source_location": "L22",
       "weight": 1.0
     },
     {
@@ -15954,7 +15999,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "packages/db/package.json",
-      "source_location": "L25",
+      "source_location": "L26",
       "weight": 1.0
     },
     {
@@ -15976,7 +16021,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "packages/db/package.json",
-      "source_location": "L31",
+      "source_location": "L32",
       "weight": 1.0
     },
     {
@@ -15987,7 +16032,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "packages/db/package.json",
-      "source_location": "L34",
+      "source_location": "L35",
       "weight": 1.0
     },
     {
@@ -16042,7 +16087,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "packages/db/package.json",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 1.0
     },
     {
@@ -16053,7 +16098,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "packages/db/package.json",
-      "source_location": "L23",
+      "source_location": "L24",
       "weight": 1.0
     },
     {
@@ -16064,7 +16109,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "packages/db/package.json",
-      "source_location": "L26",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -16075,7 +16120,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "packages/db/package.json",
-      "source_location": "L27",
+      "source_location": "L28",
       "weight": 1.0
     },
     {
@@ -16086,7 +16131,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "packages/db/package.json",
-      "source_location": "L28",
+      "source_location": "L29",
       "weight": 1.0
     },
     {
@@ -16097,7 +16142,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "packages/db/package.json",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -16108,7 +16153,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "packages/db/package.json",
-      "source_location": "L32",
+      "source_location": "L33",
       "weight": 1.0
     },
     {
@@ -16168,13 +16213,24 @@
     },
     {
       "source": "packages_db_package_scripts",
-      "target": "packages_db_package_scripts_seed",
+      "target": "packages_db_package_scripts_prisma_studio",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "packages/db/package.json",
       "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "packages_db_package_scripts",
+      "target": "packages_db_package_scripts_seed",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "packages/db/package.json",
+      "source_location": "L20",
       "weight": 1.0
     },
     {
@@ -16806,7 +16862,7 @@
     },
     {
       "source": "readme_time_tracking_app_poc",
-      "target": "readme_jako\u015b\u0107",
+      "target": "readme_prisma_studio",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -16828,13 +16884,24 @@
     },
     {
       "source": "readme_time_tracking_app_poc",
+      "target": "readme_jako\u015b\u0107",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "README.md",
+      "source_location": "L55",
+      "weight": 1.0
+    },
+    {
+      "source": "readme_time_tracking_app_poc",
       "target": "readme_mcp_jenkins",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L54",
+      "source_location": "L65",
       "weight": 1.0
     },
     {

@@ -1,0 +1,85 @@
+import { jest } from "@jest/globals";
+import { CreateSpreadsheetHandler } from "./create-spreadsheet.handler";
+import { MockSheetsAdapter } from "./mock-sheets.adapter";
+
+describe("worker_create_spreadsheet_persists_sheet_via_mock", () => {
+  it("persists sheet from mock result", async () => {
+    const projectId = "33333333-3333-4333-8333-333333333333";
+    let sheet: {
+      projectId: string;
+      spreadsheetId: string;
+      spreadsheetUrl: string;
+    } | null = null;
+
+    const prisma = {
+      project: {
+        findUnique: jest.fn(async () => ({
+          id: projectId,
+          name: "Demo",
+          sheet: null,
+        })),
+      },
+      sheet: {
+        upsert: jest.fn(
+          async ({
+            create,
+          }: {
+            create: {
+              projectId: string;
+              spreadsheetId: string;
+              spreadsheetUrl: string;
+            };
+          }) => {
+            sheet = create;
+            return create;
+          },
+        ),
+      },
+    };
+
+    const mock = new MockSheetsAdapter();
+    const handler = new CreateSpreadsheetHandler(prisma as never, mock);
+    await handler.handle({ projectId });
+
+    expect(mock.created).toHaveLength(1);
+    expect(sheet?.spreadsheetId).toBe(`mock-sheet-${projectId}`);
+    expect(sheet?.spreadsheetUrl).toContain(sheet?.spreadsheetId ?? "");
+  });
+});
+
+describe("sheets_create_job_retries_on_adapter_failure", () => {
+  it("succeeds after mock fails once (retryLimit calls >= 2)", async () => {
+    const projectId = "33333333-3333-4333-8333-333333333334";
+    const prisma = {
+      project: {
+        findUnique: jest.fn(async () => ({
+          id: projectId,
+          name: "Retry",
+          sheet: null,
+        })),
+      },
+      sheet: {
+        upsert: jest.fn(async ({ create }: { create: unknown }) => create),
+      },
+    };
+
+    const mock = new MockSheetsAdapter();
+    mock.failCreateTimes = 1;
+    const handler = new CreateSpreadsheetHandler(prisma as never, mock);
+
+    let attempts = 0;
+    const maxAttempts = 3;
+    for (let i = 0; i < maxAttempts; i += 1) {
+      attempts += 1;
+      try {
+        await handler.handle({ projectId });
+        break;
+      } catch {
+        // pg-boss would retry when handler throws
+      }
+    }
+
+    expect(attempts).toBeGreaterThanOrEqual(2);
+    expect(mock.created).toHaveLength(1);
+  });
+});

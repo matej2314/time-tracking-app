@@ -1,12 +1,12 @@
 # Graph Report - time-tracking-app  (2026-11-27)
 
 ## Corpus Check
-- 81 files · ~9,244 words
+- 81 files · ~9,295 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 10 file(s) not represented in the graph (top: (none) 3, .example 1, .api 1)
+- Unclassified: 10 file(s) not represented in the graph (top: (none) 6, .example 1, .css 1)
 
 ## Summary
-- 676 nodes · 901 edges · 40 communities (34 shown, 4 thin omitted)
+- 679 nodes · 904 edges · 41 communities (35 shown, 4 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 11 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
@@ -54,6 +54,7 @@
 - worker/tsconfig.build.json
 - next.config.ts
 - postcss.config.mjs
+- api/src/main.ts
 
 ## God Nodes (most connected - your core abstractions)
 1. `AuthUser` - 19 edges
@@ -62,9 +63,9 @@
 4. `AuthService` - 16 edges
 5. `proxyToApi()` - 16 edges
 6. `compilerOptions` - 16 edges
-7. `PrismaService` - 13 edges
-8. `cookieHeaderFrom()` - 13 edges
-9. `scripts` - 13 edges
+7. `scripts` - 14 edges
+8. `PrismaService` - 13 edges
+9. `cookieHeaderFrom()` - 13 edges
 10. `CurrentUser` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -82,15 +83,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (40 total, 4 thin omitted)
+## Communities (41 total, 4 thin omitted)
 
 ### Community 0 - "AuthUser"
 Cohesion: 0.06
 Nodes (37): ACCESS_COOKIE, AUTH_COOKIE_PATH, JWT_ACCESS_TTL, JWT_REFRESH_TTL, REFRESH_COOKIE, AuthController, Body, Controller (+29 more)
 
 ### Community 1 - "api/src/app.module.ts"
-Cohesion: 0.05
-Nodes (30): AppModule, Module, AuthModule, Module, HealthController, Controller, Get, HealthModule (+22 more)
+Cohesion: 0.06
+Nodes (27): AuthModule, Module, HealthController, Controller, Get, HealthModule, Module, PrismaModule (+19 more)
 
 ### Community 2 - "worker/package.json"
 Cohesion: 0.04
@@ -98,7 +99,7 @@ Nodes (44): devDependencies, jest, @nestjs/cli, @nestjs/schematics, @nestjs/test
 
 ### Community 3 - "package.json"
 Cohesion: 0.05
-Nodes (38): description, devDependencies, eslint, @eslint/js, globals, @types/node, typescript, typescript-eslint (+30 more)
+Nodes (39): description, devDependencies, eslint, @eslint/js, globals, @types/node, typescript, typescript-eslint (+31 more)
 
 ### Community 4 - "shared/src/index.ts"
 Cohesion: 0.11
@@ -110,7 +111,7 @@ Nodes (30): class-transformer, class-validator, google-auth-library, googleapis,
 
 ### Community 6 - "db/package.json"
 Cohesion: 0.06
-Nodes (30): dependencies, @nestjs/authentication, @prisma/client, devDependencies, prisma, tsx, @types/node, typescript (+22 more)
+Nodes (31): dependencies, @nestjs/authentication, @prisma/client, devDependencies, prisma, tsx, @types/node, typescript (+23 more)
 
 ### Community 7 - "worker/src/app.module.ts"
 Cohesion: 0.11
@@ -185,8 +186,8 @@ Cohesion: 0.22
 Nodes (8): compilerOptions, composite, outDir, rootDir, exclude, extends, include, ../../tsconfig.base.json
 
 ### Community 25 - "Time Tracking App (PoC)"
-Cohesion: 0.25
-Nodes (7): Dev bez compose (osobne procesy), Jakość, MCP / Jenkins, Stack lokalny (compose + seed), Time Tracking App (PoC), Wymagania, Ścieżka demo
+Cohesion: 0.22
+Nodes (8): Dev bez compose (osobne procesy), Jakość, MCP / Jenkins, Prisma Studio, Stack lokalny (compose + seed), Time Tracking App (PoC), Wymagania, Ścieżka demo
 
 ### Community 26 - "scripts"
 Cohesion: 0.29
@@ -220,9 +221,13 @@ Nodes (3): exclude, extends, ./tsconfig.json
 Cohesion: 0.50
 Nodes (3): exclude, extends, ./tsconfig.json
 
+### Community 40 - "api/src/main.ts"
+Cohesion: 0.40
+Nodes (3): AppModule, Module, cookie-parser
+
 ## Knowledge Gaps
-- **374 isolated node(s):** `$schema`, `collection`, `sourceRoot`, `deleteOutDir`, `name` (+369 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 442 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **377 isolated node(s):** `$schema`, `collection`, `sourceRoot`, `deleteOutDir`, `name` (+372 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 445 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
@@ -233,12 +238,12 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `@nestjs/terminus` connect `api/src/app.module.ts` to `api/package.json`?**
   _High betweenness centrality (0.090) - this node is a cross-community bridge._
 - **Why does `react` connect `react` to `proxyToApi`, `layout.tsx`, `shared/src/index.ts`, `frontend/package.json`?**
-  _High betweenness centrality (0.083) - this node is a cross-community bridge._
+  _High betweenness centrality (0.082) - this node is a cross-community bridge._
 - **What connects `$schema`, `collection`, `sourceRoot` to the rest of the system?**
-  _374 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _377 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `AuthUser` be split into smaller, more focused modules?**
   _Cohesion score 0.06223358908780904 - nodes in this community are weakly interconnected._
 - **Should `api/src/app.module.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.05380852550663871 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06037414965986394 - nodes in this community are weakly interconnected._
 - **Should `worker/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.044444444444444446 - nodes in this community are weakly interconnected._

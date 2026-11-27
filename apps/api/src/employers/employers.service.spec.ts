@@ -1,0 +1,103 @@
+import { jest } from "@jest/globals";
+import { ConflictException } from "@nestjs/common";
+import { EmployersService } from "./employers.service";
+
+type EmployerRow = {
+  id: string;
+  userId: string;
+  name: string;
+};
+
+function createHarness() {
+  const employers: EmployerRow[] = [];
+  let idSeq = 1;
+  const nextId = (): string =>
+    `11111111-1111-4111-8111-${String(idSeq++).padStart(12, "0")}`;
+
+  const projectCountByEmployer = new Map<string, number>();
+
+  const prisma = {
+    employer: {
+      findMany: jest.fn(async ({ where }: { where: { userId: string } }) =>
+        employers.filter((e) => e.userId === where.userId),
+      ),
+      findFirst: jest.fn(
+        async ({
+          where,
+          include,
+        }: {
+          where: { id: string; userId: string };
+          include?: { _count: { select: { projects: true } } };
+        }) => {
+          const row = employers.find(
+            (e) => e.id === where.id && e.userId === where.userId,
+          );
+          if (!row) return null;
+          if (include?._count) {
+            return {
+              ...row,
+              _count: {
+                projects: projectCountByEmployer.get(row.id) ?? 0,
+              },
+            };
+          }
+          return row;
+        },
+      ),
+      create: jest.fn(
+        async ({ data }: { data: { userId: string; name: string } }) => {
+          const row: EmployerRow = {
+            id: nextId(),
+            userId: data.userId,
+            name: data.name,
+          };
+          employers.push(row);
+          return row;
+        },
+      ),
+      update: jest.fn(
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: { name: string };
+        }) => {
+          const row = employers.find((e) => e.id === where.id);
+          if (!row) throw new Error("missing");
+          row.name = data.name;
+          return row;
+        },
+      ),
+      delete: jest.fn(async ({ where }: { where: { id: string } }) => {
+        const idx = employers.findIndex((e) => e.id === where.id);
+        if (idx < 0) throw new Error("missing");
+        employers.splice(idx, 1);
+      }),
+    },
+  };
+
+  const service = new EmployersService(prisma as never);
+  return { service, employers, projectCountByEmployer };
+}
+
+describe("employer_create_and_list_returns_created", () => {
+  it("create then list contains entry", async () => {
+    const { service } = createHarness();
+    const created = await service.create("user-1", "Acme");
+    const list = await service.list("user-1");
+    expect(list).toEqual([created]);
+  });
+});
+
+describe("employer_delete_with_projects_returns_409", () => {
+  it("rejects delete when projects exist", async () => {
+    const { service, employers, projectCountByEmployer } = createHarness();
+    const created = await service.create("user-1", "Acme");
+    projectCountByEmployer.set(created.id, 1);
+    await expect(service.remove("user-1", created.id)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(employers).toHaveLength(1);
+  });
+});

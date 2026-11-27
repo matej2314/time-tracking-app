@@ -41,13 +41,23 @@ export function TrackingPanel({
   initialSession: TrackingSession | null;
 }): ReactElement {
   const router = useRouter();
-  const [projects] = useState(initialProjects);
+  const [projects, setProjects] = useState(initialProjects);
   const [projectId, setProjectId] = useState(
     initialSession?.projectId ?? initialProjects[0]?.id ?? "",
   );
   const [session, setSession] = useState<TrackingSession | null>(initialSession);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    setProjects(initialProjects);
+    if (
+      initialProjects.length > 0 &&
+      !initialProjects.some((p) => p.id === projectId)
+    ) {
+      setProjectId(initialProjects[0]?.id ?? "");
+    }
+  }, [initialProjects, projectId]);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 1000);

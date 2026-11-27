@@ -1,0 +1,59 @@
+import { Inject, Injectable, Logger } from "@nestjs/common";
+import {
+  asProjectId,
+  type SheetsCreateJobPayload,
+  type SheetsPort,
+} from "@time-tracking/shared";
+import { PrismaClient } from "@time-tracking/db";
+import { SHEETS_PORT } from "./sheets.tokens";
+
+@Injectable()
+export class CreateSpreadsheetHandler {
+  private readonly logger = new Logger(CreateSpreadsheetHandler.name);
+
+  constructor(
+    private readonly prisma: PrismaClient,
+    @Inject(SHEETS_PORT) private readonly sheets: SheetsPort,
+  ) {}
+
+  async handle(payload: SheetsCreateJobPayload): Promise<void> {
+    const project = await this.prisma.project.findUnique({
+      where: { id: payload.projectId },
+      include: { sheet: true },
+    });
+
+    if (!project) {
+      this.logger.warn(`Project ${payload.projectId} missing — drop create job`);
+      return;
+    }
+
+    if (project.sheet) {
+      this.logger.log(
+        `Project ${project.id} already has sheet — idempotent skip`,
+      );
+      return;
+    }
+
+    const created = await this.sheets.createSpreadsheet({
+      projectId: asProjectId(project.id),
+      projectName: project.name,
+    });
+
+    await this.prisma.sheet.upsert({
+      where: { projectId: project.id },
+      create: {
+        projectId: project.id,
+        spreadsheetId: created.spreadsheetId,
+        spreadsheetUrl: created.spreadsheetUrl,
+      },
+      update: {
+        spreadsheetId: created.spreadsheetId,
+        spreadsheetUrl: created.spreadsheetUrl,
+      },
+    });
+
+    this.logger.log(
+      `Created sheet for project ${project.id}: ${created.spreadsheetId}`,
+    );
+  }
+}

@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:16-alpine
+    container_name: time-tracking-db
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -41,6 +42,7 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+    container_name: time-tracking-api
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/time_tracking
       JWT_SECRET: compose-dev-jwt-secret-min-32-chars
@@ -56,6 +58,7 @@ services:
     build:
       context: .
       dockerfile: apps/worker/Dockerfile
+    container_name: time-tracking-worker
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/time_tracking
     depends_on:
@@ -66,6 +69,7 @@ services:
     build:
       context: .
       dockerfile: apps/frontend/Dockerfile
+    container_name: time-tracking-frontend
     environment:
       API_URL: http://api:3001
       PORT: "3000"
