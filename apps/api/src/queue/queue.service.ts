@@ -43,7 +43,10 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     const boss = new PgBoss(connectionString);
     boss.on("error", (err: Error) => this.logger.error(err));
     await boss.start();
-    await boss.createQueue(SHEETS_SYNC_QUEUE);
+    await boss.createQueue(SHEETS_SYNC_QUEUE, {
+      name: SHEETS_SYNC_QUEUE,
+      ...SHEETS_JOB_RETRY,
+    });
     await boss.createQueue(SHEETS_CREATE_QUEUE, {
       name: SHEETS_CREATE_QUEUE,
       ...SHEETS_JOB_RETRY,
@@ -68,7 +71,7 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
       this.memoryJobs.push({ queue: SHEETS_SYNC_QUEUE, payload });
       return `memory-${this.memoryJobs.length}`;
     }
-    return this.boss.send(SHEETS_SYNC_QUEUE, payload);
+    return this.boss.send(SHEETS_SYNC_QUEUE, payload, { ...SHEETS_JOB_RETRY });
   }
 
   async enqueueSheetsCreate(projectId: string): Promise<string | null> {

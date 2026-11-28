@@ -37,7 +37,7 @@ export const SHEETS_SYNC_QUEUE = "sheets.sync-row" as const;
 export const SHEETS_CREATE_QUEUE = "sheets.create-spreadsheet" as const;
 export const SHEETS_DELETE_QUEUE = "sheets.delete-spreadsheet" as const;
 
-/** PoC defaults for pg-boss create/delete jobs. */
+/** PoC defaults for pg-boss create/delete/sync jobs. */
 export const SHEETS_JOB_RETRY = {
   retryLimit: 3,
   retryDelay: 2,

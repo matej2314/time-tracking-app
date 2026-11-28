@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { Prisma } from "@prisma/client";
 import {
   assertSessionTransition,
   asProjectId,
@@ -38,16 +39,26 @@ export class TrackingService {
 
     assertSessionTransition(null, "running", "start");
     const now = new Date();
-    const tracking = await this.prisma.tracking.create({
-      data: {
-        userId,
-        projectId,
-        startedAt: now,
-        intervals: { create: [{ startedAt: now }] },
-      },
-      include: { intervals: true },
-    });
-    return this.toSession(tracking);
+    try {
+      const tracking = await this.prisma.tracking.create({
+        data: {
+          userId,
+          projectId,
+          startedAt: now,
+          intervals: { create: [{ startedAt: now }] },
+        },
+        include: { intervals: true },
+      });
+      return this.toSession(tracking);
+    } catch (err) {
+      if (
+        err instanceof Prisma.PrismaClientKnownRequestError &&
+        err.code === "P2002"
+      ) {
+        throw new ForbiddenException("Active tracking session already exists");
+      }
+      throw err;
+    }
   }
 
   async pause(userId: string): Promise<TrackingSession> {

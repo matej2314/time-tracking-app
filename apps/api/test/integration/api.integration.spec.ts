@@ -222,6 +222,27 @@ describe("API integration", () => {
     expect(second.status).toBe(403);
   });
 
+  it("integration_parallel_start_only_one_succeeds", async () => {
+    const cookie = await login();
+    const headers = {
+      "content-type": "application/json",
+      cookie,
+    };
+    const body = JSON.stringify({ projectId: SEED.projectId });
+
+    const [a, b] = await Promise.all([
+      fetch(`${baseUrl}/tracking/start`, { method: "POST", headers, body }),
+      fetch(`${baseUrl}/tracking/start`, { method: "POST", headers, body }),
+    ]);
+
+    const statuses = [a.status, b.status];
+    const ok = statuses.filter((s) => s >= 200 && s < 300);
+    const forbidden = statuses.filter((s) => s === 403);
+    expect(ok).toHaveLength(1);
+    expect(forbidden).toHaveLength(1);
+  });
+
+
   it("integration_tracking_without_auth_returns_401", async () => {
     const res = await fetch(`${baseUrl}/tracking/start`, {
       method: "POST",

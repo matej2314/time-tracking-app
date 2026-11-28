@@ -1,5 +1,6 @@
 import { jest } from "@jest/globals";
 import { BadRequestException, ForbiddenException } from "@nestjs/common";
+import { Prisma } from "@prisma/client";
 import { TrackingService } from "./tracking.service";
 
 type IntervalRow = {
@@ -145,7 +146,7 @@ function createHarness() {
   };
 
   const service = new TrackingService(prisma as never, queue as never);
-  return { service, trackings, enqueued };
+  return { service, prisma, trackings, enqueued };
 }
 
 describe("tracking_start_creates_tracking_and_open_interval", () => {
@@ -206,6 +207,23 @@ describe("tracking_start_second_active_session_returns_403", () => {
   it("rejects second start", async () => {
     const { service } = createHarness();
     await service.start("user-1", "proj-1");
+    await expect(service.start("user-1", "proj-1")).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+  });
+});
+
+describe("start_maps_unique_violation_to_403", () => {
+  it("maps Prisma P2002 to ForbiddenException", async () => {
+    const { service, prisma } = createHarness();
+    prisma.tracking.findFirst.mockResolvedValueOnce(null);
+    prisma.tracking.create.mockRejectedValueOnce(
+      new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
+        code: "P2002",
+        clientVersion: "6.19.0",
+        meta: { target: ["userId"] },
+      }),
+    );
     await expect(service.start("user-1", "proj-1")).rejects.toBeInstanceOf(
       ForbiddenException,
     );

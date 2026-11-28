@@ -6,6 +6,7 @@ import { DeleteSpreadsheetHandler } from "./sheets/delete-spreadsheet.handler";
 import { MockSheetsAdapter } from "./sheets/mock-sheets.adapter";
 import { SHEETS_PORT } from "./sheets/sheets.tokens";
 import { SyncRowHandler } from "./sync/sync-row.handler";
+import { SyncSweeper } from "./sync/sync-sweeper";
 
 @Module({
   imports: [PrismaModule],
@@ -13,6 +14,7 @@ import { SyncRowHandler } from "./sync/sync-row.handler";
     MockSheetsAdapter,
     { provide: SHEETS_PORT, useExisting: MockSheetsAdapter },
     SyncRowHandler,
+    SyncSweeper,
     CreateSpreadsheetHandler,
     DeleteSpreadsheetHandler,
     BossService,

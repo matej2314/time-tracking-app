@@ -72,6 +72,7 @@ model Tracking {
   updatedAt  DateTime           @updatedAt
   intervals  TrackingInterval[]
 
+  // Partial unique "Tracking_one_active_per_user" (userId WHERE stoppedAt IS NULL) — SQL migration only; not expressible in Prisma DSL.
   @@index([userId, stoppedAt])
   @@index([projectId])
 }
