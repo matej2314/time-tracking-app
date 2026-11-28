@@ -16,7 +16,9 @@
     "test:shared": "pnpm --filter @time-tracking/shared test",
     "test:api": "pnpm --filter @time-tracking/api test",
     "test:worker": "pnpm --filter @time-tracking/worker test",
+    "pretest:integration": "bash apps/api/test/integration/pretest-integration-db.sh",
     "test:integration": "pnpm --filter @time-tracking/api test:integration",
+    "posttest:integration": "bash apps/api/test/integration/posttest-integration-db.sh",
     "prisma:studio": "pnpm --filter @time-tracking/db prisma:studio",
     "prepare": "pnpm --filter @time-tracking/shared build && pnpm --filter @time-tracking/db prisma:generate"
   },

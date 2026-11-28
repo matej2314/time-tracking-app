@@ -21,7 +21,9 @@ export DATABASE_URL="${INTEGRATION_DB_URL}"
 docker compose -f "${COMPOSE_FILE}" up -d --wait
 
 cd "${ROOT}"
+# migrate/seed via exec so exported DATABASE_URL wins (package seed uses
+# with-root-env and would overwrite with root .env → :5432).
 pnpm --filter @time-tracking/db exec prisma migrate deploy
-pnpm --filter @time-tracking/db seed
+pnpm --filter @time-tracking/db exec node ./node_modules/tsx/dist/cli.mjs prisma/seed.ts
 
 echo "Integration DB ready: ${INTEGRATION_DB_URL}"
