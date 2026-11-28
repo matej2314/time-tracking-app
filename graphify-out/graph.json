@@ -4,56 +4,69 @@
   "graph": {},
   "nodes": [
     {
-      "id": "apps_api_src_auth_auth_controller_authcontroller",
-      "label": "AuthController",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": "authcontroller",
-      "source_file": "apps/api/src/auth/auth.controller.ts",
-      "source_location": "L19"
-    },
-    {
       "id": "apps_api_src_auth_auth_service_authservice",
       "label": "AuthService",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AuthService",
+      "community_name": "auth.service.ts",
       "file_type": "code",
       "norm_label": "authservice",
       "source_file": "apps/api/src/auth/auth.service.ts",
       "source_location": "L32"
     },
     {
-      "id": "apps_api_src_auth_dto_login_dto_logindto",
-      "label": "LoginDto",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": "logindto",
-      "source_file": "apps/api/src/auth/dto/login.dto.ts",
-      "source_location": "L3"
-    },
-    {
-      "id": "apps_api_src_queue_queue_module_queuemodule",
-      "label": "QueueModule",
+      "id": "apps_api_src_prisma_prisma_module_prismamodule",
+      "label": "PrismaModule",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 1,
       "community_name": "QueueService",
       "file_type": "code",
-      "norm_label": "queuemodule",
-      "source_file": "apps/api/src/queue/queue.module.ts",
+      "norm_label": "prismamodule",
+      "source_file": "apps/api/src/prisma/prisma.module.ts",
       "source_location": "L9"
+    },
+    {
+      "id": "apps_api_src_prisma_prisma_service_prismaservice",
+      "label": "PrismaService",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": "prismaservice",
+      "source_file": "apps/api/src/prisma/prisma.service.ts",
+      "source_location": "L5"
+    },
+    {
+      "id": "apps_api_src_projects_projects_service_projectsservice",
+      "label": "ProjectsService",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": "projectsservice",
+      "source_file": "apps/api/src/projects/projects.service.ts",
+      "source_location": "L20"
+    },
+    {
+      "id": "apps_api_src_projects_projects_service_spec_projectrow",
+      "label": "ProjectRow",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": "projectrow",
+      "source_file": "apps/api/src/projects/projects.service.spec.ts",
+      "source_location": "L5"
     },
     {
       "id": "apps_api_src_queue_queue_service_memoryjob",
@@ -87,8 +100,8 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 13,
-      "community_name": "TrackingService",
+      "community": 1,
+      "community_name": "QueueService",
       "file_type": "code",
       "norm_label": "intervalrow",
       "source_file": "apps/api/src/tracking/tracking.service.spec.ts",
@@ -100,8 +113,8 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 13,
-      "community_name": "TrackingService",
+      "community": 1,
+      "community_name": "QueueService",
       "file_type": "code",
       "norm_label": "trackingrow",
       "source_file": "apps/api/src/tracking/tracking.service.spec.ts",
@@ -113,12 +126,51 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 13,
-      "community_name": "TrackingService",
+      "community": 1,
+      "community_name": "QueueService",
       "file_type": "code",
       "norm_label": "trackingservice",
       "source_file": "apps/api/src/tracking/tracking.service.ts",
       "source_location": "L20"
+    },
+    {
+      "id": "apps_api_src_tracking_tracking_service_trackingwithintervals",
+      "label": "TrackingWithIntervals",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": "trackingwithintervals",
+      "source_file": "apps/api/src/tracking/tracking.service.ts",
+      "source_location": "L17"
+    },
+    {
+      "id": "apps_api_src_auth_auth_controller_authcontroller",
+      "label": "AuthController",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": ".login",
+      "file_type": "code",
+      "norm_label": "authcontroller",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L19"
+    },
+    {
+      "id": "apps_api_src_auth_dto_login_dto_logindto",
+      "label": "LoginDto",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": ".login",
+      "file_type": "code",
+      "norm_label": "logindto",
+      "source_file": "apps/api/src/auth/dto/login.dto.ts",
+      "source_location": "L3"
     },
     {
       "id": "apps_api_src_metrics_http_metrics_interceptor_httpmetricsinterceptor",
@@ -433,30 +485,56 @@
       "source_location": "L47"
     },
     {
-      "id": "apps_api_src_app_module_appmodule",
-      "label": "AppModule",
+      "id": "apps_api_test_integration_stubs_terminus_stub_healthcheckservice",
+      "label": "HealthCheckService",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 40,
-      "community_name": "PinoLogger",
+      "community_name": "terminus.stub.ts",
       "file_type": "code",
-      "norm_label": "appmodule",
-      "source_file": "apps/api/src/app.module.ts",
-      "source_location": "L23"
+      "norm_label": "healthcheckservice",
+      "source_file": "apps/api/test/integration/stubs/terminus.stub.ts",
+      "source_location": "L4"
     },
     {
-      "id": "apps_api_src_pino_logger_pinologger",
-      "label": "PinoLogger",
+      "id": "apps_api_test_integration_stubs_terminus_stub_prismahealthindicator",
+      "label": "PrismaHealthIndicator",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 40,
-      "community_name": "PinoLogger",
+      "community_name": "terminus.stub.ts",
       "file_type": "code",
-      "norm_label": "pinologger",
-      "source_file": "apps/api/src/pino-logger.ts",
-      "source_location": "L5"
+      "norm_label": "prismahealthindicator",
+      "source_file": "apps/api/test/integration/stubs/terminus.stub.ts",
+      "source_location": "L14"
+    },
+    {
+      "id": "apps_api_test_integration_stubs_terminus_stub_terminusmodule",
+      "label": "TerminusModule",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 40,
+      "community_name": "terminus.stub.ts",
+      "file_type": "code",
+      "norm_label": "terminusmodule",
+      "source_file": "apps/api/test/integration/stubs/terminus.stub.ts",
+      "source_location": "L25"
+    },
+    {
+      "id": "apps_api_src_employers_dto_update_employer_dto_updateemployerdto",
+      "label": "UpdateEmployerDto",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 41,
+      "community_name": "EmployersController",
+      "file_type": "code",
+      "norm_label": "updateemployerdto",
+      "source_file": "apps/api/src/employers/dto/update-employer.dto.ts",
+      "source_location": "L3"
     },
     {
       "id": "apps_api_src_employers_employers_controller_employerscontroller",
@@ -511,32 +589,6 @@
       "source_location": "L10"
     },
     {
-      "id": "apps_api_src_projects_projects_service_projectsservice",
-      "label": "ProjectsService",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "ProjectsService",
-      "file_type": "code",
-      "norm_label": "projectsservice",
-      "source_file": "apps/api/src/projects/projects.service.ts",
-      "source_location": "L20"
-    },
-    {
-      "id": "apps_api_src_projects_projects_service_spec_projectrow",
-      "label": "ProjectRow",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "ProjectsService",
-      "file_type": "code",
-      "norm_label": "projectrow",
-      "source_file": "apps/api/src/projects/projects.service.spec.ts",
-      "source_location": "L5"
-    },
-    {
       "id": "apps_api_src_tracking_tracking_controller_trackingcontroller",
       "label": "TrackingController",
       "_callable": true,
@@ -548,6 +600,19 @@
       "norm_label": "trackingcontroller",
       "source_file": "apps/api/src/tracking/tracking.controller.ts",
       "source_location": "L20"
+    },
+    {
+      "id": "apps_api_src_app_module_appmodule",
+      "label": "AppModule",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "appmodule",
+      "source_file": "apps/api/src/app.module.ts",
+      "source_location": "L23"
     },
     {
       "id": "apps_api_src_auth_auth_module_authmodule",
@@ -576,6 +641,32 @@
       "source_location": "L11"
     },
     {
+      "id": "apps_api_src_health_health_module_healthmodule",
+      "label": "HealthModule",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "healthmodule",
+      "source_file": "apps/api/src/health/health.module.ts",
+      "source_location": "L9"
+    },
+    {
+      "id": "apps_api_src_pino_logger_pinologger",
+      "label": "PinoLogger",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "pinologger",
+      "source_file": "apps/api/src/pino-logger.ts",
+      "source_location": "L5"
+    },
+    {
       "id": "apps_api_src_projects_projects_module_projectsmodule",
       "label": "ProjectsModule",
       "_callable": true,
@@ -589,6 +680,19 @@
       "source_location": "L11"
     },
     {
+      "id": "apps_api_src_queue_queue_module_queuemodule",
+      "label": "QueueModule",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "queuemodule",
+      "source_file": "apps/api/src/queue/queue.module.ts",
+      "source_location": "L9"
+    },
+    {
       "id": "apps_api_src_tracking_tracking_module_trackingmodule",
       "label": "TrackingModule",
       "_callable": true,
@@ -600,6 +704,19 @@
       "norm_label": "trackingmodule",
       "source_file": "apps/api/src/tracking/tracking.module.ts",
       "source_location": "L12"
+    },
+    {
+      "id": "apps_api_test_integration_api_integration_spec_sessionbody",
+      "label": "SessionBody",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "sessionbody",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L59"
     },
     {
       "id": "apps_api_src_auth_auth_guard_authedrequest",
@@ -641,51 +758,12 @@
       "source_location": "L3"
     },
     {
-      "id": "apps_api_src_prisma_prisma_module_prismamodule",
-      "label": "PrismaModule",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "PrismaService",
-      "file_type": "code",
-      "norm_label": "prismamodule",
-      "source_file": "apps/api/src/prisma/prisma.module.ts",
-      "source_location": "L9"
-    },
-    {
-      "id": "apps_api_src_prisma_prisma_service_prismaservice",
-      "label": "PrismaService",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "PrismaService",
-      "file_type": "code",
-      "norm_label": "prismaservice",
-      "source_file": "apps/api/src/prisma/prisma.service.ts",
-      "source_location": "L5"
-    },
-    {
-      "id": "apps_api_src_tracking_tracking_service_trackingwithintervals",
-      "label": "TrackingWithIntervals",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "PrismaService",
-      "file_type": "code",
-      "norm_label": "trackingwithintervals",
-      "source_file": "apps/api/src/tracking/tracking.service.ts",
-      "source_location": "L17"
-    },
-    {
       "id": "apps_api_src_employers_employers_service_employersservice",
       "label": "EmployersService",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 48,
+      "community": 47,
       "community_name": "EmployersService",
       "file_type": "code",
       "norm_label": "employersservice",
@@ -698,12 +776,38 @@
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 48,
+      "community": 47,
       "community_name": "EmployersService",
       "file_type": "code",
       "norm_label": "employerrow",
       "source_file": "apps/api/src/employers/employers.service.spec.ts",
       "source_location": "L5"
+    },
+    {
+      "id": "apps_frontend_src_components_catalog_panel_employer",
+      "label": "Employer",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "CatalogPanel",
+      "file_type": "code",
+      "norm_label": "employer",
+      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
+      "source_location": "L10"
+    },
+    {
+      "id": "apps_frontend_src_components_catalog_panel_project",
+      "label": "Project",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "CatalogPanel",
+      "file_type": "code",
+      "norm_label": "project",
+      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
+      "source_location": "L11"
     },
     {
       "id": "apps_api_src_health_health_controller_healthcontroller",
@@ -717,19 +821,6 @@
       "norm_label": "healthcontroller",
       "source_file": "apps/api/src/health/health.controller.ts",
       "source_location": "L10"
-    },
-    {
-      "id": "apps_api_src_health_health_module_healthmodule",
-      "label": "HealthModule",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 50,
-      "community_name": "health.controller.ts",
-      "file_type": "code",
-      "norm_label": "healthmodule",
-      "source_file": "apps/api/src/health/health.module.ts",
-      "source_location": "L9"
     },
     {
       "id": "apps_api_src_projects_dto_create_project_dto_createprojectdto",
@@ -758,32 +849,6 @@
       "source_location": "L11"
     },
     {
-      "id": "apps_frontend_src_components_catalog_panel_employer",
-      "label": "Employer",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 53,
-      "community_name": "CatalogPanel",
-      "file_type": "code",
-      "norm_label": "employer",
-      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
-      "source_location": "L10"
-    },
-    {
-      "id": "apps_frontend_src_components_catalog_panel_project",
-      "label": "Project",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 53,
-      "community_name": "CatalogPanel",
-      "file_type": "code",
-      "norm_label": "project",
-      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
-      "source_location": "L11"
-    },
-    {
       "id": "apps_api_src_employers_dto_create_employer_dto_createemployerdto",
       "label": "CreateEmployerDto",
       "_callable": true,
@@ -794,19 +859,6 @@
       "file_type": "code",
       "norm_label": "createemployerdto",
       "source_file": "apps/api/src/employers/dto/create-employer.dto.ts",
-      "source_location": "L3"
-    },
-    {
-      "id": "apps_api_src_employers_dto_update_employer_dto_updateemployerdto",
-      "label": "UpdateEmployerDto",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 55,
-      "community_name": "UpdateEmployerDto",
-      "file_type": "code",
-      "norm_label": "updateemployerdto",
-      "source_file": "apps/api/src/employers/dto/update-employer.dto.ts",
       "source_location": "L3"
     },
     {
@@ -953,60 +1005,12 @@
       "source_location": "L7"
     },
     {
-      "id": "apps_api_src_auth_auth_controller_authcontroller_constructor",
-      "label": ".constructor()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": ".constructor()",
-      "source_file": "apps/api/src/auth/auth.controller.ts",
-      "source_location": "L20"
-    },
-    {
-      "id": "apps_api_src_auth_auth_controller_authcontroller_login",
-      "label": ".login()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": ".login()",
-      "source_file": "apps/api/src/auth/auth.controller.ts",
-      "source_location": "L24"
-    },
-    {
-      "id": "apps_api_src_auth_auth_controller_authcontroller_logout",
-      "label": ".logout()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": ".logout()",
-      "source_file": "apps/api/src/auth/auth.controller.ts",
-      "source_location": "L46"
-    },
-    {
-      "id": "apps_api_src_auth_auth_controller_authcontroller_refresh",
-      "label": ".refresh()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": ".refresh()",
-      "source_file": "apps/api/src/auth/auth.controller.ts",
-      "source_location": "L34"
-    },
-    {
       "id": "apps_api_src_auth_auth_guard_authguard_constructor",
       "label": ".constructor()",
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AuthService",
+      "community_name": "auth.service.ts",
       "file_type": "code",
       "norm_label": ".constructor()",
       "source_file": "apps/api/src/auth/auth.guard.ts",
@@ -1018,11 +1022,23 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AuthService",
+      "community_name": "auth.service.ts",
       "file_type": "code",
       "norm_label": ".clearauthcookies()",
       "source_file": "apps/api/src/auth/auth.service.ts",
       "source_location": "L139"
+    },
+    {
+      "id": "apps_api_src_auth_auth_service_authservice_constructor",
+      "label": ".constructor()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "auth.service.ts",
+      "file_type": "code",
+      "norm_label": ".constructor()",
+      "source_file": "apps/api/src/auth/auth.service.ts",
+      "source_location": "L39"
     },
     {
       "id": "apps_api_src_auth_auth_service_authservice_hashpassword",
@@ -1030,7 +1046,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AuthService",
+      "community_name": "auth.service.ts",
       "file_type": "code",
       "norm_label": ".hashpassword()",
       "source_file": "apps/api/src/auth/auth.service.ts",
@@ -1042,7 +1058,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AuthService",
+      "community_name": "auth.service.ts",
       "file_type": "code",
       "norm_label": ".login()",
       "source_file": "apps/api/src/auth/auth.service.ts",
@@ -1054,7 +1070,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AuthService",
+      "community_name": "auth.service.ts",
       "file_type": "code",
       "norm_label": ".logout()",
       "source_file": "apps/api/src/auth/auth.service.ts",
@@ -1066,7 +1082,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AuthService",
+      "community_name": "auth.service.ts",
       "file_type": "code",
       "norm_label": ".refresh()",
       "source_file": "apps/api/src/auth/auth.service.ts",
@@ -1078,11 +1094,143 @@
       "_callable": true,
       "_origin": "ast",
       "community": 0,
-      "community_name": "AuthService",
+      "community_name": "auth.service.ts",
       "file_type": "code",
       "norm_label": ".setauthcookies()",
       "source_file": "apps/api/src/auth/auth.service.ts",
       "source_location": "L122"
+    },
+    {
+      "id": "apps_api_src_auth_auth_service_jwtsecret",
+      "label": "jwtSecret()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "auth.service.ts",
+      "file_type": "code",
+      "norm_label": "jwtsecret()",
+      "source_file": "apps/api/src/auth/auth.service.ts",
+      "source_location": "L22"
+    },
+    {
+      "id": "apps_api_src_auth_auth_service_spec_mockres",
+      "label": "mockRes()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "auth.service.ts",
+      "file_type": "code",
+      "norm_label": "mockres()",
+      "source_file": "apps/api/src/auth/auth.service.spec.ts",
+      "source_location": "L8"
+    },
+    {
+      "id": "apps_api_src_employers_employers_service_employersservice_constructor",
+      "label": ".constructor()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": ".constructor()",
+      "source_file": "apps/api/src/employers/employers.service.ts",
+      "source_location": "L16"
+    },
+    {
+      "id": "apps_api_src_prisma_prisma_service_prismaservice_onmoduledestroy",
+      "label": ".onModuleDestroy()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": ".onmoduledestroy()",
+      "source_file": "apps/api/src/prisma/prisma.service.ts",
+      "source_location": "L13"
+    },
+    {
+      "id": "apps_api_src_prisma_prisma_service_prismaservice_onmoduleinit",
+      "label": ".onModuleInit()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": ".onmoduleinit()",
+      "source_file": "apps/api/src/prisma/prisma.service.ts",
+      "source_location": "L9"
+    },
+    {
+      "id": "apps_api_src_projects_projects_controller_projectscontroller_constructor",
+      "label": ".constructor()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": ".constructor()",
+      "source_file": "apps/api/src/projects/projects.controller.ts",
+      "source_location": "L23"
+    },
+    {
+      "id": "apps_api_src_projects_projects_service_projectsservice_constructor",
+      "label": ".constructor()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": ".constructor()",
+      "source_file": "apps/api/src/projects/projects.service.ts",
+      "source_location": "L21"
+    },
+    {
+      "id": "apps_api_src_projects_projects_service_projectsservice_create",
+      "label": ".create()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": ".create()",
+      "source_file": "apps/api/src/projects/projects.service.ts",
+      "source_location": "L46"
+    },
+    {
+      "id": "apps_api_src_projects_projects_service_projectsservice_findowned",
+      "label": ".findOwned()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": ".findowned()",
+      "source_file": "apps/api/src/projects/projects.service.ts",
+      "source_location": "L141"
+    },
+    {
+      "id": "apps_api_src_projects_projects_service_projectsservice_get",
+      "label": ".get()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": ".get()",
+      "source_file": "apps/api/src/projects/projects.service.ts",
+      "source_location": "L35"
+    },
+    {
+      "id": "apps_api_src_projects_projects_service_projectsservice_list",
+      "label": ".list()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": ".list()",
+      "source_file": "apps/api/src/projects/projects.service.ts",
+      "source_location": "L26"
     },
     {
       "id": "apps_api_src_projects_projects_service_projectsservice_remove",
@@ -1095,6 +1243,42 @@
       "norm_label": ".remove()",
       "source_file": "apps/api/src/projects/projects.service.ts",
       "source_location": "L115"
+    },
+    {
+      "id": "apps_api_src_projects_projects_service_projectsservice_update",
+      "label": ".update()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": ".update()",
+      "source_file": "apps/api/src/projects/projects.service.ts",
+      "source_location": "L77"
+    },
+    {
+      "id": "apps_api_src_projects_projects_service_spec_createharness",
+      "label": "createHarness()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": "createharness()",
+      "source_file": "apps/api/src/projects/projects.service.spec.ts",
+      "source_location": "L15"
+    },
+    {
+      "id": "apps_api_src_projects_projects_service_toview",
+      "label": "toView()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": "toview()",
+      "source_file": "apps/api/src/projects/projects.service.ts",
+      "source_location": "L152"
     },
     {
       "id": "apps_api_src_queue_queue_service_queueservice_constructor",
@@ -1143,6 +1327,18 @@
       "norm_label": ".drainmemoryjobs()",
       "source_file": "apps/api/src/queue/queue.service.ts",
       "source_location": "L96"
+    },
+    {
+      "id": "apps_api_src_queue_queue_service_queueservice_enqueuesheetscreate",
+      "label": ".enqueueSheetsCreate()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": ".enqueuesheetscreate()",
+      "source_file": "apps/api/src/queue/queue.service.ts",
+      "source_location": "L74"
     },
     {
       "id": "apps_api_src_queue_queue_service_queueservice_enqueuesheetsdelete",
@@ -1209,8 +1405,8 @@
       "label": ".constructor()",
       "_callable": true,
       "_origin": "ast",
-      "community": 13,
-      "community_name": "TrackingService",
+      "community": 1,
+      "community_name": "QueueService",
       "file_type": "code",
       "norm_label": ".constructor()",
       "source_file": "apps/api/src/tracking/tracking.controller.ts",
@@ -1221,20 +1417,32 @@
       "label": "createHarness()",
       "_callable": true,
       "_origin": "ast",
-      "community": 13,
-      "community_name": "TrackingService",
+      "community": 1,
+      "community_name": "QueueService",
       "file_type": "code",
       "norm_label": "createharness()",
       "source_file": "apps/api/src/tracking/tracking.service.spec.ts",
       "source_location": "L22"
     },
     {
+      "id": "apps_api_src_tracking_tracking_service_trackingservice_constructor",
+      "label": ".constructor()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": ".constructor()",
+      "source_file": "apps/api/src/tracking/tracking.service.ts",
+      "source_location": "L21"
+    },
+    {
       "id": "apps_api_src_tracking_tracking_service_trackingservice_findactiveraw",
       "label": ".findActiveRaw()",
       "_callable": true,
       "_origin": "ast",
-      "community": 13,
-      "community_name": "TrackingService",
+      "community": 1,
+      "community_name": "QueueService",
       "file_type": "code",
       "norm_label": ".findactiveraw()",
       "source_file": "apps/api/src/tracking/tracking.service.ts",
@@ -1245,8 +1453,8 @@
       "label": ".getActive()",
       "_callable": true,
       "_origin": "ast",
-      "community": 13,
-      "community_name": "TrackingService",
+      "community": 1,
+      "community_name": "QueueService",
       "file_type": "code",
       "norm_label": ".getactive()",
       "source_file": "apps/api/src/tracking/tracking.service.ts",
@@ -1257,8 +1465,8 @@
       "label": ".getById()",
       "_callable": true,
       "_origin": "ast",
-      "community": 13,
-      "community_name": "TrackingService",
+      "community": 1,
+      "community_name": "QueueService",
       "file_type": "code",
       "norm_label": ".getbyid()",
       "source_file": "apps/api/src/tracking/tracking.service.ts",
@@ -1269,8 +1477,8 @@
       "label": ".pause()",
       "_callable": true,
       "_origin": "ast",
-      "community": 13,
-      "community_name": "TrackingService",
+      "community": 1,
+      "community_name": "QueueService",
       "file_type": "code",
       "norm_label": ".pause()",
       "source_file": "apps/api/src/tracking/tracking.service.ts",
@@ -1281,8 +1489,8 @@
       "label": ".requireActive()",
       "_callable": true,
       "_origin": "ast",
-      "community": 13,
-      "community_name": "TrackingService",
+      "community": 1,
+      "community_name": "QueueService",
       "file_type": "code",
       "norm_label": ".requireactive()",
       "source_file": "apps/api/src/tracking/tracking.service.ts",
@@ -1293,8 +1501,8 @@
       "label": ".resume()",
       "_callable": true,
       "_origin": "ast",
-      "community": 13,
-      "community_name": "TrackingService",
+      "community": 1,
+      "community_name": "QueueService",
       "file_type": "code",
       "norm_label": ".resume()",
       "source_file": "apps/api/src/tracking/tracking.service.ts",
@@ -1305,8 +1513,8 @@
       "label": ".start()",
       "_callable": true,
       "_origin": "ast",
-      "community": 13,
-      "community_name": "TrackingService",
+      "community": 1,
+      "community_name": "QueueService",
       "file_type": "code",
       "norm_label": ".start()",
       "source_file": "apps/api/src/tracking/tracking.service.ts",
@@ -1317,8 +1525,8 @@
       "label": ".statusOf()",
       "_callable": true,
       "_origin": "ast",
-      "community": 13,
-      "community_name": "TrackingService",
+      "community": 1,
+      "community_name": "QueueService",
       "file_type": "code",
       "norm_label": ".statusof()",
       "source_file": "apps/api/src/tracking/tracking.service.ts",
@@ -1329,8 +1537,8 @@
       "label": ".stop()",
       "_callable": true,
       "_origin": "ast",
-      "community": 13,
-      "community_name": "TrackingService",
+      "community": 1,
+      "community_name": "QueueService",
       "file_type": "code",
       "norm_label": ".stop()",
       "source_file": "apps/api/src/tracking/tracking.service.ts",
@@ -1341,12 +1549,60 @@
       "label": ".toSession()",
       "_callable": true,
       "_origin": "ast",
-      "community": 13,
-      "community_name": "TrackingService",
+      "community": 1,
+      "community_name": "QueueService",
       "file_type": "code",
       "norm_label": ".tosession()",
       "source_file": "apps/api/src/tracking/tracking.service.ts",
       "source_location": "L153"
+    },
+    {
+      "id": "apps_api_src_auth_auth_controller_authcontroller_constructor",
+      "label": ".constructor()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": ".login",
+      "file_type": "code",
+      "norm_label": ".constructor()",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L20"
+    },
+    {
+      "id": "apps_api_src_auth_auth_controller_authcontroller_login",
+      "label": ".login()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": ".login",
+      "file_type": "code",
+      "norm_label": ".login()",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L24"
+    },
+    {
+      "id": "apps_api_src_auth_auth_controller_authcontroller_logout",
+      "label": ".logout()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": ".login",
+      "file_type": "code",
+      "norm_label": ".logout()",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L46"
+    },
+    {
+      "id": "apps_api_src_auth_auth_controller_authcontroller_refresh",
+      "label": ".refresh()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": ".login",
+      "file_type": "code",
+      "norm_label": ".refresh()",
+      "source_file": "apps/api/src/auth/auth.controller.ts",
+      "source_location": "L34"
     },
     {
       "id": "packages_db_prisma_seed_main",
@@ -1529,14 +1785,14 @@
       "source_location": "L21"
     },
     {
-      "id": "apps_frontend_src_components_tracking_panel_pausedurationms",
-      "label": "pauseDurationMs()",
+      "id": "apps_frontend_src_components_tracking_panel_sessionwithdateintervals",
+      "label": "sessionWithDateIntervals()",
       "_callable": true,
       "_origin": "ast",
       "community": 4,
       "community_name": "shared/src/index.ts",
       "file_type": "code",
-      "norm_label": "pausedurationms()",
+      "norm_label": "sessionwithdateintervals()",
       "source_file": "apps/frontend/src/components/tracking-panel.tsx",
       "source_location": "L29"
     },
@@ -1550,7 +1806,7 @@
       "file_type": "code",
       "norm_label": "trackingpanel()",
       "source_file": "apps/frontend/src/components/tracking-panel.tsx",
-      "source_location": "L36"
+      "source_location": "L51"
     },
     {
       "id": "apps_frontend_src_components_tracking_panel_trackingpanel_call",
@@ -1562,7 +1818,7 @@
       "file_type": "code",
       "norm_label": "call()",
       "source_file": "apps/frontend/src/components/tracking-panel.tsx",
-      "source_location": "L81"
+      "source_location": "L88"
     },
     {
       "id": "apps_frontend_src_components_tracking_panel_trackingpanel_logout",
@@ -1574,7 +1830,7 @@
       "file_type": "code",
       "norm_label": "logout()",
       "source_file": "apps/frontend/src/components/tracking-panel.tsx",
-      "source_location": "L112"
+      "source_location": "L119"
     },
     {
       "id": "packages_shared_src_ids_asemployerid",
@@ -1661,6 +1917,18 @@
       "source_location": "L48"
     },
     {
+      "id": "packages_shared_src_session_currentsegmentdurationms",
+      "label": "currentSegmentDurationMs()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "shared/src/index.ts",
+      "file_type": "code",
+      "norm_label": "currentsegmentdurationms()",
+      "source_file": "packages/shared/src/session.ts",
+      "source_location": "L74"
+    },
+    {
       "id": "packages_shared_src_session_sessionworkdurationms",
       "label": "sessionWorkDurationMs()",
       "_callable": true,
@@ -1709,88 +1977,52 @@
       "source_location": "L33"
     },
     {
-      "id": "apps_api_src_main_bootstrap",
-      "label": "bootstrap()",
+      "id": "apps_api_src_health_health_controller_healthcontroller_check",
+      "label": ".check()",
       "_callable": true,
       "_origin": "ast",
       "community": 40,
-      "community_name": "PinoLogger",
+      "community_name": "terminus.stub.ts",
       "file_type": "code",
-      "norm_label": "bootstrap()",
-      "source_file": "apps/api/src/main.ts",
-      "source_location": "L8"
+      "norm_label": ".check()",
+      "source_file": "apps/api/src/health/health.controller.ts",
+      "source_location": "L19"
     },
     {
-      "id": "apps_api_src_pino_logger_pinologger_debug",
-      "label": ".debug()",
+      "id": "apps_api_test_integration_stubs_terminus_stub_healthcheck",
+      "label": "HealthCheck()",
       "_callable": true,
       "_origin": "ast",
       "community": 40,
-      "community_name": "PinoLogger",
+      "community_name": "terminus.stub.ts",
       "file_type": "code",
-      "norm_label": ".debug()",
-      "source_file": "apps/api/src/pino-logger.ts",
-      "source_location": "L25"
+      "norm_label": "healthcheck()",
+      "source_file": "apps/api/test/integration/stubs/terminus.stub.ts",
+      "source_location": "L27"
     },
     {
-      "id": "apps_api_src_pino_logger_pinologger_error",
-      "label": ".error()",
+      "id": "apps_api_test_integration_stubs_terminus_stub_healthcheckservice_check",
+      "label": ".check()",
       "_callable": true,
       "_origin": "ast",
       "community": 40,
-      "community_name": "PinoLogger",
+      "community_name": "terminus.stub.ts",
       "file_type": "code",
-      "norm_label": ".error()",
-      "source_file": "apps/api/src/pino-logger.ts",
-      "source_location": "L14"
+      "norm_label": ".check()",
+      "source_file": "apps/api/test/integration/stubs/terminus.stub.ts",
+      "source_location": "L5"
     },
     {
-      "id": "apps_api_src_pino_logger_pinologger_log",
-      "label": ".log()",
+      "id": "apps_api_test_integration_stubs_terminus_stub_prismahealthindicator_pingcheck",
+      "label": ".pingCheck()",
       "_callable": true,
       "_origin": "ast",
       "community": 40,
-      "community_name": "PinoLogger",
+      "community_name": "terminus.stub.ts",
       "file_type": "code",
-      "norm_label": ".log()",
-      "source_file": "apps/api/src/pino-logger.ts",
-      "source_location": "L10"
-    },
-    {
-      "id": "apps_api_src_pino_logger_pinologger_verbose",
-      "label": ".verbose()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 40,
-      "community_name": "PinoLogger",
-      "file_type": "code",
-      "norm_label": ".verbose()",
-      "source_file": "apps/api/src/pino-logger.ts",
-      "source_location": "L29"
-    },
-    {
-      "id": "apps_api_src_pino_logger_pinologger_warn",
-      "label": ".warn()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 40,
-      "community_name": "PinoLogger",
-      "file_type": "code",
-      "norm_label": ".warn()",
-      "source_file": "apps/api/src/pino-logger.ts",
-      "source_location": "L21"
-    },
-    {
-      "id": "apps_api_src_employers_employers_controller_employerscontroller_constructor",
-      "label": ".constructor()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 41,
-      "community_name": "EmployersController",
-      "file_type": "code",
-      "norm_label": ".constructor()",
-      "source_file": "apps/api/src/employers/employers.controller.ts",
-      "source_location": "L23"
+      "norm_label": ".pingcheck()",
+      "source_file": "apps/api/test/integration/stubs/terminus.stub.ts",
+      "source_location": "L15"
     },
     {
       "id": "apps_api_src_employers_employers_controller_employerscontroller_create",
@@ -1925,126 +2157,6 @@
       "source_location": "L47"
     },
     {
-      "id": "apps_api_src_projects_projects_controller_projectscontroller_constructor",
-      "label": ".constructor()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "ProjectsService",
-      "file_type": "code",
-      "norm_label": ".constructor()",
-      "source_file": "apps/api/src/projects/projects.controller.ts",
-      "source_location": "L23"
-    },
-    {
-      "id": "apps_api_src_projects_projects_service_projectsservice_constructor",
-      "label": ".constructor()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "ProjectsService",
-      "file_type": "code",
-      "norm_label": ".constructor()",
-      "source_file": "apps/api/src/projects/projects.service.ts",
-      "source_location": "L21"
-    },
-    {
-      "id": "apps_api_src_projects_projects_service_projectsservice_create",
-      "label": ".create()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "ProjectsService",
-      "file_type": "code",
-      "norm_label": ".create()",
-      "source_file": "apps/api/src/projects/projects.service.ts",
-      "source_location": "L46"
-    },
-    {
-      "id": "apps_api_src_projects_projects_service_projectsservice_findowned",
-      "label": ".findOwned()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "ProjectsService",
-      "file_type": "code",
-      "norm_label": ".findowned()",
-      "source_file": "apps/api/src/projects/projects.service.ts",
-      "source_location": "L141"
-    },
-    {
-      "id": "apps_api_src_projects_projects_service_projectsservice_get",
-      "label": ".get()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "ProjectsService",
-      "file_type": "code",
-      "norm_label": ".get()",
-      "source_file": "apps/api/src/projects/projects.service.ts",
-      "source_location": "L35"
-    },
-    {
-      "id": "apps_api_src_projects_projects_service_projectsservice_list",
-      "label": ".list()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "ProjectsService",
-      "file_type": "code",
-      "norm_label": ".list()",
-      "source_file": "apps/api/src/projects/projects.service.ts",
-      "source_location": "L26"
-    },
-    {
-      "id": "apps_api_src_projects_projects_service_projectsservice_update",
-      "label": ".update()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "ProjectsService",
-      "file_type": "code",
-      "norm_label": ".update()",
-      "source_file": "apps/api/src/projects/projects.service.ts",
-      "source_location": "L77"
-    },
-    {
-      "id": "apps_api_src_projects_projects_service_spec_createharness",
-      "label": "createHarness()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "ProjectsService",
-      "file_type": "code",
-      "norm_label": "createharness()",
-      "source_file": "apps/api/src/projects/projects.service.spec.ts",
-      "source_location": "L15"
-    },
-    {
-      "id": "apps_api_src_projects_projects_service_toview",
-      "label": "toView()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "ProjectsService",
-      "file_type": "code",
-      "norm_label": "toview()",
-      "source_file": "apps/api/src/projects/projects.service.ts",
-      "source_location": "L152"
-    },
-    {
-      "id": "apps_api_src_queue_queue_service_queueservice_enqueuesheetscreate",
-      "label": ".enqueueSheetsCreate()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "ProjectsService",
-      "file_type": "code",
-      "norm_label": ".enqueuesheetscreate()",
-      "source_file": "apps/api/src/queue/queue.service.ts",
-      "source_location": "L74"
-    },
-    {
       "id": "apps_api_src_tracking_tracking_controller_trackingcontroller_active",
       "label": ".active()",
       "_callable": true,
@@ -2105,6 +2217,150 @@
       "source_location": "L43"
     },
     {
+      "id": "apps_api_src_main_bootstrap",
+      "label": "bootstrap()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "bootstrap()",
+      "source_file": "apps/api/src/main.ts",
+      "source_location": "L8"
+    },
+    {
+      "id": "apps_api_src_pino_logger_pinologger_debug",
+      "label": ".debug()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": ".debug()",
+      "source_file": "apps/api/src/pino-logger.ts",
+      "source_location": "L25"
+    },
+    {
+      "id": "apps_api_src_pino_logger_pinologger_error",
+      "label": ".error()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": ".error()",
+      "source_file": "apps/api/src/pino-logger.ts",
+      "source_location": "L14"
+    },
+    {
+      "id": "apps_api_src_pino_logger_pinologger_log",
+      "label": ".log()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": ".log()",
+      "source_file": "apps/api/src/pino-logger.ts",
+      "source_location": "L10"
+    },
+    {
+      "id": "apps_api_src_pino_logger_pinologger_verbose",
+      "label": ".verbose()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": ".verbose()",
+      "source_file": "apps/api/src/pino-logger.ts",
+      "source_location": "L29"
+    },
+    {
+      "id": "apps_api_src_pino_logger_pinologger_warn",
+      "label": ".warn()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": ".warn()",
+      "source_file": "apps/api/src/pino-logger.ts",
+      "source_location": "L21"
+    },
+    {
+      "id": "apps_api_test_integration_api_integration_spec_clearusertrackings",
+      "label": "clearUserTrackings()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "clearusertrackings()",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L102"
+    },
+    {
+      "id": "apps_api_test_integration_api_integration_spec_cookiejarfromresponse",
+      "label": "cookieJarFromResponse()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "cookiejarfromresponse()",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L65"
+    },
+    {
+      "id": "apps_api_test_integration_api_integration_spec_ensureseed",
+      "label": "ensureSeed()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "ensureseed()",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L90"
+    },
+    {
+      "id": "apps_api_test_integration_api_integration_spec_hascookie",
+      "label": "hasCookie()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "hascookie()",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L81"
+    },
+    {
+      "id": "apps_api_test_integration_api_integration_spec_loaddotenv",
+      "label": "loadDotEnv()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "loaddotenv()",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L17"
+    },
+    {
+      "id": "apps_api_test_integration_api_integration_spec_login",
+      "label": "login()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "login()",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L106"
+    },
+    {
       "id": "apps_api_src_auth_auth_guard_authguard_canactivate",
       "label": ".canActivate()",
       "_callable": true,
@@ -2129,59 +2385,23 @@
       "source_location": "L94"
     },
     {
-      "id": "apps_api_src_employers_employers_service_employersservice_constructor",
+      "id": "apps_api_src_employers_employers_controller_employerscontroller_constructor",
       "label": ".constructor()",
       "_callable": true,
       "_origin": "ast",
       "community": 47,
-      "community_name": "PrismaService",
+      "community_name": "EmployersService",
       "file_type": "code",
       "norm_label": ".constructor()",
-      "source_file": "apps/api/src/employers/employers.service.ts",
-      "source_location": "L16"
-    },
-    {
-      "id": "apps_api_src_prisma_prisma_service_prismaservice_onmoduledestroy",
-      "label": ".onModuleDestroy()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "PrismaService",
-      "file_type": "code",
-      "norm_label": ".onmoduledestroy()",
-      "source_file": "apps/api/src/prisma/prisma.service.ts",
-      "source_location": "L13"
-    },
-    {
-      "id": "apps_api_src_prisma_prisma_service_prismaservice_onmoduleinit",
-      "label": ".onModuleInit()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "PrismaService",
-      "file_type": "code",
-      "norm_label": ".onmoduleinit()",
-      "source_file": "apps/api/src/prisma/prisma.service.ts",
-      "source_location": "L9"
-    },
-    {
-      "id": "apps_api_src_tracking_tracking_service_trackingservice_constructor",
-      "label": ".constructor()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "PrismaService",
-      "file_type": "code",
-      "norm_label": ".constructor()",
-      "source_file": "apps/api/src/tracking/tracking.service.ts",
-      "source_location": "L21"
+      "source_file": "apps/api/src/employers/employers.controller.ts",
+      "source_location": "L23"
     },
     {
       "id": "apps_api_src_employers_employers_service_employersservice_create",
       "label": ".create()",
       "_callable": true,
       "_origin": "ast",
-      "community": 48,
+      "community": 47,
       "community_name": "EmployersService",
       "file_type": "code",
       "norm_label": ".create()",
@@ -2193,7 +2413,7 @@
       "label": ".findOwned()",
       "_callable": true,
       "_origin": "ast",
-      "community": 48,
+      "community": 47,
       "community_name": "EmployersService",
       "file_type": "code",
       "norm_label": ".findowned()",
@@ -2205,7 +2425,7 @@
       "label": ".get()",
       "_callable": true,
       "_origin": "ast",
-      "community": 48,
+      "community": 47,
       "community_name": "EmployersService",
       "file_type": "code",
       "norm_label": ".get()",
@@ -2217,7 +2437,7 @@
       "label": ".list()",
       "_callable": true,
       "_origin": "ast",
-      "community": 48,
+      "community": 47,
       "community_name": "EmployersService",
       "file_type": "code",
       "norm_label": ".list()",
@@ -2229,7 +2449,7 @@
       "label": ".update()",
       "_callable": true,
       "_origin": "ast",
-      "community": 48,
+      "community": 47,
       "community_name": "EmployersService",
       "file_type": "code",
       "norm_label": ".update()",
@@ -2241,7 +2461,7 @@
       "label": "createHarness()",
       "_callable": true,
       "_origin": "ast",
-      "community": 48,
+      "community": 47,
       "community_name": "EmployersService",
       "file_type": "code",
       "norm_label": "createharness()",
@@ -2253,7 +2473,7 @@
       "label": "toView()",
       "_callable": true,
       "_origin": "ast",
-      "community": 48,
+      "community": 47,
       "community_name": "EmployersService",
       "file_type": "code",
       "norm_label": "toview()",
@@ -2261,52 +2481,76 @@
       "source_location": "L75"
     },
     {
-      "id": "apps_api_src_auth_auth_service_authservice_constructor",
-      "label": ".constructor()",
+      "id": "apps_frontend_src_components_catalog_panel_catalogpanel",
+      "label": "CatalogPanel()",
       "_callable": true,
       "_origin": "ast",
-      "community": 49,
-      "community_name": "auth.service.ts",
+      "community": 48,
+      "community_name": "CatalogPanel",
       "file_type": "code",
-      "norm_label": ".constructor()",
-      "source_file": "apps/api/src/auth/auth.service.ts",
-      "source_location": "L39"
-    },
-    {
-      "id": "apps_api_src_auth_auth_service_jwtsecret",
-      "label": "jwtSecret()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 49,
-      "community_name": "auth.service.ts",
-      "file_type": "code",
-      "norm_label": "jwtsecret()",
-      "source_file": "apps/api/src/auth/auth.service.ts",
-      "source_location": "L22"
-    },
-    {
-      "id": "apps_api_src_auth_auth_service_spec_mockres",
-      "label": "mockRes()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 49,
-      "community_name": "auth.service.ts",
-      "file_type": "code",
-      "norm_label": "mockres()",
-      "source_file": "apps/api/src/auth/auth.service.spec.ts",
-      "source_location": "L8"
-    },
-    {
-      "id": "apps_api_src_health_health_controller_healthcontroller_check",
-      "label": ".check()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 50,
-      "community_name": "health.controller.ts",
-      "file_type": "code",
-      "norm_label": ".check()",
-      "source_file": "apps/api/src/health/health.controller.ts",
+      "norm_label": "catalogpanel()",
+      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
       "source_location": "L19"
+    },
+    {
+      "id": "apps_frontend_src_components_catalog_panel_catalogpanel_createemployer",
+      "label": "createEmployer()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "CatalogPanel",
+      "file_type": "code",
+      "norm_label": "createemployer()",
+      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
+      "source_location": "L52"
+    },
+    {
+      "id": "apps_frontend_src_components_catalog_panel_catalogpanel_createproject",
+      "label": "createProject()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "CatalogPanel",
+      "file_type": "code",
+      "norm_label": "createproject()",
+      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
+      "source_location": "L71"
+    },
+    {
+      "id": "apps_frontend_src_components_catalog_panel_catalogpanel_deleteemployer",
+      "label": "deleteEmployer()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "CatalogPanel",
+      "file_type": "code",
+      "norm_label": "deleteemployer()",
+      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
+      "source_location": "L95"
+    },
+    {
+      "id": "apps_frontend_src_components_catalog_panel_catalogpanel_deleteproject",
+      "label": "deleteProject()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "CatalogPanel",
+      "file_type": "code",
+      "norm_label": "deleteproject()",
+      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
+      "source_location": "L109"
+    },
+    {
+      "id": "apps_frontend_src_components_catalog_panel_catalogpanel_refresh",
+      "label": "refresh()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "CatalogPanel",
+      "file_type": "code",
+      "norm_label": "refresh()",
+      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
+      "source_location": "L37"
     },
     {
       "id": "apps_api_src_health_health_controller_healthcontroller_constructor",
@@ -2319,78 +2563,6 @@
       "norm_label": ".constructor()",
       "source_file": "apps/api/src/health/health.controller.ts",
       "source_location": "L11"
-    },
-    {
-      "id": "apps_frontend_src_components_catalog_panel_catalogpanel",
-      "label": "CatalogPanel()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 53,
-      "community_name": "CatalogPanel",
-      "file_type": "code",
-      "norm_label": "catalogpanel()",
-      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
-      "source_location": "L19"
-    },
-    {
-      "id": "apps_frontend_src_components_catalog_panel_catalogpanel_createemployer",
-      "label": "createEmployer()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 53,
-      "community_name": "CatalogPanel",
-      "file_type": "code",
-      "norm_label": "createemployer()",
-      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
-      "source_location": "L52"
-    },
-    {
-      "id": "apps_frontend_src_components_catalog_panel_catalogpanel_createproject",
-      "label": "createProject()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 53,
-      "community_name": "CatalogPanel",
-      "file_type": "code",
-      "norm_label": "createproject()",
-      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
-      "source_location": "L71"
-    },
-    {
-      "id": "apps_frontend_src_components_catalog_panel_catalogpanel_deleteemployer",
-      "label": "deleteEmployer()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 53,
-      "community_name": "CatalogPanel",
-      "file_type": "code",
-      "norm_label": "deleteemployer()",
-      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
-      "source_location": "L95"
-    },
-    {
-      "id": "apps_frontend_src_components_catalog_panel_catalogpanel_deleteproject",
-      "label": "deleteProject()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 53,
-      "community_name": "CatalogPanel",
-      "file_type": "code",
-      "norm_label": "deleteproject()",
-      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
-      "source_location": "L109"
-    },
-    {
-      "id": "apps_frontend_src_components_catalog_panel_catalogpanel_refresh",
-      "label": "refresh()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 53,
-      "community_name": "CatalogPanel",
-      "file_type": "code",
-      "norm_label": "refresh()",
-      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
-      "source_location": "L37"
     },
     {
       "id": "apps_worker_src_boss_boss_service_bossservice_constructor",
@@ -2753,150 +2925,117 @@
       "source_location": "L1"
     },
     {
-      "id": "apps_api_src_auth_auth_controller_ts_body",
-      "label": "Body",
+      "id": "apps_api_src_auth_auth_constants",
+      "label": "auth.constants.ts",
       "_origin": "ast",
       "community": 0,
-      "community_name": "AuthService",
+      "community_name": "auth.service.ts",
       "file_type": "code",
-      "norm_label": "body",
-      "source_file": "",
-      "source_location": ""
+      "norm_label": "auth.constants.ts",
+      "source_file": "apps/api/src/auth/auth.constants.ts",
+      "source_location": "L1"
     },
     {
-      "id": "apps_api_src_auth_auth_controller_ts_controller",
-      "label": "Controller",
+      "id": "apps_api_src_auth_auth_constants_access_cookie",
+      "label": "ACCESS_COOKIE",
       "_origin": "ast",
       "community": 0,
-      "community_name": "AuthService",
+      "community_name": "auth.service.ts",
       "file_type": "code",
-      "norm_label": "controller",
-      "source_file": "",
-      "source_location": ""
+      "norm_label": "access_cookie",
+      "source_file": "apps/api/src/auth/auth.constants.ts",
+      "source_location": "L1"
     },
     {
-      "id": "apps_api_src_auth_auth_controller_ts_httpcode",
-      "label": "HttpCode",
+      "id": "apps_api_src_auth_auth_constants_auth_cookie_path",
+      "label": "AUTH_COOKIE_PATH",
       "_origin": "ast",
       "community": 0,
-      "community_name": "AuthService",
+      "community_name": "auth.service.ts",
       "file_type": "code",
-      "norm_label": "httpcode",
-      "source_file": "",
-      "source_location": ""
+      "norm_label": "auth_cookie_path",
+      "source_file": "apps/api/src/auth/auth.constants.ts",
+      "source_location": "L7"
     },
     {
-      "id": "apps_api_src_auth_auth_controller_ts_post",
-      "label": "Post",
+      "id": "apps_api_src_auth_auth_constants_jwt_access_ttl",
+      "label": "JWT_ACCESS_TTL",
       "_origin": "ast",
       "community": 0,
-      "community_name": "AuthService",
+      "community_name": "auth.service.ts",
       "file_type": "code",
-      "norm_label": "post",
-      "source_file": "",
-      "source_location": ""
+      "norm_label": "jwt_access_ttl",
+      "source_file": "apps/api/src/auth/auth.constants.ts",
+      "source_location": "L4"
     },
     {
-      "id": "apps_api_src_auth_auth_controller_ts_res",
-      "label": "Res",
+      "id": "apps_api_src_auth_auth_constants_jwt_refresh_ttl",
+      "label": "JWT_REFRESH_TTL",
       "_origin": "ast",
       "community": 0,
-      "community_name": "AuthService",
+      "community_name": "auth.service.ts",
       "file_type": "code",
-      "norm_label": "res",
-      "source_file": "",
-      "source_location": ""
+      "norm_label": "jwt_refresh_ttl",
+      "source_file": "apps/api/src/auth/auth.constants.ts",
+      "source_location": "L5"
     },
     {
-      "id": "apps_api_src_auth_auth_controller_ts_useguards",
-      "label": "UseGuards",
+      "id": "apps_api_src_auth_auth_constants_refresh_cookie",
+      "label": "REFRESH_COOKIE",
       "_origin": "ast",
       "community": 0,
-      "community_name": "AuthService",
+      "community_name": "auth.service.ts",
       "file_type": "code",
-      "norm_label": "useguards",
-      "source_file": "",
-      "source_location": ""
+      "norm_label": "refresh_cookie",
+      "source_file": "apps/api/src/auth/auth.constants.ts",
+      "source_location": "L2"
+    },
+    {
+      "id": "apps_api_src_auth_auth_service",
+      "label": "auth.service.ts",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "auth.service.ts",
+      "file_type": "code",
+      "norm_label": "auth.service.ts",
+      "source_file": "apps/api/src/auth/auth.service.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_api_src_auth_auth_service_spec",
+      "label": "auth.service.spec.ts",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "auth.service.ts",
+      "file_type": "code",
+      "norm_label": "auth.service.spec.ts",
+      "source_file": "apps/api/src/auth/auth.service.spec.ts",
+      "source_location": "L1"
     },
     {
       "id": "apps_api_src_auth_auth_service_ts_injectable",
       "label": "Injectable",
       "_origin": "ast",
       "community": 0,
-      "community_name": "AuthService",
+      "community_name": "auth.service.ts",
       "file_type": "code",
       "norm_label": "injectable",
       "source_file": "",
       "source_location": ""
     },
     {
-      "id": "apps_api_src_auth_dto_login_dto",
-      "label": "login.dto.ts",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": "login.dto.ts",
-      "source_file": "apps/api/src/auth/dto/login.dto.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_api_src_auth_dto_login_dto_ts_isnotempty",
-      "label": "IsNotEmpty",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": "isnotempty",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "apps_api_src_auth_dto_login_dto_ts_isstring",
-      "label": "IsString",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": "isstring",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "apps_api_src_auth_dto_login_dto_ts_minlength",
-      "label": "MinLength",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": "minlength",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "req",
-      "label": "Req",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": "req",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "apps_api_src_queue_queue_module",
-      "label": "queue.module.ts",
+      "id": "apps_api_src_prisma_prisma_module",
+      "label": "api/src/prisma/prisma.module.ts",
       "_origin": "ast",
       "community": 1,
       "community_name": "QueueService",
       "file_type": "code",
-      "norm_label": "queue.module.ts",
-      "source_file": "apps/api/src/queue/queue.module.ts",
+      "norm_label": "api/src/prisma/prisma.module.ts",
+      "source_file": "apps/api/src/prisma/prisma.module.ts",
       "source_location": "L1"
     },
     {
-      "id": "apps_api_src_queue_queue_module_ts_global",
+      "id": "apps_api_src_prisma_prisma_module_ts_global",
       "label": "Global",
       "_origin": "ast",
       "community": 1,
@@ -2907,13 +3046,68 @@
       "source_location": ""
     },
     {
-      "id": "apps_api_src_queue_queue_module_ts_module",
+      "id": "apps_api_src_prisma_prisma_module_ts_module",
       "label": "Module",
       "_origin": "ast",
       "community": 1,
       "community_name": "QueueService",
       "file_type": "code",
       "norm_label": "module",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_prisma_prisma_service",
+      "label": "prisma.service.ts",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": "prisma.service.ts",
+      "source_file": "apps/api/src/prisma/prisma.service.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_api_src_prisma_prisma_service_ts_injectable",
+      "label": "Injectable",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": "injectable",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_projects_projects_service",
+      "label": "projects.service.ts",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": "projects.service.ts",
+      "source_file": "apps/api/src/projects/projects.service.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_api_src_projects_projects_service_spec",
+      "label": "projects.service.spec.ts",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": "projects.service.spec.ts",
+      "source_file": "apps/api/src/projects/projects.service.spec.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_api_src_projects_projects_service_ts_injectable",
+      "label": "Injectable",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": "injectable",
       "source_file": "",
       "source_location": ""
     },
@@ -2941,6 +3135,39 @@
     },
     {
       "id": "apps_api_src_queue_queue_service_ts_injectable",
+      "label": "Injectable",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": "injectable",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_tracking_tracking_service",
+      "label": "tracking.service.ts",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": "tracking.service.ts",
+      "source_file": "apps/api/src/tracking/tracking.service.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_api_src_tracking_tracking_service_spec",
+      "label": "tracking.service.spec.ts",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": "tracking.service.spec.ts",
+      "source_file": "apps/api/src/tracking/tracking.service.spec.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_api_src_tracking_tracking_service_ts_injectable",
       "label": "Injectable",
       "_origin": "ast",
       "community": 1,
@@ -3442,7 +3669,7 @@
       "file_type": "code",
       "norm_label": "dependencies",
       "source_file": "apps/api/package.json",
-      "source_location": "L13"
+      "source_location": "L16"
     },
     {
       "id": "apps_api_package_dependencies_class_transformer",
@@ -3453,7 +3680,7 @@
       "file_type": "code",
       "norm_label": "class-transformer",
       "source_file": "apps/api/package.json",
-      "source_location": "L22"
+      "source_location": "L25"
     },
     {
       "id": "apps_api_package_dependencies_class_validator",
@@ -3464,7 +3691,7 @@
       "file_type": "code",
       "norm_label": "class-validator",
       "source_file": "apps/api/package.json",
-      "source_location": "L23"
+      "source_location": "L26"
     },
     {
       "id": "apps_api_package_dependencies_cookie_parser",
@@ -3475,7 +3702,7 @@
       "file_type": "code",
       "norm_label": "cookie-parser",
       "source_file": "apps/api/package.json",
-      "source_location": "L24"
+      "source_location": "L27"
     },
     {
       "id": "apps_api_package_dependencies_google_auth_library",
@@ -3486,7 +3713,7 @@
       "file_type": "code",
       "norm_label": "google-auth-library",
       "source_file": "apps/api/package.json",
-      "source_location": "L25"
+      "source_location": "L28"
     },
     {
       "id": "apps_api_package_dependencies_googleapis",
@@ -3497,7 +3724,7 @@
       "file_type": "code",
       "norm_label": "googleapis",
       "source_file": "apps/api/package.json",
-      "source_location": "L26"
+      "source_location": "L29"
     },
     {
       "id": "apps_api_package_dependencies_nestjs_authentication",
@@ -3508,7 +3735,7 @@
       "file_type": "code",
       "norm_label": "@nestjs/authentication",
       "source_file": "apps/api/package.json",
-      "source_location": "L14"
+      "source_location": "L17"
     },
     {
       "id": "apps_api_package_dependencies_nestjs_common",
@@ -3519,7 +3746,7 @@
       "file_type": "code",
       "norm_label": "@nestjs/common",
       "source_file": "apps/api/package.json",
-      "source_location": "L15"
+      "source_location": "L18"
     },
     {
       "id": "apps_api_package_dependencies_nestjs_core",
@@ -3530,7 +3757,7 @@
       "file_type": "code",
       "norm_label": "@nestjs/core",
       "source_file": "apps/api/package.json",
-      "source_location": "L16"
+      "source_location": "L19"
     },
     {
       "id": "apps_api_package_dependencies_nestjs_platform_express",
@@ -3541,7 +3768,7 @@
       "file_type": "code",
       "norm_label": "@nestjs/platform-express",
       "source_file": "apps/api/package.json",
-      "source_location": "L17"
+      "source_location": "L20"
     },
     {
       "id": "apps_api_package_dependencies_nestjs_terminus",
@@ -3552,7 +3779,7 @@
       "file_type": "code",
       "norm_label": "@nestjs/terminus",
       "source_file": "apps/api/package.json",
-      "source_location": "L18"
+      "source_location": "L21"
     },
     {
       "id": "apps_api_package_dependencies_pg_boss",
@@ -3563,7 +3790,7 @@
       "file_type": "code",
       "norm_label": "pg-boss",
       "source_file": "apps/api/package.json",
-      "source_location": "L27"
+      "source_location": "L30"
     },
     {
       "id": "apps_api_package_dependencies_pino",
@@ -3574,7 +3801,7 @@
       "file_type": "code",
       "norm_label": "pino",
       "source_file": "apps/api/package.json",
-      "source_location": "L28"
+      "source_location": "L31"
     },
     {
       "id": "apps_api_package_dependencies_prisma_client",
@@ -3585,7 +3812,7 @@
       "file_type": "code",
       "norm_label": "@prisma/client",
       "source_file": "apps/api/package.json",
-      "source_location": "L19"
+      "source_location": "L22"
     },
     {
       "id": "apps_api_package_dependencies_prom_client",
@@ -3596,7 +3823,7 @@
       "file_type": "code",
       "norm_label": "prom-client",
       "source_file": "apps/api/package.json",
-      "source_location": "L29"
+      "source_location": "L32"
     },
     {
       "id": "apps_api_package_dependencies_reflect_metadata",
@@ -3607,7 +3834,7 @@
       "file_type": "code",
       "norm_label": "reflect-metadata",
       "source_file": "apps/api/package.json",
-      "source_location": "L30"
+      "source_location": "L33"
     },
     {
       "id": "apps_api_package_dependencies_rxjs",
@@ -3618,7 +3845,7 @@
       "file_type": "code",
       "norm_label": "rxjs",
       "source_file": "apps/api/package.json",
-      "source_location": "L31"
+      "source_location": "L34"
     },
     {
       "id": "apps_api_package_dependencies_time_tracking_db",
@@ -3629,7 +3856,7 @@
       "file_type": "code",
       "norm_label": "@time-tracking/db",
       "source_file": "apps/api/package.json",
-      "source_location": "L20"
+      "source_location": "L23"
     },
     {
       "id": "apps_api_package_dependencies_time_tracking_shared",
@@ -3640,7 +3867,7 @@
       "file_type": "code",
       "norm_label": "@time-tracking/shared",
       "source_file": "apps/api/package.json",
-      "source_location": "L21"
+      "source_location": "L24"
     },
     {
       "id": "apps_api_package_dependencies_uuid",
@@ -3651,27 +3878,126 @@
       "file_type": "code",
       "norm_label": "uuid",
       "source_file": "apps/api/package.json",
-      "source_location": "L32"
+      "source_location": "L35"
     },
     {
-      "id": "apps_api_src_tracking_tracking_service_spec",
-      "label": "tracking.service.spec.ts",
+      "id": "apps_api_src_auth_auth_controller_ts_body",
+      "label": "Body",
       "_origin": "ast",
       "community": 13,
-      "community_name": "TrackingService",
+      "community_name": ".login",
       "file_type": "code",
-      "norm_label": "tracking.service.spec.ts",
-      "source_file": "apps/api/src/tracking/tracking.service.spec.ts",
+      "norm_label": "body",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_auth_auth_controller_ts_controller",
+      "label": "Controller",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": ".login",
+      "file_type": "code",
+      "norm_label": "controller",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_auth_auth_controller_ts_httpcode",
+      "label": "HttpCode",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": ".login",
+      "file_type": "code",
+      "norm_label": "httpcode",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_auth_auth_controller_ts_post",
+      "label": "Post",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": ".login",
+      "file_type": "code",
+      "norm_label": "post",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_auth_auth_controller_ts_res",
+      "label": "Res",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": ".login",
+      "file_type": "code",
+      "norm_label": "res",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_auth_auth_controller_ts_useguards",
+      "label": "UseGuards",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": ".login",
+      "file_type": "code",
+      "norm_label": "useguards",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_auth_dto_login_dto",
+      "label": "login.dto.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": ".login",
+      "file_type": "code",
+      "norm_label": "login.dto.ts",
+      "source_file": "apps/api/src/auth/dto/login.dto.ts",
       "source_location": "L1"
     },
     {
-      "id": "apps_api_src_tracking_tracking_service_ts_injectable",
-      "label": "Injectable",
+      "id": "apps_api_src_auth_dto_login_dto_ts_isnotempty",
+      "label": "IsNotEmpty",
       "_origin": "ast",
       "community": 13,
-      "community_name": "TrackingService",
+      "community_name": ".login",
       "file_type": "code",
-      "norm_label": "injectable",
+      "norm_label": "isnotempty",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_auth_dto_login_dto_ts_isstring",
+      "label": "IsString",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": ".login",
+      "file_type": "code",
+      "norm_label": "isstring",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_auth_dto_login_dto_ts_minlength",
+      "label": "MinLength",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": ".login",
+      "file_type": "code",
+      "norm_label": "minlength",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "req",
+      "label": "Req",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": ".login",
+      "file_type": "code",
+      "norm_label": "req",
       "source_file": "",
       "source_location": ""
     },
@@ -4399,7 +4725,7 @@
       "file_type": "code",
       "norm_label": "devdependencies",
       "source_file": "apps/api/package.json",
-      "source_location": "L34"
+      "source_location": "L37"
     },
     {
       "id": "apps_api_package_devdependencies_jest",
@@ -4410,7 +4736,7 @@
       "file_type": "code",
       "norm_label": "jest",
       "source_file": "apps/api/package.json",
-      "source_location": "L42"
+      "source_location": "L45"
     },
     {
       "id": "apps_api_package_devdependencies_nestjs_cli",
@@ -4421,7 +4747,7 @@
       "file_type": "code",
       "norm_label": "@nestjs/cli",
       "source_file": "apps/api/package.json",
-      "source_location": "L35"
+      "source_location": "L38"
     },
     {
       "id": "apps_api_package_devdependencies_nestjs_schematics",
@@ -4432,7 +4758,7 @@
       "file_type": "code",
       "norm_label": "@nestjs/schematics",
       "source_file": "apps/api/package.json",
-      "source_location": "L36"
+      "source_location": "L39"
     },
     {
       "id": "apps_api_package_devdependencies_nestjs_testing",
@@ -4443,7 +4769,7 @@
       "file_type": "code",
       "norm_label": "@nestjs/testing",
       "source_file": "apps/api/package.json",
-      "source_location": "L37"
+      "source_location": "L40"
     },
     {
       "id": "apps_api_package_devdependencies_prisma",
@@ -4454,7 +4780,7 @@
       "file_type": "code",
       "norm_label": "prisma",
       "source_file": "apps/api/package.json",
-      "source_location": "L43"
+      "source_location": "L46"
     },
     {
       "id": "apps_api_package_devdependencies_ts_jest",
@@ -4465,7 +4791,7 @@
       "file_type": "code",
       "norm_label": "ts-jest",
       "source_file": "apps/api/package.json",
-      "source_location": "L44"
+      "source_location": "L47"
     },
     {
       "id": "apps_api_package_devdependencies_types_cookie_parser",
@@ -4476,7 +4802,7 @@
       "file_type": "code",
       "norm_label": "@types/cookie-parser",
       "source_file": "apps/api/package.json",
-      "source_location": "L38"
+      "source_location": "L41"
     },
     {
       "id": "apps_api_package_devdependencies_types_express",
@@ -4487,7 +4813,7 @@
       "file_type": "code",
       "norm_label": "@types/express",
       "source_file": "apps/api/package.json",
-      "source_location": "L39"
+      "source_location": "L42"
     },
     {
       "id": "apps_api_package_devdependencies_types_jest",
@@ -4498,7 +4824,7 @@
       "file_type": "code",
       "norm_label": "@types/jest",
       "source_file": "apps/api/package.json",
-      "source_location": "L40"
+      "source_location": "L43"
     },
     {
       "id": "apps_api_package_devdependencies_types_node",
@@ -4509,7 +4835,7 @@
       "file_type": "code",
       "norm_label": "@types/node",
       "source_file": "apps/api/package.json",
-      "source_location": "L41"
+      "source_location": "L44"
     },
     {
       "id": "apps_api_package_devdependencies_typescript",
@@ -4520,7 +4846,7 @@
       "file_type": "code",
       "norm_label": "typescript",
       "source_file": "apps/api/package.json",
-      "source_location": "L45"
+      "source_location": "L48"
     },
     {
       "id": "apps_api_tsconfig",
@@ -4666,116 +4992,6 @@
       "source_location": "L1"
     },
     {
-      "id": "apps_worker_package_devdependencies",
-      "label": "devDependencies",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "worker/package.json",
-      "file_type": "code",
-      "norm_label": "devdependencies",
-      "source_file": "apps/worker/package.json",
-      "source_location": "L31"
-    },
-    {
-      "id": "apps_worker_package_devdependencies_jest",
-      "label": "jest",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "worker/package.json",
-      "file_type": "code",
-      "norm_label": "jest",
-      "source_file": "apps/worker/package.json",
-      "source_location": "L37"
-    },
-    {
-      "id": "apps_worker_package_devdependencies_nestjs_cli",
-      "label": "@nestjs/cli",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "worker/package.json",
-      "file_type": "code",
-      "norm_label": "@nestjs/cli",
-      "source_file": "apps/worker/package.json",
-      "source_location": "L32"
-    },
-    {
-      "id": "apps_worker_package_devdependencies_nestjs_schematics",
-      "label": "@nestjs/schematics",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "worker/package.json",
-      "file_type": "code",
-      "norm_label": "@nestjs/schematics",
-      "source_file": "apps/worker/package.json",
-      "source_location": "L33"
-    },
-    {
-      "id": "apps_worker_package_devdependencies_nestjs_testing",
-      "label": "@nestjs/testing",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "worker/package.json",
-      "file_type": "code",
-      "norm_label": "@nestjs/testing",
-      "source_file": "apps/worker/package.json",
-      "source_location": "L34"
-    },
-    {
-      "id": "apps_worker_package_devdependencies_prisma",
-      "label": "prisma",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "worker/package.json",
-      "file_type": "code",
-      "norm_label": "prisma",
-      "source_file": "apps/worker/package.json",
-      "source_location": "L38"
-    },
-    {
-      "id": "apps_worker_package_devdependencies_ts_jest",
-      "label": "ts-jest",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "worker/package.json",
-      "file_type": "code",
-      "norm_label": "ts-jest",
-      "source_file": "apps/worker/package.json",
-      "source_location": "L39"
-    },
-    {
-      "id": "apps_worker_package_devdependencies_types_jest",
-      "label": "@types/jest",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "worker/package.json",
-      "file_type": "code",
-      "norm_label": "@types/jest",
-      "source_file": "apps/worker/package.json",
-      "source_location": "L35"
-    },
-    {
-      "id": "apps_worker_package_devdependencies_types_node",
-      "label": "@types/node",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "worker/package.json",
-      "file_type": "code",
-      "norm_label": "@types/node",
-      "source_file": "apps/worker/package.json",
-      "source_location": "L36"
-    },
-    {
-      "id": "apps_worker_package_devdependencies_typescript",
-      "label": "typescript",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "worker/package.json",
-      "file_type": "code",
-      "norm_label": "typescript",
-      "source_file": "apps/worker/package.json",
-      "source_location": "L40"
-    },
-    {
       "id": "apps_worker_package_name",
       "label": "name",
       "_origin": "ast",
@@ -4796,83 +5012,6 @@
       "norm_label": "private",
       "source_file": "apps/worker/package.json",
       "source_location": "L4"
-    },
-    {
-      "id": "apps_worker_package_scripts",
-      "label": "scripts",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "worker/package.json",
-      "file_type": "code",
-      "norm_label": "scripts",
-      "source_file": "apps/worker/package.json",
-      "source_location": "L5"
-    },
-    {
-      "id": "apps_worker_package_scripts_build",
-      "label": "build",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "worker/package.json",
-      "file_type": "code",
-      "norm_label": "build",
-      "source_file": "apps/worker/package.json",
-      "source_location": "L6"
-    },
-    {
-      "id": "apps_worker_package_scripts_dev",
-      "label": "dev",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "worker/package.json",
-      "file_type": "code",
-      "norm_label": "dev",
-      "source_file": "apps/worker/package.json",
-      "source_location": "L7"
-    },
-    {
-      "id": "apps_worker_package_scripts_start",
-      "label": "start",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "worker/package.json",
-      "file_type": "code",
-      "norm_label": "start",
-      "source_file": "apps/worker/package.json",
-      "source_location": "L8"
-    },
-    {
-      "id": "apps_worker_package_scripts_test",
-      "label": "test",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "worker/package.json",
-      "file_type": "code",
-      "norm_label": "test",
-      "source_file": "apps/worker/package.json",
-      "source_location": "L9"
-    },
-    {
-      "id": "apps_worker_package_scripts_test_cov",
-      "label": "test:cov",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "worker/package.json",
-      "file_type": "code",
-      "norm_label": "test:cov",
-      "source_file": "apps/worker/package.json",
-      "source_location": "L11"
-    },
-    {
-      "id": "apps_worker_package_scripts_test_watch",
-      "label": "test:watch",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "worker/package.json",
-      "file_type": "code",
-      "norm_label": "test:watch",
-      "source_file": "apps/worker/package.json",
-      "source_location": "L10"
     },
     {
       "id": "apps_worker_package_version",
@@ -5886,7 +6025,7 @@
       "node_kind": "heading",
       "norm_label": "dev bez compose (osobne procesy)",
       "source_file": "README.md",
-      "source_location": "L35"
+      "source_location": "L37"
     },
     {
       "id": "readme_jako\u015b\u0107",
@@ -5898,7 +6037,7 @@
       "node_kind": "heading",
       "norm_label": "jakosc",
       "source_file": "README.md",
-      "source_location": "L55"
+      "source_location": "L57"
     },
     {
       "id": "readme_mcp_jenkins",
@@ -5910,7 +6049,7 @@
       "node_kind": "heading",
       "norm_label": "mcp / jenkins",
       "source_file": "README.md",
-      "source_location": "L65"
+      "source_location": "L72"
     },
     {
       "id": "readme_prisma_studio",
@@ -5922,7 +6061,7 @@
       "node_kind": "heading",
       "norm_label": "prisma studio",
       "source_file": "README.md",
-      "source_location": "L44"
+      "source_location": "L46"
     },
     {
       "id": "readme_stack_lokalny_compose_seed",
@@ -6006,6 +6145,28 @@
       "source_location": "L7"
     },
     {
+      "id": "apps_api_package_scripts_posttest_integration",
+      "label": "posttest:integration",
+      "_origin": "ast",
+      "community": 26,
+      "community_name": "scripts",
+      "file_type": "code",
+      "norm_label": "posttest:integration",
+      "source_file": "apps/api/package.json",
+      "source_location": "L14"
+    },
+    {
+      "id": "apps_api_package_scripts_pretest_integration",
+      "label": "pretest:integration",
+      "_origin": "ast",
+      "community": 26,
+      "community_name": "scripts",
+      "file_type": "code",
+      "norm_label": "pretest:integration",
+      "source_file": "apps/api/package.json",
+      "source_location": "L12"
+    },
+    {
       "id": "apps_api_package_scripts_start",
       "label": "start",
       "_origin": "ast",
@@ -6037,6 +6198,17 @@
       "norm_label": "test:cov",
       "source_file": "apps/api/package.json",
       "source_location": "L11"
+    },
+    {
+      "id": "apps_api_package_scripts_test_integration",
+      "label": "test:integration",
+      "_origin": "ast",
+      "community": 26,
+      "community_name": "scripts",
+      "file_type": "code",
+      "norm_label": "test:integration",
+      "source_file": "apps/api/package.json",
+      "source_location": "L13"
     },
     {
       "id": "apps_api_package_scripts_test_watch",
@@ -7007,6 +7179,17 @@
       "source_location": "L1"
     },
     {
+      "id": "apps_api_jest_integration_config",
+      "label": "jest.integration.config.js",
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "jest",
+      "file_type": "code",
+      "norm_label": "jest.integration.config.js",
+      "source_file": "apps/api/jest.integration.config.js",
+      "source_location": "L1"
+    },
+    {
       "id": "apps_worker_jest_config",
       "label": "worker/jest.config.js",
       "_origin": "ast",
@@ -7271,6 +7454,28 @@
       "source_location": "L1"
     },
     {
+      "id": "packages_shared_src_session_spec_projectid",
+      "label": "projectId",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "shared/src/index.ts",
+      "file_type": "code",
+      "norm_label": "projectid",
+      "source_file": "packages/shared/src/session.spec.ts",
+      "source_location": "L9"
+    },
+    {
+      "id": "packages_shared_src_session_spec_trackingid",
+      "label": "trackingId",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "shared/src/index.ts",
+      "file_type": "code",
+      "norm_label": "trackingid",
+      "source_file": "packages/shared/src/session.spec.ts",
+      "source_location": "L8"
+    },
+    {
       "id": "packages_shared_src_shared_package_exports_resolvable_spec",
       "label": "shared_package_exports_resolvable.spec.ts",
       "_origin": "ast",
@@ -7337,48 +7542,103 @@
       "source_location": "L36"
     },
     {
-      "id": "apps_api_src_app_module_ts_module",
+      "id": "apps_api_src_health_health_controller_ts_get",
+      "label": "Get",
+      "_origin": "ast",
+      "community": 40,
+      "community_name": "terminus.stub.ts",
+      "file_type": "code",
+      "norm_label": "get",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_test_integration_stubs_terminus_stub",
+      "label": "terminus.stub.ts",
+      "_origin": "ast",
+      "community": 40,
+      "community_name": "terminus.stub.ts",
+      "file_type": "code",
+      "norm_label": "terminus.stub.ts",
+      "source_file": "apps/api/test/integration/stubs/terminus.stub.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_api_test_integration_stubs_terminus_stub_ts_injectable",
+      "label": "Injectable",
+      "_origin": "ast",
+      "community": 40,
+      "community_name": "terminus.stub.ts",
+      "file_type": "code",
+      "norm_label": "injectable",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_test_integration_stubs_terminus_stub_ts_module",
       "label": "Module",
       "_origin": "ast",
       "community": 40,
-      "community_name": "PinoLogger",
+      "community_name": "terminus.stub.ts",
       "file_type": "code",
       "norm_label": "module",
       "source_file": "",
       "source_location": ""
     },
     {
-      "id": "apps_api_src_main",
-      "label": "api/src/main.ts",
+      "id": "apps_api_src_employers_dto_update_employer_dto",
+      "label": "update-employer.dto.ts",
       "_origin": "ast",
-      "community": 40,
-      "community_name": "PinoLogger",
+      "community": 41,
+      "community_name": "EmployersController",
       "file_type": "code",
-      "norm_label": "api/src/main.ts",
-      "source_file": "apps/api/src/main.ts",
+      "norm_label": "update-employer.dto.ts",
+      "source_file": "apps/api/src/employers/dto/update-employer.dto.ts",
       "source_location": "L1"
     },
     {
-      "id": "apps_api_src_pino_logger",
-      "label": "pino-logger.ts",
+      "id": "apps_api_src_employers_dto_update_employer_dto_ts_isnotempty",
+      "label": "IsNotEmpty",
       "_origin": "ast",
-      "community": 40,
-      "community_name": "PinoLogger",
+      "community": 41,
+      "community_name": "EmployersController",
       "file_type": "code",
-      "norm_label": "pino-logger.ts",
-      "source_file": "apps/api/src/pino-logger.ts",
-      "source_location": "L1"
+      "norm_label": "isnotempty",
+      "source_file": "",
+      "source_location": ""
     },
     {
-      "id": "ref_cookie_parser",
-      "label": "cookie-parser",
+      "id": "apps_api_src_employers_dto_update_employer_dto_ts_isstring",
+      "label": "IsString",
       "_origin": "ast",
-      "community": 40,
-      "community_name": "PinoLogger",
-      "file_type": "concept",
-      "norm_label": "cookie-parser",
-      "source_file": "apps/api/package.json",
-      "source_location": "L24"
+      "community": 41,
+      "community_name": "EmployersController",
+      "file_type": "code",
+      "norm_label": "isstring",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_employers_dto_update_employer_dto_ts_maxlength",
+      "label": "MaxLength",
+      "_origin": "ast",
+      "community": 41,
+      "community_name": "EmployersController",
+      "file_type": "code",
+      "norm_label": "maxlength",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_employers_dto_update_employer_dto_ts_minlength",
+      "label": "MinLength",
+      "_origin": "ast",
+      "community": 41,
+      "community_name": "EmployersController",
+      "file_type": "code",
+      "norm_label": "minlength",
+      "source_file": "",
+      "source_location": ""
     },
     {
       "id": "apps_api_src_employers_employers_controller_ts_body",
@@ -7579,37 +7839,114 @@
       "source_location": ""
     },
     {
-      "id": "apps_api_src_projects_projects_service",
-      "label": "projects.service.ts",
+      "id": "apps_worker_package_devdependencies",
+      "label": "devDependencies",
       "_origin": "ast",
       "community": 43,
-      "community_name": "ProjectsService",
+      "community_name": "devDependencies",
       "file_type": "code",
-      "norm_label": "projects.service.ts",
-      "source_file": "apps/api/src/projects/projects.service.ts",
-      "source_location": "L1"
+      "norm_label": "devdependencies",
+      "source_file": "apps/worker/package.json",
+      "source_location": "L31"
     },
     {
-      "id": "apps_api_src_projects_projects_service_spec",
-      "label": "projects.service.spec.ts",
+      "id": "apps_worker_package_devdependencies_jest",
+      "label": "jest",
       "_origin": "ast",
       "community": 43,
-      "community_name": "ProjectsService",
+      "community_name": "devDependencies",
       "file_type": "code",
-      "norm_label": "projects.service.spec.ts",
-      "source_file": "apps/api/src/projects/projects.service.spec.ts",
-      "source_location": "L1"
+      "norm_label": "jest",
+      "source_file": "apps/worker/package.json",
+      "source_location": "L37"
     },
     {
-      "id": "apps_api_src_projects_projects_service_ts_injectable",
-      "label": "Injectable",
+      "id": "apps_worker_package_devdependencies_nestjs_cli",
+      "label": "@nestjs/cli",
       "_origin": "ast",
       "community": 43,
-      "community_name": "ProjectsService",
+      "community_name": "devDependencies",
       "file_type": "code",
-      "norm_label": "injectable",
-      "source_file": "",
-      "source_location": ""
+      "norm_label": "@nestjs/cli",
+      "source_file": "apps/worker/package.json",
+      "source_location": "L32"
+    },
+    {
+      "id": "apps_worker_package_devdependencies_nestjs_schematics",
+      "label": "@nestjs/schematics",
+      "_origin": "ast",
+      "community": 43,
+      "community_name": "devDependencies",
+      "file_type": "code",
+      "norm_label": "@nestjs/schematics",
+      "source_file": "apps/worker/package.json",
+      "source_location": "L33"
+    },
+    {
+      "id": "apps_worker_package_devdependencies_nestjs_testing",
+      "label": "@nestjs/testing",
+      "_origin": "ast",
+      "community": 43,
+      "community_name": "devDependencies",
+      "file_type": "code",
+      "norm_label": "@nestjs/testing",
+      "source_file": "apps/worker/package.json",
+      "source_location": "L34"
+    },
+    {
+      "id": "apps_worker_package_devdependencies_prisma",
+      "label": "prisma",
+      "_origin": "ast",
+      "community": 43,
+      "community_name": "devDependencies",
+      "file_type": "code",
+      "norm_label": "prisma",
+      "source_file": "apps/worker/package.json",
+      "source_location": "L38"
+    },
+    {
+      "id": "apps_worker_package_devdependencies_ts_jest",
+      "label": "ts-jest",
+      "_origin": "ast",
+      "community": 43,
+      "community_name": "devDependencies",
+      "file_type": "code",
+      "norm_label": "ts-jest",
+      "source_file": "apps/worker/package.json",
+      "source_location": "L39"
+    },
+    {
+      "id": "apps_worker_package_devdependencies_types_jest",
+      "label": "@types/jest",
+      "_origin": "ast",
+      "community": 43,
+      "community_name": "devDependencies",
+      "file_type": "code",
+      "norm_label": "@types/jest",
+      "source_file": "apps/worker/package.json",
+      "source_location": "L35"
+    },
+    {
+      "id": "apps_worker_package_devdependencies_types_node",
+      "label": "@types/node",
+      "_origin": "ast",
+      "community": 43,
+      "community_name": "devDependencies",
+      "file_type": "code",
+      "norm_label": "@types/node",
+      "source_file": "apps/worker/package.json",
+      "source_location": "L36"
+    },
+    {
+      "id": "apps_worker_package_devdependencies_typescript",
+      "label": "typescript",
+      "_origin": "ast",
+      "community": 43,
+      "community_name": "devDependencies",
+      "file_type": "code",
+      "norm_label": "typescript",
+      "source_file": "apps/worker/package.json",
+      "source_location": "L40"
     },
     {
       "id": "apps_api_src_auth_current_user_decorator_currentuser",
@@ -7711,6 +8048,17 @@
       "source_location": "L1"
     },
     {
+      "id": "apps_api_src_app_module_ts_module",
+      "label": "Module",
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "module",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
       "id": "apps_api_src_auth_auth_module",
       "label": "auth.module.ts",
       "_origin": "ast",
@@ -7755,6 +8103,39 @@
       "source_location": ""
     },
     {
+      "id": "apps_api_src_health_health_module_ts_module",
+      "label": "Module",
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "module",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_main",
+      "label": "api/src/main.ts",
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "api/src/main.ts",
+      "source_file": "apps/api/src/main.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_api_src_pino_logger",
+      "label": "pino-logger.ts",
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "pino-logger.ts",
+      "source_file": "apps/api/src/pino-logger.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "apps_api_src_projects_projects_module",
       "label": "projects.module.ts",
       "_origin": "ast",
@@ -7767,6 +8148,39 @@
     },
     {
       "id": "apps_api_src_projects_projects_module_ts_module",
+      "label": "Module",
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "module",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_queue_queue_module",
+      "label": "queue.module.ts",
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "queue.module.ts",
+      "source_file": "apps/api/src/queue/queue.module.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_api_src_queue_queue_module_ts_global",
+      "label": "Global",
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "global",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_queue_queue_module_ts_module",
       "label": "Module",
       "_origin": "ast",
       "community": 45,
@@ -7797,6 +8211,39 @@
       "norm_label": "module",
       "source_file": "",
       "source_location": ""
+    },
+    {
+      "id": "apps_api_test_integration_api_integration_spec",
+      "label": "api.integration.spec.ts",
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "api.integration.spec.ts",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_api_test_integration_api_integration_spec_suitedir",
+      "label": "suiteDir",
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "code",
+      "norm_label": "suitedir",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L15"
+    },
+    {
+      "id": "ref_cookie_parser",
+      "label": "cookie-parser",
+      "_origin": "ast",
+      "community": 45,
+      "community_name": "api/src/app.module.ts",
+      "file_type": "concept",
+      "norm_label": "cookie-parser",
+      "source_file": "apps/api/package.json",
+      "source_location": "L27"
     },
     {
       "id": "apps_api_src_auth_auth_controller",
@@ -7887,76 +8334,10 @@
       "source_location": "L1"
     },
     {
-      "id": "apps_api_src_prisma_prisma_module",
-      "label": "api/src/prisma/prisma.module.ts",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "PrismaService",
-      "file_type": "code",
-      "norm_label": "api/src/prisma/prisma.module.ts",
-      "source_file": "apps/api/src/prisma/prisma.module.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_api_src_prisma_prisma_module_ts_global",
-      "label": "Global",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "PrismaService",
-      "file_type": "code",
-      "norm_label": "global",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "apps_api_src_prisma_prisma_module_ts_module",
-      "label": "Module",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "PrismaService",
-      "file_type": "code",
-      "norm_label": "module",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "apps_api_src_prisma_prisma_service",
-      "label": "prisma.service.ts",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "PrismaService",
-      "file_type": "code",
-      "norm_label": "prisma.service.ts",
-      "source_file": "apps/api/src/prisma/prisma.service.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_api_src_prisma_prisma_service_ts_injectable",
-      "label": "Injectable",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "PrismaService",
-      "file_type": "code",
-      "norm_label": "injectable",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "apps_api_src_tracking_tracking_service",
-      "label": "tracking.service.ts",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "PrismaService",
-      "file_type": "code",
-      "norm_label": "tracking.service.ts",
-      "source_file": "apps/api/src/tracking/tracking.service.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "apps_api_src_employers_employers_service",
       "label": "employers.service.ts",
       "_origin": "ast",
-      "community": 48,
+      "community": 47,
       "community_name": "EmployersService",
       "file_type": "code",
       "norm_label": "employers.service.ts",
@@ -7967,7 +8348,7 @@
       "id": "apps_api_src_employers_employers_service_spec",
       "label": "employers.service.spec.ts",
       "_origin": "ast",
-      "community": 48,
+      "community": 47,
       "community_name": "EmployersService",
       "file_type": "code",
       "norm_label": "employers.service.spec.ts",
@@ -7978,7 +8359,7 @@
       "id": "apps_api_src_employers_employers_service_ts_injectable",
       "label": "Injectable",
       "_origin": "ast",
-      "community": 48,
+      "community": 47,
       "community_name": "EmployersService",
       "file_type": "code",
       "norm_label": "injectable",
@@ -7986,92 +8367,92 @@
       "source_location": ""
     },
     {
-      "id": "apps_api_src_auth_auth_constants",
-      "label": "auth.constants.ts",
+      "id": "apps_frontend_src_components_catalog_panel",
+      "label": "catalog-panel.tsx",
       "_origin": "ast",
-      "community": 49,
-      "community_name": "auth.service.ts",
+      "community": 48,
+      "community_name": "CatalogPanel",
       "file_type": "code",
-      "norm_label": "auth.constants.ts",
-      "source_file": "apps/api/src/auth/auth.constants.ts",
+      "norm_label": "catalog-panel.tsx",
+      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
       "source_location": "L1"
     },
     {
-      "id": "apps_api_src_auth_auth_constants_access_cookie",
-      "label": "ACCESS_COOKIE",
+      "id": "apps_worker_package_scripts",
+      "label": "scripts",
       "_origin": "ast",
       "community": 49,
-      "community_name": "auth.service.ts",
+      "community_name": "scripts",
       "file_type": "code",
-      "norm_label": "access_cookie",
-      "source_file": "apps/api/src/auth/auth.constants.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_api_src_auth_auth_constants_auth_cookie_path",
-      "label": "AUTH_COOKIE_PATH",
-      "_origin": "ast",
-      "community": 49,
-      "community_name": "auth.service.ts",
-      "file_type": "code",
-      "norm_label": "auth_cookie_path",
-      "source_file": "apps/api/src/auth/auth.constants.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "apps_api_src_auth_auth_constants_jwt_access_ttl",
-      "label": "JWT_ACCESS_TTL",
-      "_origin": "ast",
-      "community": 49,
-      "community_name": "auth.service.ts",
-      "file_type": "code",
-      "norm_label": "jwt_access_ttl",
-      "source_file": "apps/api/src/auth/auth.constants.ts",
-      "source_location": "L4"
-    },
-    {
-      "id": "apps_api_src_auth_auth_constants_jwt_refresh_ttl",
-      "label": "JWT_REFRESH_TTL",
-      "_origin": "ast",
-      "community": 49,
-      "community_name": "auth.service.ts",
-      "file_type": "code",
-      "norm_label": "jwt_refresh_ttl",
-      "source_file": "apps/api/src/auth/auth.constants.ts",
+      "norm_label": "scripts",
+      "source_file": "apps/worker/package.json",
       "source_location": "L5"
     },
     {
-      "id": "apps_api_src_auth_auth_constants_refresh_cookie",
-      "label": "REFRESH_COOKIE",
+      "id": "apps_worker_package_scripts_build",
+      "label": "build",
       "_origin": "ast",
       "community": 49,
-      "community_name": "auth.service.ts",
+      "community_name": "scripts",
       "file_type": "code",
-      "norm_label": "refresh_cookie",
-      "source_file": "apps/api/src/auth/auth.constants.ts",
-      "source_location": "L2"
+      "norm_label": "build",
+      "source_file": "apps/worker/package.json",
+      "source_location": "L6"
     },
     {
-      "id": "apps_api_src_auth_auth_service",
-      "label": "auth.service.ts",
+      "id": "apps_worker_package_scripts_dev",
+      "label": "dev",
       "_origin": "ast",
       "community": 49,
-      "community_name": "auth.service.ts",
+      "community_name": "scripts",
       "file_type": "code",
-      "norm_label": "auth.service.ts",
-      "source_file": "apps/api/src/auth/auth.service.ts",
-      "source_location": "L1"
+      "norm_label": "dev",
+      "source_file": "apps/worker/package.json",
+      "source_location": "L7"
     },
     {
-      "id": "apps_api_src_auth_auth_service_spec",
-      "label": "auth.service.spec.ts",
+      "id": "apps_worker_package_scripts_start",
+      "label": "start",
       "_origin": "ast",
       "community": 49,
-      "community_name": "auth.service.ts",
+      "community_name": "scripts",
       "file_type": "code",
-      "norm_label": "auth.service.spec.ts",
-      "source_file": "apps/api/src/auth/auth.service.spec.ts",
-      "source_location": "L1"
+      "norm_label": "start",
+      "source_file": "apps/worker/package.json",
+      "source_location": "L8"
+    },
+    {
+      "id": "apps_worker_package_scripts_test",
+      "label": "test",
+      "_origin": "ast",
+      "community": 49,
+      "community_name": "scripts",
+      "file_type": "code",
+      "norm_label": "test",
+      "source_file": "apps/worker/package.json",
+      "source_location": "L9"
+    },
+    {
+      "id": "apps_worker_package_scripts_test_cov",
+      "label": "test:cov",
+      "_origin": "ast",
+      "community": 49,
+      "community_name": "scripts",
+      "file_type": "code",
+      "norm_label": "test:cov",
+      "source_file": "apps/worker/package.json",
+      "source_location": "L11"
+    },
+    {
+      "id": "apps_worker_package_scripts_test_watch",
+      "label": "test:watch",
+      "_origin": "ast",
+      "community": 49,
+      "community_name": "scripts",
+      "file_type": "code",
+      "norm_label": "test:watch",
+      "source_file": "apps/worker/package.json",
+      "source_location": "L10"
     },
     {
       "id": "apps_api_package",
@@ -8126,7 +8507,7 @@
       "file_type": "concept",
       "norm_label": "class-transformer",
       "source_file": "apps/api/package.json",
-      "source_location": "L22"
+      "source_location": "L25"
     },
     {
       "id": "apps_api_package_json_ref_class_validator",
@@ -8137,7 +8518,7 @@
       "file_type": "concept",
       "norm_label": "class-validator",
       "source_file": "apps/api/package.json",
-      "source_location": "L23"
+      "source_location": "L26"
     },
     {
       "id": "apps_api_package_json_ref_google_auth_library",
@@ -8148,7 +8529,7 @@
       "file_type": "concept",
       "norm_label": "google-auth-library",
       "source_file": "apps/api/package.json",
-      "source_location": "L25"
+      "source_location": "L28"
     },
     {
       "id": "apps_api_package_json_ref_googleapis",
@@ -8159,7 +8540,7 @@
       "file_type": "concept",
       "norm_label": "googleapis",
       "source_file": "apps/api/package.json",
-      "source_location": "L26"
+      "source_location": "L29"
     },
     {
       "id": "apps_api_package_json_ref_jest",
@@ -8170,7 +8551,7 @@
       "file_type": "concept",
       "norm_label": "jest",
       "source_file": "apps/api/package.json",
-      "source_location": "L42"
+      "source_location": "L45"
     },
     {
       "id": "apps_api_package_json_ref_nestjs_authentication",
@@ -8181,7 +8562,7 @@
       "file_type": "concept",
       "norm_label": "@nestjs/authentication",
       "source_file": "apps/api/package.json",
-      "source_location": "L14"
+      "source_location": "L17"
     },
     {
       "id": "apps_api_package_json_ref_nestjs_cli",
@@ -8192,7 +8573,7 @@
       "file_type": "concept",
       "norm_label": "@nestjs/cli",
       "source_file": "apps/api/package.json",
-      "source_location": "L35"
+      "source_location": "L38"
     },
     {
       "id": "apps_api_package_json_ref_nestjs_common",
@@ -8203,7 +8584,7 @@
       "file_type": "concept",
       "norm_label": "@nestjs/common",
       "source_file": "apps/api/package.json",
-      "source_location": "L15"
+      "source_location": "L18"
     },
     {
       "id": "apps_api_package_json_ref_nestjs_core",
@@ -8214,7 +8595,7 @@
       "file_type": "concept",
       "norm_label": "@nestjs/core",
       "source_file": "apps/api/package.json",
-      "source_location": "L16"
+      "source_location": "L19"
     },
     {
       "id": "apps_api_package_json_ref_nestjs_schematics",
@@ -8225,7 +8606,7 @@
       "file_type": "concept",
       "norm_label": "@nestjs/schematics",
       "source_file": "apps/api/package.json",
-      "source_location": "L36"
+      "source_location": "L39"
     },
     {
       "id": "apps_api_package_json_ref_nestjs_testing",
@@ -8236,7 +8617,7 @@
       "file_type": "concept",
       "norm_label": "@nestjs/testing",
       "source_file": "apps/api/package.json",
-      "source_location": "L37"
+      "source_location": "L40"
     },
     {
       "id": "apps_api_package_json_ref_pg_boss",
@@ -8247,7 +8628,7 @@
       "file_type": "concept",
       "norm_label": "pg-boss",
       "source_file": "apps/api/package.json",
-      "source_location": "L27"
+      "source_location": "L30"
     },
     {
       "id": "apps_api_package_json_ref_pino",
@@ -8258,7 +8639,7 @@
       "file_type": "concept",
       "norm_label": "pino",
       "source_file": "apps/api/package.json",
-      "source_location": "L28"
+      "source_location": "L31"
     },
     {
       "id": "apps_api_package_json_ref_prisma",
@@ -8269,7 +8650,7 @@
       "file_type": "concept",
       "norm_label": "prisma",
       "source_file": "apps/api/package.json",
-      "source_location": "L43"
+      "source_location": "L46"
     },
     {
       "id": "apps_api_package_json_ref_prisma_client",
@@ -8280,7 +8661,7 @@
       "file_type": "concept",
       "norm_label": "@prisma/client",
       "source_file": "apps/api/package.json",
-      "source_location": "L19"
+      "source_location": "L22"
     },
     {
       "id": "apps_api_package_json_ref_prom_client",
@@ -8291,7 +8672,7 @@
       "file_type": "concept",
       "norm_label": "prom-client",
       "source_file": "apps/api/package.json",
-      "source_location": "L29"
+      "source_location": "L32"
     },
     {
       "id": "apps_api_package_json_ref_reflect_metadata",
@@ -8302,7 +8683,7 @@
       "file_type": "concept",
       "norm_label": "reflect-metadata",
       "source_file": "apps/api/package.json",
-      "source_location": "L30"
+      "source_location": "L33"
     },
     {
       "id": "apps_api_package_json_ref_rxjs",
@@ -8313,7 +8694,7 @@
       "file_type": "concept",
       "norm_label": "rxjs",
       "source_file": "apps/api/package.json",
-      "source_location": "L31"
+      "source_location": "L34"
     },
     {
       "id": "apps_api_package_json_ref_time_tracking_db",
@@ -8324,7 +8705,7 @@
       "file_type": "concept",
       "norm_label": "@time-tracking/db",
       "source_file": "apps/api/package.json",
-      "source_location": "L20"
+      "source_location": "L23"
     },
     {
       "id": "apps_api_package_json_ref_time_tracking_shared",
@@ -8335,7 +8716,7 @@
       "file_type": "concept",
       "norm_label": "@time-tracking/shared",
       "source_file": "apps/api/package.json",
-      "source_location": "L21"
+      "source_location": "L24"
     },
     {
       "id": "apps_api_package_json_ref_ts_jest",
@@ -8346,7 +8727,7 @@
       "file_type": "concept",
       "norm_label": "ts-jest",
       "source_file": "apps/api/package.json",
-      "source_location": "L44"
+      "source_location": "L47"
     },
     {
       "id": "apps_api_package_json_ref_types_jest",
@@ -8357,7 +8738,7 @@
       "file_type": "concept",
       "norm_label": "@types/jest",
       "source_file": "apps/api/package.json",
-      "source_location": "L40"
+      "source_location": "L43"
     },
     {
       "id": "apps_api_package_json_ref_types_node",
@@ -8368,7 +8749,7 @@
       "file_type": "concept",
       "norm_label": "@types/node",
       "source_file": "apps/api/package.json",
-      "source_location": "L41"
+      "source_location": "L44"
     },
     {
       "id": "apps_api_package_json_ref_typescript",
@@ -8379,7 +8760,7 @@
       "file_type": "concept",
       "norm_label": "typescript",
       "source_file": "apps/api/package.json",
-      "source_location": "L45"
+      "source_location": "L48"
     },
     {
       "id": "apps_api_package_json_ref_uuid",
@@ -8390,7 +8771,7 @@
       "file_type": "concept",
       "norm_label": "uuid",
       "source_file": "apps/api/package.json",
-      "source_location": "L32"
+      "source_location": "L35"
     },
     {
       "id": "ref_nestjs_platform_express",
@@ -8401,7 +8782,7 @@
       "file_type": "concept",
       "norm_label": "@nestjs/platform-express",
       "source_file": "apps/api/package.json",
-      "source_location": "L17"
+      "source_location": "L20"
     },
     {
       "id": "ref_types_cookie_parser",
@@ -8412,7 +8793,7 @@
       "file_type": "concept",
       "norm_label": "@types/cookie-parser",
       "source_file": "apps/api/package.json",
-      "source_location": "L38"
+      "source_location": "L41"
     },
     {
       "id": "ref_types_express",
@@ -8423,7 +8804,7 @@
       "file_type": "concept",
       "norm_label": "@types/express",
       "source_file": "apps/api/package.json",
-      "source_location": "L39"
+      "source_location": "L42"
     },
     {
       "id": "apps_api_src_health_health_controller",
@@ -8448,17 +8829,6 @@
       "source_location": ""
     },
     {
-      "id": "apps_api_src_health_health_controller_ts_get",
-      "label": "Get",
-      "_origin": "ast",
-      "community": 50,
-      "community_name": "health.controller.ts",
-      "file_type": "code",
-      "norm_label": "get",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
       "id": "apps_api_src_health_health_module",
       "label": "health.module.ts",
       "_origin": "ast",
@@ -8470,28 +8840,6 @@
       "source_location": "L1"
     },
     {
-      "id": "apps_api_src_health_health_module_ts_module",
-      "label": "Module",
-      "_origin": "ast",
-      "community": 50,
-      "community_name": "health.controller.ts",
-      "file_type": "code",
-      "norm_label": "module",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "healthcheck",
-      "label": "HealthCheck",
-      "_origin": "ast",
-      "community": 50,
-      "community_name": "health.controller.ts",
-      "file_type": "code",
-      "norm_label": "healthcheck",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
       "id": "ref_nestjs_terminus",
       "label": "@nestjs/terminus",
       "_origin": "ast",
@@ -8500,7 +8848,7 @@
       "file_type": "concept",
       "norm_label": "@nestjs/terminus",
       "source_file": "apps/api/package.json",
-      "source_location": "L18"
+      "source_location": "L21"
     },
     {
       "id": "apps_api_src_projects_dto_create_project_dto",
@@ -8679,14 +9027,48 @@
       "source_location": ""
     },
     {
-      "id": "apps_frontend_src_components_catalog_panel",
-      "label": "catalog-panel.tsx",
+      "id": "apps_api_test_integration_pretest_integration_db",
+      "label": "pretest-integration-db.sh",
       "_origin": "ast",
       "community": 53,
-      "community_name": "CatalogPanel",
+      "community_name": "pretest-integration-db.sh",
       "file_type": "code",
-      "norm_label": "catalog-panel.tsx",
-      "source_file": "apps/frontend/src/components/catalog-panel.tsx",
+      "metadata": {
+        "language": "bash",
+        "kind": "file"
+      },
+      "norm_label": "pretest-integration-db.sh",
+      "source_file": "apps/api/test/integration/pretest-integration-db.sh",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_api_test_integration_pretest_integration_db_database_url",
+      "label": "DATABASE_URL",
+      "_origin": "ast",
+      "community": 53,
+      "community_name": "pretest-integration-db.sh",
+      "file_type": "code",
+      "metadata": {
+        "language": "bash",
+        "kind": "code"
+      },
+      "norm_label": "database_url",
+      "source_file": "apps/api/test/integration/pretest-integration-db.sh",
+      "source_location": "L19"
+    },
+    {
+      "id": "apps_api_test_integration_pretest_integration_db_sh__entry",
+      "label": "pretest-integration-db.sh script",
+      "_origin": "ast",
+      "community": 53,
+      "community_name": "pretest-integration-db.sh",
+      "file_type": "code",
+      "metadata": {
+        "language": "bash",
+        "kind": "bash_entrypoint"
+      },
+      "norm_label": "pretest-integration-db.sh script",
+      "source_file": "apps/api/test/integration/pretest-integration-db.sh",
       "source_location": "L1"
     },
     {
@@ -8745,59 +9127,34 @@
       "source_location": ""
     },
     {
-      "id": "apps_api_src_employers_dto_update_employer_dto",
-      "label": "update-employer.dto.ts",
+      "id": "apps_api_test_integration_posttest_integration_db",
+      "label": "posttest-integration-db.sh",
       "_origin": "ast",
       "community": 55,
-      "community_name": "UpdateEmployerDto",
+      "community_name": "posttest-integration-db.sh",
       "file_type": "code",
-      "norm_label": "update-employer.dto.ts",
-      "source_file": "apps/api/src/employers/dto/update-employer.dto.ts",
+      "metadata": {
+        "language": "bash",
+        "kind": "file"
+      },
+      "norm_label": "posttest-integration-db.sh",
+      "source_file": "apps/api/test/integration/posttest-integration-db.sh",
       "source_location": "L1"
     },
     {
-      "id": "apps_api_src_employers_dto_update_employer_dto_ts_isnotempty",
-      "label": "IsNotEmpty",
+      "id": "apps_api_test_integration_posttest_integration_db_sh__entry",
+      "label": "posttest-integration-db.sh script",
       "_origin": "ast",
       "community": 55,
-      "community_name": "UpdateEmployerDto",
+      "community_name": "posttest-integration-db.sh",
       "file_type": "code",
-      "norm_label": "isnotempty",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "apps_api_src_employers_dto_update_employer_dto_ts_isstring",
-      "label": "IsString",
-      "_origin": "ast",
-      "community": 55,
-      "community_name": "UpdateEmployerDto",
-      "file_type": "code",
-      "norm_label": "isstring",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "apps_api_src_employers_dto_update_employer_dto_ts_maxlength",
-      "label": "MaxLength",
-      "_origin": "ast",
-      "community": 55,
-      "community_name": "UpdateEmployerDto",
-      "file_type": "code",
-      "norm_label": "maxlength",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "apps_api_src_employers_dto_update_employer_dto_ts_minlength",
-      "label": "MinLength",
-      "_origin": "ast",
-      "community": 55,
-      "community_name": "UpdateEmployerDto",
-      "file_type": "code",
-      "norm_label": "minlength",
-      "source_file": "",
-      "source_location": ""
+      "metadata": {
+        "language": "bash",
+        "kind": "bash_entrypoint"
+      },
+      "norm_label": "posttest-integration-db.sh script",
+      "source_file": "apps/api/test/integration/posttest-integration-db.sh",
+      "source_location": "L1"
     },
     {
       "id": "apps_api_src_tracking_dto_start_tracking_dto",
@@ -10404,6 +10761,30 @@
       "weight": 1.0
     },
     {
+      "source": "apps_api_test_integration_api_integration_spec_login",
+      "target": "apps_api_test_integration_api_integration_spec_cookiejarfromresponse",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L117",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_api_integration_spec_login",
+      "target": "apps_api_test_integration_api_integration_spec_hascookie",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L118",
+      "weight": 1.0
+    },
+    {
       "source": "apps_frontend_src_app_api_auth_login_route_post",
       "target": "apps_frontend_src_lib_api_proxytoapi",
       "relation": "calls",
@@ -10796,31 +11177,31 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/components/tracking-panel.tsx",
-      "source_location": "L156",
+      "source_location": "L163",
       "weight": 1.0
     },
     {
       "source": "apps_frontend_src_components_tracking_panel_trackingpanel",
-      "target": "apps_frontend_src_components_tracking_panel_pausedurationms",
+      "target": "packages_shared_src_session_currentsegmentdurationms",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/components/tracking-panel.tsx",
-      "source_location": "L72",
+      "source_location": "L83",
       "weight": 1.0
     },
     {
       "source": "apps_frontend_src_components_tracking_panel_trackingpanel",
-      "target": "packages_shared_src_session_sessionworkdurationms",
+      "target": "apps_frontend_src_components_tracking_panel_sessionwithdateintervals",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/components/tracking-panel.tsx",
-      "source_location": "L73",
+      "source_location": "L84",
       "weight": 1.0
     },
     {
@@ -10892,7 +11273,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/components/tracking-panel.tsx",
-      "source_location": "L112",
+      "source_location": "L119",
       "weight": 1.0
     },
     {
@@ -10904,7 +11285,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/components/tracking-panel.tsx",
-      "source_location": "L81",
+      "source_location": "L88",
       "weight": 1.0
     },
     {
@@ -11521,7 +11902,7 @@
     },
     {
       "source": "apps_api_src_health_health_controller_healthcontroller_check",
-      "target": "healthcheck",
+      "target": "apps_api_test_integration_stubs_terminus_stub_healthcheck",
       "relation": "references",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -12324,6 +12705,42 @@
       "weight": 1.0
     },
     {
+      "source": "apps_api_test_integration_stubs_terminus_stub_healthcheckservice",
+      "target": "apps_api_test_integration_stubs_terminus_stub_ts_injectable",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "decorator",
+      "source_file": "apps/api/test/integration/stubs/terminus.stub.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_stubs_terminus_stub_prismahealthindicator",
+      "target": "apps_api_test_integration_stubs_terminus_stub_ts_injectable",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "decorator",
+      "source_file": "apps/api/test/integration/stubs/terminus.stub.ts",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_stubs_terminus_stub_terminusmodule",
+      "target": "apps_api_test_integration_stubs_terminus_stub_ts_module",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "decorator",
+      "source_file": "apps/api/test/integration/stubs/terminus.stub.ts",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
       "source": "apps_worker_src_app_module_appmodule",
       "target": "apps_worker_src_app_module_ts_module",
       "relation": "references",
@@ -12490,7 +12907,7 @@
       "confidence_score": 1.0,
       "context": "export",
       "source_file": "packages/shared/src/index.ts",
-      "source_location": "L29",
+      "source_location": "L30",
       "type_only": true,
       "weight": 1.0
     },
@@ -12743,7 +13160,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L14",
+      "source_location": "L17",
       "weight": 1.0
     },
     {
@@ -12755,7 +13172,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L15",
+      "source_location": "L18",
       "weight": 1.0
     },
     {
@@ -12767,7 +13184,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L16",
+      "source_location": "L19",
       "weight": 1.0
     },
     {
@@ -12779,7 +13196,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L17",
+      "source_location": "L20",
       "weight": 1.0
     },
     {
@@ -12791,7 +13208,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L18",
+      "source_location": "L21",
       "weight": 1.0
     },
     {
@@ -12803,7 +13220,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L19",
+      "source_location": "L22",
       "weight": 1.0
     },
     {
@@ -12815,7 +13232,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L20",
+      "source_location": "L23",
       "weight": 1.0
     },
     {
@@ -12827,7 +13244,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L21",
+      "source_location": "L24",
       "weight": 1.0
     },
     {
@@ -12839,7 +13256,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L22",
+      "source_location": "L25",
       "weight": 1.0
     },
     {
@@ -12851,7 +13268,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L23",
+      "source_location": "L26",
       "weight": 1.0
     },
     {
@@ -12863,7 +13280,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L24",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -12875,7 +13292,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L25",
+      "source_location": "L28",
       "weight": 1.0
     },
     {
@@ -12887,7 +13304,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L26",
+      "source_location": "L29",
       "weight": 1.0
     },
     {
@@ -12899,7 +13316,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L27",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -12911,7 +13328,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L28",
+      "source_location": "L31",
       "weight": 1.0
     },
     {
@@ -12923,7 +13340,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L29",
+      "source_location": "L32",
       "weight": 1.0
     },
     {
@@ -12935,7 +13352,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L30",
+      "source_location": "L33",
       "weight": 1.0
     },
     {
@@ -12947,7 +13364,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L31",
+      "source_location": "L34",
       "weight": 1.0
     },
     {
@@ -12959,7 +13376,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L32",
+      "source_location": "L35",
       "weight": 1.0
     },
     {
@@ -12971,7 +13388,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L35",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -12983,7 +13400,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L36",
+      "source_location": "L39",
       "weight": 1.0
     },
     {
@@ -12995,7 +13412,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L37",
+      "source_location": "L40",
       "weight": 1.0
     },
     {
@@ -13007,7 +13424,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L38",
+      "source_location": "L41",
       "weight": 1.0
     },
     {
@@ -13019,7 +13436,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L39",
+      "source_location": "L42",
       "weight": 1.0
     },
     {
@@ -13031,7 +13448,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L40",
+      "source_location": "L43",
       "weight": 1.0
     },
     {
@@ -13043,7 +13460,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L41",
+      "source_location": "L44",
       "weight": 1.0
     },
     {
@@ -13055,7 +13472,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L42",
+      "source_location": "L45",
       "weight": 1.0
     },
     {
@@ -13067,7 +13484,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L43",
+      "source_location": "L46",
       "weight": 1.0
     },
     {
@@ -13079,7 +13496,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L44",
+      "source_location": "L47",
       "weight": 1.0
     },
     {
@@ -13091,7 +13508,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/api/package.json",
-      "source_location": "L45",
+      "source_location": "L48",
       "weight": 1.0
     },
     {
@@ -14067,6 +14484,54 @@
       "weight": 1.0
     },
     {
+      "source": "apps_api_test_integration_api_integration_spec",
+      "target": "apps_api_src_prisma_prisma_service_prismaservice",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_api_integration_spec",
+      "target": "apps_api_src_app_module_appmodule",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_api_integration_spec",
+      "target": "apps_api_src_auth_auth_constants_access_cookie",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_api_integration_spec",
+      "target": "apps_api_src_auth_auth_constants_refresh_cookie",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
       "source": "apps_frontend_package",
       "target": "ref_base_ui_react",
       "relation": "imports",
@@ -14560,7 +15025,7 @@
     },
     {
       "source": "apps_frontend_src_components_tracking_panel",
-      "target": "packages_shared_src_session_sessionworkdurationms",
+      "target": "packages_shared_src_session_currentsegmentdurationms",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -15364,6 +15829,18 @@
     },
     {
       "source": "packages_shared_src_session_spec",
+      "target": "packages_shared_src_session_currentsegmentdurationms",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "packages/shared/src/session.spec.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "packages_shared_src_session_spec",
       "target": "packages_shared_src_session_sessionworkdurationms",
       "relation": "imports",
       "_origin": "ast",
@@ -15371,6 +15848,42 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "packages/shared/src/session.spec.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "packages_shared_src_session_spec",
+      "target": "packages_shared_src_ids_asprojectid",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "packages/shared/src/session.spec.ts",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "packages_shared_src_session_spec",
+      "target": "packages_shared_src_ids_astrackingid",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "packages/shared/src/session.spec.ts",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "packages_shared_src_shared_package_exports_resolvable_spec",
+      "target": "packages_shared_src_session_currentsegmentdurationms",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "packages/shared/src/shared_package_exports_resolvable.spec.ts",
       "source_location": "L1",
       "weight": 1.0
     },
@@ -16355,6 +16868,54 @@
       "weight": 1.0
     },
     {
+      "source": "apps_api_test_integration_api_integration_spec",
+      "target": "apps_api_src_prisma_prisma_service",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_api_integration_spec",
+      "target": "ref_cookie_parser",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_api_integration_spec",
+      "target": "apps_api_src_app_module",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_api_integration_spec",
+      "target": "apps_api_src_auth_auth_constants",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
       "source": "apps_frontend_next_config",
       "target": "ref_next",
       "relation": "imports_from",
@@ -17129,6 +17690,18 @@
       "weight": 1.0
     },
     {
+      "source": "packages_shared_src_session_spec",
+      "target": "packages_shared_src_ids",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "packages/shared/src/session.spec.ts",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
       "source": "packages_shared_src_shared_package_exports_resolvable_spec",
       "target": "packages_shared_src_index",
       "relation": "imports_from",
@@ -17719,6 +18292,18 @@
     },
     {
       "source": "packages_shared_src_index",
+      "target": "packages_shared_src_session_currentsegmentdurationms",
+      "relation": "re_exports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "re-export",
+      "source_file": "packages/shared/src/index.ts",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "packages_shared_src_index",
       "target": "packages_shared_src_session_sessionworkdurationms",
       "relation": "re_exports",
       "_origin": "ast",
@@ -17738,7 +18323,7 @@
       "confidence_score": 1.0,
       "context": "re-export",
       "source_file": "packages/shared/src/index.ts",
-      "source_location": "L22",
+      "source_location": "L23",
       "type_only": true,
       "weight": 1.0
     },
@@ -17751,7 +18336,7 @@
       "confidence_score": 1.0,
       "context": "re-export",
       "source_file": "packages/shared/src/index.ts",
-      "source_location": "L22",
+      "source_location": "L23",
       "type_only": true,
       "weight": 1.0
     },
@@ -17764,7 +18349,7 @@
       "confidence_score": 1.0,
       "context": "re-export",
       "source_file": "packages/shared/src/index.ts",
-      "source_location": "L22",
+      "source_location": "L23",
       "type_only": true,
       "weight": 1.0
     },
@@ -17777,7 +18362,7 @@
       "confidence_score": 1.0,
       "context": "re-export",
       "source_file": "packages/shared/src/index.ts",
-      "source_location": "L22",
+      "source_location": "L23",
       "type_only": true,
       "weight": 1.0
     },
@@ -17790,7 +18375,7 @@
       "confidence_score": 1.0,
       "context": "re-export",
       "source_file": "packages/shared/src/index.ts",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -17802,7 +18387,7 @@
       "confidence_score": 1.0,
       "context": "re-export",
       "source_file": "packages/shared/src/index.ts",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -17814,7 +18399,7 @@
       "confidence_score": 1.0,
       "context": "re-export",
       "source_file": "packages/shared/src/index.ts",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -17826,7 +18411,7 @@
       "confidence_score": 1.0,
       "context": "re-export",
       "source_file": "packages/shared/src/index.ts",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -17838,7 +18423,7 @@
       "confidence_score": 1.0,
       "context": "re-export",
       "source_file": "packages/shared/src/index.ts",
-      "source_location": "L35",
+      "source_location": "L36",
       "type_only": true,
       "weight": 1.0
     },
@@ -17851,7 +18436,7 @@
       "confidence_score": 1.0,
       "context": "re-export",
       "source_file": "packages/shared/src/index.ts",
-      "source_location": "L35",
+      "source_location": "L36",
       "type_only": true,
       "weight": 1.0
     },
@@ -17864,7 +18449,7 @@
       "confidence_score": 1.0,
       "context": "re-export",
       "source_file": "packages/shared/src/index.ts",
-      "source_location": "L35",
+      "source_location": "L36",
       "type_only": true,
       "weight": 1.0
     },
@@ -17877,7 +18462,7 @@
       "confidence_score": 1.0,
       "context": "re-export",
       "source_file": "packages/shared/src/index.ts",
-      "source_location": "L35",
+      "source_location": "L36",
       "type_only": true,
       "weight": 1.0
     },
@@ -17890,7 +18475,7 @@
       "confidence_score": 1.0,
       "context": "re-export",
       "source_file": "packages/shared/src/index.ts",
-      "source_location": "L35",
+      "source_location": "L36",
       "type_only": true,
       "weight": 1.0
     },
@@ -17903,7 +18488,7 @@
       "confidence_score": 1.0,
       "context": "re-export",
       "source_file": "packages/shared/src/index.ts",
-      "source_location": "L35",
+      "source_location": "L36",
       "type_only": true,
       "weight": 1.0
     },
@@ -17916,7 +18501,7 @@
       "confidence_score": 1.0,
       "context": "re-export",
       "source_file": "packages/shared/src/index.ts",
-      "source_location": "L35",
+      "source_location": "L36",
       "type_only": true,
       "weight": 1.0
     },
@@ -17929,7 +18514,7 @@
       "confidence_score": 1.0,
       "context": "re-export",
       "source_file": "packages/shared/src/index.ts",
-      "source_location": "L35",
+      "source_location": "L36",
       "type_only": true,
       "weight": 1.0
     },
@@ -18074,7 +18659,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L13",
+      "source_location": "L16",
       "weight": 1.0
     },
     {
@@ -18107,7 +18692,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L34",
+      "source_location": "L37",
       "weight": 1.0
     },
     {
@@ -18140,7 +18725,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L14",
+      "source_location": "L17",
       "weight": 1.0
     },
     {
@@ -18151,7 +18736,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L15",
+      "source_location": "L18",
       "weight": 1.0
     },
     {
@@ -18162,7 +18747,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L16",
+      "source_location": "L19",
       "weight": 1.0
     },
     {
@@ -18173,7 +18758,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L17",
+      "source_location": "L20",
       "weight": 1.0
     },
     {
@@ -18184,7 +18769,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L18",
+      "source_location": "L21",
       "weight": 1.0
     },
     {
@@ -18195,7 +18780,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L19",
+      "source_location": "L22",
       "weight": 1.0
     },
     {
@@ -18206,7 +18791,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L20",
+      "source_location": "L23",
       "weight": 1.0
     },
     {
@@ -18217,7 +18802,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L21",
+      "source_location": "L24",
       "weight": 1.0
     },
     {
@@ -18228,7 +18813,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L22",
+      "source_location": "L25",
       "weight": 1.0
     },
     {
@@ -18239,7 +18824,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L23",
+      "source_location": "L26",
       "weight": 1.0
     },
     {
@@ -18250,7 +18835,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L24",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -18261,7 +18846,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L25",
+      "source_location": "L28",
       "weight": 1.0
     },
     {
@@ -18272,7 +18857,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L26",
+      "source_location": "L29",
       "weight": 1.0
     },
     {
@@ -18283,7 +18868,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L27",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -18294,7 +18879,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L28",
+      "source_location": "L31",
       "weight": 1.0
     },
     {
@@ -18305,7 +18890,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L29",
+      "source_location": "L32",
       "weight": 1.0
     },
     {
@@ -18316,7 +18901,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L30",
+      "source_location": "L33",
       "weight": 1.0
     },
     {
@@ -18327,7 +18912,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L31",
+      "source_location": "L34",
       "weight": 1.0
     },
     {
@@ -18338,7 +18923,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L32",
+      "source_location": "L35",
       "weight": 1.0
     },
     {
@@ -18349,7 +18934,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L35",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -18360,7 +18945,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L36",
+      "source_location": "L39",
       "weight": 1.0
     },
     {
@@ -18371,7 +18956,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L37",
+      "source_location": "L40",
       "weight": 1.0
     },
     {
@@ -18382,7 +18967,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L38",
+      "source_location": "L41",
       "weight": 1.0
     },
     {
@@ -18393,7 +18978,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L39",
+      "source_location": "L42",
       "weight": 1.0
     },
     {
@@ -18404,7 +18989,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L40",
+      "source_location": "L43",
       "weight": 1.0
     },
     {
@@ -18415,7 +19000,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L41",
+      "source_location": "L44",
       "weight": 1.0
     },
     {
@@ -18426,7 +19011,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L42",
+      "source_location": "L45",
       "weight": 1.0
     },
     {
@@ -18437,7 +19022,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L43",
+      "source_location": "L46",
       "weight": 1.0
     },
     {
@@ -18448,7 +19033,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L44",
+      "source_location": "L47",
       "weight": 1.0
     },
     {
@@ -18459,7 +19044,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
-      "source_location": "L45",
+      "source_location": "L48",
       "weight": 1.0
     },
     {
@@ -18482,6 +19067,39 @@
       "confidence_score": 1.0,
       "source_file": "apps/api/package.json",
       "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_package_scripts",
+      "target": "apps_api_package_scripts_pretest_integration",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/package.json",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_package_scripts",
+      "target": "apps_api_package_scripts_test_integration",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/package.json",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_package_scripts",
+      "target": "apps_api_package_scripts_posttest_integration",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/package.json",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -19131,6 +19749,160 @@
       "confidence_score": 1.0,
       "source_file": "apps/api/src/tracking/tracking.service.spec.ts",
       "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_api_integration_spec",
+      "target": "apps_api_test_integration_api_integration_spec_clearusertrackings",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L102",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_api_integration_spec",
+      "target": "apps_api_test_integration_api_integration_spec_login",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L106",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_api_integration_spec",
+      "target": "apps_api_test_integration_api_integration_spec_suitedir",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_api_integration_spec",
+      "target": "apps_api_test_integration_api_integration_spec_loaddotenv",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L17",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_api_integration_spec",
+      "target": "apps_api_test_integration_api_integration_spec_sessionbody",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L59",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_api_integration_spec",
+      "target": "apps_api_test_integration_api_integration_spec_cookiejarfromresponse",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L65",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_api_integration_spec",
+      "target": "apps_api_test_integration_api_integration_spec_hascookie",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L81",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_api_integration_spec",
+      "target": "apps_api_test_integration_api_integration_spec_ensureseed",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/test/integration/api.integration.spec.ts",
+      "source_location": "L90",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_posttest_integration_db",
+      "target": "apps_api_test_integration_posttest_integration_db_sh__entry",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/test/integration/posttest-integration-db.sh",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_pretest_integration_db",
+      "target": "apps_api_test_integration_pretest_integration_db_sh__entry",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/test/integration/pretest-integration-db.sh",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_stubs_terminus_stub",
+      "target": "apps_api_test_integration_stubs_terminus_stub_prismahealthindicator",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/test/integration/stubs/terminus.stub.ts",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_stubs_terminus_stub",
+      "target": "apps_api_test_integration_stubs_terminus_stub_terminusmodule",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/test/integration/stubs/terminus.stub.ts",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_stubs_terminus_stub",
+      "target": "apps_api_test_integration_stubs_terminus_stub_healthcheck",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/test/integration/stubs/terminus.stub.ts",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_stubs_terminus_stub",
+      "target": "apps_api_test_integration_stubs_terminus_stub_healthcheckservice",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/test/integration/stubs/terminus.stub.ts",
+      "source_location": "L4",
       "weight": 1.0
     },
     {
@@ -20202,7 +20974,7 @@
     },
     {
       "source": "apps_frontend_src_components_tracking_panel",
-      "target": "apps_frontend_src_components_tracking_panel_pausedurationms",
+      "target": "apps_frontend_src_components_tracking_panel_sessionwithdateintervals",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -20219,7 +20991,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/components/tracking-panel.tsx",
-      "source_location": "L36",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -22379,6 +23151,39 @@
       "weight": 1.0
     },
     {
+      "source": "packages_shared_src_session",
+      "target": "packages_shared_src_session_currentsegmentdurationms",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "packages/shared/src/session.ts",
+      "source_location": "L74",
+      "weight": 1.0
+    },
+    {
+      "source": "packages_shared_src_session_spec",
+      "target": "packages_shared_src_session_spec_trackingid",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "packages/shared/src/session.spec.ts",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "packages_shared_src_session_spec",
+      "target": "packages_shared_src_session_spec_projectid",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "packages/shared/src/session.spec.ts",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
       "source": "packages_shared_src_sheets_port",
       "target": "packages_shared_src_sheets_port_createspreadsheetinput",
       "relation": "contains",
@@ -22628,7 +23433,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L35",
+      "source_location": "L37",
       "weight": 1.0
     },
     {
@@ -22639,7 +23444,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L44",
+      "source_location": "L46",
       "weight": 1.0
     },
     {
@@ -22661,7 +23466,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L55",
+      "source_location": "L57",
       "weight": 1.0
     },
     {
@@ -22672,7 +23477,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L65",
+      "source_location": "L72",
       "weight": 1.0
     },
     {
@@ -23171,6 +23976,17 @@
       "weight": 1.0
     },
     {
+      "source": "apps_api_test_integration_pretest_integration_db",
+      "target": "apps_api_test_integration_pretest_integration_db_database_url",
+      "relation": "defines",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/test/integration/pretest-integration-db.sh",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
       "source": "apps_api_jest_config",
       "target": "jest",
       "relation": "dynamic_import",
@@ -23178,6 +23994,15 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/jest.config.js"
+    },
+    {
+      "source": "apps_api_jest_integration_config",
+      "target": "jest",
+      "relation": "dynamic_import",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/jest.integration.config.js"
     },
     {
       "source": "apps_worker_jest_config",
@@ -24122,6 +24947,28 @@
       "weight": 1.0
     },
     {
+      "source": "apps_api_test_integration_stubs_terminus_stub_healthcheckservice",
+      "target": "apps_api_test_integration_stubs_terminus_stub_healthcheckservice_check",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/test/integration/stubs/terminus.stub.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_api_test_integration_stubs_terminus_stub_prismahealthindicator",
+      "target": "apps_api_test_integration_stubs_terminus_stub_prismahealthindicator_pingcheck",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/test/integration/stubs/terminus.stub.ts",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
       "source": "apps_worker_src_boss_boss_service_bossservice",
       "target": "apps_worker_src_boss_boss_service_bossservice_constructor",
       "relation": "method",
@@ -24624,5 +25471,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "6d73868cdb81179d581fab554f2bff731e751812"
+  "built_at_commit": "2c3baf0c3e90dcb19c612fddb725ab493d6d381f"
 }

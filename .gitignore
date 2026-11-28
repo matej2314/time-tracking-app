@@ -10,3 +10,6 @@ coverage/
 .env.*
 !.env.example
 next-env.d.ts
+post-poc.md
+graphify-out/2026-*
+graphify-out/cache

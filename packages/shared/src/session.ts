@@ -66,3 +66,37 @@ export function sessionWorkDurationMs(
     return sum + Math.max(0, end.getTime() - interval.startedAt.getTime());
   }, 0);
 }
+
+/**
+ * UI segment clock (D-16): running = open interval only; paused = since last endedAt;
+ * idle / stopped = 0. Does not replace sessionWorkDurationMs (session sum).
+ */
+export function currentSegmentDurationMs(
+  session: TrackingSession | null,
+  now: Date = new Date(),
+): number {
+  if (session == null || session.status === "stopped") {
+    return 0;
+  }
+
+  if (session.status === "running") {
+    let open: TrackingIntervalView | undefined;
+    for (let i = session.intervals.length - 1; i >= 0; i -= 1) {
+      const interval = session.intervals[i];
+      if (interval != null && interval.endedAt == null) {
+        open = interval;
+        break;
+      }
+    }
+    if (open == null) {
+      return 0;
+    }
+    return Math.max(0, now.getTime() - open.startedAt.getTime());
+  }
+
+  const last = session.intervals[session.intervals.length - 1];
+  if (last?.endedAt == null) {
+    return 0;
+  }
+  return Math.max(0, now.getTime() - last.endedAt.getTime());
+}

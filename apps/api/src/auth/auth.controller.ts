@@ -7,13 +7,13 @@ import {
   Res,
   UseGuards,
 } from "@nestjs/common";
-import type { Request, Response } from "express";
 import { AuthService } from "./auth.service";
 import { LoginDto } from "./dto/login.dto";
 import { REFRESH_COOKIE } from "./auth.constants";
 import { AuthGuard } from "./auth.guard";
 import { CurrentUser } from "./current-user.decorator";
 import type { AuthUser } from "./auth-user";
+import type { Request, Response } from "express";
 
 @Controller("auth")
 export class AuthController {

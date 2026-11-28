@@ -7,7 +7,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import {
-  sessionWorkDurationMs,
+  currentSegmentDurationMs,
   type TrackingSession,
 } from "@time-tracking/shared";
 
@@ -26,11 +26,26 @@ function formatDuration(ms: number): string {
   return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
 }
 
-function pauseDurationMs(session: TrackingSession, now: Date): number {
-  if (session.status !== "paused") return 0;
-  const last = session.intervals[session.intervals.length - 1];
-  if (!last?.endedAt) return 0;
-  return Math.max(0, now.getTime() - new Date(last.endedAt).getTime());
+function sessionWithDateIntervals(
+  session: TrackingSession,
+): TrackingSession {
+  const intervals = session.intervals.map((i) => ({
+    startedAt: new Date(i.startedAt),
+    endedAt: i.endedAt ? new Date(i.endedAt) : null,
+  }));
+  if (session.status === "stopped") {
+    return {
+      ...session,
+      startedAt: new Date(session.startedAt),
+      stoppedAt: new Date(session.stoppedAt),
+      intervals,
+    };
+  }
+  return {
+    ...session,
+    startedAt: new Date(session.startedAt),
+    intervals,
+  };
 }
 
 export function TrackingPanel({
@@ -65,18 +80,10 @@ export function TrackingPanel({
   }, []);
 
   const mode = session?.status === "paused" ? "pause" : "work";
-  const displayMs =
-    session == null
-      ? 0
-      : mode === "pause"
-        ? pauseDurationMs(session, now)
-        : sessionWorkDurationMs(
-            session.intervals.map((i) => ({
-              startedAt: new Date(i.startedAt),
-              endedAt: i.endedAt ? new Date(i.endedAt) : null,
-            })),
-            now,
-          );
+  const displayMs = currentSegmentDurationMs(
+    session == null ? null : sessionWithDateIntervals(session),
+    now,
+  );
 
   async function call(
     action: "start" | "pause" | "resume" | "stop",

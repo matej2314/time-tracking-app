@@ -1,8 +1,13 @@
-import { SHEETS_SYNC_QUEUE, sessionWorkDurationMs } from "./index";
+import {
+  SHEETS_SYNC_QUEUE,
+  currentSegmentDurationMs,
+  sessionWorkDurationMs,
+} from "./index";
 
 describe("shared_package_exports_resolvable", () => {
   it("exports domain primitives", () => {
     expect(SHEETS_SYNC_QUEUE).toBe("sheets.sync-row");
     expect(typeof sessionWorkDurationMs).toBe("function");
+    expect(typeof currentSegmentDurationMs).toBe("function");
   });
 });

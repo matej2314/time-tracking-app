@@ -21,10 +21,12 @@ Konto seed: **demo** / **demo1234**. Projekt seed: `PoC Demo`.
 ### Ścieżka demo
 
 1. Otwórz http://localhost:3000 → zaloguj (demo / demo1234).
-2. Wybierz projekt → **Start** → licznik pracy.
-3. **Pause** → licznik pauzy; **Resume** → znowu praca.
+2. Wybierz projekt → **Start** → licznik pracy (bieżący segment).
+3. **Pause** → licznik pauzy od ~0; **Resume** → tryb pracy, licznik znowu od ~0 (czas bieżącego segmentu, nie suma sesji).
 4. **Stop** → job `sheets.sync-row` → worker + `MockSheetsAdapter` → `tracking.isSynced=true`.
 5. Health: `curl -s http://localhost:3001/health`.
+
+Google login UI jest poza PoC (auth = login + hasło + JWT cookie).
 
 Stop stacku:
 
@@ -50,7 +52,7 @@ pnpm prisma:studio
 # albo: pnpm --filter @time-tracking/db prisma:studio
 ```
 
-Wymaga `packages/db/.env` (albo root `.env`) z `DATABASE_URL` na `127.0.0.1:5432` — bez tego Studio nie widzi seeda z stacku.
+Wymaga root `.env` z `DATABASE_URL` na hostowy Postgres (`127.0.0.1:${DB_PORT}`) — bez tego Studio nie widzi seeda z stacku.
 
 ## Jakość
 
@@ -60,8 +62,13 @@ pnpm lint
 pnpm test
 ```
 
-Integracyjne: `pnpm test:integration` (stub OK w tym wycinku).
+Integracyjne API (prawdziwy HTTP → Nest + osobna Postgres na `:5433`, `QUEUE_DRIVER=memory`):
+
+```bash
+# pretest stawia/seeduje DB z INTEGRATION_DB_URL; posttest ją zamyka
+pnpm test:integration
+```
 
 ## MCP / Jenkins
 
-Implementacja MCP i zmiany Jenkins są poza PoC (wzmiance w decyzjach sprintu).
+Implementacja MCP i zmiany Jenkins są poza PoC (wzmiance w decyzjach sprintu). Google login UI też poza PoC.

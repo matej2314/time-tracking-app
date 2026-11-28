@@ -13,11 +13,11 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsc -p tsconfig.json --watch",
-    "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate deploy",
-    "prisma:migrate:dev": "prisma migrate dev",
-    "prisma:studio": "prisma studio",
-    "seed": "tsx prisma/seed.ts"
+    "prisma:generate": "node ./scripts/with-root-env.mjs node ./node_modules/prisma/build/index.js generate",
+    "prisma:migrate": "node ./scripts/with-root-env.mjs node ./node_modules/prisma/build/index.js migrate deploy",
+    "prisma:migrate:dev": "node ./scripts/with-root-env.mjs node ./node_modules/prisma/build/index.js migrate dev",
+    "prisma:studio": "node ./scripts/with-root-env.mjs node ./node_modules/prisma/build/index.js studio",
+    "seed": "node ./scripts/with-root-env.mjs node ./node_modules/tsx/dist/cli.mjs prisma/seed.ts"
   },
   "dependencies": {
     "@nestjs/authentication": "^0.1.8",
@@ -30,7 +30,7 @@
     "typescript": "^5.9.3"
   },
   "prisma": {
-    "seed": "tsx prisma/seed.ts"
+    "seed": "node ./scripts/with-root-env.mjs node ./node_modules/tsx/dist/cli.mjs prisma/seed.ts"
   },
   "files": [
     "dist",

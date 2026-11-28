@@ -1,4 +1,12 @@
-import { assertSessionTransition, sessionWorkDurationMs } from "./session";
+import {
+  assertSessionTransition,
+  currentSegmentDurationMs,
+  sessionWorkDurationMs,
+} from "./session";
+import { asProjectId, asTrackingId } from "./ids";
+
+const trackingId = asTrackingId("11111111-1111-4111-8111-111111111111");
+const projectId = asProjectId("22222222-2222-4222-8222-222222222222");
 
 describe("shared_session_duration_sums_closed_intervals", () => {
   it("sums closed intervals only by their bounds", () => {
@@ -30,5 +38,78 @@ describe("shared_invalid_status_transition_rejected", () => {
     expect(() =>
       assertSessionTransition("stopped", "running", "resume"),
     ).toThrow(/Invalid session transition/);
+  });
+});
+
+describe("display_running_uses_open_interval_only", () => {
+  it("after resume shows only the open segment, not session sum", () => {
+    const firstStart = new Date("2026-01-01T10:00:00.000Z");
+    const firstEnd = new Date("2026-01-01T10:30:00.000Z");
+    const resumeStart = new Date("2026-01-01T10:40:00.000Z");
+    const now = new Date("2026-01-01T10:45:00.000Z");
+    const ms = currentSegmentDurationMs(
+      {
+        status: "running",
+        trackingId,
+        projectId,
+        startedAt: firstStart,
+        intervals: [
+          { startedAt: firstStart, endedAt: firstEnd },
+          { startedAt: resumeStart, endedAt: null },
+        ],
+      },
+      now,
+    );
+    expect(ms).toBe(5 * 60 * 1000);
+    expect(
+      sessionWorkDurationMs(
+        [
+          { startedAt: firstStart, endedAt: firstEnd },
+          { startedAt: resumeStart, endedAt: null },
+        ],
+        now,
+      ),
+    ).toBe(35 * 60 * 1000);
+  });
+});
+
+describe("display_pause_counts_from_last_ended_at", () => {
+  it("in paused counts from last endedAt to now", () => {
+    const startedAt = new Date("2026-01-01T10:00:00.000Z");
+    const endedAt = new Date("2026-01-01T10:20:00.000Z");
+    const now = new Date("2026-01-01T10:25:00.000Z");
+    const ms = currentSegmentDurationMs(
+      {
+        status: "paused",
+        trackingId,
+        projectId,
+        startedAt,
+        intervals: [{ startedAt, endedAt }],
+      },
+      now,
+    );
+    expect(ms).toBe(5 * 60 * 1000);
+  });
+});
+
+describe("display_idle_or_stopped_is_zero", () => {
+  it("null session and stopped session yield 0", () => {
+    const startedAt = new Date("2026-01-01T10:00:00.000Z");
+    const stoppedAt = new Date("2026-01-01T11:00:00.000Z");
+    const now = new Date("2026-01-01T12:00:00.000Z");
+    expect(currentSegmentDurationMs(null, now)).toBe(0);
+    expect(
+      currentSegmentDurationMs(
+        {
+          status: "stopped",
+          trackingId,
+          projectId,
+          startedAt,
+          stoppedAt,
+          intervals: [{ startedAt, endedAt: stoppedAt }],
+        },
+        now,
+      ),
+    ).toBe(0);
   });
 });

@@ -3,15 +3,19 @@ services:
     image: postgres:16-alpine
     container_name: time-tracking-db
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: time_tracking
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
     ports:
-      - "5432:5432"
+      - "${DB_PORT}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d time_tracking"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${DB_USER} -d ${DB_NAME}",
+        ]
       interval: 3s
       timeout: 5s
       retries: 20
@@ -21,10 +25,9 @@ services:
     working_dir: /app
     volumes:
       - ./:/app
-      # keep host node_modules intact (migrate installs as root in container)
       - migrate_node_modules:/app/node_modules
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@db:5432/time_tracking
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@db:${DB_PORT}/${DB_NAME}
     command: >
       bash -lc "apt-get update -y && apt-get install -y openssl
       && corepack enable
@@ -44,7 +47,7 @@ services:
       dockerfile: apps/api/Dockerfile
     container_name: time-tracking-api
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@db:5432/time_tracking
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@db:${DB_PORT}/${DB_NAME}
       JWT_SECRET: compose-dev-jwt-secret-min-32-chars
       PORT: "3001"
       COOKIE_SECURE: "false"
@@ -60,7 +63,7 @@ services:
       dockerfile: apps/worker/Dockerfile
     container_name: time-tracking-worker
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@db:5432/time_tracking
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@db:${DB_PORT}/${DB_NAME}
     depends_on:
       migrate:
         condition: service_completed_successfully

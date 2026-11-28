@@ -8,7 +8,10 @@
     "start": "node dist/main.js",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest",
     "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch",
-    "test:cov": "NODE_OPTIONS=--experimental-vm-modules jest --coverage"
+    "test:cov": "NODE_OPTIONS=--experimental-vm-modules jest --coverage",
+    "pretest:integration": "bash test/integration/pretest-integration-db.sh",
+    "test:integration": "QUEUE_DRIVER=memory NODE_OPTIONS=--experimental-vm-modules jest --config jest.integration.config.js --runInBand",
+    "posttest:integration": "bash test/integration/posttest-integration-db.sh"
   },
   "dependencies": {
     "@nestjs/authentication": "^0.1.8",

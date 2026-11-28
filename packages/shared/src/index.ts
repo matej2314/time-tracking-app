@@ -17,6 +17,7 @@ export type {
 
 export {
   assertSessionTransition,
+  currentSegmentDurationMs,
   sessionWorkDurationMs,
 } from "./session";
 export type {

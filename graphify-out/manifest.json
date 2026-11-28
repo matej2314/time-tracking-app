@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "apps/api/package.json": {
-    "mtime": 1795792023.4367316,
-    "seen": 1795792628.0186956,
-    "ast_hash": "6c24c97140f032ad7bc02b2bdee6567d",
+    "mtime": 1795859158.884255,
+    "seen": 1795859200.6156108,
+    "ast_hash": "5278039655e3ced26d135b9815c902f5",
     "semantic_hash": ""
   },
   "apps/api/src/app.module.ts": {
@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/tracking-panel.tsx": {
-    "mtime": 1795792369.7090049,
-    "seen": 1795792628.0202496,
-    "ast_hash": "bd56862d52563556ae518a2bd72242cd",
+    "mtime": 1795856380.647133,
+    "seen": 1795856395.3306415,
+    "ast_hash": "2d4aaaf2859f0593ef4812028f48d57e",
     "semantic_hash": ""
   },
   "apps/frontend/src/lib/api.ts": {
@@ -354,9 +354,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1795790286.5256574,
-    "seen": 1795792628.0207944,
-    "ast_hash": "decb020f846285fb2820fd2657433e08",
+    "mtime": 1795857877.0452821,
+    "seen": 1795859200.6175508,
+    "ast_hash": "7ab4dc11e4ff03a0fcbf4643c3f7b63e",
     "semantic_hash": ""
   },
   "packages/db/package.json": {
@@ -396,15 +396,15 @@
     "semantic_hash": ""
   },
   "packages/shared/src/index.ts": {
-    "mtime": 1795792218.360269,
-    "seen": 1795792628.0210173,
-    "ast_hash": "0246235dd1cb45c4b54dc6803e0552aa",
+    "mtime": 1795856358.075841,
+    "seen": 1795856395.331262,
+    "ast_hash": "a5499f3a45adecf4625ca74db1e07b5b",
     "semantic_hash": ""
   },
   "packages/shared/src/session.ts": {
-    "mtime": 1795770875.9220536,
-    "seen": 1795771853.0936193,
-    "ast_hash": "b934dc7ece53e8b105bc184a799710ac",
+    "mtime": 1795856357.538847,
+    "seen": 1795856395.331264,
+    "ast_hash": "649d68e8cd5a72b71f81cb036807c2ba",
     "semantic_hash": ""
   },
   "packages/shared/src/sheets-port.ts": {
@@ -432,9 +432,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795772902.994167,
-    "seen": 1795772907.7131321,
-    "ast_hash": "7fe7b0e503537608779499698991868e",
+    "mtime": 1795859165.6532044,
+    "seen": 1795859200.6178305,
+    "ast_hash": "b55d046b8c28b462316fb9ded0bc72b2",
     "semantic_hash": ""
   },
   "docker-compose.yml": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "sprint/my_notes.md": {
-    "mtime": 1795696024.9469774,
-    "seen": 1795771853.0936244,
-    "ast_hash": "96deacc94e77ef59deefcd4fcd129113",
+    "mtime": 1795802316.1350508,
+    "seen": 1795856395.3313832,
+    "ast_hash": "298552c40406d930549e404c2e7a5d42",
     "semantic_hash": ""
   },
   "apps/api/src/auth/auth.service.spec.ts": {
@@ -630,15 +630,51 @@
     "semantic_hash": ""
   },
   "packages/shared/src/session.spec.ts": {
-    "mtime": 1795790275.3358567,
-    "seen": 1795792628.0210183,
-    "ast_hash": "a120e3c8a87a9f887d82a43c0bb2345f",
+    "mtime": 1795856367.5127354,
+    "seen": 1795856395.3312633,
+    "ast_hash": "8abf1f915863629de2b9e6a760b35e90",
     "semantic_hash": ""
   },
   "packages/shared/src/shared_package_exports_resolvable.spec.ts": {
-    "mtime": 1795790276.5146005,
-    "seen": 1795792628.0210662,
-    "ast_hash": "259eff15103dbfa176fc554b32e7a807",
+    "mtime": 1795856373.6496668,
+    "seen": 1795856395.3312654,
+    "ast_hash": "c15042707b7a223176675d65c9d8abb1",
+    "semantic_hash": ""
+  },
+  "apps/api/jest.integration.config.js": {
+    "mtime": 1795857968.5366986,
+    "seen": 1795859200.6155837,
+    "ast_hash": "9e609926eb0ecd8d0b990a91fdb279e6",
+    "semantic_hash": ""
+  },
+  "apps/api/test/integration/api.integration.spec.ts": {
+    "mtime": 1795859184.439064,
+    "seen": 1795859200.6165323,
+    "ast_hash": "55b128281b79866f95f8f5270e0319ae",
+    "semantic_hash": ""
+  },
+  "apps/api/test/integration/posttest-integration-db.sh": {
+    "mtime": 1795859156.86327,
+    "seen": 1795859200.6165333,
+    "ast_hash": "785851d53355b8cc5df286e8dd433b8e",
+    "semantic_hash": ""
+  },
+  "apps/api/test/integration/pretest-integration-db.sh": {
+    "mtime": 1795859181.9580827,
+    "seen": 1795859200.6165342,
+    "ast_hash": "947d41ff3175483c687de7cff51cd120",
+    "semantic_hash": ""
+  },
+  "apps/api/test/integration/stubs/terminus.stub.ts": {
+    "mtime": 1795858001.4362197,
+    "seen": 1795859200.6165347,
+    "ast_hash": "15ccfb8e3ce441e731689820c98dd0ff",
+    "semantic_hash": ""
+  },
+  "apps/api/test/integration/docker-compose.integration-db.yml": {
+    "mtime": 1795859150.8260667,
+    "seen": 1795859200.6178312,
+    "ast_hash": "f833d4f01c1c77044e26243edef78971",
     "semantic_hash": ""
   }
 }
