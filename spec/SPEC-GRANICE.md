@@ -1,0 +1,119 @@
+---
+wersja: 5
+data_utworzenia: 2026-11-29
+data_modyfikacji: 2026-11-29
+---
+
+# SPEC — Granice i monorepo
+
+## Cel / zakres względem dokumentacji
+
+Norma implementacji granic procesów, zależności workspace, warstw, **lokalizacji katalogów**, **brandowanych ID**, **observability** oraz **compose deploy**. Kontekst: `docs/architektura.md`, `docs/architektura_katalogi_pliki.md`, `docs/brand_types.md`, `docs/observability.md`, `docs/deployment.md`, `docs/dokumentacja_koncepcyjna.md`. Bez przepisywania pełnego kontraktu HTTP (to `dokumentacja_komunikacji.md` + `SPEC-KOMUNIKACJA.md`).
+
+## Wymagania
+
+F-1. Repozytorium to monorepo **pnpm workspaces** z procesami `apps/api`, `apps/worker`, `apps/frontend` oraz pakietami `packages/db`, `packages/shared` (bez turbo jako orchestratora buildów).
+
+F-2. Frontend komunikuje się z backendem **wyłącznie** przez warstwę BFF → api. Brak bezpośrednich wywołań workera, Prisma ani Google API z UI.
+
+F-3. Efekty uboczne Google Sheets realizuje **worker** przez port `SheetsPort` (kontrakt w `packages/shared`); api tylko zapisuje stan i **enqueue** jobów.
+
+F-4. Reguły przejść sesji trackingu i liczenia segmentów żyją w **shared i/lub serwisie api**, nie w BFF ani komponentach UI jako źródło prawdy.
+
+F-5. `packages/shared` nie zawiera Zod ani class-validator; walidacja HTTP Nest = class-validator/class-transformer na DTO; walidacja BFF/UI = Zod.
+
+F-6. Układ katalogów docelowych jest zgodny z `docs/architektura_katalogi_pliki.md` (ewolucja od stanu wyjściowego, nie równoległe drzewo „obok”).
+
+F-7. Identyfikatory encji w warstwie domenowej / aplikacyjnej używają brandów z `packages/shared` (`UserId`, `EmployerId`, `ProjectId`, `SheetId`, `TrackingId`, `TrackingIntervalId`) zgodnie z `docs/brand_types.md`.
+
+F-8. Logowanie w **api i workerze** oparte o **pino** (JSON stdout); w api — wydzielony moduł/katalog `logging/` (nie trwały luźny plik w root `src/`); w workerze — równoważna lokalizacja modułowa.
+
+F-9. Oba procesy Nest ekspozytują **Prometheus** `GET /metrics` (api i worker) zgodnie z `docs/observability.md`.
+
+F-10. Stack lokalny: **`docker-compose.dev.yml`** (api + worker + frontend + db + migrate **z seed**); skrypty `dev:stack:*` używają tego pliku.
+
+F-11. Compose produkcyjny/docelowy: root **`docker-compose.yml`** (api + worker + frontend + db + migrate **bez seed**), zgodnie z `docs/deployment.md`.
+
+F-12. Jenkins / pipeline VPS **nie** jest wymogiem kompletności monorepo v1 (poza zakresem docs produktu).
+
+## Norma implementacji
+
+### Wzorce i decyzje
+
+- **Modularny monolit procesowy** + warstwy Nest: cienkie controllery, logika w serwisach / shared, infrastruktura (Prisma, kolejka, adapter Sheets) za portami lub dedykowanymi modułami.
+- Moduły Nest odzwierciedlają obszary (auth, tracking, projects, employers, queue, …) z jawnymi eksportami — bez „workera w api” i bez cykli providerów.
+- Tracking: dozwolone przejścia stanów egzekwowane centralnie; niedozwolone przejście = błąd biznesowy / HTTP zgodny z kontraktem, nie ciche no-op.
+- Zamiana mock → prawdziwy adapter Sheets **bez** zmiany kontraktu domenowego ani portu w shared.
+
+### Lokalizacje (katalogi)
+
+- Obszary Nest api: `apps/api/src/<obszar>/` (+ `dto/`, lokalne `*.types.ts`).
+- Cross-cutting api: `logging/`, `config/`, `common/` (wspólny error, `APP_GUARD`) — nie jako trwałe „luźne” pliki w root `src/` po refaktorze; metryki api: `metrics/`.
+- Cross-cutting worker: logowanie (pino) i `metrics/` (ekspozycja Prometheus) w katalogach modułowych workera — nie pojedynczy plik „na zawsze” w root `src/`.
+- Port Sheets i kontrakt kolejki: `packages/shared/src/sheets/`; reguły sesji: `packages/shared/src/session/`; ID: `packages/shared/src/ids/`; eksport publiczny przez `packages/shared/src/index.ts`.
+- Adaptery i handlery Sheets: wyłącznie `apps/worker/src/sheets/`; sweeper: `apps/worker/src/sync/`.
+- BFF: wyłącznie `apps/frontend/src/app/api/`.
+- UI obszarowe: `apps/frontend/src/features/<obszar>/` (komponenty + hooki + `*.types.ts`); `components/` tylko na współdzielone UI bez reguł domenowych.
+
+### Brand types (ID)
+
+- W v1 brandujemy **tylko** ID encji wymienione w F-7; `IntervalType` = `'work' | 'pause'`; daty ISO i ms bez brandu.
+- Funkcje `as*` wolno wyłącznie na granicy zaufania (DTO/Prisma/job → domena), nie w środku serwisu „dla kompilacji”.
+- Brand nie zastępuje walidacji formatu na wejściu HTTP/BFF.
+
+### Wolno
+
+- Importować `@time-tracking/shared` i `@time-tracking/db` z api oraz worker.
+- Trzymać helpery prezentacyjne czasu (np. duration segmentu) w `packages/shared/src/session/`, jeśli nie ciągną walidatorów HTTP.
+- Używać guardów / interceptorów Nest do auth i cross-cutting (w tym spójny `APP_GUARD` w `common/`).
+- Stopniowo przenosić kod ze stanu wyjściowego do docelowych katalogów w kolejnych zmianach produktu.
+- Trzymać `/metrics` workera jako scrape ops (bez wymogu UI produktu).
+- Używać `docker compose -f docker-compose.dev.yml` w skryptach deweloperskich; `docker-compose.yml` bez argumentu `-f` = ścieżka prod/docelowa.
+
+### Nie wolno
+
+- Umieszczać reguł biznesowych trackingu (max 1 sesja, lifecycle intervali, SSOT czasu) w BFF lub wyłącznie w React / `components/`.
+- Importować `apps/*` z `packages/*`.
+- Wywoływać Google Sheets API z procesu api lub frontend.
+- Trzymać implementację adaptera Sheets poza `apps/worker/src/sheets/`.
+- Trzymać route’y BFF poza `apps/frontend/src/app/api/`.
+- Dodawać Zod / class-validator do `packages/shared`.
+- Używać gołego `string` w nowych sygnaturach domenowych tam, gdzie kontrakt wymaga brandowanego ID.
+- Castować `as*` poza granicą zaufania albo brandować typy spoza listy v1 bez aktualizacji `docs/brand_types.md` i tego SPEC.
+- Zostawiać logowanie api/worker wyłącznie na domyślnym Logger Nest **bez** pino w docelowym stanie v1; trzymać logger api jako luźny plik poza `logging/` po refaktorze.
+- Logować sekrety (hasła, tokeny sesji, sekrety OAuth Sheets).
+- Wprowadzać mikroserwisów, event-sourcingu, pełnego CQRS ani „fat BFF” w v1 bez zmiany `docs/architektura.md` i tego SPEC.
+- Wymagać Grafany / Sentry jako warunku ukończenia v1 bez zmiany `docs/observability.md`.
+- Seedać bazę w produkcyjnym `docker-compose.yml`.
+- Trzymać sekrety (JWT, hasła DB) w Dockerfile / warstwach obrazu.
+- Wymagać Jenkinsfile w tym repo jako warunku v1 bez zmiany `docs/deployment.md`.
+
+### Zatwierdzony stack (obszar)
+
+- NestJS (api, worker), Next.js (frontend + BFF), pnpm workspaces.
+- pg-boss jako kolejka między api a workerem.
+- Port Sheets w shared; implementacje adaptera w workerze.
+- pino (logi); Prometheus text na `/metrics` (api + worker).
+- Docker: Dockerfile per app; Compose split: `docker-compose.dev.yml` vs `docker-compose.yml`.
+
+## Kryteria akceptacji
+
+- [ ] `pnpm` workspace rozwiązuje `@time-tracking/shared` i `@time-tracking/db` z api i workera.
+- [ ] Przegląd zależności: frontend nie zależy od Prisma / worker / googleapis jako runtime ścieżki UI.
+- [ ] Test lub review: niedozwolone przejście sesji odrzucone poza warstwą UI.
+- [ ] Worker obsługuje joby Sheets wyłącznie przez port; api nie zawiera wywołań Google API.
+- [ ] Brak Zod i class-validator w `packages/shared` (grep / lint granicy pakietu).
+- [ ] Po refaktorach katalogowych: obecne są (lub jawny plan w toku do) `api/src/{logging,config,common}`, `frontend/src/features/*`, `shared/src/{ids,session,sheets}` zgodnie z docs katalogów.
+- [ ] Review TS: serwisy trackingu/projektów przyjmują brandowane ID; `as*` tylko na granicach.
+- [ ] Api i worker: pino podpięte pod Nest logger; `/metrics` odpowiada tekstem Prometheus na obu procesach.
+- [ ] `pnpm dev:stack:up` używa `-f docker-compose.dev.yml`; root `docker-compose.yml` nie uruchamia seed.
+- [ ] Oba compose zawierają api, worker, frontend (+ db + migrate).
+
+## Poza zakresem
+
+- Schemat tabel i migracje (→ `SPEC-PERSISTENCE.md`).
+- Szczegóły payloadów HTTP / nagłówka MCP (→ dokumentacja komunikacji + SPEC I/O).
+- Grafana, Sentry, tracing, alerting (→ `docs/observability.md`, poza v1).
+- Jenkins / deploy VPS (→ `docs/deployment.md`, poza zakresem monorepo v1).
+- Implementacja serwera MCP w tym repozytorium.
+- Jednorazowe przeniesienie całego drzewa w jednej zmianie (dopuszczalna ewolucja).

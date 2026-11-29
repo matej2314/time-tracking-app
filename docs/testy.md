@@ -1,0 +1,52 @@
+---
+wersja: 1
+data_utworzenia: 2026-11-29
+data_modyfikacji: 2026-11-29
+---
+
+# Strategia testów — Time Tracking App
+
+Jak weryfikujemy produkt. Kontrakty i przepływy: `dokumentacja_komunikacji.md`, `data_flow.md`. Norma: `spec/SPEC-TESTY.md`.
+
+## Zasada ewolucji
+
+**Istniejące testy w repozytorium zostają** (Jest unit shared/api/worker, integracja API). Strategia v1 **dodaje** warstwy i przypadki (zwłaszcza E2E) — bez przepisywania działającego suite „dla estetyki”.
+
+## Warstwy
+
+| Warstwa | Narzędzie | Gdzie | Cel |
+|---------|-----------|--------|-----|
+| **Unit** | Jest | `packages/shared`, `apps/api`, `apps/worker` | Reguły sesji/przejść, serwisy z mockami, handlery z mock `SheetsPort` |
+| **Integracja API** | Jest + DB | `apps/api` (`test:integration`) | HTTP + Prisma; kolejka w trybie memory |
+| **E2E** | Playwright | frontend (+ stack lokalny) | Krytyczna ścieżka UI end-to-end |
+| **Statyczne** | TypeScript + ESLint | monorepo | Typy i lint jako bramka jakości obok testów |
+
+**Frontend v1:** bez osobnego suite unit/component — pokrycie przez E2E + lint/types.
+
+## Krytyczna ścieżka E2E (v1)
+
+1. Login UI.
+2. Tracking: start → pause → resume → stop.
+3. Widok podsumowania (dane z API / intervali, nie Sheets).
+
+Opcjonalnie w tym samym zakresie produktowym: smoke CRUD projektu (gdy nie rozdyma suite).  
+**Świadomie nie w E2E v1:** pełne UI wszystkich ekranów; prawdziwy Google OAuth/Sheets (w E2E: mock / test double adaptera po stronie workera lub pominięcie asercji arkusza).
+
+## Integracja i worker
+
+- Integracja API: auth cookies, tracking (w tym 403 przy drugiej aktywnej sesji), CRUD, envelope błędu.
+- Worker: unit/handler z **mockiem** `SheetsPort`; sweeper bez żywego Google.
+- Sync Sheets „na żywo”: poza obowiązkowym CI E2E v1 (osobny / ręczny smoke przy OAuth).
+
+## Coverage i CI
+
+- **Bez progu % coverage** jako gate w v1.
+- Root: unit shared+api+worker; osobno integracja; E2E jako dodany skrypt/job gdy Playwright wejdzie do repo.
+- Nowe testy dokładasz obok istniejących konwencji Jest; Playwright = nowy obszar narzędziowy.
+
+## Poza zakresem v1 (testy)
+
+- Visual regression / Percy.
+- Contract tests osobnego serwera MCP.
+- Mutacyjne / chaos.
+- Twarde coverage thresholds.

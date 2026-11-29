@@ -1,0 +1,71 @@
+---
+wersja: 1
+data_utworzenia: 2026-11-29
+data_modyfikacji: 2026-11-29
+---
+
+# SPEC — Testy
+
+## Cel / zakres względem dokumentacji
+
+Norma implementacji i utrzymania testów wg `docs/testy.md`. Nie redefiniuje kontraktów HTTP ani przepływów (`dokumentacja_komunikacji.md`, `data_flow.md`).
+
+## Wymagania
+
+F-1. Unit (Jest) utrzymujemy w `packages/shared`, `apps/api`, `apps/worker` dla logiki bez przeglądarki.
+
+F-2. Integracja API (Jest + DB, kolejka memory) pozostaje w api; nowe scenariusze HTTP/DB dokłada się do tej warstwy, nie do E2E „na skróty”.
+
+F-3. E2E v1 używa **Playwright** i obejmuje co najmniej: login → start/pause/resume/stop → podsumowanie.
+
+F-4. Frontend **nie** wymaga osobnego suite unit/component w v1.
+
+F-5. Brak obowiązkowego progu % coverage w CI v1.
+
+F-6. Istniejące testy **nie** są usuwane ani przepisywane hurtowo przy dodawaniu nowych; wyjątek: zmiana wymuszona zmianą kontraktu / API.
+
+F-7. Testy workera / syncu w CI nie zależą od żywego Google API — mock / stub `SheetsPort`.
+
+## Norma implementacji
+
+### Wzorce i decyzje
+
+- Piramide: dużo unitów reguł sesji; integracja na granicach HTTP+DB; wąski E2E na ścieżce krytycznej.
+- BFF nie testujemy osobną „biznesową” logiką — proxy; krytyczne asercje domenowe w api / shared / E2E UI.
+- Envelope błędu i 403 aktywnej sesji: integracja lub E2E, nie tylko unit z mockiem HTTP.
+
+### Wolno
+
+- Memory driver kolejki w integracji i unitach.
+- Mock `SheetsPort` w workerze i w E2E (brak asercji prawdziwego arkusza).
+- Smoke CRUD projektu w Playwright obok ścieżki trackingu.
+- Dokładanie plików `*.spec.ts` / katalogu e2e Playwright bez ruszania zielonych testów.
+
+### Nie wolno
+
+- Usuwać zielonych testów „bo będzie Playwright”.
+- Wymagać żywego OAuth Google w domyślnym CI E2E v1.
+- Przenosić reguł trackingu do testów wyłącznie frontu (pomijając shared/api).
+- Ustawiać failującego coverage threshold w v1 bez aktualizacji `docs/testy.md` i tego SPEC.
+- Traktować odczyt Sheets jako asercję podsumowania w E2E.
+
+### Zatwierdzony stack (obszar)
+
+- **Jest** + ts-jest — unit / integracja (stan wyjściowy monorepo).
+- **Playwright** — E2E web ([dokumentacja Playwright](https://playwright.dev)).
+- TypeScript + ESLint — bramki statyczne obok testów.
+
+## Kryteria akceptacji
+
+- [ ] `pnpm test` (shared+api+worker) przechodzi; nowe unity nie łamią tej komendy bez powodu.
+- [ ] Integracja API pokrywa co najmniej: login/cookies, tracking + 403 drugiej sesji, kształt błędu JSON.
+- [ ] Suite Playwright istnieje (lub jawny plan w toku do) z trzema krokami ścieżki krytycznej.
+- [ ] CI / skrypty E2E nie wołają produkcyjnego Google Sheets.
+- [ ] Brak gate’a coverage % w konfiguracji v1.
+
+## Poza zakresem
+
+- Contract tests zewnętrznego MCP.
+- Visual regression.
+- E2E pełnego OAuth Sheets w CI.
+- Próg coverage.

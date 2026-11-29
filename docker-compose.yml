@@ -1,3 +1,4 @@
+# Compose produkcyjny / docelowy (bez seed). Lokalny stack: docker-compose.dev.yml
 services:
   db:
     image: postgres:16-alpine
@@ -35,8 +36,7 @@ services:
       && pnpm --filter @time-tracking/shared build
       && pnpm --filter @time-tracking/db prisma:generate
       && pnpm --filter @time-tracking/db build
-      && pnpm --filter @time-tracking/db exec prisma migrate deploy
-      && pnpm --filter @time-tracking/db seed"
+      && pnpm --filter @time-tracking/db exec prisma migrate deploy"
     depends_on:
       db:
         condition: service_healthy
@@ -48,9 +48,9 @@ services:
     container_name: time-tracking-api
     environment:
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@db:${DB_PORT}/${DB_NAME}
-      JWT_SECRET: compose-dev-jwt-secret-min-32-chars
+      JWT_SECRET: ${JWT_SECRET}
       PORT: "3001"
-      COOKIE_SECURE: "false"
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
     ports:
       - "3001:3001"
     depends_on:

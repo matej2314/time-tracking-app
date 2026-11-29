@@ -7,16 +7,16 @@ Monorepo pnpm: `apps/api`, `apps/worker`, `apps/frontend`, `packages/shared`, `p
 - Node 22+, pnpm 12
 - Docker (ścieżka oddania PoC)
 
-## Stack lokalny (compose + seed)
+## Stack lokalny (`docker-compose.dev.yml` + seed)
 
 ```bash
 pnpm install
 pnpm dev:stack:up
 ```
 
-Serwisy: PostgreSQL `:5432`, API `:3001`, frontend `:3000`, worker w tle.
+Serwisy: PostgreSQL, API, frontend, worker (porty / env — root `.env` + compose). Compose produkcyjny/docelowy: `docker-compose.yml` (migracje bez seed).
 
-Konto seed: **demo** / **demo1234**. Projekt seed: `PoC Demo`.
+Konto seed (tylko dev): **demo** / **demo1234**. Projekt seed: `PoC Demo`.
 
 ### Ścieżka demo
 
@@ -36,7 +36,7 @@ pnpm dev:stack:down
 
 ## Dev bez compose (osobne procesy)
 
-1. Podnieś Postgres (`docker compose up -d db` wystarczy).
+1. Podnieś Postgres (`docker compose -f docker-compose.dev.yml up -d db` wystarczy).
 2. `export DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/time_tracking`
 3. `pnpm --filter @time-tracking/db prisma:generate`
 4. `pnpm --filter @time-tracking/db exec prisma migrate deploy`

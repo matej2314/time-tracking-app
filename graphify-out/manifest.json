@@ -354,9 +354,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1795867198.0473027,
-    "seen": 1795867594.204721,
-    "ast_hash": "05c482c927e5271697f0bfdf63e69cac",
+    "mtime": 1795950337.1147423,
+    "seen": 1795950375.3146021,
+    "ast_hash": "535da502203382712798931526f275a5",
     "semantic_hash": ""
   },
   "packages/db/package.json": {
@@ -432,27 +432,15 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795860574.185319,
-    "seen": 1795867594.2049906,
-    "ast_hash": "512f503abe084f47d7453c35b0f45e3e",
-    "semantic_hash": ""
-  },
-  "docker-compose.yml": {
-    "mtime": 1795859696.3960607,
-    "seen": 1795867594.204992,
-    "ast_hash": "9686236bd239aa7d0b450f9f5469680d",
+    "mtime": 1795950339.4644105,
+    "seen": 1795950375.3149388,
+    "ast_hash": "c635763bd6fd5f69fe760aab542a4a17",
     "semantic_hash": ""
   },
   "pnpm-workspace.yaml": {
     "mtime": 1795700832.630222,
     "seen": 1795771853.0936239,
     "ast_hash": "40c069d386081bc3a80f3dc898a34a95",
-    "semantic_hash": ""
-  },
-  "sprint/my_notes.md": {
-    "mtime": 1795802316.1350508,
-    "seen": 1795856395.3313832,
-    "ast_hash": "298552c40406d930549e404c2e7a5d42",
     "semantic_hash": ""
   },
   "apps/api/src/auth/auth.service.spec.ts": {
@@ -693,6 +681,156 @@
     "mtime": 1795870133.5042899,
     "seen": 1795870201.302513,
     "ast_hash": "1229dcd0362e6c5bdd84edc378b11604",
+    "semantic_hash": ""
+  },
+  "docker-compose.dev.yml": {
+    "mtime": 1795950236.6238103,
+    "seen": 1795950375.3149652,
+    "ast_hash": "9686236bd239aa7d0b450f9f5469680d",
+    "semantic_hash": ""
+  },
+  "docs/anty_patterny.md": {
+    "mtime": 1795948573.3753855,
+    "seen": 1795950375.3149662,
+    "ast_hash": "69705616e4c5cd5ec6e6fc8c3babde20",
+    "semantic_hash": ""
+  },
+  "docs/architektura.md": {
+    "mtime": 1795952386.0837567,
+    "seen": 1795952415.6774943,
+    "ast_hash": "594f3986480765f75cb78d10e1155d54",
+    "semantic_hash": ""
+  },
+  "docs/architektura_katalogi_pliki.md": {
+    "mtime": 1795945851.682383,
+    "seen": 1795950375.3149679,
+    "ast_hash": "5dca83aed80e6d4d5af6af805ccec50c",
+    "semantic_hash": ""
+  },
+  "docs/brand_types.md": {
+    "mtime": 1795946790.0985525,
+    "seen": 1795950375.3149686,
+    "ast_hash": "48304b2f9cb88298ca24af80e372a5a3",
+    "semantic_hash": ""
+  },
+  "docs/data_flow.md": {
+    "mtime": 1795952388.6857362,
+    "seen": 1795952415.6775284,
+    "ast_hash": "e565d84be96670fdf44e0700c9c1854a",
+    "semantic_hash": ""
+  },
+  "docs/deployment.md": {
+    "mtime": 1795950349.1138186,
+    "seen": 1795950375.3149698,
+    "ast_hash": "b417e072df178a05f18e73bc31ce1399",
+    "semantic_hash": ""
+  },
+  "docs/dictionary.md": {
+    "mtime": 1795947822.0203526,
+    "seen": 1795950375.314971,
+    "ast_hash": "94ccab136b7329158eb3910f8b2b6a12",
+    "semantic_hash": ""
+  },
+  "docs/dokumentacja_komunikacji.md": {
+    "mtime": 1795952391.351316,
+    "seen": 1795952415.6775603,
+    "ast_hash": "3ace9d249f940256b88fedb7fc5d51b8",
+    "semantic_hash": ""
+  },
+  "docs/dokumentacja_koncepcyjna.md": {
+    "mtime": 1795952383.3577783,
+    "seen": 1795952415.6775608,
+    "ast_hash": "b0eca4edd6288ac1e7febc54944ff39e",
+    "semantic_hash": ""
+  },
+  "docs/observability.md": {
+    "mtime": 1795949763.4747488,
+    "seen": 1795950375.3149726,
+    "ast_hash": "c74f06c3df7584ad73633ec02ec841c3",
+    "semantic_hash": ""
+  },
+  "docs/testy.md": {
+    "mtime": 1795948754.6511495,
+    "seen": 1795950375.314973,
+    "ast_hash": "fa4d7a0cfe2647c82e499bd9ca45eaa1",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-GRANICE.md": {
+    "mtime": 1795950373.9001284,
+    "seen": 1795950375.3149924,
+    "ast_hash": "15b638ffa1239a2039149527000d1bca",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-KOMUNIKACJA.md": {
+    "mtime": 1795952180.7264137,
+    "seen": 1795952415.6776268,
+    "ast_hash": "bd25524d403fff5b9f57941784d3676c",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-PERSISTENCE.md": {
+    "mtime": 1795945157.482089,
+    "seen": 1795950375.3149936,
+    "ast_hash": "1499a1035e88649c8ae964ab671dc96d",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-TESTY.md": {
+    "mtime": 1795948772.0471992,
+    "seen": 1795950375.3149943,
+    "ast_hash": "c3c6885fcf200b794735cc67b2d938ef",
+    "semantic_hash": ""
+  },
+  "docker-compose.yml": {
+    "mtime": 1795950387.2890189,
+    "seen": 1795952415.677475,
+    "ast_hash": "7fbfe8f31fec870a899a7d66859e1a6d",
+    "semantic_hash": ""
+  },
+  "docs/README.md": {
+    "mtime": 1795952401.0902157,
+    "seen": 1795952415.6774766,
+    "ast_hash": "068abeea869ee124a55c2ba82c9492a6",
+    "semantic_hash": ""
+  },
+  "docs/auth_security.md": {
+    "mtime": 1795951078.2047172,
+    "seen": 1795952415.6775112,
+    "ast_hash": "fb1932e1a55d73a4cabdea3d45802856",
+    "semantic_hash": ""
+  },
+  "docs/frontend_ux.md": {
+    "mtime": 1795952204.481365,
+    "seen": 1795952415.6775615,
+    "ast_hash": "24d09d67e422108c23e9424d4cf19b78",
+    "semantic_hash": ""
+  },
+  "docs/sheets_integracja.md": {
+    "mtime": 1795951597.0516133,
+    "seen": 1795952415.6775782,
+    "ast_hash": "59288162b694944ed729df369800db60",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-BEZPIECZENSTWO.md": {
+    "mtime": 1795951090.960107,
+    "seen": 1795952415.6776097,
+    "ast_hash": "a5e187a83666f1007097e41965dc1802",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-FRONTEND.md": {
+    "mtime": 1795952223.7863026,
+    "seen": 1795952415.6776104,
+    "ast_hash": "115c7e913f73dc3ef188a88590294c49",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-README.md": {
+    "mtime": 1795952412.9416163,
+    "seen": 1795952415.6776438,
+    "ast_hash": "f8f3f4c60c729f6463364714d229a6ec",
+    "semantic_hash": ""
+  },
+  "spec/SPEC-SHEETS.md": {
+    "mtime": 1795951614.4457319,
+    "seen": 1795952415.6776445,
+    "ast_hash": "79d776c885c0c231c000c755da17dcca",
     "semantic_hash": ""
   }
 }
