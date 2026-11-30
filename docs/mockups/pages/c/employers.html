@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Employers — propozycja c</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <script>
+    (function () {
+      var stored = localStorage.getItem("tt-theme");
+      if (stored === "dark" || (!stored && matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      }
+    })();
+    function toggleTheme() {
+      var dark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("tt-theme", dark ? "dark" : "light");
+    }
+    function showAuth(which) {
+      document.getElementById("panel-login").hidden = which !== "login";
+      document.getElementById("panel-register").hidden = which !== "register";
+      document.getElementById("tab-login").classList.toggle("active", which === "login");
+      document.getElementById("tab-register").classList.toggle("active", which === "register");
+    }
+  </script>
+  <header class="topbar">
+    <div class="brand">TT</div>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="employers.html" class="active">Employers</a>
+      <a href="projects.html">Projects</a>
+      <a href="summary.html">Summary</a>
+    </nav>
+    <div class="actions">
+      <button type="button" class="btn ghost" onclick="toggleTheme()">Theme</button>
+      <button type="button" class="btn ghost">Wyloguj</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1 class="display">Employers</h1>
+    <p class="muted">CRUD pracodawców przez BFF.</p>
+    <ul class="list">
+      <li><span>self</span><button class="btn ghost" type="button">Usuń</button></li>
+      <li><span>Acme</span><button class="btn ghost" type="button">Usuń</button></li>
+    </ul>
+    <form onsubmit="event.preventDefault()" style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
+      <label class="field" style="flex:1;margin:0"><span class="muted">Nazwa</span><input placeholder="np. self" /></label>
+      <button class="btn" type="submit" style="align-self:end">Dodaj</button>
+    </form>
+  </main>
+</body>
+</html>

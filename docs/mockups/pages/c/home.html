@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Home — propozycja c</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <script>
+    (function () {
+      var stored = localStorage.getItem("tt-theme");
+      if (stored === "dark" || (!stored && matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      }
+    })();
+    function toggleTheme() {
+      var dark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("tt-theme", dark ? "dark" : "light");
+    }
+    function showAuth(which) {
+      document.getElementById("panel-login").hidden = which !== "login";
+      document.getElementById("panel-register").hidden = which !== "register";
+      document.getElementById("tab-login").classList.toggle("active", which === "login");
+      document.getElementById("tab-register").classList.toggle("active", which === "register");
+    }
+  </script>
+  <header class="topbar">
+    <div class="brand">TT</div>
+    <nav>
+      <a href="home.html" class="active">Home</a>
+      <a href="employers.html">Employers</a>
+      <a href="projects.html">Projects</a>
+      <a href="summary.html">Summary</a>
+    </nav>
+    <div class="actions">
+      <button type="button" class="btn ghost" onclick="toggleTheme()">Theme</button>
+      <button type="button" class="btn ghost">Wyloguj</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="timer">
+      <div class="label">segment · praca</div>
+      <div class="digits">00:12:44</div>
+      <div class="muted">Deskly · status running</div>
+    </div>
+    <div class="grid-actions">
+      <button class="btn" disabled>Start</button>
+      <button class="btn">Pause</button>
+      <button class="btn" disabled>Resume</button>
+      <button class="btn ghost">Stop</button>
+    </div>
+    <label class="field" style="margin-top:1.25rem">Projekt
+      <select><option>Deskly (self)</option></select>
+    </label>
+    <p class="error">403: Masz już aktywną sesję trackingu.</p>
+  </main>
+</body>
+</html>

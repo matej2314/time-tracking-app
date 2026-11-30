@@ -756,9 +756,9 @@
     "semantic_hash": ""
   },
   "docs/README.md": {
-    "mtime": 1795952401.0902157,
-    "seen": 1795952415.6774766,
-    "ast_hash": "068abeea869ee124a55c2ba82c9492a6",
+    "mtime": 1796050045.9578109,
+    "seen": 1796050422.100493,
+    "ast_hash": "ef2cfacf17c6c9ded7578a180dd85c40",
     "semantic_hash": ""
   },
   "docs/auth_security.md": {
@@ -768,9 +768,9 @@
     "semantic_hash": ""
   },
   "docs/frontend_ux.md": {
-    "mtime": 1795952204.481365,
-    "seen": 1795952415.6775615,
-    "ast_hash": "24d09d67e422108c23e9424d4cf19b78",
+    "mtime": 1796050024.0300903,
+    "seen": 1796050422.100879,
+    "ast_hash": "3f0a8b0b4b5c93d51c056e8d84d98e47",
     "semantic_hash": ""
   },
   "docs/sheets_integracja.md": {
@@ -786,15 +786,15 @@
     "semantic_hash": ""
   },
   "spec/SPEC-FRONTEND.md": {
-    "mtime": 1795952223.7863026,
-    "seen": 1795952415.6776104,
-    "ast_hash": "115c7e913f73dc3ef188a88590294c49",
+    "mtime": 1796050041.4039505,
+    "seen": 1796050422.1012177,
+    "ast_hash": "46d5a434bf53e54bb1810e96c2b46442",
     "semantic_hash": ""
   },
   "spec/SPEC-README.md": {
-    "mtime": 1795952412.9416163,
-    "seen": 1795952415.6776438,
-    "ast_hash": "f8f3f4c60c729f6463364714d229a6ec",
+    "mtime": 1796050048.5108933,
+    "seen": 1796050422.101347,
+    "ast_hash": "f38b9a8b258d2eef44a3fa4345597e0e",
     "semantic_hash": ""
   },
   "spec/SPEC-SHEETS.md": {
@@ -888,9 +888,9 @@
     "semantic_hash": ""
   },
   "time-tracking-app_major_plan.md": {
-    "mtime": 1796038480.2046359,
-    "seen": 1796042794.115819,
-    "ast_hash": "a229df2a3eb4574e510bf32b0a60be8b",
+    "mtime": 1796047583.1537538,
+    "seen": 1796050422.1014276,
+    "ast_hash": "e4bae1a3117552c7ab8f90e1a840dfbf",
     "semantic_hash": ""
   },
   "apps/api/test/integration/setup-env.cjs": {
@@ -1071,6 +1071,42 @@
     "mtime": 1796045586.0489218,
     "seen": 1796045601.1260667,
     "ast_hash": "f5b0920b24af5667469b56bd5be82f04",
+    "semantic_hash": ""
+  },
+  "docs/mockups/main/c/index.html": {
+    "mtime": 1796049190.9972022,
+    "seen": 1796050422.1008813,
+    "ast_hash": "fadcb4404cb0ea9a3ea618fe7520206c",
+    "semantic_hash": ""
+  },
+  "docs/mockups/pages/c/employers.html": {
+    "mtime": 1796049190.9975123,
+    "seen": 1796050422.1008832,
+    "ast_hash": "bcf8c544ba1eb0f2fc2ba562773a49c1",
+    "semantic_hash": ""
+  },
+  "docs/mockups/pages/c/home.html": {
+    "mtime": 1796049190.9974906,
+    "seen": 1796050422.1008847,
+    "ast_hash": "5b5efcdd7d048e1923c1476686a7e1f5",
+    "semantic_hash": ""
+  },
+  "docs/mockups/pages/c/projects.html": {
+    "mtime": 1796049190.997533,
+    "seen": 1796050422.100886,
+    "ast_hash": "459055405679a31af26758c979f6021b",
+    "semantic_hash": ""
+  },
+  "docs/mockups/pages/c/summary.html": {
+    "mtime": 1796049190.9975536,
+    "seen": 1796050422.1008875,
+    "ast_hash": "ea682eff51bad9f34c8913d2de169d52",
+    "semantic_hash": ""
+  },
+  "feature-plans/time-tracking-app_feature_plan_faza-4-frontend-ux.md": {
+    "mtime": 1796050420.4599004,
+    "seen": 1796050422.1010103,
+    "ast_hash": "5a8c3e5e7b64961047ff47824d36bf70",
     "semantic_hash": ""
   }
 }
