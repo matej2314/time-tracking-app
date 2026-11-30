@@ -8,6 +8,7 @@ import {
   PasswordHasher,
 } from "@nestjs/authentication";
 import { asUserId } from "@time-tracking/shared";
+import { timingSafeEqual } from "node:crypto";
 import type { Response } from "express";
 import { PrismaService } from "../prisma/prisma.service";
 import type { AuthUser } from "./auth-user";
@@ -26,6 +27,15 @@ function jwtSecret(): string {
     return "dev-only-jwt-secret-min-32-chars!!";
   }
   return secret;
+}
+
+function apiAccessKeyMatches(provided: string, expected: string): boolean {
+  const a = Buffer.from(provided, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  if (a.length !== b.length) {
+    return false;
+  }
+  return timingSafeEqual(a, b);
 }
 
 @Injectable()
@@ -112,6 +122,26 @@ export class AuthService {
     } catch {
       return null;
     }
+  }
+
+  async userFromApiAccessKey(
+    bearerToken: string | undefined,
+  ): Promise<AuthUser | null> {
+    const expected = process.env.API_ACCESS_KEY;
+    if (!bearerToken || !expected) {
+      return null;
+    }
+    if (!apiAccessKeyMatches(bearerToken, expected)) {
+      return null;
+    }
+    // Single-tenant: poprawny klucz → kontekst pierwszego użytkownika w DB
+    const user = await this.prisma.user.findFirst({
+      orderBy: { createdAt: "asc" },
+    });
+    if (!user) {
+      return null;
+    }
+    return { id: asUserId(user.id), login: user.login };
   }
 
   /** Exposed for seed / tests. */

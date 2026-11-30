@@ -16,6 +16,10 @@ class ApiEnv {
   @IsNotEmpty()
   JWT_SECRET!: string;
 
+  @IsString()
+  @IsNotEmpty()
+  API_ACCESS_KEY!: string;
+
   @IsOptional()
   @IsString()
   PORT?: string;

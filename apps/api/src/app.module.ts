@@ -4,6 +4,7 @@ import { AuthModule } from "./auth/auth.module";
 import { validateApiEnv } from "./config/env.validation";
 import { EmployersModule } from "./employers/employers.module";
 import { HealthModule } from "./health/health.module";
+import { IntervalsModule } from "./intervals/intervals.module";
 import { MetricsModule } from "./metrics/metrics.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { ProjectsModule } from "./projects/projects.module";
@@ -22,6 +23,7 @@ import { TrackingModule } from "./tracking/tracking.module";
     TrackingModule,
     ProjectsModule,
     EmployersModule,
+    IntervalsModule,
     HealthModule,
     MetricsModule,
   ],

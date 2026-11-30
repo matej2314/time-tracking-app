@@ -97,3 +97,54 @@ describe("auth_refresh_rotates_or_renews_session", () => {
     expect(refreshRes.cookies[REFRESH_COOKIE]).toBeTruthy();
   });
 });
+
+describe("auth_userFromApiAccessKey", () => {
+  const previousKey = process.env.API_ACCESS_KEY;
+  const key = "unit-test-api-access-key";
+
+  beforeEach(() => {
+    process.env.API_ACCESS_KEY = key;
+  });
+
+  afterAll(() => {
+    if (previousKey === undefined) {
+      delete process.env.API_ACCESS_KEY;
+    } else {
+      process.env.API_ACCESS_KEY = previousKey;
+    }
+  });
+
+  it("returns first user when key matches", async () => {
+    const prisma = {
+      user: {
+        findFirst: jest.fn(async () => ({
+          id: "11111111-1111-4111-8111-111111111111",
+          login: "demo",
+        })),
+      },
+    };
+    const service = new AuthService(prisma as never);
+    await expect(service.userFromApiAccessKey(key)).resolves.toEqual({
+      id: "11111111-1111-4111-8111-111111111111",
+      login: "demo",
+    });
+  });
+
+  it("returns null on wrong key or length mismatch", async () => {
+    const prisma = {
+      user: { findFirst: jest.fn(async () => null) },
+    };
+    const service = new AuthService(prisma as never);
+    await expect(service.userFromApiAccessKey("wrong-key")).resolves.toBeNull();
+    await expect(service.userFromApiAccessKey("x")).resolves.toBeNull();
+    expect(prisma.user.findFirst).not.toHaveBeenCalled();
+  });
+
+  it("returns null when key matches but DB has no users", async () => {
+    const prisma = {
+      user: { findFirst: jest.fn(async () => null) },
+    };
+    const service = new AuthService(prisma as never);
+    await expect(service.userFromApiAccessKey(key)).resolves.toBeNull();
+  });
+});

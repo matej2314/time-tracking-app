@@ -111,7 +111,7 @@
 
 ## Faza 2 — Rdzeń API produktu (auth, tracking, CRUD, odczyty)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Domknięcie powierzchni HTTP potrzebnej UI i przyszłemu klientowi MCP: auth cookies, dual auth (cookie + Bearer API key), pełny lifecycle trackingu, `GET /intervals` z filtrami i paginacją, CRUD employers/projects z enqueue create/delete arkusza (adapter mock OK). Źródła: `docs/dokumentacja_komunikacji.md`, `docs/auth_security.md`, `docs/data_flow.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-BEZPIECZENSTWO.md`.
 
@@ -125,7 +125,7 @@
 
 ### Krok 2.1 — Auth UI: login / refresh / logout
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Sesja przeglądarki zgodnie z `docs/auth_security.md` (cookies `tt_access` / `tt_refresh`, TTL, logout).
 
@@ -136,7 +136,7 @@
 
 ### Krok 2.2 — Dual auth: cookie UI + Bearer API key
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Te same zasoby chronione dostępne przez sesję UI albo `Authorization: Bearer` z API key z env — zgodnie z docs (bez implementacji MCP).
 
@@ -147,7 +147,7 @@
 
 ### Krok 2.3 — Tracking: lifecycle i 403 drugiej sesji
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Operacje start / pause / resume / stop oraz odczyt aktywnej sesji; SSOT w DB; UI nie jest właścicielem czasu sesji.
 
@@ -159,7 +159,7 @@
 
 ### Krok 2.4 — GET /intervals: filtry + paginacja
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Odczyt historii intervali z DB (nie z Sheets) z filtrami i paginacją pod `/summary` — `SPEC-KOMUNIKACJA.md`, `docs/frontend_ux.md`.
 
@@ -170,7 +170,7 @@
 
 ### Krok 2.5 — CRUD employers / projects + enqueue arkusza
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** CRUD zgodny z komunikacją; create/delete projektu → joby create/delete spreadsheet (mock OK).
 
@@ -182,6 +182,8 @@
 ---
 
 ## MILESTONE B — Powierzchnia API v1 używalna (UI + przyszły klient MCP)
+
+**Status:** `OSIĄGNIĘTY`
 
 **Opis:** Bramka po Fazie 2. Duży skok: API spełnia rdzeń produktowy pierwszej kompletnej wersji po stronie serwera — tracking, historia, auth dual, CRUD z efektami ubocznymi w kolejce.
 

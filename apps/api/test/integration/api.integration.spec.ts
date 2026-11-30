@@ -9,6 +9,7 @@ import {
 } from "../../src/auth/auth.constants";
 import { HttpEnvelopeFilter } from "../../src/common/http-exception.filter";
 import { PrismaService } from "../../src/prisma/prisma.service";
+import { QueueService } from "../../src/queue/queue.service";
 
 // Env (INTEGRATION_DB_URL → DATABASE_URL, JWT_SECRET) is set in setup-env.cjs
 // before this file imports AppModule (ConfigModule.forRoot validates at import).
@@ -17,6 +18,24 @@ type SessionBody = {
   status: "running" | "paused" | "stopped";
   trackingId: string;
   projectId: string;
+};
+
+type IntervalItemBody = {
+  projectName: string;
+  employerName: string;
+  type: string;
+  durationMs: number;
+  startedAt: string;
+};
+
+type IntervalsBody = {
+  items: IntervalItemBody[];
+  meta: {
+    page: number;
+    pageSize: number;
+    totalItems: number;
+    totalPages: number;
+  };
 };
 
 function cookieJarFromResponse(res: Response): string {
@@ -114,6 +133,71 @@ describe("API integration", () => {
     await login();
   });
 
+  it("integration_auth_refresh_renews_cookies", async () => {
+    const cookie = await login();
+    const res = await fetch(`${baseUrl}/auth/refresh`, {
+      method: "POST",
+      headers: { cookie },
+    });
+    expect(res.status).toBe(200);
+    const jar = cookieJarFromResponse(res);
+    expect(hasCookie(jar, ACCESS_COOKIE)).toBe(true);
+    expect(hasCookie(jar, REFRESH_COOKIE)).toBe(true);
+  });
+
+  it("integration_auth_logout_clears_cookies", async () => {
+    const cookie = await login();
+    const res = await fetch(`${baseUrl}/auth/logout`, {
+      method: "POST",
+      headers: { cookie },
+    });
+    expect(res.status).toBe(204);
+    const jar = cookieJarFromResponse(res);
+    // Express clearCookie → Set-Cookie with Max-Age=0 / past Expires for both names
+    expect(hasCookie(jar, ACCESS_COOKIE)).toBe(true);
+    expect(hasCookie(jar, REFRESH_COOKIE)).toBe(true);
+    const after = await fetch(`${baseUrl}/tracking/active`);
+    expect(after.status).toBe(401);
+  });
+
+  it("integration_bearer_api_key_allows_protected_resource", async () => {
+    const res = await fetch(`${baseUrl}/tracking/active`, {
+      headers: {
+        authorization: `Bearer ${process.env.API_ACCESS_KEY}`,
+      },
+    });
+    expect([200, 204]).toContain(res.status);
+  });
+
+  it("integration_bearer_wrong_key_returns_401", async () => {
+    const res = await fetch(`${baseUrl}/tracking/active`, {
+      headers: { authorization: "Bearer wrong-key" },
+    });
+    expect(res.status).toBe(401);
+    await expect(res.json()).resolves.toMatchObject({
+      statusCode: 401,
+      message: expect.any(String),
+    });
+  });
+
+  it("integration_bearer_wrong_key_does_not_fall_back_to_cookie", async () => {
+    const cookie = await login();
+    const res = await fetch(`${baseUrl}/tracking/active`, {
+      headers: {
+        cookie,
+        authorization: "Bearer wrong-key",
+      },
+    });
+    expect(res.status).toBe(401);
+  });
+
+  it("integration_health_and_metrics_without_auth", async () => {
+    const health = await fetch(`${baseUrl}/health`);
+    const metrics = await fetch(`${baseUrl}/metrics`);
+    expect(health.status).toBeLessThan(500);
+    expect(metrics.status).toBe(200);
+  });
+
   it("integration_tracking_start_pause_resume_stop", async () => {
     const cookie = await login();
 
@@ -154,6 +238,13 @@ describe("API integration", () => {
       headers: { cookie },
     });
     expect(activeRes.status).toBe(204);
+
+    const row = await prisma.tracking.findFirst({
+      where: { userId: SEED.userId, stoppedAt: { not: null } },
+      orderBy: { stoppedAt: "desc" },
+    });
+    expect(row).toBeTruthy();
+    expect(row?.isSynced).toBe(false);
   });
 
   it("integration_second_start_while_active_returns_403", async () => {
@@ -207,7 +298,6 @@ describe("API integration", () => {
     expect(forbidden).toHaveLength(1);
   });
 
-
   it("integration_tracking_without_auth_returns_401", async () => {
     const res = await fetch(`${baseUrl}/tracking/start`, {
       method: "POST",
@@ -215,5 +305,151 @@ describe("API integration", () => {
       body: JSON.stringify({ projectId: SEED.projectId }),
     });
     expect(res.status).toBe(401);
+  });
+
+  it("integration_intervals_list_after_stop", async () => {
+    const cookie = await login();
+
+    await fetch(`${baseUrl}/tracking/start`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie,
+      },
+      body: JSON.stringify({ projectId: SEED.projectId }),
+    });
+    await fetch(`${baseUrl}/tracking/stop`, {
+      method: "POST",
+      headers: { cookie },
+    });
+
+    const res = await fetch(`${baseUrl}/intervals?page=1&pageSize=10`, {
+      headers: { cookie },
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as IntervalsBody;
+    expect(body.items.length).toBeGreaterThanOrEqual(1);
+    expect(body.meta.pageSize).toBe(10);
+    const item = body.items[0];
+    expect(item).toBeDefined();
+    expect(item?.projectName).toBeTruthy();
+    expect(item?.employerName).toBeTruthy();
+    expect(["work", "pause"]).toContain(item?.type);
+    expect(item?.durationMs).toBeGreaterThanOrEqual(0);
+    expect(item?.startedAt).toMatch(/Z$/);
+
+    const filtered = await fetch(
+      `${baseUrl}/intervals?projectId=${SEED.projectId}&type=work&pageSize=10`,
+      { headers: { cookie } },
+    );
+    expect(filtered.status).toBe(200);
+    const filteredBody = (await filtered.json()) as IntervalsBody;
+    expect(filteredBody.items.length).toBeGreaterThanOrEqual(1);
+    expect(
+      filteredBody.items.every((row) => row.type === "work"),
+    ).toBe(true);
+
+    const byEmployer = await fetch(
+      `${baseUrl}/intervals?employerId=${SEED.employerId}&pageSize=10`,
+      { headers: { cookie } },
+    );
+    expect(byEmployer.status).toBe(200);
+    const employerBody = (await byEmployer.json()) as IntervalsBody;
+    expect(employerBody.items.length).toBeGreaterThanOrEqual(1);
+
+    const ranged = await fetch(
+      `${baseUrl}/intervals?from=2020-01-01T00:00:00.000Z&to=2099-01-01T00:00:00.000Z&pageSize=10`,
+      { headers: { cookie } },
+    );
+    expect(ranged.status).toBe(200);
+    expect(
+      ((await ranged.json()) as IntervalsBody).items.length,
+    ).toBeGreaterThanOrEqual(1);
+  });
+
+  it("integration_intervals_invalid_page_size_returns_400", async () => {
+    const cookie = await login();
+    const res = await fetch(`${baseUrl}/intervals?pageSize=7`, {
+      headers: { cookie },
+    });
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toMatchObject({
+      statusCode: 400,
+      message: expect.anything(),
+    });
+  });
+
+  it("integration_employers_list_with_auth", async () => {
+    const cookie = await login();
+    const res = await fetch(`${baseUrl}/employers`, {
+      headers: { cookie },
+    });
+    expect(res.status).toBe(200);
+    const body: unknown = await res.json();
+    expect(Array.isArray(body)).toBe(true);
+  });
+
+  it("integration_project_create_enqueues_sheets_create", async () => {
+    const cookie = await login();
+    const queue = app.get(QueueService);
+    queue.drainMemoryCreateJobs();
+    const res = await fetch(`${baseUrl}/projects`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({
+        name: `tmp-${Date.now()}`,
+        employerId: SEED.employerId,
+      }),
+    });
+    expect(res.status).toBeGreaterThanOrEqual(200);
+    expect(res.status).toBeLessThan(300);
+    const body = (await res.json()) as { id: string };
+    const jobs = queue.drainMemoryCreateJobs();
+    expect(jobs.some((j) => j.projectId === body.id)).toBe(true);
+    await fetch(`${baseUrl}/projects/${body.id}`, {
+      method: "DELETE",
+      headers: { cookie },
+    });
+  });
+
+  it("integration_project_delete_with_sheet_enqueues_delete", async () => {
+    const cookie = await login();
+    const queue = app.get(QueueService);
+
+    const createRes = await fetch(`${baseUrl}/projects`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({
+        name: `tmp-sheet-${Date.now()}`,
+        employerId: SEED.employerId,
+      }),
+    });
+    expect(createRes.status).toBeGreaterThanOrEqual(200);
+    expect(createRes.status).toBeLessThan(300);
+    const created = (await createRes.json()) as { id: string };
+
+    await prisma.sheet.create({
+      data: {
+        projectId: created.id,
+        spreadsheetId: `integration-sheet-${created.id}`,
+        spreadsheetUrl: `https://example.invalid/sheets/${created.id}`,
+      },
+    });
+
+    queue.drainMemoryDeleteJobs();
+    const delRes = await fetch(`${baseUrl}/projects/${created.id}`, {
+      method: "DELETE",
+      headers: { cookie },
+    });
+    expect(delRes.status).toBeGreaterThanOrEqual(200);
+    expect(delRes.status).toBeLessThan(300);
+    const jobs = queue.drainMemoryDeleteJobs();
+    expect(
+      jobs.some(
+        (j) =>
+          j.projectId === created.id &&
+          j.spreadsheetId === `integration-sheet-${created.id}`,
+      ),
+    ).toBe(true);
   });
 });
