@@ -1,0 +1,43 @@
+import { plainToInstance } from "class-transformer";
+import {
+  IsBooleanString,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  validateSync,
+} from "class-validator";
+
+class ApiEnv {
+  @IsString()
+  @IsNotEmpty()
+  DATABASE_URL!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  JWT_SECRET!: string;
+
+  @IsOptional()
+  @IsString()
+  PORT?: string;
+
+  @IsOptional()
+  @IsBooleanString()
+  COOKIE_SECURE?: string;
+
+  @IsOptional()
+  @IsString()
+  LOG_LEVEL?: string;
+}
+
+export function validateApiEnv(config: Record<string, unknown>): ApiEnv {
+  const parsed = plainToInstance(ApiEnv, config, {
+    enableImplicitConversion: false,
+  });
+  const errors = validateSync(parsed, { skipMissingProperties: false });
+  if (errors.length > 0) {
+    throw new Error(
+      `Invalid API env: ${errors.map((e) => Object.values(e.constraints ?? {}).join(", ")).join("; ")}`,
+    );
+  }
+  return parsed;
+}

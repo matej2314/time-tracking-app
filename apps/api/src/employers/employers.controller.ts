@@ -10,6 +10,7 @@ import {
   Post,
   UseGuards,
 } from "@nestjs/common";
+import { asEmployerId } from "@time-tracking/shared";
 import { AuthGuard } from "../auth/auth.guard";
 import { CurrentUser } from "../auth/current-user.decorator";
 import type { AuthUser } from "../auth/auth-user";
@@ -40,7 +41,7 @@ export class EmployersController {
     @CurrentUser() user: AuthUser,
     @Param("id", ParseUUIDPipe) id: string,
   ): Promise<EmployerView> {
-    return this.employers.get(user.id, id);
+    return this.employers.get(user.id, asEmployerId(id));
   }
 
   @Patch(":id")
@@ -49,7 +50,7 @@ export class EmployersController {
     @Param("id", ParseUUIDPipe) id: string,
     @Body() body: UpdateEmployerDto,
   ): Promise<EmployerView> {
-    return this.employers.update(user.id, id, body.name);
+    return this.employers.update(user.id, asEmployerId(id), body.name);
   }
 
   @Delete(":id")
@@ -58,6 +59,6 @@ export class EmployersController {
     @CurrentUser() user: AuthUser,
     @Param("id", ParseUUIDPipe) id: string,
   ): Promise<void> {
-    await this.employers.remove(user.id, id);
+    await this.employers.remove(user.id, asEmployerId(id));
   }
 }

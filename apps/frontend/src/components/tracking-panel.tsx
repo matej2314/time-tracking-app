@@ -30,6 +30,7 @@ function sessionWithDateIntervals(
   session: TrackingSession,
 ): TrackingSession {
   const intervals = session.intervals.map((i) => ({
+    type: i.type,
     startedAt: new Date(i.startedAt),
     endedAt: i.endedAt ? new Date(i.endedAt) : null,
   }));

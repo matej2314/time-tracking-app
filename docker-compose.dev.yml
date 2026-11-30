@@ -64,6 +64,9 @@ services:
     container_name: time-tracking-worker
     environment:
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@db:${DB_PORT}/${DB_NAME}
+      PORT: "3002"
+    ports:
+      - "3002:3002"
     depends_on:
       migrate:
         condition: service_completed_successfully

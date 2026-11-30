@@ -54,6 +54,7 @@ export class SyncRowHandler {
       stoppedAt: tracking.stoppedAt.toISOString(),
       workDurationMs: sessionWorkDurationMs(
         tracking.intervals.map((i) => ({
+          type: i.type,
           startedAt: i.startedAt,
           endedAt: i.endedAt,
         })),

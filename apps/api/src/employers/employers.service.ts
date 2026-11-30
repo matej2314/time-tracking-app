@@ -3,11 +3,16 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import {
+  asEmployerId,
+  type EmployerId,
+  type UserId,
+} from "@time-tracking/shared";
 import type { Employer } from "@time-tracking/db";
 import { PrismaService } from "../prisma/prisma.service";
 
 export type EmployerView = {
-  id: string;
+  id: EmployerId;
   name: string;
 };
 
@@ -15,7 +20,7 @@ export type EmployerView = {
 export class EmployersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(userId: string): Promise<EmployerView[]> {
+  async list(userId: UserId): Promise<EmployerView[]> {
     const rows = await this.prisma.employer.findMany({
       where: { userId },
       orderBy: { name: "asc" },
@@ -23,11 +28,11 @@ export class EmployersService {
     return rows.map(toView);
   }
 
-  async get(userId: string, id: string): Promise<EmployerView> {
+  async get(userId: UserId, id: EmployerId): Promise<EmployerView> {
     return toView(await this.findOwned(userId, id));
   }
 
-  async create(userId: string, name: string): Promise<EmployerView> {
+  async create(userId: UserId, name: string): Promise<EmployerView> {
     const row = await this.prisma.employer.create({
       data: { userId, name },
     });
@@ -35,8 +40,8 @@ export class EmployersService {
   }
 
   async update(
-    userId: string,
-    id: string,
+    userId: UserId,
+    id: EmployerId,
     name: string,
   ): Promise<EmployerView> {
     await this.findOwned(userId, id);
@@ -47,7 +52,7 @@ export class EmployersService {
     return toView(row);
   }
 
-  async remove(userId: string, id: string): Promise<void> {
+  async remove(userId: UserId, id: EmployerId): Promise<void> {
     const employer = await this.prisma.employer.findFirst({
       where: { id, userId },
       include: { _count: { select: { projects: true } } },
@@ -61,7 +66,7 @@ export class EmployersService {
     await this.prisma.employer.delete({ where: { id } });
   }
 
-  private async findOwned(userId: string, id: string): Promise<Employer> {
+  private async findOwned(userId: UserId, id: EmployerId): Promise<Employer> {
     const employer = await this.prisma.employer.findFirst({
       where: { id, userId },
     });
@@ -73,5 +78,5 @@ export class EmployersService {
 }
 
 function toView(row: Employer): EmployerView {
-  return { id: row.id, name: row.name };
+  return { id: asEmployerId(row.id), name: row.name };
 }

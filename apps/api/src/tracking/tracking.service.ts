@@ -9,7 +9,10 @@ import {
   assertSessionTransition,
   asProjectId,
   asTrackingId,
+  type ProjectId,
+  type SessionStatus,
   type TrackingSession,
+  type UserId,
 } from "@time-tracking/shared";
 import type { Tracking, TrackingInterval } from "@time-tracking/db";
 import { PrismaService } from "../prisma/prisma.service";
@@ -24,7 +27,7 @@ export class TrackingService {
     private readonly queue: QueueService,
   ) {}
 
-  async start(userId: string, projectId: string): Promise<TrackingSession> {
+  async start(userId: UserId, projectId: ProjectId): Promise<TrackingSession> {
     const project = await this.prisma.project.findFirst({
       where: { id: projectId, userId },
     });
@@ -34,7 +37,11 @@ export class TrackingService {
 
     const active = await this.findActiveRaw(userId);
     if (active) {
-      throw new ForbiddenException("Active tracking session already exists");
+      throw new ForbiddenException({
+        statusCode: 403,
+        message: "Active tracking session already exists",
+        code: "ACTIVE_SESSION_EXISTS",
+      });
     }
 
     assertSessionTransition(null, "running", "start");
@@ -45,7 +52,7 @@ export class TrackingService {
           userId,
           projectId,
           startedAt: now,
-          intervals: { create: [{ startedAt: now }] },
+          intervals: { create: [{ startedAt: now, type: "work" }] },
         },
         include: { intervals: true },
       });
@@ -55,52 +62,71 @@ export class TrackingService {
         err instanceof Prisma.PrismaClientKnownRequestError &&
         err.code === "P2002"
       ) {
-        throw new ForbiddenException("Active tracking session already exists");
+        throw new ForbiddenException({
+          statusCode: 403,
+          message: "Active tracking session already exists",
+          code: "ACTIVE_SESSION_EXISTS",
+        });
       }
       throw err;
     }
   }
 
-  async pause(userId: string): Promise<TrackingSession> {
+  async pause(userId: UserId): Promise<TrackingSession> {
     const active = await this.requireActive(userId);
     const status = this.statusOf(active);
     if (status !== "running") {
       throw new BadRequestException("No running session to pause");
     }
     assertSessionTransition("running", "paused", "pause");
-    const open = active.intervals.find((i) => i.endedAt === null);
+    const open = active.intervals.find(
+      (i) => i.endedAt === null && i.type === "work",
+    );
     if (!open) {
       throw new BadRequestException("No open interval");
     }
     const now = new Date();
-    await this.prisma.trackingInterval.update({
-      where: { id: open.id },
-      data: { endedAt: now },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.trackingInterval.update({
+        where: { id: open.id },
+        data: { endedAt: now },
+      });
+      await tx.trackingInterval.create({
+        data: { trackingId: active.id, startedAt: now, type: "pause" },
+      });
     });
     const updated = await this.getById(active.id);
     return this.toSession(updated);
   }
 
-  async resume(userId: string): Promise<TrackingSession> {
+  async resume(userId: UserId): Promise<TrackingSession> {
     const active = await this.requireActive(userId);
     const status = this.statusOf(active);
     if (status !== "paused") {
       throw new BadRequestException("No paused session to resume");
     }
     assertSessionTransition("paused", "running", "resume");
-    const hasOpen = active.intervals.some((i) => i.endedAt === null);
-    if (hasOpen) {
-      throw new BadRequestException("Session already has an open interval");
+    const openPause = active.intervals.find(
+      (i) => i.endedAt === null && i.type === "pause",
+    );
+    if (!openPause) {
+      throw new BadRequestException("No open pause interval");
     }
     const now = new Date();
-    await this.prisma.trackingInterval.create({
-      data: { trackingId: active.id, startedAt: now },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.trackingInterval.update({
+        where: { id: openPause.id },
+        data: { endedAt: now },
+      });
+      await tx.trackingInterval.create({
+        data: { trackingId: active.id, startedAt: now, type: "work" },
+      });
     });
     const updated = await this.getById(active.id);
     return this.toSession(updated);
   }
 
-  async stop(userId: string): Promise<TrackingSession> {
+  async stop(userId: UserId): Promise<TrackingSession> {
     const active = await this.requireActive(userId);
     const status = this.statusOf(active);
     if (status !== "running" && status !== "paused") {
@@ -126,12 +152,12 @@ export class TrackingService {
     return this.toSession(updated);
   }
 
-  async getActive(userId: string): Promise<TrackingSession | null> {
+  async getActive(userId: UserId): Promise<TrackingSession | null> {
     const active = await this.findActiveRaw(userId);
     return active ? this.toSession(active) : null;
   }
 
-  private async requireActive(userId: string): Promise<TrackingWithIntervals> {
+  private async requireActive(userId: UserId): Promise<TrackingWithIntervals> {
     const active = await this.findActiveRaw(userId);
     if (!active) {
       throw new BadRequestException("No active tracking session");
@@ -139,7 +165,7 @@ export class TrackingService {
     return active;
   }
 
-  private findActiveRaw(userId: string): Promise<TrackingWithIntervals | null> {
+  private findActiveRaw(userId: UserId): Promise<TrackingWithIntervals | null> {
     return this.prisma.tracking.findFirst({
       where: { userId, stoppedAt: null },
       include: { intervals: { orderBy: { startedAt: "asc" } } },
@@ -153,16 +179,23 @@ export class TrackingService {
     });
   }
 
-  private statusOf(tracking: TrackingWithIntervals): "running" | "paused" | "stopped" {
+  private statusOf(tracking: TrackingWithIntervals): SessionStatus {
     if (tracking.stoppedAt) {
       return "stopped";
     }
-    const open = tracking.intervals.some((i) => i.endedAt === null);
-    return open ? "running" : "paused";
+    const open = tracking.intervals.find((i) => i.endedAt === null);
+    if (open?.type === "pause") {
+      return "paused";
+    }
+    if (open?.type === "work") {
+      return "running";
+    }
+    return "paused";
   }
 
   private toSession(tracking: TrackingWithIntervals): TrackingSession {
     const intervals = tracking.intervals.map((i) => ({
+      type: i.type,
       startedAt: i.startedAt,
       endedAt: i.endedAt,
     }));

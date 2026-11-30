@@ -1,11 +1,16 @@
 import { jest } from "@jest/globals";
 import { BadRequestException, ForbiddenException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
+import { asProjectId, asUserId } from "@time-tracking/shared";
 import { TrackingService } from "./tracking.service";
+
+const userId = asUserId("user-1");
+const projectId = asProjectId("proj-1");
 
 type IntervalRow = {
   id: string;
   trackingId: string;
+  type: "work" | "pause";
   startedAt: Date;
   endedAt: Date | null;
 };
@@ -52,7 +57,9 @@ function createHarness() {
             userId: string;
             projectId: string;
             startedAt: Date;
-            intervals: { create: Array<{ startedAt: Date }> };
+            intervals: {
+              create: Array<{ startedAt: Date; type: "work" | "pause" }>;
+            };
           };
         }) => {
           const id = nextId();
@@ -66,6 +73,7 @@ function createHarness() {
             intervals: data.intervals.create.map((i) => ({
               id: nextId(),
               trackingId: id,
+              type: i.type,
               startedAt: i.startedAt,
               endedAt: null,
             })),
@@ -117,13 +125,18 @@ function createHarness() {
         async ({
           data,
         }: {
-          data: { trackingId: string; startedAt: Date };
+          data: {
+            trackingId: string;
+            startedAt: Date;
+            type: "work" | "pause";
+          };
         }) => {
           const row = trackings.find((t) => t.id === data.trackingId);
           if (!row) throw new Error("tracking not found");
           const interval: IntervalRow = {
             id: nextId(),
             trackingId: data.trackingId,
+            type: data.type,
             startedAt: data.startedAt,
             endedAt: null,
           };
@@ -150,46 +163,54 @@ function createHarness() {
 }
 
 describe("tracking_start_creates_tracking_and_open_interval", () => {
-  it("creates tracking with one open interval", async () => {
+  it("creates tracking with one open work interval", async () => {
     const { service, trackings } = createHarness();
-    const session = await service.start("user-1", "proj-1");
+    const session = await service.start(userId, projectId);
     expect(session.status).toBe("running");
     expect(trackings).toHaveLength(1);
     expect(trackings[0]?.intervals).toHaveLength(1);
+    expect(trackings[0]?.intervals[0]?.type).toBe("work");
     expect(trackings[0]?.intervals[0]?.endedAt).toBeNull();
   });
 });
 
-describe("tracking_pause_closes_open_interval", () => {
-  it("closes the open interval", async () => {
+describe("tracking_pause_closes_work_and_opens_pause", () => {
+  it("closes open work and opens pause", async () => {
     const { service, trackings } = createHarness();
-    await service.start("user-1", "proj-1");
-    const paused = await service.pause("user-1");
+    await service.start(userId, projectId);
+    const paused = await service.pause(userId);
     expect(paused.status).toBe("paused");
+    expect(trackings[0]?.intervals).toHaveLength(2);
+    expect(trackings[0]?.intervals[0]?.type).toBe("work");
     expect(trackings[0]?.intervals[0]?.endedAt).not.toBeNull();
-    expect(trackings[0]?.intervals.every((i) => i.endedAt !== null)).toBe(true);
+    expect(trackings[0]?.intervals[1]?.type).toBe("pause");
+    expect(trackings[0]?.intervals[1]?.endedAt).toBeNull();
   });
 });
 
-describe("tracking_resume_opens_new_interval", () => {
-  it("opens a new interval after pause", async () => {
+describe("tracking_resume_closes_pause_and_opens_work", () => {
+  it("closes pause and opens new work interval", async () => {
     const { service, trackings } = createHarness();
-    await service.start("user-1", "proj-1");
-    await service.pause("user-1");
-    const resumed = await service.resume("user-1");
+    await service.start(userId, projectId);
+    await service.pause(userId);
+    const resumed = await service.resume(userId);
     expect(resumed.status).toBe("running");
-    expect(trackings[0]?.intervals).toHaveLength(2);
-    expect(trackings[0]?.intervals[1]?.endedAt).toBeNull();
+    expect(trackings[0]?.intervals).toHaveLength(3);
+    expect(trackings[0]?.intervals[1]?.type).toBe("pause");
+    expect(trackings[0]?.intervals[1]?.endedAt).not.toBeNull();
+    expect(trackings[0]?.intervals[2]?.type).toBe("work");
+    expect(trackings[0]?.intervals[2]?.endedAt).toBeNull();
   });
 });
 
 describe("tracking_stop_closes_interval_and_sets_stopped_at", () => {
   it("stops and sets stoppedAt", async () => {
     const { service, trackings } = createHarness();
-    await service.start("user-1", "proj-1");
-    const stopped = await service.stop("user-1");
+    await service.start(userId, projectId);
+    const stopped = await service.stop(userId);
     expect(stopped.status).toBe("stopped");
     expect(trackings[0]?.stoppedAt).not.toBeNull();
+    expect(trackings[0]?.isSynced).toBe(false);
     expect(trackings[0]?.intervals.every((i) => i.endedAt !== null)).toBe(true);
   });
 });
@@ -197,24 +218,26 @@ describe("tracking_stop_closes_interval_and_sets_stopped_at", () => {
 describe("tracking_stop_enqueues_sheets_sync_job", () => {
   it("enqueues sync after stop", async () => {
     const { service, enqueued, trackings } = createHarness();
-    await service.start("user-1", "proj-1");
-    await service.stop("user-1");
+    await service.start(userId, projectId);
+    await service.stop(userId);
     expect(enqueued).toEqual([trackings[0]?.id]);
   });
 });
 
 describe("tracking_start_second_active_session_returns_403", () => {
-  it("rejects second start", async () => {
+  it("rejects second start with ACTIVE_SESSION_EXISTS", async () => {
     const { service } = createHarness();
-    await service.start("user-1", "proj-1");
-    await expect(service.start("user-1", "proj-1")).rejects.toBeInstanceOf(
-      ForbiddenException,
-    );
+    await service.start(userId, projectId);
+    const err = await service.start(userId, projectId).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ForbiddenException);
+    expect((err as ForbiddenException).getResponse()).toMatchObject({
+      code: "ACTIVE_SESSION_EXISTS",
+    });
   });
 });
 
 describe("start_maps_unique_violation_to_403", () => {
-  it("maps Prisma P2002 to ForbiddenException", async () => {
+  it("maps Prisma P2002 to ForbiddenException with code", async () => {
     const { service, prisma } = createHarness();
     prisma.tracking.findFirst.mockResolvedValueOnce(null);
     prisma.tracking.create.mockRejectedValueOnce(
@@ -224,16 +247,18 @@ describe("start_maps_unique_violation_to_403", () => {
         meta: { target: ["userId"] },
       }),
     );
-    await expect(service.start("user-1", "proj-1")).rejects.toBeInstanceOf(
-      ForbiddenException,
-    );
+    const err = await service.start(userId, projectId).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ForbiddenException);
+    expect((err as ForbiddenException).getResponse()).toMatchObject({
+      code: "ACTIVE_SESSION_EXISTS",
+    });
   });
 });
 
 describe("tracking_pause_without_running_session_fails", () => {
   it("fails pause without running", async () => {
     const { service } = createHarness();
-    await expect(service.pause("user-1")).rejects.toBeInstanceOf(
+    await expect(service.pause(userId)).rejects.toBeInstanceOf(
       BadRequestException,
     );
   });
@@ -242,8 +267,8 @@ describe("tracking_pause_without_running_session_fails", () => {
 describe("tracking_resume_without_paused_session_fails", () => {
   it("fails resume without paused", async () => {
     const { service } = createHarness();
-    await service.start("user-1", "proj-1");
-    await expect(service.resume("user-1")).rejects.toBeInstanceOf(
+    await service.start(userId, projectId);
+    await expect(service.resume(userId)).rejects.toBeInstanceOf(
       BadRequestException,
     );
   });
@@ -252,7 +277,7 @@ describe("tracking_resume_without_paused_session_fails", () => {
 describe("tracking_stop_without_active_session_fails", () => {
   it("fails stop without active", async () => {
     const { service } = createHarness();
-    await expect(service.stop("user-1")).rejects.toBeInstanceOf(
+    await expect(service.stop(userId)).rejects.toBeInstanceOf(
       BadRequestException,
     );
   });

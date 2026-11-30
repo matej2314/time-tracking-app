@@ -1,5 +1,8 @@
 import { Module } from "@nestjs/common";
+import { ConfigModule } from "@nestjs/config";
 import { BossService } from "./boss/boss.service";
+import { validateWorkerEnv } from "./config/env.validation";
+import { MetricsModule } from "./metrics/metrics.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { CreateSpreadsheetHandler } from "./sheets/create-spreadsheet.handler";
 import { DeleteSpreadsheetHandler } from "./sheets/delete-spreadsheet.handler";
@@ -9,7 +12,14 @@ import { SyncRowHandler } from "./sync/sync-row.handler";
 import { SyncSweeper } from "./sync/sync-sweeper";
 
 @Module({
-  imports: [PrismaModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      validate: validateWorkerEnv,
+    }),
+    PrismaModule,
+    MetricsModule,
+  ],
   providers: [
     MockSheetsAdapter,
     { provide: SHEETS_PORT, useExisting: MockSheetsAdapter },

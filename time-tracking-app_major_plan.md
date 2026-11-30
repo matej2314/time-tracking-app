@@ -13,7 +13,7 @@
 
 ## Faza 1 — Fundament monorepo i kontraktów
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Przygotowanie gruntu pod domenę, API, Sheets i UI bez reworku później: docelowy układ katalogów (ewolucja), brandowane ID, reguły sesji w shared, model persistence (intervale, jedna aktywna sesja, flagi sync), uzgodniony kontrakt I/O (envelope, joby, port Sheets — mock nadal OK) oraz fundament DX (config, logowanie, metryki). Zgodnie z `docs/architektura.md`, `docs/brand_types.md`, `docs/architektura_katalogi_pliki.md`, `SPEC-GRANICE.md`, `SPEC-PERSISTENCE.md`, `SPEC-KOMUNIKACJA.md`.
 
@@ -26,7 +26,7 @@
 
 ### Krok 1.1 — Układ katalogów i pakietów pod docelowy kształt
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Ewolucja drzewa monorepo w stronę układu z `docs/architektura_katalogi_pliki.md` i `SPEC-GRANICE.md` — bez równoległego „drugiego drzewa”.
 
@@ -37,7 +37,7 @@
 
 ### Krok 1.2 — Brandowane ID encji
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Wprowadzenie brandów ID z `docs/brand_types.md` / `SPEC-GRANICE.md` (UserId, EmployerId, ProjectId, SheetId, TrackingId, TrackingIntervalId) w sygnaturach domenowych.
 
@@ -48,7 +48,7 @@
 
 ### Krok 1.3 — Reguły sesji / przejść w shared + gotowość pod API
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Centralne reguły lifecycle trackingu i segmentów zgodnie z `docs/data_flow.md` i `docs/architektura.md` — SSOT poza BFF/UI.
 
@@ -59,7 +59,7 @@
 
 ### Krok 1.4 — Persistence: intervale, jedna aktywna sesja, flagi sync
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Domknięcie modelu danych pod pierwszą kompletną wersję wg `SPEC-PERSISTENCE.md` i koncepcji (encje, `work`/`pause`, constraint jednej aktywnej sesji, `isSynced` po stopie).
 
@@ -71,7 +71,7 @@
 
 ### Krok 1.5 — Kontrakt I/O: envelope, joby Sheets, port (mock OK)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Ujednolicenie kontraktu z otoczeniem wg `docs/dokumentacja_komunikacji.md` i `SPEC-KOMUNIKACJA.md` / `SPEC-SHEETS.md`: envelope błędów, trzy joby Sheets, port — bez wymogu żywego Google.
 
@@ -82,7 +82,7 @@
 
 ### Krok 1.6 — Fundament DX: config, logowanie, metryki
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Gotowość operacyjna api i workera opisana w `docs/observability.md` i `SPEC-GRANICE.md` (wydzielone logowanie, config, ekspozycja metryk) — bez Grafany.
 
@@ -94,6 +94,8 @@
 ---
 
 ## MILESTONE A — Fundament i kontrakty gotowe pod domenę i integracje
+
+**Status:** `OSIĄGNIĘTY`
 
 **Opis:** Bramka po Fazie 1. Duży skok: projekt ma brand ID, model persistence pod intervale/sync, reguły sesji, kontrakt I/O i fundament DX — wolno budować rdzeń API bez cofania fundamentu.
 

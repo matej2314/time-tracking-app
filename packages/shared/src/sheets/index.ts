@@ -1,4 +1,4 @@
-import type { ProjectId, TrackingId } from "./ids";
+import type { ProjectId, TrackingId } from "../ids";
 
 export type AppendSessionRowInput = {
   trackingId: TrackingId;

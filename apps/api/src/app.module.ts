@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
+import { ConfigModule } from "@nestjs/config";
 import { AuthModule } from "./auth/auth.module";
+import { validateApiEnv } from "./config/env.validation";
 import { EmployersModule } from "./employers/employers.module";
 import { HealthModule } from "./health/health.module";
 import { MetricsModule } from "./metrics/metrics.module";
@@ -10,6 +12,10 @@ import { TrackingModule } from "./tracking/tracking.module";
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      validate: validateApiEnv,
+    }),
     PrismaModule,
     QueueModule,
     AuthModule,

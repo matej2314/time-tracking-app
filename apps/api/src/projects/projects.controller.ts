@@ -10,6 +10,7 @@ import {
   Post,
   UseGuards,
 } from "@nestjs/common";
+import { asEmployerId, asProjectId } from "@time-tracking/shared";
 import { AuthGuard } from "../auth/auth.guard";
 import { CurrentUser } from "../auth/current-user.decorator";
 import type { AuthUser } from "../auth/auth-user";
@@ -32,7 +33,12 @@ export class ProjectsController {
     @CurrentUser() user: AuthUser,
     @Body() body: CreateProjectDto,
   ): Promise<ProjectView> {
-    return this.projects.create(user.id, body);
+    return this.projects.create(user.id, {
+      name: body.name,
+      employerId: asEmployerId(body.employerId),
+      ...(body.stack !== undefined ? { stack: body.stack } : {}),
+      ...(body.githubUrl !== undefined ? { githubUrl: body.githubUrl } : {}),
+    });
   }
 
   @Get(":id")
@@ -40,7 +46,7 @@ export class ProjectsController {
     @CurrentUser() user: AuthUser,
     @Param("id", ParseUUIDPipe) id: string,
   ): Promise<ProjectView> {
-    return this.projects.get(user.id, id);
+    return this.projects.get(user.id, asProjectId(id));
   }
 
   @Patch(":id")
@@ -49,7 +55,14 @@ export class ProjectsController {
     @Param("id", ParseUUIDPipe) id: string,
     @Body() body: UpdateProjectDto,
   ): Promise<ProjectView> {
-    return this.projects.update(user.id, id, body);
+    return this.projects.update(user.id, asProjectId(id), {
+      ...(body.name !== undefined ? { name: body.name } : {}),
+      ...(body.employerId !== undefined
+        ? { employerId: asEmployerId(body.employerId) }
+        : {}),
+      ...(body.stack !== undefined ? { stack: body.stack } : {}),
+      ...(body.githubUrl !== undefined ? { githubUrl: body.githubUrl } : {}),
+    });
   }
 
   @Delete(":id")
@@ -58,6 +71,6 @@ export class ProjectsController {
     @CurrentUser() user: AuthUser,
     @Param("id", ParseUUIDPipe) id: string,
   ): Promise<void> {
-    await this.projects.remove(user.id, id);
+    await this.projects.remove(user.id, asProjectId(id));
   }
 }

@@ -3,6 +3,7 @@ module.exports = {
   testEnvironment: "node",
   injectGlobals: true,
   rootDir: ".",
+  setupFiles: ["<rootDir>/test/integration/setup-env.cjs"],
   testMatch: ["<rootDir>/test/integration/**/*.integration.spec.ts"],
   extensionsToTreatAsEsm: [".ts"],
   moduleFileExtensions: ["ts", "js", "json", "mjs"],

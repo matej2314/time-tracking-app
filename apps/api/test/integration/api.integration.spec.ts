@@ -1,6 +1,3 @@
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { ValidationPipe, type INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { SEED } from "@time-tracking/db";
@@ -10,51 +7,11 @@ import {
   ACCESS_COOKIE,
   REFRESH_COOKIE,
 } from "../../src/auth/auth.constants";
+import { HttpEnvelopeFilter } from "../../src/common/http-exception.filter";
 import { PrismaService } from "../../src/prisma/prisma.service";
 
-const suiteDir = dirname(fileURLToPath(import.meta.url));
-
-function loadDotEnv(filePath: string): void {
-  if (!existsSync(filePath)) {
-    return;
-  }
-  for (const raw of readFileSync(filePath, "utf8").split("\n")) {
-    const line = raw.trim();
-    if (!line || line.startsWith("#")) {
-      continue;
-    }
-    const eq = line.indexOf("=");
-    if (eq <= 0) {
-      continue;
-    }
-    const key = line.slice(0, eq).trim();
-    if (process.env[key] !== undefined) {
-      continue;
-    }
-    let value = line.slice(eq + 1).trim();
-    if (
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"))
-    ) {
-      value = value.slice(1, -1);
-    }
-    process.env[key] = value;
-  }
-}
-
-loadDotEnv(resolve(suiteDir, "../../../../.env"));
-
-const integrationDbUrl =
-  process.env.INTEGRATION_DB_URL ??
-  "postgresql://postgres:postgres@127.0.0.1:5433/time_tracking_integration";
-if (!process.env.INTEGRATION_DB_URL) {
-  process.env.INTEGRATION_DB_URL = integrationDbUrl;
-}
-// Prisma / Nest read DATABASE_URL; never use the app DATABASE_URL here.
-process.env.DATABASE_URL = integrationDbUrl;
-
-process.env.QUEUE_DRIVER = "memory";
-process.env.COOKIE_SECURE ??= "false";
+// Env (INTEGRATION_DB_URL → DATABASE_URL, JWT_SECRET) is set in setup-env.cjs
+// before this file imports AppModule (ConfigModule.forRoot validates at import).
 
 type SessionBody = {
   status: "running" | "paused" | "stopped";
@@ -127,6 +84,7 @@ describe("API integration", () => {
 
     app = moduleRef.createNestApplication();
     app.use(cookieParser());
+    app.useGlobalFilters(new HttpEnvelopeFilter());
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,
@@ -220,6 +178,13 @@ describe("API integration", () => {
       body: JSON.stringify({ projectId: SEED.projectId }),
     });
     expect(second.status).toBe(403);
+    const body: unknown = await second.json();
+    expect(body).toMatchObject({
+      statusCode: 403,
+      message: expect.any(String),
+      code: "ACTIVE_SESSION_EXISTS",
+    });
+    expect(body).not.toHaveProperty("error");
   });
 
   it("integration_parallel_start_only_one_succeeds", async () => {

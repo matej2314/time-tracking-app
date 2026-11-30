@@ -21,6 +21,7 @@ export {
   sessionWorkDurationMs,
 } from "./session";
 export type {
+  IntervalType,
   SessionStatus,
   SessionTransition,
   TrackingIntervalView,
@@ -32,7 +33,7 @@ export {
   SHEETS_DELETE_QUEUE,
   SHEETS_JOB_RETRY,
   SHEETS_SYNC_QUEUE,
-} from "./sheets-port";
+} from "./sheets";
 export type {
   AppendSessionRowInput,
   CreateSpreadsheetInput,
@@ -42,4 +43,4 @@ export type {
   SheetsDeleteJobPayload,
   SheetsPort,
   SheetsSyncJobPayload,
-} from "./sheets-port";
+} from "./sheets";

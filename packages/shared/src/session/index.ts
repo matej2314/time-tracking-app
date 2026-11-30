@@ -1,8 +1,11 @@
-import type { ProjectId, TrackingId } from "./ids";
+import type { ProjectId, TrackingId } from "../ids";
 
 export type SessionStatus = "running" | "paused" | "stopped";
 
+export type IntervalType = "work" | "pause";
+
 export type TrackingIntervalView = {
+  type: IntervalType;
   startedAt: Date;
   endedAt: Date | null;
 };
@@ -56,20 +59,23 @@ export function assertSessionTransition(
   }
 }
 
-/** Work duration in ms: sum of (endedAt ?? now) - startedAt over intervals. */
+/** Work duration in ms: sum only intervals with type "work". */
 export function sessionWorkDurationMs(
   intervals: readonly TrackingIntervalView[],
   now: Date = new Date(),
 ): number {
   return intervals.reduce((sum, interval) => {
+    if (interval.type !== "work") {
+      return sum;
+    }
     const end = interval.endedAt ?? now;
     return sum + Math.max(0, end.getTime() - interval.startedAt.getTime());
   }, 0);
 }
 
 /**
- * UI segment clock (D-16): running = open interval only; paused = since last endedAt;
- * idle / stopped = 0. Does not replace sessionWorkDurationMs (session sum).
+ * UI segment clock (D-16): running = open work interval only; paused = open pause
+ * (legacy fallback: since last endedAt); idle / stopped = 0.
  */
 export function currentSegmentDurationMs(
   session: TrackingSession | null,
@@ -83,7 +89,11 @@ export function currentSegmentDurationMs(
     let open: TrackingIntervalView | undefined;
     for (let i = session.intervals.length - 1; i >= 0; i -= 1) {
       const interval = session.intervals[i];
-      if (interval != null && interval.endedAt == null) {
+      if (
+        interval != null &&
+        interval.endedAt == null &&
+        interval.type === "work"
+      ) {
         open = interval;
         break;
       }
@@ -92,6 +102,22 @@ export function currentSegmentDurationMs(
       return 0;
     }
     return Math.max(0, now.getTime() - open.startedAt.getTime());
+  }
+
+  let openPause: TrackingIntervalView | undefined;
+  for (let i = session.intervals.length - 1; i >= 0; i -= 1) {
+    const interval = session.intervals[i];
+    if (
+      interval != null &&
+      interval.endedAt == null &&
+      interval.type === "pause"
+    ) {
+      openPause = interval;
+      break;
+    }
+  }
+  if (openPause != null) {
+    return Math.max(0, now.getTime() - openPause.startedAt.getTime());
   }
 
   const last = session.intervals[session.intervals.length - 1];

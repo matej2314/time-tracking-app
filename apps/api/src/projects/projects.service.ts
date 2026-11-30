@@ -3,16 +3,23 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import {
+  asEmployerId,
+  asProjectId,
+  type EmployerId,
+  type ProjectId,
+  type UserId,
+} from "@time-tracking/shared";
 import type { Project } from "@time-tracking/db";
 import { PrismaService } from "../prisma/prisma.service";
 import { QueueService } from "../queue/queue.service";
 
 export type ProjectView = {
-  id: string;
+  id: ProjectId;
   name: string;
   stack: string | null;
   githubUrl: string | null;
-  employerId: string;
+  employerId: EmployerId;
   employerName: string;
 };
 
@@ -23,7 +30,7 @@ export class ProjectsService {
     private readonly queue: QueueService,
   ) {}
 
-  async list(userId: string): Promise<ProjectView[]> {
+  async list(userId: UserId): Promise<ProjectView[]> {
     const projects = await this.prisma.project.findMany({
       where: { userId },
       include: { employer: true },
@@ -32,7 +39,7 @@ export class ProjectsService {
     return projects.map((p) => toView(p, p.employer.name));
   }
 
-  async get(userId: string, id: string): Promise<ProjectView> {
+  async get(userId: UserId, id: ProjectId): Promise<ProjectView> {
     const project = await this.prisma.project.findFirst({
       where: { id, userId },
       include: { employer: true },
@@ -44,10 +51,10 @@ export class ProjectsService {
   }
 
   async create(
-    userId: string,
+    userId: UserId,
     input: {
       name: string;
-      employerId: string;
+      employerId: EmployerId;
       stack?: string;
       githubUrl?: string;
     },
@@ -75,11 +82,11 @@ export class ProjectsService {
   }
 
   async update(
-    userId: string,
-    id: string,
+    userId: UserId,
+    id: ProjectId,
     input: {
       name?: string;
-      employerId?: string;
+      employerId?: EmployerId;
       stack?: string | null;
       githubUrl?: string | null;
     },
@@ -112,7 +119,7 @@ export class ProjectsService {
     return toView(project, project.employer.name);
   }
 
-  async remove(userId: string, id: string): Promise<void> {
+  async remove(userId: UserId, id: ProjectId): Promise<void> {
     const project = await this.prisma.project.findFirst({
       where: { id, userId },
       include: { sheet: true },
@@ -138,7 +145,7 @@ export class ProjectsService {
     await this.prisma.project.delete({ where: { id } });
   }
 
-  private async findOwned(userId: string, id: string): Promise<Project> {
+  private async findOwned(userId: UserId, id: ProjectId): Promise<Project> {
     const project = await this.prisma.project.findFirst({
       where: { id, userId },
     });
@@ -149,16 +156,13 @@ export class ProjectsService {
   }
 }
 
-function toView(
-  row: Project,
-  employerName: string,
-): ProjectView {
+function toView(row: Project, employerName: string): ProjectView {
   return {
-    id: row.id,
+    id: asProjectId(row.id),
     name: row.name,
     stack: row.stack,
     githubUrl: row.githubUrl,
-    employerId: row.employerId,
+    employerId: asEmployerId(row.employerId),
     employerName,
   };
 }

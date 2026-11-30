@@ -3,13 +3,15 @@ import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import cookieParser from "cookie-parser";
 import { AppModule } from "./app.module";
-import { PinoLogger } from "./pino-logger";
+import { HttpEnvelopeFilter } from "./common/http-exception.filter";
+import { PinoLogger } from "./logging/pino-logger";
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, {
     logger: new PinoLogger(),
   });
   app.use(cookieParser());
+  app.useGlobalFilters(new HttpEnvelopeFilter());
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
