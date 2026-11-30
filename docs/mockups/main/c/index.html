@@ -17,10 +17,6 @@
         document.documentElement.classList.add("dark");
       }
     })();
-    function toggleTheme() {
-      var dark = document.documentElement.classList.toggle("dark");
-      localStorage.setItem("tt-theme", dark ? "dark" : "light");
-    }
     function showAuth(which) {
       document.getElementById("panel-login").hidden = which !== "login";
       document.getElementById("panel-register").hidden = which !== "register";
@@ -30,7 +26,6 @@
   </script>
   <div class="auth"><div class="auth-panel">
     <h1 class="display">Time Tracking</h1>
-    <p class="muted">Propozycja C: slim top bar, timer-first na /home.</p>
     <div class="tabs" role="tablist">
       <button type="button" id="tab-login" class="active" onclick="showAuth('login')">Logowanie</button>
       <button type="button" id="tab-register" onclick="showAuth('register')">Rejestracja</button>
@@ -51,7 +46,6 @@
         <p class="hint">Rejestracja tylko wizualnie w mockupie — poza v1 produktu.</p>
       </form>
     </div>
-    <p class="hint"><button type="button" class="btn ghost" onclick="toggleTheme()">Toggle light/dark</button></p>
   </div></div>
 </body>
 </html>
