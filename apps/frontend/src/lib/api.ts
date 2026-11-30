@@ -46,3 +46,46 @@ export async function proxyToApi(
   }
   return { status: res.status, body, setCookie };
 }
+
+export type OAuthProxyResult = {
+  status: number;
+  body: unknown;
+  setCookie: string[];
+  location: string | null;
+};
+
+/** GET to Nest for OAuth: do not follow redirects; forward Location + Set-Cookie. */
+export async function proxyOAuthGetToApi(
+  pathWithQuery: string,
+  cookieHeader?: string | null,
+): Promise<OAuthProxyResult> {
+  const headers = new Headers();
+  if (cookieHeader) {
+    headers.set("cookie", cookieHeader);
+  }
+  const res = await fetch(`${apiBaseUrl()}${pathWithQuery}`, {
+    method: "GET",
+    headers,
+    redirect: "manual",
+    cache: "no-store",
+  });
+  const setCookie =
+    typeof res.headers.getSetCookie === "function"
+      ? res.headers.getSetCookie()
+      : [];
+  const location = res.headers.get("location");
+  let body: unknown = null;
+  // 3xx: Location only; 2xx success + 4xx/5xx Nest envelope still parsed
+  if (res.status < 300 || res.status >= 400) {
+    const text = await res.text();
+    if (text) {
+      try {
+        body = JSON.parse(text) as unknown;
+      } catch {
+        body = text;
+      }
+    }
+  }
+  return { status: res.status, body, setCookie, location };
+}
+

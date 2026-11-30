@@ -17,6 +17,9 @@ export class DeleteSpreadsheetHandler {
   ) {}
 
   async handle(payload: SheetsDeleteJobPayload): Promise<void> {
+    this.logger.log(
+      `Handling delete-spreadsheet projectId=${payload.projectId} spreadsheetId=${payload.spreadsheetId}`,
+    );
     await this.sheets.deleteSpreadsheet({
       projectId: asProjectId(payload.projectId),
       spreadsheetId: payload.spreadsheetId,

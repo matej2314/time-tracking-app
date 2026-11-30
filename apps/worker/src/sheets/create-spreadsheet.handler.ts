@@ -17,6 +17,9 @@ export class CreateSpreadsheetHandler {
   ) {}
 
   async handle(payload: SheetsCreateJobPayload): Promise<void> {
+    this.logger.log(
+      `Handling create-spreadsheet projectId=${payload.projectId}`,
+    );
     const project = await this.prisma.project.findUnique({
       where: { id: payload.projectId },
       include: { sheet: true },
@@ -29,11 +32,14 @@ export class CreateSpreadsheetHandler {
 
     if (project.sheet) {
       this.logger.log(
-        `Project ${project.id} already has sheet — idempotent skip`,
+        `Project ${project.id} already has sheet spreadsheetId=${project.sheet.spreadsheetId} — idempotent skip`,
       );
       return;
     }
 
+    this.logger.log(
+      `Calling sheets.createSpreadsheet projectId=${project.id} name=${project.name}`,
+    );
     const created = await this.sheets.createSpreadsheet({
       projectId: asProjectId(project.id),
       projectName: project.name,
@@ -53,7 +59,7 @@ export class CreateSpreadsheetHandler {
     });
 
     this.logger.log(
-      `Created sheet for project ${project.id}: ${created.spreadsheetId}`,
+      `Created sheet for project ${project.id}: spreadsheetId=${created.spreadsheetId} url=${created.spreadsheetUrl}`,
     );
   }
 }

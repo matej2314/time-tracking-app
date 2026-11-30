@@ -52,6 +52,12 @@ services:
       API_ACCESS_KEY: compose-dev-api-access-key
       PORT: "3001"
       COOKIE_SECURE: "false"
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
+      SHEETS_ADAPTER: ${SHEETS_ADAPTER:-mock}
+    volumes:
+      - ./.env.google:/app/.env.google
     ports:
       - "3001:3001"
     depends_on:
@@ -66,11 +72,17 @@ services:
     environment:
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@db:${DB_PORT}/${DB_NAME}
       PORT: "3002"
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      SHEETS_ADAPTER: ${SHEETS_ADAPTER}
+    volumes:
+      - ./.env.google:/app/.env.google
     ports:
       - "3002:3002"
     depends_on:
       migrate:
         condition: service_completed_successfully
+
 
   frontend:
     build:

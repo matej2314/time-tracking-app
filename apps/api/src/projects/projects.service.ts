@@ -1,6 +1,7 @@
 import {
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
 } from "@nestjs/common";
 import {
@@ -25,6 +26,8 @@ export type ProjectView = {
 
 @Injectable()
 export class ProjectsService {
+  private readonly logger = new Logger(ProjectsService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly queue: QueueService,
@@ -77,7 +80,10 @@ export class ProjectsService {
       include: { employer: true },
     });
 
-    await this.queue.enqueueSheetsCreate(project.id);
+    const jobId = await this.queue.enqueueSheetsCreate(project.id);
+    this.logger.log(
+      `Project created id=${project.id} name=${project.name} — sheets create jobId=${jobId ?? "null"}`,
+    );
     return toView(project, project.employer.name);
   }
 
@@ -136,9 +142,12 @@ export class ProjectsService {
     }
 
     if (project.sheet) {
-      await this.queue.enqueueSheetsDelete(
+      const jobId = await this.queue.enqueueSheetsDelete(
         project.id,
         project.sheet.spreadsheetId,
+      );
+      this.logger.log(
+        `Project remove id=${project.id} — sheets delete jobId=${jobId ?? "null"} spreadsheetId=${project.sheet.spreadsheetId}`,
       );
     }
 

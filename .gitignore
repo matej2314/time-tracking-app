@@ -9,7 +9,10 @@ coverage/
 .env
 .env.*
 !.env.example
+!.env.google.example
+
 next-env.d.ts
 post-poc.md
 graphify-out/2026-*
 graphify-out/cache
+client_secret_*.json

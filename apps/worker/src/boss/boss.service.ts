@@ -59,17 +59,50 @@ export class BossService implements OnModuleInit, OnModuleDestroy {
     await boss.work(SHEETS_SYNC_QUEUE, async ([job]) => {
       if (!job) return;
       const data = job.data as SheetsSyncJobPayload;
-      await this.syncRow.handle(data);
+      this.logger.log(
+        `Received ${SHEETS_SYNC_QUEUE} jobId=${job.id} trackingId=${data.trackingId}`,
+      );
+      try {
+        await this.syncRow.handle(data);
+      } catch (err: unknown) {
+        this.logger.error(
+          `Failed ${SHEETS_SYNC_QUEUE} jobId=${job.id} trackingId=${data.trackingId}: ${err instanceof Error ? err.message : String(err)}`,
+          err instanceof Error ? err.stack : undefined,
+        );
+        throw err;
+      }
     });
     await boss.work(SHEETS_CREATE_QUEUE, async ([job]) => {
       if (!job) return;
       const data = job.data as SheetsCreateJobPayload;
-      await this.createSheet.handle(data);
+      this.logger.log(
+        `Received ${SHEETS_CREATE_QUEUE} jobId=${job.id} projectId=${data.projectId}`,
+      );
+      try {
+        await this.createSheet.handle(data);
+      } catch (err: unknown) {
+        this.logger.error(
+          `Failed ${SHEETS_CREATE_QUEUE} jobId=${job.id} projectId=${data.projectId}: ${err instanceof Error ? err.message : String(err)}`,
+          err instanceof Error ? err.stack : undefined,
+        );
+        throw err;
+      }
     });
     await boss.work(SHEETS_DELETE_QUEUE, async ([job]) => {
       if (!job) return;
       const data = job.data as SheetsDeleteJobPayload;
-      await this.deleteSheet.handle(data);
+      this.logger.log(
+        `Received ${SHEETS_DELETE_QUEUE} jobId=${job.id} projectId=${data.projectId} spreadsheetId=${data.spreadsheetId}`,
+      );
+      try {
+        await this.deleteSheet.handle(data);
+      } catch (err: unknown) {
+        this.logger.error(
+          `Failed ${SHEETS_DELETE_QUEUE} jobId=${job.id} projectId=${data.projectId}: ${err instanceof Error ? err.message : String(err)}`,
+          err instanceof Error ? err.stack : undefined,
+        );
+        throw err;
+      }
     });
 
     this.boss = boss;
@@ -77,6 +110,28 @@ export class BossService implements OnModuleInit, OnModuleDestroy {
     this.logger.log(
       `Listening on ${SHEETS_SYNC_QUEUE}, ${SHEETS_CREATE_QUEUE}, ${SHEETS_DELETE_QUEUE}`,
     );
+    this.logGoogleCredentialPresence();
+  }
+
+  /** Presence only — never log secret values. */
+  private logGoogleCredentialPresence(): void {
+    const adapter = (process.env.SHEETS_ADAPTER ?? "mock").toLowerCase();
+    if (adapter !== "google") {
+      return;
+    }
+    const flags = {
+      GOOGLE_CLIENT_ID: Boolean(process.env.GOOGLE_CLIENT_ID),
+      GOOGLE_CLIENT_SECRET: Boolean(process.env.GOOGLE_CLIENT_SECRET),
+      GOOGLE_REFRESH_TOKEN: Boolean(process.env.GOOGLE_REFRESH_TOKEN),
+    };
+    this.logger.log(
+      `SHEETS_ADAPTER=google credential presence: ${JSON.stringify(flags)}`,
+    );
+    if (!flags.GOOGLE_REFRESH_TOKEN) {
+      this.logger.warn(
+        "GOOGLE_REFRESH_TOKEN missing (empty .env.google?) — create/sync/delete Google jobs will fail until OAuth callback writes it",
+      );
+    }
   }
 
   async onModuleDestroy(): Promise<void> {

@@ -4,6 +4,8 @@ export type AppendSessionRowInput = {
   trackingId: TrackingId;
   projectId: ProjectId;
   spreadsheetId: string;
+  projectName: string;
+  employerName: string;
   startedAt: string;
   stoppedAt: string;
   workDurationMs: number;

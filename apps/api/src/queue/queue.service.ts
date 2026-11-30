@@ -67,20 +67,20 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
 
   async enqueueSheetsSync(trackingId: string): Promise<string | null> {
     const payload: SheetsSyncJobPayload = { trackingId };
-    if (this.useMemory || !this.boss) {
-      this.memoryJobs.push({ queue: SHEETS_SYNC_QUEUE, payload });
-      return `memory-${this.memoryJobs.length}`;
-    }
-    return this.boss.send(SHEETS_SYNC_QUEUE, payload, { ...SHEETS_JOB_RETRY });
+    const jobId = await this.send(SHEETS_SYNC_QUEUE, payload);
+    this.logger.log(
+      `Enqueued ${SHEETS_SYNC_QUEUE} jobId=${jobId ?? "null"} trackingId=${trackingId}`,
+    );
+    return jobId;
   }
 
   async enqueueSheetsCreate(projectId: string): Promise<string | null> {
     const payload: SheetsCreateJobPayload = { projectId };
-    if (this.useMemory || !this.boss) {
-      this.memoryJobs.push({ queue: SHEETS_CREATE_QUEUE, payload });
-      return `memory-${this.memoryJobs.length}`;
-    }
-    return this.boss.send(SHEETS_CREATE_QUEUE, payload, { ...SHEETS_JOB_RETRY });
+    const jobId = await this.send(SHEETS_CREATE_QUEUE, payload);
+    this.logger.log(
+      `Enqueued ${SHEETS_CREATE_QUEUE} jobId=${jobId ?? "null"} projectId=${projectId}`,
+    );
+    return jobId;
   }
 
   async enqueueSheetsDelete(
@@ -88,11 +88,28 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     spreadsheetId: string,
   ): Promise<string | null> {
     const payload: SheetsDeleteJobPayload = { projectId, spreadsheetId };
+    const jobId = await this.send(SHEETS_DELETE_QUEUE, payload);
+    this.logger.log(
+      `Enqueued ${SHEETS_DELETE_QUEUE} jobId=${jobId ?? "null"} projectId=${projectId} spreadsheetId=${spreadsheetId}`,
+    );
+    return jobId;
+  }
+
+  private async send(
+    queue:
+      | typeof SHEETS_SYNC_QUEUE
+      | typeof SHEETS_CREATE_QUEUE
+      | typeof SHEETS_DELETE_QUEUE,
+    payload:
+      | SheetsSyncJobPayload
+      | SheetsCreateJobPayload
+      | SheetsDeleteJobPayload,
+  ): Promise<string | null> {
     if (this.useMemory || !this.boss) {
-      this.memoryJobs.push({ queue: SHEETS_DELETE_QUEUE, payload });
+      this.memoryJobs.push({ queue, payload } as MemoryJob);
       return `memory-${this.memoryJobs.length}`;
     }
-    return this.boss.send(SHEETS_DELETE_QUEUE, payload, { ...SHEETS_JOB_RETRY });
+    return this.boss.send(queue, payload, { ...SHEETS_JOB_RETRY });
   }
 
   /** Test helper — memory driver only. */

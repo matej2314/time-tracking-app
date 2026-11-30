@@ -19,11 +19,12 @@ export class SyncRowHandler {
   ) {}
 
   async handle(payload: SheetsSyncJobPayload): Promise<void> {
+    this.logger.log(`Handling sync-row trackingId=${payload.trackingId}`);
     const tracking = await this.prisma.tracking.findUnique({
       where: { id: payload.trackingId },
       include: {
         intervals: true,
-        project: { include: { sheet: true } },
+        project: { include: { sheet: true, employer: true } },
       },
     });
 
@@ -50,6 +51,8 @@ export class SyncRowHandler {
       trackingId: asTrackingId(tracking.id),
       projectId: asProjectId(tracking.projectId),
       spreadsheetId: sheet.spreadsheetId,
+      projectName: tracking.project.name,
+      employerName: tracking.project.employer.name,
       startedAt: tracking.startedAt.toISOString(),
       stoppedAt: tracking.stoppedAt.toISOString(),
       workDurationMs: sessionWorkDurationMs(

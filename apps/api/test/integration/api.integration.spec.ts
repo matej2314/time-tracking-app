@@ -198,6 +198,16 @@ describe("API integration", () => {
     expect(metrics.status).toBe(200);
   });
 
+  it("integration_sheets_oauth_start_without_auth_returns_401", async () => {
+    const res = await fetch(`${baseUrl}/integrations/sheets/start`);
+    expect(res.status).toBe(401);
+    await expect(res.json()).resolves.toMatchObject({
+      statusCode: 401,
+      message: expect.any(String),
+    });
+  });
+
+
   it("integration_tracking_start_pause_resume_stop", async () => {
     const cookie = await login();
 

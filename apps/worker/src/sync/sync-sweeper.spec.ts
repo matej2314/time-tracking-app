@@ -21,8 +21,10 @@ describe("sweeper_invokes_handler_for_unsynced_stopped", () => {
           startedAt,
           stoppedAt,
           isSynced,
-          intervals: [{ startedAt, endedAt: stoppedAt }],
+          intervals: [{ type: "work", startedAt, endedAt: stoppedAt }],
           project: {
+            name: "Demo",
+            employer: { name: "Acme" },
             sheet: {
               id: sheetId,
               spreadsheetId: "mock-sheet",
@@ -52,6 +54,7 @@ describe("sweeper_invokes_handler_for_unsynced_stopped", () => {
 
     expect(attempted).toBe(1);
     expect(mock.appended).toHaveLength(1);
+    expect(mock.appended[0]?.projectName).toBe("Demo");
     expect(isSynced).toBe(true);
   });
 });
@@ -74,8 +77,10 @@ describe("sweeper_skips_already_synced", () => {
           startedAt,
           stoppedAt,
           isSynced: true,
-          intervals: [{ startedAt, endedAt: stoppedAt }],
+          intervals: [{ type: "work", startedAt, endedAt: stoppedAt }],
           project: {
+            name: "Demo",
+            employer: { name: "Acme" },
             sheet: {
               id: sheetId,
               spreadsheetId: "mock-sheet",

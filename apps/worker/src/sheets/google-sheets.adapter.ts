@@ -1,0 +1,106 @@
+import { Injectable, Logger } from "@nestjs/common";
+import { google } from "googleapis";
+import type {
+  AppendSessionRowInput,
+  CreateSpreadsheetInput,
+  CreateSpreadsheetResult,
+  DeleteSpreadsheetInput,
+  SheetsPort,
+} from "@time-tracking/shared";
+import { sessionRowValues, SHEET_HEADER_ROW } from "./sheet-display";
+
+@Injectable()
+export class GoogleSheetsAdapter implements SheetsPort {
+  private readonly logger = new Logger(GoogleSheetsAdapter.name);
+
+  async appendSessionRow(input: AppendSessionRowInput): Promise<void> {
+    const sheets = this.sheetsClient();
+    this.logger.log(
+      `Google append request tracking=${input.trackingId} spreadsheetId=${input.spreadsheetId}`,
+    );
+    const response = await sheets.spreadsheets.values.append({
+      spreadsheetId: input.spreadsheetId,
+      range: "A:E",
+      valueInputOption: "USER_ENTERED",
+      requestBody: {
+        values: [sessionRowValues(input)],
+      },
+    });
+    this.logger.log(
+      `Google append response tracking=${input.trackingId} updatedRange=${response.data.updates?.updatedRange ?? "n/a"} updatedRows=${response.data.updates?.updatedRows ?? "n/a"}`,
+    );
+  }
+
+  async createSpreadsheet(
+    input: CreateSpreadsheetInput,
+  ): Promise<CreateSpreadsheetResult> {
+    const sheets = this.sheetsClient();
+    this.logger.log(
+      `Google createSpreadsheet request project=${input.projectId} title=${input.projectName}`,
+    );
+    const created = await sheets.spreadsheets.create({
+      requestBody: {
+        properties: { title: input.projectName },
+      },
+    });
+    const spreadsheetId = created.data.spreadsheetId;
+    const spreadsheetUrl = created.data.spreadsheetUrl;
+    this.logger.log(
+      `Google createSpreadsheet response project=${input.projectId} spreadsheetId=${spreadsheetId ?? "null"} url=${spreadsheetUrl ?? "null"}`,
+    );
+    if (!spreadsheetId || !spreadsheetUrl) {
+      throw new Error("Google createSpreadsheet returned empty id/url");
+    }
+    const header = await sheets.spreadsheets.values.update({
+      spreadsheetId,
+      range: "A1:E1",
+      valueInputOption: "USER_ENTERED",
+      requestBody: {
+        values: [[...SHEET_HEADER_ROW]],
+      },
+    });
+    this.logger.log(
+      `Google header update response spreadsheetId=${spreadsheetId} updatedCells=${header.data.updatedCells ?? "n/a"}`,
+    );
+    return { spreadsheetId, spreadsheetUrl };
+  }
+
+  async deleteSpreadsheet(input: DeleteSpreadsheetInput): Promise<void> {
+    const drive = this.driveClient();
+    this.logger.log(
+      `Google deleteSpreadsheet request project=${input.projectId} spreadsheetId=${input.spreadsheetId}`,
+    );
+    await drive.files.delete({ fileId: input.spreadsheetId });
+    this.logger.log(
+      `Google deleteSpreadsheet ok project=${input.projectId} spreadsheetId=${input.spreadsheetId}`,
+    );
+  }
+
+  /** Use googleapis' OAuth2 — matches sheets/drive auth typings (v166). */
+  private oauthClient() {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+    const refreshToken = process.env.GOOGLE_REFRESH_TOKEN;
+    if (!clientId || !clientSecret || !refreshToken) {
+      const missing = [
+        !clientId ? "GOOGLE_CLIENT_ID" : null,
+        !clientSecret ? "GOOGLE_CLIENT_SECRET" : null,
+        !refreshToken ? "GOOGLE_REFRESH_TOKEN" : null,
+      ].filter(Boolean);
+      throw new Error(
+        `SHEETS_ADAPTER=google missing credentials: ${missing.join(", ")}`,
+      );
+    }
+    const client = new google.auth.OAuth2(clientId, clientSecret);
+    client.setCredentials({ refresh_token: refreshToken });
+    return client;
+  }
+
+  private sheetsClient() {
+    return google.sheets({ version: "v4", auth: this.oauthClient() });
+  }
+
+  private driveClient() {
+    return google.drive({ version: "v3", auth: this.oauthClient() });
+  }
+}

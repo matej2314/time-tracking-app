@@ -199,7 +199,7 @@
 
 ## Faza 3 — Prawdziwe Google Sheets end-to-end
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Zamiana efektu ubocznego z mocka na prawdziwy Google: OAuth Sheets (≠ login UI), adapter Google za portem, sync wiersza po stop (tylko wynik pracy), create/delete arkusza ze szablonem, retry + sweeper, fail-soft. Źródła: `docs/sheets_integracja.md`, `docs/data_flow.md`, `docs/auth_security.md`, `SPEC-SHEETS.md`, `SPEC-KOMUNIKACJA.md`.
 
@@ -212,7 +212,7 @@
 
 ### Krok 3.1 — OAuth Sheets (oddzielony od auth UI)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Flow pod `/integrations/sheets/*`; tokeny v1 w `.env`; właściciel arkuszy = użytkownik aplikacji.
 
@@ -223,7 +223,7 @@
 
 ### Krok 3.2 — Adapter Google za SheetsPort; mock|google
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Implementacja Google w workerze; przełącznik env; mock zostaje do testów/CI.
 
@@ -235,7 +235,7 @@
 
 ### Krok 3.3 — Sync wiersza, create/delete arkusza ze szablonem
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Semantyka `appendSessionRow` (projekt, pracodawca, start/stop lokalne, czas pracy) oraz szablon nagłówków bez wykresów v1.
 
@@ -246,7 +246,7 @@
 
 ### Krok 3.4 — Retry + sweeper; fail-soft względem stopu
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Retry jobów oraz odzysk utraconych synców; stop w DB zawsze przed / niezależnie od sukcesu Google.
 
@@ -258,6 +258,8 @@
 ---
 
 ## MILESTONE C — Sheets jako efekt uboczny działa E2E
+
+**Status:** `OSIĄGNIĘTY`
 
 **Opis:** Bramka po Fazie 3. Duży skok: prawdziwy arkusz + OAuth; baza pozostaje SSOT; sync jest asynchroniczny i fail-soft.
 
