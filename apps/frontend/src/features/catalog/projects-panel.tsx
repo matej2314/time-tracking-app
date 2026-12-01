@@ -169,7 +169,7 @@ export function ProjectsPanel({
 
   return (
     <div className="w-full">
-      <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight">
+      <h1 className="font-(family-name:--font-display) text-3xl font-semibold tracking-tight">
         Projects
       </h1>
       <p className="mt-1 text-muted-foreground">CRUD projektów przez BFF.</p>
@@ -178,7 +178,7 @@ export function ProjectsPanel({
         <Button
           type="button"
           data-testid="project-add"
-          className="rounded-full"
+          className="h-11 rounded-full md:h-8"
           onClick={() => handleOpenChange(!open)}
         >
           Dodaj
@@ -192,7 +192,7 @@ export function ProjectsPanel({
             data-testid={`project-item-${project.id}`}
             className="flex items-center justify-between gap-3 border-b border-border py-3"
           >
-            <span>
+            <span className="min-w-0 flex-1 wrap-break-word">
               {project.name}{" "}
               <span className="text-muted-foreground">
                 ({project.employerName})
@@ -202,6 +202,7 @@ export function ProjectsPanel({
               type="button"
               variant="outline"
               size="sm"
+              className="h-11 shrink-0 md:h-7"
               onClick={() => void deleteProject(project.id, project.name)}
             >
               Usuń
@@ -296,7 +297,7 @@ export function ProjectsPanel({
               <Button
                 type="submit"
                 data-testid="project-submit"
-                className="rounded-full"
+                className="h-11 rounded-full md:h-8"
                 disabled={!employerId || submitting}
               >
                 Zapisz

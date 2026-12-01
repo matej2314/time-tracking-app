@@ -77,7 +77,7 @@ function buildQuery(filters: Filters, page: number): string {
 }
 
 const selectClassName =
-  "rounded-[var(--radius)] border border-border bg-card px-3.5 py-2.5 text-foreground disabled:opacity-50";
+  "h-11 w-full min-w-0 rounded-[var(--radius)] border border-border bg-card px-3.5 text-base text-foreground disabled:opacity-50 md:h-auto md:py-2.5 md:text-[0.95rem]";
 
 export function SummaryPanel({
   initialEmployers,
@@ -149,15 +149,15 @@ export function SummaryPanel({
 
   return (
     <div className="w-full">
-      <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight">
+      <h1 className="font-(family-name:--font-display) text-3xl font-semibold tracking-tight">
         Summary
       </h1>
       <p className="mt-1 text-muted-foreground">
         GET /intervals — filtry + paginacja (nie Sheets).
       </p>
 
-      <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
-        <div className="flex flex-col gap-1.5 text-[0.95rem]">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:max-md:grid-cols-2 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
+        <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
           <Label htmlFor="summary-project">Projekt</Label>
           <select
             id="summary-project"
@@ -176,7 +176,7 @@ export function SummaryPanel({
           </select>
         </div>
 
-        <div className="flex flex-col gap-1.5 text-[0.95rem]">
+        <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
           <Label htmlFor="summary-employer">Pracodawca</Label>
           <select
             id="summary-employer"
@@ -195,7 +195,7 @@ export function SummaryPanel({
           </select>
         </div>
 
-        <div className="flex flex-col gap-1.5 text-[0.95rem]">
+        <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
           <Label htmlFor="summary-type">Typ</Label>
           <select
             id="summary-type"
@@ -213,31 +213,33 @@ export function SummaryPanel({
           </select>
         </div>
 
-        <div className="flex flex-col gap-1.5 text-[0.95rem]">
+        <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
           <Label htmlFor="summary-from">Od</Label>
           <Input
             id="summary-from"
             data-testid="summary-from"
             type="date"
+            className="h-11 md:h-8"
             value={filters.from}
             onChange={(ev) => onFilterChange("from", ev.target.value)}
             disabled={loading}
           />
         </div>
 
-        <div className="flex flex-col gap-1.5 text-[0.95rem]">
+        <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
           <Label htmlFor="summary-to">Do</Label>
           <Input
             id="summary-to"
             data-testid="summary-to"
             type="date"
+            className="h-11 md:h-8"
             value={filters.to}
             onChange={(ev) => onFilterChange("to", ev.target.value)}
             disabled={loading}
           />
         </div>
 
-        <div className="flex flex-col gap-1.5 text-[0.95rem]">
+        <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
           <Label htmlFor="summary-page-size">pageSize</Label>
           <select
             id="summary-page-size"
@@ -261,41 +263,71 @@ export function SummaryPanel({
         </div>
       </div>
 
-      <Table className="mt-2" data-testid="summary-table">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Projekt</TableHead>
-            <TableHead>Pracodawca</TableHead>
-            <TableHead>Typ</TableHead>
-            <TableHead>Czas</TableHead>
-            <TableHead>Start</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {result.items.length === 0 ? (
+      <ul className="mt-4 flex flex-col gap-2 md:hidden">
+        {result.items.length === 0 ? (
+          <li className="border-b border-border py-3 text-muted-foreground">
+            Brak intervali
+          </li>
+        ) : (
+          result.items.map((item) => (
+            <li
+              key={item.id}
+              className="rounded-[calc(var(--radius)+2px)] border border-border bg-card px-3 py-3"
+            >
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0 font-medium wrap-break-word">
+                  {item.projectName}
+                </span>
+                <span className="shrink-0 font-(family-name:--font-display) tabular-nums">
+                  {formatDuration(item.durationMs)}
+                </span>
+              </div>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {item.employerName} · {item.type} · {formatStartDate(item.startedAt)}
+              </p>
+            </li>
+          ))
+        )}
+      </ul>
+
+      <div className="mt-2 hidden md:block">
+        <Table data-testid="summary-table">
+          <TableHeader>
             <TableRow>
-              <TableCell colSpan={5} className="text-muted-foreground">
-                Brak intervali
-              </TableCell>
+              <TableHead>Projekt</TableHead>
+              <TableHead>Pracodawca</TableHead>
+              <TableHead>Typ</TableHead>
+              <TableHead>Czas</TableHead>
+              <TableHead>Start</TableHead>
             </TableRow>
-          ) : (
-            result.items.map((item) => (
-              <TableRow key={item.id}>
-                <TableCell>{item.projectName}</TableCell>
-                <TableCell>{item.employerName}</TableCell>
-                <TableCell>{item.type}</TableCell>
-                <TableCell>{formatDuration(item.durationMs)}</TableCell>
-                <TableCell>{formatStartDate(item.startedAt)}</TableCell>
+          </TableHeader>
+          <TableBody>
+            {result.items.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-muted-foreground">
+                  Brak intervali
+                </TableCell>
               </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
+            ) : (
+              result.items.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell>{item.projectName}</TableCell>
+                  <TableCell>{item.employerName}</TableCell>
+                  <TableCell>{item.type}</TableCell>
+                  <TableCell>{formatDuration(item.durationMs)}</TableCell>
+                  <TableCell>{formatStartDate(item.startedAt)}</TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <Button
           type="button"
           variant="ghost"
+          className="h-11 md:h-8"
           disabled={loading || page <= 1}
           onClick={() => void load(filters, page - 1)}
         >
@@ -307,6 +339,7 @@ export function SummaryPanel({
         <Button
           type="button"
           variant="ghost"
+          className="h-11 md:h-8"
           disabled={loading || page >= totalPages}
           onClick={() => void load(filters, page + 1)}
         >

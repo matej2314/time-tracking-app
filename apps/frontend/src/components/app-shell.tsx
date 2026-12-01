@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import type { ReactElement, ReactNode } from "react";
+import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -14,9 +14,26 @@ const NAV = [
   { href: "/summary", label: "Summary" },
 ] as const;
 
+const edgeX =
+  "pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]";
+
 export function AppShell({ children }: { children: ReactNode }): ReactElement {
   const pathname = usePathname();
   const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onKey(event: KeyboardEvent): void {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   async function logout(): Promise<void> {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -25,45 +42,93 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="flex items-center gap-4 border-b border-border bg-card px-4 py-[0.55rem]">
-        <div className="font-[family-name:var(--font-display)] text-base font-bold tracking-tight">
-          TT
-        </div>
-        <nav className="ml-4 flex gap-[0.85rem] text-[0.9rem]">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              data-testid={`nav-${item.href.slice(1)}`}
+    <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
+      <header className="border-b border-border bg-card pt-[env(safe-area-inset-top)]">
+        <div
+          className={cn(
+            "mx-auto flex w-full max-w-240 flex-wrap items-center gap-x-4 py-[0.55rem]",
+            edgeX,
+          )}
+        >
+          <div className="font-(family-name:--font-display) text-base font-bold tracking-tight">
+            TT
+          </div>
+          <div className="ml-auto flex items-center gap-2 md:hidden">
+            <ThemeToggle className="h-11 px-3" />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-11 px-3"
+              aria-expanded={menuOpen}
+              aria-controls="app-nav"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? "Zamknij" : "Menu"}
+            </Button>
+          </div>
+          <nav
+            id="app-nav"
+            className={cn(
+              "basis-full flex-col gap-1 border-t border-border pt-2 text-[0.9rem]",
+              menuOpen ? "flex" : "hidden",
+              "md:ml-4 md:flex md:basis-auto md:flex-row md:gap-[0.85rem] md:border-0 md:pt-0",
+            )}
+          >
+            {NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                data-testid={`nav-${item.href.slice(1)}`}
+                className={cn(
+                  "inline-flex min-h-11 items-center text-muted-foreground md:min-h-0",
+                  pathname === item.href && "font-semibold text-foreground",
+                )}
+                onClick={() => setMenuOpen(false)}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <div
+            className={cn(
+              "basis-full flex-col gap-2",
+              menuOpen ? "flex" : "hidden",
+              "md:ml-auto md:flex md:basis-auto md:flex-row md:items-center md:gap-[0.45rem]",
+            )}
+          >
+            <div className="hidden md:block">
+              <ThemeToggle />
+            </div>
+            <a
+              href="/api/integrations/sheets/start"
               className={cn(
-                "text-muted-foreground",
-                pathname === item.href && "font-semibold text-foreground",
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "h-11 w-full justify-center md:h-7 md:w-auto",
               )}
             >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="ml-auto flex items-center gap-[0.45rem]">
-          <ThemeToggle />
-          <a
-            href="/api/integrations/sheets/start"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            Połącz Sheets
-          </a>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void logout()}
-          >
-            Wyloguj
-          </Button>
+              Połącz Sheets
+            </a>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-11 w-full md:h-7 md:w-auto"
+              onClick={() => void logout()}
+            >
+              Wyloguj
+            </Button>
+          </div>
         </div>
       </header>
-      <div className="mx-auto max-w-[960px] px-4 pb-12 pt-5">{children}</div>
+      <div
+        className={cn(
+          "mx-auto w-full min-w-0 max-w-240 pt-5 pb-[max(3rem,env(safe-area-inset-bottom))]",
+          edgeX,
+        )}
+      >
+        {children}
+      </div>
     </div>
   );
 }

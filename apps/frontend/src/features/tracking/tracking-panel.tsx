@@ -133,7 +133,7 @@ export function TrackingPanel({
 
   return (
     <div className="w-full">
-      <div className="my-2 mb-5 rounded-[calc(var(--radius)+6px)] border border-border bg-card px-5 py-8 text-center">
+      <div className="my-2 mb-5 rounded-[calc(var(--radius)+6px)] border border-border bg-card px-4 py-6 text-center sm:px-5 sm:py-8">
         <div
           data-testid="tracking-segment-label"
           className="text-xs tracking-[0.08em] text-muted-foreground uppercase"
@@ -142,7 +142,7 @@ export function TrackingPanel({
         </div>
         <div
           data-testid="tracking-timer"
-          className="my-2 font-[family-name:var(--font-display)] text-5xl tabular-nums sm:text-6xl md:text-[4rem]"
+          className="my-2 font-(family-name:--font-display) text-[clamp(2.25rem,11vw,4rem)] tabular-nums"
         >
           {formatDuration(displayMs)}
         </div>
@@ -153,7 +153,7 @@ export function TrackingPanel({
         <Button
           type="button"
           data-testid="tracking-start"
-          className="rounded-full"
+          className="h-11 rounded-full md:h-8"
           disabled={!canStart}
           onClick={() => void call("start")}
         >
@@ -162,7 +162,7 @@ export function TrackingPanel({
         <Button
           type="button"
           data-testid="tracking-pause"
-          className="rounded-full"
+          className="h-11 rounded-full md:h-8"
           disabled={!canPause}
           onClick={() => void call("pause")}
         >
@@ -171,7 +171,7 @@ export function TrackingPanel({
         <Button
           type="button"
           data-testid="tracking-resume"
-          className="rounded-full"
+          className="h-11 rounded-full md:h-8"
           disabled={!canResume}
           onClick={() => void call("resume")}
         >
@@ -181,7 +181,7 @@ export function TrackingPanel({
           type="button"
           data-testid="tracking-stop"
           variant="outline"
-          className="rounded-full hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
+          className="h-11 rounded-full hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive md:h-8"
           disabled={!canStop}
           onClick={() => void call("stop")}
         >
@@ -194,7 +194,7 @@ export function TrackingPanel({
         <select
           id="tracking-project"
           data-testid="tracking-project"
-          className="rounded-[var(--radius)] border border-border bg-card px-3.5 py-2.5 text-foreground disabled:opacity-50"
+          className="h-11 w-full min-w-0 rounded-(--radius) border border-border bg-card px-3.5 text-base text-foreground disabled:opacity-50 md:h-auto md:py-2.5 md:text-[0.95rem]"
           value={projectId}
           disabled={projectLocked}
           onChange={(e) => setProjectId(e.target.value)}

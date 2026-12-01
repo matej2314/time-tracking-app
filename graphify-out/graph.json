@@ -43,32 +43,6 @@
       "source_location": "L24"
     },
     {
-      "id": "apps_frontend_src_features_tracking_tracking_types_trackingaction",
-      "label": "TrackingAction",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 100,
-      "community_name": "tracking-panel.tsx",
-      "file_type": "code",
-      "norm_label": "trackingaction",
-      "source_file": "apps/frontend/src/features/tracking/tracking.types.ts",
-      "source_location": "L8"
-    },
-    {
-      "id": "apps_frontend_src_features_tracking_tracking_types_trackingprojectoption",
-      "label": "TrackingProjectOption",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 100,
-      "community_name": "tracking-panel.tsx",
-      "file_type": "code",
-      "norm_label": "trackingprojectoption",
-      "source_file": "apps/frontend/src/features/tracking/tracking.types.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "apps_api_src_projects_dto_update_project_dto_updateprojectdto",
       "label": "UpdateProjectDto",
       "_callable": true,
@@ -101,24 +75,11 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": "authcontroller",
       "source_file": "apps/api/src/auth/auth.controller.ts",
       "source_location": "L19"
-    },
-    {
-      "id": "apps_api_src_auth_auth_service_authservice",
-      "label": "AuthService",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": "authservice",
-      "source_file": "apps/api/src/auth/auth.service.ts",
-      "source_location": "L42"
     },
     {
       "id": "apps_api_src_auth_dto_login_dto_logindto",
@@ -127,7 +88,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": "logindto",
       "source_file": "apps/api/src/auth/dto/login.dto.ts",
@@ -340,6 +301,32 @@
       "norm_label": "metricsservice",
       "source_file": "apps/api/src/metrics/metrics.service.ts",
       "source_location": "L9"
+    },
+    {
+      "id": "apps_frontend_src_features_tracking_tracking_types_trackingaction",
+      "label": "TrackingAction",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "shared/src/index.ts",
+      "file_type": "code",
+      "norm_label": "trackingaction",
+      "source_file": "apps/frontend/src/features/tracking/tracking.types.ts",
+      "source_location": "L8"
+    },
+    {
+      "id": "apps_frontend_src_features_tracking_tracking_types_trackingprojectoption",
+      "label": "TrackingProjectOption",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "shared/src/index.ts",
+      "file_type": "code",
+      "norm_label": "trackingprojectoption",
+      "source_file": "apps/frontend/src/features/tracking/tracking.types.ts",
+      "source_location": "L1"
     },
     {
       "id": "packages_shared_src_ids_index_brand",
@@ -602,19 +589,6 @@
       "source_location": "L49"
     },
     {
-      "id": "apps_api_src_employers_dto_create_employer_dto_createemployerdto",
-      "label": "CreateEmployerDto",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 41,
-      "community_name": "EmployersService",
-      "file_type": "code",
-      "norm_label": "createemployerdto",
-      "source_file": "apps/api/src/employers/dto/create-employer.dto.ts",
-      "source_location": "L3"
-    },
-    {
       "id": "apps_api_src_employers_dto_update_employer_dto_updateemployerdto",
       "label": "UpdateEmployerDto",
       "_callable": true,
@@ -782,6 +756,19 @@
       "norm_label": "authguard",
       "source_file": "apps/api/src/auth/auth.guard.ts",
       "source_location": "L20"
+    },
+    {
+      "id": "apps_api_src_auth_auth_service_authservice",
+      "label": "AuthService",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "AuthUser",
+      "file_type": "code",
+      "norm_label": "authservice",
+      "source_file": "apps/api/src/auth/auth.service.ts",
+      "source_location": "L42"
     },
     {
       "id": "apps_api_src_auth_auth_user_authuser",
@@ -1109,6 +1096,58 @@
       "source_location": "L14"
     },
     {
+      "id": "apps_frontend_src_features_catalog_catalog_types_catalogemployer",
+      "label": "CatalogEmployer",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "catalogemployer",
+      "source_file": "apps/frontend/src/features/catalog/catalog.types.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_features_catalog_catalog_types_catalogproject",
+      "label": "CatalogProject",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "catalogproject",
+      "source_file": "apps/frontend/src/features/catalog/catalog.types.ts",
+      "source_location": "L6"
+    },
+    {
+      "id": "apps_frontend_src_features_summary_summary_panel_filters",
+      "label": "Filters",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "filters",
+      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
+      "source_location": "L31"
+    },
+    {
+      "id": "apps_frontend_src_features_summary_summary_panel_pagesize",
+      "label": "PageSize",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "pagesize",
+      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
+      "source_location": "L29"
+    },
+    {
       "id": "apps_frontend_src_features_summary_summary_types_intervallistitem",
       "label": "IntervalListItem",
       "_callable": true,
@@ -1304,32 +1343,6 @@
       "source_location": "L18"
     },
     {
-      "id": "apps_frontend_src_features_catalog_catalog_types_catalogemployer",
-      "label": "CatalogEmployer",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 86,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "catalogemployer",
-      "source_file": "apps/frontend/src/features/catalog/catalog.types.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_features_catalog_catalog_types_catalogproject",
-      "label": "CatalogProject",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 86,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "catalogproject",
-      "source_file": "apps/frontend/src/features/catalog/catalog.types.ts",
-      "source_location": "L6"
-    },
-    {
       "id": "apps_frontend_src_features_catalog_projects_panel_formfeedback",
       "label": "FormFeedback",
       "_callable": true,
@@ -1382,30 +1395,17 @@
       "source_location": "L11"
     },
     {
-      "id": "apps_frontend_src_features_summary_summary_panel_filters",
-      "label": "Filters",
+      "id": "apps_api_src_employers_dto_create_employer_dto_createemployerdto",
+      "label": "CreateEmployerDto",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 91,
-      "community_name": "summary-panel.tsx",
+      "community_name": "CreateEmployerDto",
       "file_type": "code",
-      "norm_label": "filters",
-      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
-      "source_location": "L31"
-    },
-    {
-      "id": "apps_frontend_src_features_summary_summary_panel_pagesize",
-      "label": "PageSize",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 91,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "pagesize",
-      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
-      "source_location": "L29"
+      "norm_label": "createemployerdto",
+      "source_file": "apps/api/src/employers/dto/create-employer.dto.ts",
+      "source_location": "L3"
     },
     {
       "id": "apps_worker_src_config_env_validation_workerenv",
@@ -1617,66 +1617,6 @@
       "source_location": "L196"
     },
     {
-      "id": "apps_frontend_src_features_tracking_tracking_panel_formatduration",
-      "label": "formatDuration()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 100,
-      "community_name": "tracking-panel.tsx",
-      "file_type": "code",
-      "norm_label": "formatduration()",
-      "source_file": "apps/frontend/src/features/tracking/tracking-panel.tsx",
-      "source_location": "L15"
-    },
-    {
-      "id": "apps_frontend_src_features_tracking_tracking_panel_segmentlabel",
-      "label": "segmentLabel()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 100,
-      "community_name": "tracking-panel.tsx",
-      "file_type": "code",
-      "norm_label": "segmentlabel()",
-      "source_file": "apps/frontend/src/features/tracking/tracking-panel.tsx",
-      "source_location": "L46"
-    },
-    {
-      "id": "apps_frontend_src_features_tracking_tracking_panel_sessionwithdateintervals",
-      "label": "sessionWithDateIntervals()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 100,
-      "community_name": "tracking-panel.tsx",
-      "file_type": "code",
-      "norm_label": "sessionwithdateintervals()",
-      "source_file": "apps/frontend/src/features/tracking/tracking-panel.tsx",
-      "source_location": "L23"
-    },
-    {
-      "id": "apps_frontend_src_features_tracking_tracking_panel_trackingpanel",
-      "label": "TrackingPanel()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 100,
-      "community_name": "tracking-panel.tsx",
-      "file_type": "code",
-      "norm_label": "trackingpanel()",
-      "source_file": "apps/frontend/src/features/tracking/tracking-panel.tsx",
-      "source_location": "L56"
-    },
-    {
-      "id": "apps_frontend_src_features_tracking_tracking_panel_trackingpanel_call",
-      "label": "call()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 100,
-      "community_name": "tracking-panel.tsx",
-      "file_type": "code",
-      "norm_label": "call()",
-      "source_file": "apps/frontend/src/features/tracking/tracking-panel.tsx",
-      "source_location": "L99"
-    },
-    {
       "id": "apps_frontend_src_app_layout_rootlayout",
       "label": "RootLayout()",
       "_callable": true,
@@ -1686,7 +1626,7 @@
       "file_type": "code",
       "norm_label": "rootlayout()",
       "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L19"
+      "source_location": "L26"
     },
     {
       "id": "apps_frontend_src_components_theme_script_themescript",
@@ -1886,7 +1826,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": ".constructor()",
       "source_file": "apps/api/src/auth/auth.controller.ts",
@@ -1898,7 +1838,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": ".login()",
       "source_file": "apps/api/src/auth/auth.controller.ts",
@@ -1910,7 +1850,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": ".logout()",
       "source_file": "apps/api/src/auth/auth.controller.ts",
@@ -1922,59 +1862,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": ".refresh()",
       "source_file": "apps/api/src/auth/auth.controller.ts",
       "source_location": "L34"
-    },
-    {
-      "id": "apps_api_src_auth_auth_guard_authguard_canactivate",
-      "label": ".canActivate()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": ".canactivate()",
-      "source_file": "apps/api/src/auth/auth.guard.ts",
-      "source_location": "L23"
-    },
-    {
-      "id": "apps_api_src_auth_auth_guard_authguard_constructor",
-      "label": ".constructor()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": ".constructor()",
-      "source_file": "apps/api/src/auth/auth.guard.ts",
-      "source_location": "L21"
-    },
-    {
-      "id": "apps_api_src_auth_auth_guard_bearertokenfrom",
-      "label": "bearerTokenFrom()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": "bearertokenfrom()",
-      "source_file": "apps/api/src/auth/auth.guard.ts",
-      "source_location": "L14"
-    },
-    {
-      "id": "apps_api_src_auth_auth_service_apiaccesskeymatches",
-      "label": "apiAccessKeyMatches()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": "apiaccesskeymatches()",
-      "source_file": "apps/api/src/auth/auth.service.ts",
-      "source_location": "L32"
     },
     {
       "id": "apps_api_src_auth_auth_service_authservice_clearauthcookies",
@@ -1982,35 +1874,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": ".clearauthcookies()",
       "source_file": "apps/api/src/auth/auth.service.ts",
       "source_location": "L169"
-    },
-    {
-      "id": "apps_api_src_auth_auth_service_authservice_hashpassword",
-      "label": ".hashPassword()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": ".hashpassword()",
-      "source_file": "apps/api/src/auth/auth.service.ts",
-      "source_location": "L148"
-    },
-    {
-      "id": "apps_api_src_auth_auth_service_authservice_login",
-      "label": ".login()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": ".login()",
-      "source_file": "apps/api/src/auth/auth.service.ts",
-      "source_location": "L63"
     },
     {
       "id": "apps_api_src_auth_auth_service_authservice_logout",
@@ -2018,59 +1886,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": ".logout()",
       "source_file": "apps/api/src/auth/auth.service.ts",
       "source_location": "L100"
-    },
-    {
-      "id": "apps_api_src_auth_auth_service_authservice_refresh",
-      "label": ".refresh()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": ".refresh()",
-      "source_file": "apps/api/src/auth/auth.service.ts",
-      "source_location": "L77"
-    },
-    {
-      "id": "apps_api_src_auth_auth_service_authservice_setauthcookies",
-      "label": ".setAuthCookies()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": ".setauthcookies()",
-      "source_file": "apps/api/src/auth/auth.service.ts",
-      "source_location": "L152"
-    },
-    {
-      "id": "apps_api_src_auth_auth_service_authservice_userfromaccesstoken",
-      "label": ".userFromAccessToken()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": ".userfromaccesstoken()",
-      "source_file": "apps/api/src/auth/auth.service.ts",
-      "source_location": "L104"
-    },
-    {
-      "id": "apps_api_src_auth_auth_service_authservice_userfromapiaccesskey",
-      "label": ".userFromApiAccessKey()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": ".userfromapiaccesskey()",
-      "source_file": "apps/api/src/auth/auth.service.ts",
-      "source_location": "L127"
     },
     {
       "id": "apps_frontend_src_components_ui_dropdown_menu_dropdownmenu",
@@ -2262,7 +2082,7 @@
       "file_type": "code",
       "norm_label": "appshell()",
       "source_file": "apps/frontend/src/components/app-shell.tsx",
-      "source_location": "L17"
+      "source_location": "L20"
     },
     {
       "id": "apps_frontend_src_components_app_shell_appshell_logout",
@@ -2274,7 +2094,19 @@
       "file_type": "code",
       "norm_label": "logout()",
       "source_file": "apps/frontend/src/components/app-shell.tsx",
-      "source_location": "L21"
+      "source_location": "L38"
+    },
+    {
+      "id": "apps_frontend_src_components_app_shell_appshell_onkey",
+      "label": "onKey()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 27,
+      "community_name": "button.tsx",
+      "file_type": "code",
+      "norm_label": "onkey()",
+      "source_file": "apps/frontend/src/components/app-shell.tsx",
+      "source_location": "L31"
     },
     {
       "id": "apps_frontend_src_components_theme_toggle_readtheme",
@@ -2310,7 +2142,7 @@
       "file_type": "code",
       "norm_label": "toggle()",
       "source_file": "apps/frontend/src/components/theme-toggle.tsx",
-      "source_location": "L20"
+      "source_location": "L24"
     },
     {
       "id": "apps_frontend_src_components_ui_button_button",
@@ -2889,6 +2721,66 @@
       "source_location": "L28"
     },
     {
+      "id": "apps_frontend_src_features_tracking_tracking_panel_formatduration",
+      "label": "formatDuration()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "shared/src/index.ts",
+      "file_type": "code",
+      "norm_label": "formatduration()",
+      "source_file": "apps/frontend/src/features/tracking/tracking-panel.tsx",
+      "source_location": "L15"
+    },
+    {
+      "id": "apps_frontend_src_features_tracking_tracking_panel_segmentlabel",
+      "label": "segmentLabel()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "shared/src/index.ts",
+      "file_type": "code",
+      "norm_label": "segmentlabel()",
+      "source_file": "apps/frontend/src/features/tracking/tracking-panel.tsx",
+      "source_location": "L46"
+    },
+    {
+      "id": "apps_frontend_src_features_tracking_tracking_panel_sessionwithdateintervals",
+      "label": "sessionWithDateIntervals()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "shared/src/index.ts",
+      "file_type": "code",
+      "norm_label": "sessionwithdateintervals()",
+      "source_file": "apps/frontend/src/features/tracking/tracking-panel.tsx",
+      "source_location": "L23"
+    },
+    {
+      "id": "apps_frontend_src_features_tracking_tracking_panel_trackingpanel",
+      "label": "TrackingPanel()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "shared/src/index.ts",
+      "file_type": "code",
+      "norm_label": "trackingpanel()",
+      "source_file": "apps/frontend/src/features/tracking/tracking-panel.tsx",
+      "source_location": "L56"
+    },
+    {
+      "id": "apps_frontend_src_features_tracking_tracking_panel_trackingpanel_call",
+      "label": "call()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "shared/src/index.ts",
+      "file_type": "code",
+      "norm_label": "call()",
+      "source_file": "apps/frontend/src/features/tracking/tracking-panel.tsx",
+      "source_location": "L99"
+    },
+    {
       "id": "packages_shared_src_ids_index_asemployerid",
       "label": "asEmployerId()",
       "_callable": true,
@@ -3201,30 +3093,6 @@
       "source_location": "L80"
     },
     {
-      "id": "apps_api_src_projects_projects_controller_projectscontroller_constructor",
-      "label": ".constructor()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "QueueService",
-      "file_type": "code",
-      "norm_label": ".constructor()",
-      "source_file": "apps/api/src/projects/projects.controller.ts",
-      "source_location": "L24"
-    },
-    {
-      "id": "apps_api_src_projects_projects_service_projectsservice_constructor",
-      "label": ".constructor()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 42,
-      "community_name": "QueueService",
-      "file_type": "code",
-      "norm_label": ".constructor()",
-      "source_file": "apps/api/src/projects/projects.service.ts",
-      "source_location": "L31"
-    },
-    {
       "id": "apps_api_src_projects_projects_service_projectsservice_create",
       "label": ".create()",
       "_callable": true,
@@ -3465,6 +3333,42 @@
       "source_location": "L14"
     },
     {
+      "id": "apps_api_src_auth_auth_guard_authguard_canactivate",
+      "label": ".canActivate()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "AuthUser",
+      "file_type": "code",
+      "norm_label": ".canactivate()",
+      "source_file": "apps/api/src/auth/auth.guard.ts",
+      "source_location": "L23"
+    },
+    {
+      "id": "apps_api_src_auth_auth_guard_authguard_constructor",
+      "label": ".constructor()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "AuthUser",
+      "file_type": "code",
+      "norm_label": ".constructor()",
+      "source_file": "apps/api/src/auth/auth.guard.ts",
+      "source_location": "L21"
+    },
+    {
+      "id": "apps_api_src_auth_auth_guard_bearertokenfrom",
+      "label": "bearerTokenFrom()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "AuthUser",
+      "file_type": "code",
+      "norm_label": "bearertokenfrom()",
+      "source_file": "apps/api/src/auth/auth.guard.ts",
+      "source_location": "L14"
+    },
+    {
       "id": "apps_api_src_auth_auth_guard_spec_mockcontext",
       "label": "mockContext()",
       "_callable": true,
@@ -3475,6 +3379,90 @@
       "norm_label": "mockcontext()",
       "source_file": "apps/api/src/auth/auth.guard.spec.ts",
       "source_location": "L14"
+    },
+    {
+      "id": "apps_api_src_auth_auth_service_apiaccesskeymatches",
+      "label": "apiAccessKeyMatches()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "AuthUser",
+      "file_type": "code",
+      "norm_label": "apiaccesskeymatches()",
+      "source_file": "apps/api/src/auth/auth.service.ts",
+      "source_location": "L32"
+    },
+    {
+      "id": "apps_api_src_auth_auth_service_authservice_hashpassword",
+      "label": ".hashPassword()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "AuthUser",
+      "file_type": "code",
+      "norm_label": ".hashpassword()",
+      "source_file": "apps/api/src/auth/auth.service.ts",
+      "source_location": "L148"
+    },
+    {
+      "id": "apps_api_src_auth_auth_service_authservice_login",
+      "label": ".login()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "AuthUser",
+      "file_type": "code",
+      "norm_label": ".login()",
+      "source_file": "apps/api/src/auth/auth.service.ts",
+      "source_location": "L63"
+    },
+    {
+      "id": "apps_api_src_auth_auth_service_authservice_refresh",
+      "label": ".refresh()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "AuthUser",
+      "file_type": "code",
+      "norm_label": ".refresh()",
+      "source_file": "apps/api/src/auth/auth.service.ts",
+      "source_location": "L77"
+    },
+    {
+      "id": "apps_api_src_auth_auth_service_authservice_setauthcookies",
+      "label": ".setAuthCookies()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "AuthUser",
+      "file_type": "code",
+      "norm_label": ".setauthcookies()",
+      "source_file": "apps/api/src/auth/auth.service.ts",
+      "source_location": "L152"
+    },
+    {
+      "id": "apps_api_src_auth_auth_service_authservice_userfromaccesstoken",
+      "label": ".userFromAccessToken()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "AuthUser",
+      "file_type": "code",
+      "norm_label": ".userfromaccesstoken()",
+      "source_file": "apps/api/src/auth/auth.service.ts",
+      "source_location": "L104"
+    },
+    {
+      "id": "apps_api_src_auth_auth_service_authservice_userfromapiaccesskey",
+      "label": ".userFromApiAccessKey()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "AuthUser",
+      "file_type": "code",
+      "norm_label": ".userfromapiaccesskey()",
+      "source_file": "apps/api/src/auth/auth.service.ts",
+      "source_location": "L127"
     },
     {
       "id": "apps_api_src_auth_auth_service_spec_mockres",
@@ -4209,6 +4197,174 @@
       "source_location": "L35"
     },
     {
+      "id": "apps_frontend_src_components_ui_table_table",
+      "label": "Table()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "table()",
+      "source_file": "apps/frontend/src/components/ui/table.tsx",
+      "source_location": "L6"
+    },
+    {
+      "id": "apps_frontend_src_components_ui_table_tablebody",
+      "label": "TableBody()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "tablebody()",
+      "source_file": "apps/frontend/src/components/ui/table.tsx",
+      "source_location": "L31"
+    },
+    {
+      "id": "apps_frontend_src_components_ui_table_tablecaption",
+      "label": "TableCaption()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "tablecaption()",
+      "source_file": "apps/frontend/src/components/ui/table.tsx",
+      "source_location": "L93"
+    },
+    {
+      "id": "apps_frontend_src_components_ui_table_tablecell",
+      "label": "TableCell()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "tablecell()",
+      "source_file": "apps/frontend/src/components/ui/table.tsx",
+      "source_location": "L80"
+    },
+    {
+      "id": "apps_frontend_src_components_ui_table_tablefooter",
+      "label": "TableFooter()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "tablefooter()",
+      "source_file": "apps/frontend/src/components/ui/table.tsx",
+      "source_location": "L41"
+    },
+    {
+      "id": "apps_frontend_src_components_ui_table_tablehead",
+      "label": "TableHead()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "tablehead()",
+      "source_file": "apps/frontend/src/components/ui/table.tsx",
+      "source_location": "L67"
+    },
+    {
+      "id": "apps_frontend_src_components_ui_table_tableheader",
+      "label": "TableHeader()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "tableheader()",
+      "source_file": "apps/frontend/src/components/ui/table.tsx",
+      "source_location": "L21"
+    },
+    {
+      "id": "apps_frontend_src_components_ui_table_tablerow",
+      "label": "TableRow()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "tablerow()",
+      "source_file": "apps/frontend/src/components/ui/table.tsx",
+      "source_location": "L54"
+    },
+    {
+      "id": "apps_frontend_src_features_summary_summary_panel_buildquery",
+      "label": "buildQuery()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "buildquery()",
+      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
+      "source_location": "L66"
+    },
+    {
+      "id": "apps_frontend_src_features_summary_summary_panel_errormessage",
+      "label": "errorMessage()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "errormessage()",
+      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "apps_frontend_src_features_summary_summary_panel_formatduration",
+      "label": "formatDuration()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "formatduration()",
+      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
+      "source_location": "L52"
+    },
+    {
+      "id": "apps_frontend_src_features_summary_summary_panel_formatstartdate",
+      "label": "formatStartDate()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "formatstartdate()",
+      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
+      "source_location": "L60"
+    },
+    {
+      "id": "apps_frontend_src_features_summary_summary_panel_summarypanel",
+      "label": "SummaryPanel()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "summarypanel()",
+      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
+      "source_location": "L82"
+    },
+    {
+      "id": "apps_frontend_src_features_summary_summary_panel_summarypanel_onfilterchange",
+      "label": "onFilterChange()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "onfilterchange()",
+      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
+      "source_location": "L139"
+    },
+    {
       "id": "apps_frontend_src_lib_api_apibaseurl",
       "label": "apiBaseUrl()",
       "_callable": true,
@@ -4375,6 +4531,18 @@
       "norm_label": ".pingcheck()",
       "source_file": "apps/api/test/integration/stubs/terminus.stub.ts",
       "source_location": "L15"
+    },
+    {
+      "id": "apps_api_src_projects_projects_controller_projectscontroller_constructor",
+      "label": ".constructor()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 85,
+      "community_name": "ProjectsController",
+      "file_type": "code",
+      "norm_label": ".constructor()",
+      "source_file": "apps/api/src/projects/projects.controller.ts",
+      "source_location": "L24"
     },
     {
       "id": "apps_api_src_projects_projects_controller_projectscontroller_create",
@@ -4677,174 +4845,6 @@
       "source_location": "L8"
     },
     {
-      "id": "apps_frontend_src_components_ui_table_table",
-      "label": "Table()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 91,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "table()",
-      "source_file": "apps/frontend/src/components/ui/table.tsx",
-      "source_location": "L6"
-    },
-    {
-      "id": "apps_frontend_src_components_ui_table_tablebody",
-      "label": "TableBody()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 91,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "tablebody()",
-      "source_file": "apps/frontend/src/components/ui/table.tsx",
-      "source_location": "L31"
-    },
-    {
-      "id": "apps_frontend_src_components_ui_table_tablecaption",
-      "label": "TableCaption()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 91,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "tablecaption()",
-      "source_file": "apps/frontend/src/components/ui/table.tsx",
-      "source_location": "L93"
-    },
-    {
-      "id": "apps_frontend_src_components_ui_table_tablecell",
-      "label": "TableCell()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 91,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "tablecell()",
-      "source_file": "apps/frontend/src/components/ui/table.tsx",
-      "source_location": "L80"
-    },
-    {
-      "id": "apps_frontend_src_components_ui_table_tablefooter",
-      "label": "TableFooter()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 91,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "tablefooter()",
-      "source_file": "apps/frontend/src/components/ui/table.tsx",
-      "source_location": "L41"
-    },
-    {
-      "id": "apps_frontend_src_components_ui_table_tablehead",
-      "label": "TableHead()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 91,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "tablehead()",
-      "source_file": "apps/frontend/src/components/ui/table.tsx",
-      "source_location": "L67"
-    },
-    {
-      "id": "apps_frontend_src_components_ui_table_tableheader",
-      "label": "TableHeader()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 91,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "tableheader()",
-      "source_file": "apps/frontend/src/components/ui/table.tsx",
-      "source_location": "L21"
-    },
-    {
-      "id": "apps_frontend_src_components_ui_table_tablerow",
-      "label": "TableRow()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 91,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "tablerow()",
-      "source_file": "apps/frontend/src/components/ui/table.tsx",
-      "source_location": "L54"
-    },
-    {
-      "id": "apps_frontend_src_features_summary_summary_panel_buildquery",
-      "label": "buildQuery()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 91,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "buildquery()",
-      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
-      "source_location": "L66"
-    },
-    {
-      "id": "apps_frontend_src_features_summary_summary_panel_errormessage",
-      "label": "errorMessage()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 91,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "errormessage()",
-      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
-      "source_location": "L40"
-    },
-    {
-      "id": "apps_frontend_src_features_summary_summary_panel_formatduration",
-      "label": "formatDuration()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 91,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "formatduration()",
-      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
-      "source_location": "L52"
-    },
-    {
-      "id": "apps_frontend_src_features_summary_summary_panel_formatstartdate",
-      "label": "formatStartDate()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 91,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "formatstartdate()",
-      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
-      "source_location": "L60"
-    },
-    {
-      "id": "apps_frontend_src_features_summary_summary_panel_summarypanel",
-      "label": "SummaryPanel()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 91,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "summarypanel()",
-      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
-      "source_location": "L82"
-    },
-    {
-      "id": "apps_frontend_src_features_summary_summary_panel_summarypanel_onfilterchange",
-      "label": "onFilterChange()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 91,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "onfilterchange()",
-      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
-      "source_location": "L139"
-    },
-    {
       "id": "apps_worker_src_sync_sync_row_handler_syncrowhandler_constructor",
       "label": ".constructor()",
       "_callable": true,
@@ -4927,6 +4927,18 @@
       "norm_label": ".onmoduleinit()",
       "source_file": "apps/api/src/prisma/prisma.service.ts",
       "source_location": "L9"
+    },
+    {
+      "id": "apps_api_src_projects_projects_service_projectsservice_constructor",
+      "label": ".constructor()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 96,
+      "community_name": "PrismaService",
+      "file_type": "code",
+      "norm_label": ".constructor()",
+      "source_file": "apps/api/src/projects/projects.service.ts",
+      "source_location": "L31"
     },
     {
       "id": "apps_api_src_tracking_tracking_service_trackingservice_constructor",
@@ -5401,28 +5413,6 @@
       "source_location": "L30"
     },
     {
-      "id": "apps_frontend_src_features_tracking_tracking_panel",
-      "label": "tracking-panel.tsx",
-      "_origin": "ast",
-      "community": 100,
-      "community_name": "tracking-panel.tsx",
-      "file_type": "code",
-      "norm_label": "tracking-panel.tsx",
-      "source_file": "apps/frontend/src/features/tracking/tracking-panel.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_features_tracking_tracking_types",
-      "label": "tracking.types.ts",
-      "_origin": "ast",
-      "community": 100,
-      "community_name": "tracking-panel.tsx",
-      "file_type": "code",
-      "norm_label": "tracking.types.ts",
-      "source_file": "apps/frontend/src/features/tracking/tracking.types.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "apps_api_src_projects_dto_update_project_dto",
       "label": "update-project.dto.ts",
       "_origin": "ast",
@@ -5607,6 +5597,28 @@
       "source_location": "L39"
     },
     {
+      "id": "apps_frontend_next_config",
+      "label": "next.config.ts",
+      "_origin": "ast",
+      "community": 103,
+      "community_name": "app/layout.tsx",
+      "file_type": "code",
+      "norm_label": "next.config.ts",
+      "source_file": "apps/frontend/next.config.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_next_config_nextconfig",
+      "label": "nextConfig",
+      "_origin": "ast",
+      "community": 103,
+      "community_name": "app/layout.tsx",
+      "file_type": "code",
+      "norm_label": "nextconfig",
+      "source_file": "apps/frontend/next.config.ts",
+      "source_location": "L3"
+    },
+    {
       "id": "apps_frontend_src_app_layout",
       "label": "app/layout.tsx",
       "_origin": "ast",
@@ -5626,7 +5638,7 @@
       "file_type": "code",
       "norm_label": "sora",
       "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L7"
+      "source_location": "L8"
     },
     {
       "id": "apps_frontend_src_app_layout_sourcesans",
@@ -5637,7 +5649,18 @@
       "file_type": "code",
       "norm_label": "sourcesans",
       "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L13"
+      "source_location": "L14"
+    },
+    {
+      "id": "apps_frontend_src_app_layout_viewport",
+      "label": "viewport",
+      "_origin": "ast",
+      "community": 103,
+      "community_name": "app/layout.tsx",
+      "file_type": "code",
+      "norm_label": "viewport",
+      "source_file": "apps/frontend/src/app/layout.tsx",
+      "source_location": "L20"
     },
     {
       "id": "apps_frontend_src_components_theme_script",
@@ -5649,6 +5672,17 @@
       "norm_label": "theme-script.tsx",
       "source_file": "apps/frontend/src/components/theme-script.tsx",
       "source_location": "L1"
+    },
+    {
+      "id": "ref_next",
+      "label": "next",
+      "_origin": "ast",
+      "community": 103,
+      "community_name": "app/layout.tsx",
+      "file_type": "concept",
+      "norm_label": "next",
+      "source_file": "apps/frontend/package.json",
+      "source_location": "L19"
     },
     {
       "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_6_catalog_modal",
@@ -6400,39 +6434,6 @@
       "source_location": "L17"
     },
     {
-      "id": "apps_frontend_next_config",
-      "label": "next.config.ts",
-      "_origin": "ast",
-      "community": 114,
-      "community_name": "next.config.ts",
-      "file_type": "code",
-      "norm_label": "next.config.ts",
-      "source_file": "apps/frontend/next.config.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_next_config_nextconfig",
-      "label": "nextConfig",
-      "_origin": "ast",
-      "community": 114,
-      "community_name": "next.config.ts",
-      "file_type": "code",
-      "norm_label": "nextconfig",
-      "source_file": "apps/frontend/next.config.ts",
-      "source_location": "L3"
-    },
-    {
-      "id": "ref_next",
-      "label": "next",
-      "_origin": "ast",
-      "community": 114,
-      "community_name": "next.config.ts",
-      "file_type": "concept",
-      "norm_label": "next",
-      "source_file": "apps/frontend/package.json",
-      "source_location": "L19"
-    },
-    {
       "id": "apps_frontend_e2e_success_criteria",
       "label": "SUCCESS_CRITERIA.md",
       "_origin": "ast",
@@ -6705,7 +6706,7 @@
       "label": "Body",
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": "body",
       "source_file": "",
@@ -6716,7 +6717,7 @@
       "label": "Controller",
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": "controller",
       "source_file": "",
@@ -6727,7 +6728,7 @@
       "label": "HttpCode",
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": "httpcode",
       "source_file": "",
@@ -6738,7 +6739,7 @@
       "label": "Post",
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": "post",
       "source_file": "",
@@ -6749,7 +6750,7 @@
       "label": "Req",
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": "req",
       "source_file": "",
@@ -6760,7 +6761,7 @@
       "label": "Res",
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": "res",
       "source_file": "",
@@ -6771,20 +6772,9 @@
       "label": "UseGuards",
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": "useguards",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "apps_api_src_auth_auth_service_ts_injectable",
-      "label": "Injectable",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "AuthService",
-      "file_type": "code",
-      "norm_label": "injectable",
       "source_file": "",
       "source_location": ""
     },
@@ -6793,7 +6783,7 @@
       "label": "login.dto.ts",
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": "login.dto.ts",
       "source_file": "apps/api/src/auth/dto/login.dto.ts",
@@ -6804,7 +6794,7 @@
       "label": "IsNotEmpty",
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": "isnotempty",
       "source_file": "",
@@ -6815,7 +6805,7 @@
       "label": "IsString",
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": "isstring",
       "source_file": "",
@@ -6826,7 +6816,7 @@
       "label": "MinLength",
       "_origin": "ast",
       "community": 13,
-      "community_name": "AuthService",
+      "community_name": ".login",
       "file_type": "code",
       "norm_label": "minlength",
       "source_file": "",
@@ -10142,6 +10132,17 @@
       "source_location": "L1"
     },
     {
+      "id": "ref_lucide_react",
+      "label": "lucide-react",
+      "_origin": "ast",
+      "community": 37,
+      "community_name": "employers-panel.tsx",
+      "file_type": "concept",
+      "norm_label": "lucide-react",
+      "source_file": "apps/frontend/package.json",
+      "source_location": "L18"
+    },
+    {
       "id": "apps_frontend_postcss_config",
       "label": "postcss.config.mjs",
       "_origin": "ast",
@@ -10283,6 +10284,28 @@
       "norm_label": "injectable",
       "source_file": "",
       "source_location": ""
+    },
+    {
+      "id": "apps_frontend_src_features_tracking_tracking_panel",
+      "label": "tracking-panel.tsx",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "shared/src/index.ts",
+      "file_type": "code",
+      "norm_label": "tracking-panel.tsx",
+      "source_file": "apps/frontend/src/features/tracking/tracking-panel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_features_tracking_tracking_types",
+      "label": "tracking.types.ts",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "shared/src/index.ts",
+      "file_type": "code",
+      "norm_label": "tracking.types.ts",
+      "source_file": "apps/frontend/src/features/tracking/tracking.types.ts",
+      "source_location": "L1"
     },
     {
       "id": "packages_shared_src_ids_index",
@@ -10428,7 +10451,7 @@
       "source_location": "L38"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e",
       "label": "time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "_origin": "ast",
       "community": 40,
@@ -10436,11 +10459,11 @@
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L1"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_app_shell_tsx_nawigacja",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_app_shell_tsx_nawigacja",
       "label": "`app-shell.tsx` \u2014 nawigacja",
       "_origin": "ast",
       "community": 40,
@@ -10448,11 +10471,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "`app-shell.tsx` \u2014 nawigacja",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L281"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_apps_frontend_e2e_critical_path_spec_ts",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_apps_frontend_e2e_critical_path_spec_ts",
       "label": "`apps/frontend/e2e/critical-path.spec.ts`",
       "_origin": "ast",
       "community": 40,
@@ -10460,11 +10483,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "`apps/frontend/e2e/critical-path.spec.ts`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L455"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_apps_frontend_e2e_helpers_ts",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_apps_frontend_e2e_helpers_ts",
       "label": "`apps/frontend/e2e/helpers.ts`",
       "_origin": "ast",
       "community": 40,
@@ -10472,11 +10495,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "`apps/frontend/e2e/helpers.ts`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L434"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_apps_frontend_e2e_project_crud_smoke_spec_ts",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_apps_frontend_e2e_project_crud_smoke_spec_ts",
       "label": "`apps/frontend/e2e/project-crud-smoke.spec.ts`",
       "_origin": "ast",
       "community": 40,
@@ -10484,11 +10507,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "`apps/frontend/e2e/project-crud-smoke.spec.ts`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L509"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_1_unit_integracja_major_5_1",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_1_unit_integracja_major_5_1",
       "label": "FAZA 1 \u2014 Unit + integracja (major 5.1)",
       "_origin": "ast",
       "community": 40,
@@ -10496,11 +10519,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "faza 1 \u2014 unit + integracja (major 5.1)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L33"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_2_e2e_playwright_major_5_2",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_2_e2e_playwright_major_5_2",
       "label": "FAZA 2 \u2014 E2E Playwright (major 5.2)",
       "_origin": "ast",
       "community": 40,
@@ -10508,11 +10531,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "faza 2 \u2014 e2e playwright (major 5.2)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L93"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_3_weryfikacja_kryteri\u00f3w_sukcesu_v1_major_5_4",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_3_weryfikacja_kryteri\u00f3w_sukcesu_v1_major_5_4",
       "label": "FAZA 3 \u2014 Weryfikacja kryteri\u00f3w sukcesu v1 (major 5.4)",
       "_origin": "ast",
       "community": 40,
@@ -10520,11 +10543,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "faza 3 \u2014 weryfikacja kryteriow sukcesu v1 (major 5.4)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L551"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_audit_pokrycia_spec_testy_uzupe\u0142nienie_wy\u0142\u0105cznie_realnych_luk",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_audit_pokrycia_spec_testy_uzupe\u0142nienie_wy\u0142\u0105cznie_realnych_luk",
       "label": "KROK 1 \u2014 Audit pokrycia SPEC-TESTY + uzupe\u0142nienie wy\u0142\u0105cznie realnych luk",
       "_origin": "ast",
       "community": 40,
@@ -10532,11 +10555,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 1 \u2014 audit pokrycia spec-testy + uzupe\u0142nienie wy\u0142acznie realnych luk",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L38"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_macierz_kryteri\u00f3w_dow\u00f3d",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_macierz_kryteri\u00f3w_dow\u00f3d",
       "label": "KROK 1 \u2014 Macierz kryteri\u00f3w \u2192 dow\u00f3d",
       "_origin": "ast",
       "community": 40,
@@ -10544,11 +10567,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 1 \u2014 macierz kryteriow \u2192 dowod",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L556"
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L558"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_stabilne_haki_ui_data_testid",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_stabilne_haki_ui_data_testid",
       "label": "KROK 1 \u2014 Stabilne haki UI (`data-testid`)",
       "_origin": "ast",
       "community": 40,
@@ -10556,11 +10579,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 1 \u2014 stabilne haki ui (`data-testid`)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L100"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_2_scaffold_playwright_deps_config_skrypty",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_2_scaffold_playwright_deps_config_skrypty",
       "label": "KROK 2 \u2014 Scaffold Playwright (deps, config, skrypty)",
       "_origin": "ast",
       "community": 40,
@@ -10568,11 +10591,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 2 \u2014 scaffold playwright (deps, config, skrypty)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L313"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_3_spec_\u015bcie\u017cki_krytycznej_smoke_crud_projektu",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_3_spec_\u015bcie\u017cki_krytycznej_smoke_crud_projektu",
       "label": "KROK 3 \u2014 Spec \u015bcie\u017cki krytycznej + smoke CRUD projektu",
       "_origin": "ast",
       "community": 40,
@@ -10580,11 +10603,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 3 \u2014 spec sciezki krytycznej + smoke crud projektu",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L420"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_login_form_tsx_pola_logowania_submit",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_login_form_tsx_pola_logowania_submit",
       "label": "`login-form.tsx` \u2014 pola logowania + submit",
       "_origin": "ast",
       "community": 40,
@@ -10592,11 +10615,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "`login-form.tsx` \u2014 pola logowania + submit",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L116"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_meta",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_meta",
       "label": "Meta",
       "_origin": "ast",
       "community": 40,
@@ -10604,11 +10627,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "meta",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L10"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_projects_panel_tsx_create_form_lista",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_projects_panel_tsx_create_form_lista",
       "label": "`projects-panel.tsx` \u2014 create form + lista",
       "_origin": "ast",
       "community": 40,
@@ -10616,11 +10639,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "`projects-panel.tsx` \u2014 create form + lista",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L246"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_propozycja_commit_message",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_propozycja_commit_message",
       "label": "Propozycja commit message",
       "_origin": "ast",
       "community": 40,
@@ -10628,11 +10651,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "propozycja commit message",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L81"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_propozycja_commit_message_541",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_propozycja_commit_message_541",
       "label": "Propozycja commit message",
       "_origin": "ast",
       "community": 40,
@@ -10640,11 +10663,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "propozycja commit message",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L541"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_propozycja_commit_message_615",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_propozycja_commit_message_617",
       "label": "Propozycja commit message",
       "_origin": "ast",
       "community": 40,
@@ -10652,11 +10675,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "propozycja commit message",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L615"
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L617"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_summary_panel_tsx_filtry_tabela",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_summary_panel_tsx_filtry_tabela",
       "label": "`summary-panel.tsx` \u2014 filtry + tabela",
       "_origin": "ast",
       "community": 40,
@@ -10664,11 +10687,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "`summary-panel.tsx` \u2014 filtry + tabela",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L227"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
       "label": "Time Tracking App \u2014 feature plan: Faza 5 Jako\u015b\u0107 / E2E",
       "_origin": "ast",
       "community": 40,
@@ -10676,11 +10699,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "time tracking app \u2014 feature plan: faza 5 jakosc / e2e",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L1"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_tracking_panel_tsx_timer_segment_akcje_select_projektu",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_tracking_panel_tsx_timer_segment_akcje_select_projektu",
       "label": "`tracking-panel.tsx` \u2014 timer, segment, akcje, select projektu",
       "_origin": "ast",
       "community": 40,
@@ -10688,11 +10711,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "`tracking-panel.tsx` \u2014 timer, segment, akcje, select projektu",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L179"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_weryfikacja_wycinka",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_weryfikacja_wycinka",
       "label": "Weryfikacja wycinka",
       "_origin": "ast",
       "community": 40,
@@ -10700,11 +10723,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "weryfikacja wycinka",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L625"
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L627"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_za\u0142o\u017cenia",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_za\u0142o\u017cenia",
       "label": "Za\u0142o\u017cenia",
       "_origin": "ast",
       "community": 40,
@@ -10712,11 +10735,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "za\u0142ozenia",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
       "source_location": "L22"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_\u015blad_do_major_po_implementacji_informacyjnie",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_\u015blad_do_major_po_implementacji_informacyjnie",
       "label": "\u015alad do major (po implementacji \u2014 informacyjnie)",
       "_origin": "ast",
       "community": 40,
@@ -10724,63 +10747,8 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "slad do major (po implementacji \u2014 informacyjnie)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L640"
-    },
-    {
-      "id": "apps_api_src_employers_dto_create_employer_dto",
-      "label": "create-employer.dto.ts",
-      "_origin": "ast",
-      "community": 41,
-      "community_name": "EmployersService",
-      "file_type": "code",
-      "norm_label": "create-employer.dto.ts",
-      "source_file": "apps/api/src/employers/dto/create-employer.dto.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_api_src_employers_dto_create_employer_dto_ts_isnotempty",
-      "label": "IsNotEmpty",
-      "_origin": "ast",
-      "community": 41,
-      "community_name": "EmployersService",
-      "file_type": "code",
-      "norm_label": "isnotempty",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "apps_api_src_employers_dto_create_employer_dto_ts_isstring",
-      "label": "IsString",
-      "_origin": "ast",
-      "community": 41,
-      "community_name": "EmployersService",
-      "file_type": "code",
-      "norm_label": "isstring",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "apps_api_src_employers_dto_create_employer_dto_ts_maxlength",
-      "label": "MaxLength",
-      "_origin": "ast",
-      "community": 41,
-      "community_name": "EmployersService",
-      "file_type": "code",
-      "norm_label": "maxlength",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "apps_api_src_employers_dto_create_employer_dto_ts_minlength",
-      "label": "MinLength",
-      "_origin": "ast",
-      "community": 41,
-      "community_name": "EmployersService",
-      "file_type": "code",
-      "norm_label": "minlength",
-      "source_file": "",
-      "source_location": ""
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L642"
     },
     {
       "id": "apps_api_src_employers_dto_update_employer_dto",
@@ -10968,6 +10936,17 @@
       "norm_label": "injectable",
       "source_file": "",
       "source_location": ""
+    },
+    {
+      "id": "apps_api_src_projects_projects_service",
+      "label": "projects.service.ts",
+      "_origin": "ast",
+      "community": 42,
+      "community_name": "QueueService",
+      "file_type": "code",
+      "norm_label": "projects.service.ts",
+      "source_file": "apps/api/src/projects/projects.service.ts",
+      "source_location": "L1"
     },
     {
       "id": "apps_api_src_projects_projects_service_spec",
@@ -11573,6 +11552,17 @@
       "norm_label": "auth.service.spec.ts",
       "source_file": "apps/api/src/auth/auth.service.spec.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "apps_api_src_auth_auth_service_ts_injectable",
+      "label": "Injectable",
+      "_origin": "ast",
+      "community": 46,
+      "community_name": "AuthUser",
+      "file_type": "code",
+      "norm_label": "injectable",
+      "source_file": "",
+      "source_location": ""
     },
     {
       "id": "apps_api_src_auth_auth_user",
@@ -16734,6 +16724,17 @@
       "source_location": "L1"
     },
     {
+      "id": "apps_frontend_src_app_app_projects_page",
+      "label": "projects/page.tsx",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "projects/page.tsx",
+      "source_file": "apps/frontend/src/app/(app)/projects/page.tsx",
+      "source_location": "L1"
+    },
+    {
       "id": "apps_frontend_src_app_app_summary_page",
       "label": "summary/page.tsx",
       "_origin": "ast",
@@ -16754,6 +16755,50 @@
       "norm_label": "empty_intervals",
       "source_file": "apps/frontend/src/app/(app)/summary/page.tsx",
       "source_location": "L13"
+    },
+    {
+      "id": "apps_frontend_src_components_ui_table",
+      "label": "table.tsx",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "table.tsx",
+      "source_file": "apps/frontend/src/components/ui/table.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_features_catalog_catalog_types",
+      "label": "catalog.types.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "catalog.types.ts",
+      "source_file": "apps/frontend/src/features/catalog/catalog.types.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_features_summary_summary_panel",
+      "label": "summary-panel.tsx",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "summary-panel.tsx",
+      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_features_summary_summary_panel_page_sizes",
+      "label": "PAGE_SIZES",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "page_sizes",
+      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
+      "source_location": "L27"
     },
     {
       "id": "apps_frontend_src_features_summary_summary_types",
@@ -17754,28 +17799,6 @@
       "source_location": ""
     },
     {
-      "id": "apps_api_src_projects_projects_service",
-      "label": "projects.service.ts",
-      "_origin": "ast",
-      "community": 85,
-      "community_name": "ProjectsController",
-      "file_type": "code",
-      "norm_label": "projects.service.ts",
-      "source_file": "apps/api/src/projects/projects.service.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_app_projects_page",
-      "label": "projects/page.tsx",
-      "_origin": "ast",
-      "community": 86,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "projects/page.tsx",
-      "source_file": "apps/frontend/src/app/(app)/projects/page.tsx",
-      "source_location": "L1"
-    },
-    {
       "id": "apps_frontend_src_components_ui_select",
       "label": "select.tsx",
       "_origin": "ast",
@@ -17784,17 +17807,6 @@
       "file_type": "code",
       "norm_label": "select.tsx",
       "source_file": "apps/frontend/src/components/ui/select.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_features_catalog_catalog_types",
-      "label": "catalog.types.ts",
-      "_origin": "ast",
-      "community": 86,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "catalog.types.ts",
-      "source_file": "apps/frontend/src/features/catalog/catalog.types.ts",
       "source_location": "L1"
     },
     {
@@ -17807,17 +17819,6 @@
       "norm_label": "projects-panel.tsx",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
       "source_location": "L1"
-    },
-    {
-      "id": "ref_lucide_react",
-      "label": "lucide-react",
-      "_origin": "ast",
-      "community": 86,
-      "community_name": "projects-panel.tsx",
-      "file_type": "concept",
-      "norm_label": "lucide-react",
-      "source_file": "apps/frontend/package.json",
-      "source_location": "L18"
     },
     {
       "id": "apps_frontend_src_app_tracking_page",
@@ -18282,37 +18283,59 @@
       "source_location": "L42"
     },
     {
-      "id": "apps_frontend_src_components_ui_table",
-      "label": "table.tsx",
+      "id": "apps_api_src_employers_dto_create_employer_dto",
+      "label": "create-employer.dto.ts",
       "_origin": "ast",
       "community": 91,
-      "community_name": "summary-panel.tsx",
+      "community_name": "CreateEmployerDto",
       "file_type": "code",
-      "norm_label": "table.tsx",
-      "source_file": "apps/frontend/src/components/ui/table.tsx",
+      "norm_label": "create-employer.dto.ts",
+      "source_file": "apps/api/src/employers/dto/create-employer.dto.ts",
       "source_location": "L1"
     },
     {
-      "id": "apps_frontend_src_features_summary_summary_panel",
-      "label": "summary-panel.tsx",
+      "id": "apps_api_src_employers_dto_create_employer_dto_ts_isnotempty",
+      "label": "IsNotEmpty",
       "_origin": "ast",
       "community": 91,
-      "community_name": "summary-panel.tsx",
+      "community_name": "CreateEmployerDto",
       "file_type": "code",
-      "norm_label": "summary-panel.tsx",
-      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
-      "source_location": "L1"
+      "norm_label": "isnotempty",
+      "source_file": "",
+      "source_location": ""
     },
     {
-      "id": "apps_frontend_src_features_summary_summary_panel_page_sizes",
-      "label": "PAGE_SIZES",
+      "id": "apps_api_src_employers_dto_create_employer_dto_ts_isstring",
+      "label": "IsString",
       "_origin": "ast",
       "community": 91,
-      "community_name": "summary-panel.tsx",
+      "community_name": "CreateEmployerDto",
       "file_type": "code",
-      "norm_label": "page_sizes",
-      "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
-      "source_location": "L27"
+      "norm_label": "isstring",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_employers_dto_create_employer_dto_ts_maxlength",
+      "label": "MaxLength",
+      "_origin": "ast",
+      "community": 91,
+      "community_name": "CreateEmployerDto",
+      "file_type": "code",
+      "norm_label": "maxlength",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "apps_api_src_employers_dto_create_employer_dto_ts_minlength",
+      "label": "MinLength",
+      "_origin": "ast",
+      "community": 91,
+      "community_name": "CreateEmployerDto",
+      "file_type": "code",
+      "norm_label": "minlength",
+      "source_file": "",
+      "source_location": ""
     },
     {
       "id": "apps_worker_src_sync_sync_row_handler_ts_inject",
@@ -20075,23 +20098,11 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/components/app-shell.tsx",
-      "source_location": "L52",
+      "source_location": "L106",
       "weight": 1.0
     },
     {
       "source": "apps_frontend_src_components_theme_toggle_themetoggle",
-      "target": "apps_frontend_src_components_theme_toggle_readtheme",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "apps/frontend/src/components/theme-toggle.tsx",
-      "source_location": "L17",
-      "weight": 1.0
-    },
-    {
-      "source": "apps_frontend_src_components_theme_toggle_themetoggle_toggle",
       "target": "apps_frontend_src_components_theme_toggle_readtheme",
       "relation": "calls",
       "_origin": "ast",
@@ -20104,6 +20115,18 @@
     },
     {
       "source": "apps_frontend_src_components_theme_toggle_themetoggle_toggle",
+      "target": "apps_frontend_src_components_theme_toggle_readtheme",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "apps/frontend/src/components/theme-toggle.tsx",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_frontend_src_components_theme_toggle_themetoggle_toggle",
       "target": "apps_frontend_src_components_theme_toggle_themetoggle_toggle",
       "relation": "calls",
       "_origin": "ast",
@@ -20111,7 +20134,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/components/theme-toggle.tsx",
-      "source_location": "L22",
+      "source_location": "L26",
       "weight": 1.0
     },
     {
@@ -20327,7 +20350,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
-      "source_location": "L287",
+      "source_location": "L282",
       "weight": 1.0
     },
     {
@@ -20339,7 +20362,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/summary/summary-panel.tsx",
-      "source_location": "L288",
+      "source_location": "L286",
       "weight": 1.0
     },
     {
@@ -20591,7 +20614,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/components/app-shell.tsx",
-      "source_location": "L21",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -25826,7 +25849,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L3",
+      "source_location": "L4",
       "weight": 1.0
     },
     {
@@ -29839,6 +29862,19 @@
     },
     {
       "source": "apps_frontend_src_app_layout",
+      "target": "ref_next",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "apps/frontend/src/app/layout.tsx",
+      "source_location": "L2",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "source": "apps_frontend_src_app_layout",
       "target": "ref_react",
       "relation": "imports_from",
       "_origin": "ast",
@@ -29846,7 +29882,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L1",
+      "source_location": "L3",
       "type_only": true,
       "weight": 1.0
     },
@@ -29859,7 +29895,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L3",
+      "source_location": "L4",
       "weight": 1.0
     },
     {
@@ -29871,7 +29907,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L4",
+      "source_location": "L5",
       "weight": 1.0
     },
     {
@@ -29909,7 +29945,6 @@
       "context": "import",
       "source_file": "apps/frontend/src/components/app-shell.tsx",
       "source_location": "L5",
-      "type_only": true,
       "weight": 1.0
     },
     {
@@ -35171,7 +35206,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L13",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_frontend_src_app_layout",
+      "target": "apps_frontend_src_app_layout_viewport",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/frontend/src/app/layout.tsx",
+      "source_location": "L20",
       "weight": 1.0
     },
     {
@@ -35182,7 +35228,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L19",
+      "source_location": "L26",
       "weight": 1.0
     },
     {
@@ -35193,7 +35239,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0
     },
     {
@@ -35237,7 +35283,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/components/app-shell.tsx",
-      "source_location": "L17",
+      "source_location": "L20",
       "weight": 1.0
     },
     {
@@ -35325,7 +35371,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/components/theme-toggle.tsx",
-      "source_location": "L20",
+      "source_location": "L24",
       "weight": 1.0
     },
     {
@@ -38684,270 +38730,6 @@
       "weight": 1.0
     },
     {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L1",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_1_unit_integracja_major_5_1",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_audit_pokrycia_spec_testy_uzupe\u0142nienie_wy\u0142\u0105cznie_realnych_luk",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L38",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_2_e2e_playwright_major_5_2",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_stabilne_haki_ui_data_testid",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L100",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_2_e2e_playwright_major_5_2",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_2_scaffold_playwright_deps_config_skrypty",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L313",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_2_e2e_playwright_major_5_2",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_3_spec_\u015bcie\u017cki_krytycznej_smoke_crud_projektu",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L420",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_3_weryfikacja_kryteri\u00f3w_sukcesu_v1_major_5_4",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_macierz_kryteri\u00f3w_dow\u00f3d",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L556",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_audit_pokrycia_spec_testy_uzupe\u0142nienie_wy\u0142\u0105cznie_realnych_luk",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_propozycja_commit_message",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L81",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_macierz_kryteri\u00f3w_dow\u00f3d",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_propozycja_commit_message_615",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L615",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_stabilne_haki_ui_data_testid",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_login_form_tsx_pola_logowania_submit",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L116",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_stabilne_haki_ui_data_testid",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_tracking_panel_tsx_timer_segment_akcje_select_projektu",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L179",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_stabilne_haki_ui_data_testid",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_summary_panel_tsx_filtry_tabela",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L227",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_stabilne_haki_ui_data_testid",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_projects_panel_tsx_create_form_lista",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L246",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_stabilne_haki_ui_data_testid",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_app_shell_tsx_nawigacja",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L281",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_3_spec_\u015bcie\u017cki_krytycznej_smoke_crud_projektu",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_apps_frontend_e2e_helpers_ts",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L434",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_3_spec_\u015bcie\u017cki_krytycznej_smoke_crud_projektu",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_apps_frontend_e2e_critical_path_spec_ts",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L455",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_3_spec_\u015bcie\u017cki_krytycznej_smoke_crud_projektu",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_apps_frontend_e2e_project_crud_smoke_spec_ts",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L509",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_3_spec_\u015bcie\u017cki_krytycznej_smoke_crud_projektu",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_propozycja_commit_message_541",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L541",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_meta",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L10",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_za\u0142o\u017cenia",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L22",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_1_unit_integracja_major_5_1",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L33",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_3_weryfikacja_kryteri\u00f3w_sukcesu_v1_major_5_4",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L551",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_weryfikacja_wycinka",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L625",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_\u015blad_do_major_po_implementacji_informacyjnie",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L640",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_2_e2e_playwright_major_5_2",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
-      "source_location": "L93",
-      "weight": 1.0
-    },
-    {
       "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_1_fundament",
       "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_1_fundament_time_tracking_app_feature_plan_faza_1_fundament",
       "relation": "contains",
@@ -40254,6 +40036,270 @@
       "confidence_score": 1.0,
       "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-4-frontend-ux.md",
       "source_location": "L34",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_1_unit_integracja_major_5_1",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_audit_pokrycia_spec_testy_uzupe\u0142nienie_wy\u0142\u0105cznie_realnych_luk",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L38",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_2_e2e_playwright_major_5_2",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_stabilne_haki_ui_data_testid",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L100",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_2_e2e_playwright_major_5_2",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_2_scaffold_playwright_deps_config_skrypty",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L313",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_2_e2e_playwright_major_5_2",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_3_spec_\u015bcie\u017cki_krytycznej_smoke_crud_projektu",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L420",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_3_weryfikacja_kryteri\u00f3w_sukcesu_v1_major_5_4",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_macierz_kryteri\u00f3w_dow\u00f3d",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L558",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_audit_pokrycia_spec_testy_uzupe\u0142nienie_wy\u0142\u0105cznie_realnych_luk",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_propozycja_commit_message",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L81",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_macierz_kryteri\u00f3w_dow\u00f3d",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_propozycja_commit_message_617",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L617",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_stabilne_haki_ui_data_testid",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_login_form_tsx_pola_logowania_submit",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L116",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_stabilne_haki_ui_data_testid",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_tracking_panel_tsx_timer_segment_akcje_select_projektu",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L179",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_stabilne_haki_ui_data_testid",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_summary_panel_tsx_filtry_tabela",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L227",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_stabilne_haki_ui_data_testid",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_projects_panel_tsx_create_form_lista",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L246",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_1_stabilne_haki_ui_data_testid",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_app_shell_tsx_nawigacja",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L281",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_3_spec_\u015bcie\u017cki_krytycznej_smoke_crud_projektu",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_apps_frontend_e2e_helpers_ts",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L434",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_3_spec_\u015bcie\u017cki_krytycznej_smoke_crud_projektu",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_apps_frontend_e2e_critical_path_spec_ts",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L455",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_3_spec_\u015bcie\u017cki_krytycznej_smoke_crud_projektu",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_apps_frontend_e2e_project_crud_smoke_spec_ts",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L509",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_krok_3_spec_\u015bcie\u017cki_krytycznej_smoke_crud_projektu",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_propozycja_commit_message_541",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L541",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_meta",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_za\u0142o\u017cenia",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_1_unit_integracja_major_5_1",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L33",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_3_weryfikacja_kryteri\u00f3w_sukcesu_v1_major_5_4",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L551",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_weryfikacja_wycinka",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L627",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_\u015blad_do_major_po_implementacji_informacyjnie",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L642",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_time_tracking_app_feature_plan_faza_5_jako\u015b\u0107_e2e",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_5_jakosc_e2e_faza_2_e2e_playwright_major_5_2",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md",
+      "source_location": "L93",
       "weight": 1.0
     },
     {
@@ -45438,6 +45484,18 @@
       "weight": 1.0
     },
     {
+      "source": "apps_frontend_src_components_app_shell_appshell",
+      "target": "apps_frontend_src_components_app_shell_appshell_onkey",
+      "relation": "indirect_call",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "source_file": "apps/frontend/src/components/app-shell.tsx",
+      "source_location": "L34",
+      "weight": 1.0
+    },
+    {
       "source": "apps_api_src_app_module",
       "target": "apps_api_src_config_env_validation_validateapienv",
       "relation": "indirect_call",
@@ -45475,5 +45533,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "289b992986547984a7134db998d4c8bf3c0a9910"
+  "built_at_commit": "83323c150a504c453031e0f7a060668105ac9929"
 }

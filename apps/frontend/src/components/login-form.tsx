@@ -52,7 +52,7 @@ export function LoginForm(): ReactElement {
           role="tab"
           aria-selected={tab === "login"}
           className={cn(
-            "rounded-full px-[0.95rem] py-[0.45rem] text-sm text-muted-foreground",
+            "inline-flex min-h-11 items-center rounded-full px-[0.95rem] py-[0.45rem] text-sm text-muted-foreground md:min-h-0",
             tab === "login" && "bg-foreground font-semibold text-background",
           )}
           onClick={() => setTab("login")}
@@ -64,7 +64,7 @@ export function LoginForm(): ReactElement {
           role="tab"
           aria-selected={tab === "register"}
           className={cn(
-            "rounded-full px-[0.95rem] py-[0.45rem] text-sm text-muted-foreground",
+            "inline-flex min-h-11 items-center rounded-full px-[0.95rem] py-[0.45rem] text-sm text-muted-foreground md:min-h-0",
             tab === "register" && "bg-foreground font-semibold text-background",
           )}
           onClick={() => setTab("register")}
@@ -80,7 +80,7 @@ export function LoginForm(): ReactElement {
             <Input
               id="login"
               data-testid="login-input"
-              className="h-10 rounded-xl px-3"
+              className="h-11 rounded-xl px-3 md:h-10"
               value={login}
               onChange={(e) => setLogin(e.target.value)}
               autoComplete="username"
@@ -93,7 +93,7 @@ export function LoginForm(): ReactElement {
               id="password"
               data-testid="login-password"
               type="password"
-              className="h-10 rounded-xl px-3"
+              className="h-11 rounded-xl px-3 md:h-10"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
@@ -107,7 +107,7 @@ export function LoginForm(): ReactElement {
             type="submit"
             data-testid="login-submit"
             disabled={pending}
-            className="mt-1 h-10 rounded-full px-4"
+            className="mt-1 h-11 rounded-full px-4 md:h-10"
           >
             {pending ? "Logowanie…" : "Zaloguj"}
           </Button>
@@ -121,7 +121,7 @@ export function LoginForm(): ReactElement {
             <Label htmlFor="reg-login">Login</Label>
             <Input
               id="reg-login"
-              className="h-10 rounded-xl px-3"
+              className="h-11 rounded-xl px-3 md:h-10"
               autoComplete="username"
             />
           </div>
@@ -130,7 +130,7 @@ export function LoginForm(): ReactElement {
             <Input
               id="reg-password"
               type="password"
-              className="h-10 rounded-xl px-3"
+              className="h-11 rounded-xl px-3 md:h-10"
               autoComplete="new-password"
             />
           </div>
@@ -139,14 +139,14 @@ export function LoginForm(): ReactElement {
             <Input
               id="reg-password2"
               type="password"
-              className="h-10 rounded-xl px-3"
+              className="h-11 rounded-xl px-3 md:h-10"
               autoComplete="new-password"
             />
           </div>
           <Button
             type="submit"
             disabled
-            className="mt-1 h-10 rounded-full px-4"
+            className="mt-1 h-11 rounded-full px-4 md:h-10"
           >
             Utwórz konto
           </Button>

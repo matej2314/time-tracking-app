@@ -10,7 +10,11 @@ function readTheme(): Theme {
   return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
 
-export function ThemeToggle(): ReactElement {
+export function ThemeToggle({
+  className,
+}: {
+  className?: string;
+}): ReactElement {
   const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
@@ -25,7 +29,13 @@ export function ThemeToggle(): ReactElement {
   }
 
   return (
-    <Button type="button" variant="outline" size="sm" onClick={toggle}>
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className={className}
+      onClick={toggle}
+    >
       {theme === "dark" ? "Light" : "Dark"}
     </Button>
   );
