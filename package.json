@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Time tracking PoC monorepo",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "scripts": {
     "dev:api": "pnpm --filter @time-tracking/shared build && pnpm --filter @time-tracking/db build && pnpm --filter @time-tracking/api dev",
     "dev:worker": "pnpm --filter @time-tracking/shared build && pnpm --filter @time-tracking/db build && pnpm --filter @time-tracking/worker dev",

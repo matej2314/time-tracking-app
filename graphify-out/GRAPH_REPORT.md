@@ -1,17 +1,17 @@
 # Graph Report - time-tracking-app  (2026-12-01)
 
 ## Corpus Check
-- 209 files · ~67,256 words
+- 210 files · ~67,624 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 9, .css 3, .example 2)
 
 ## Summary
-- 1612 nodes · 2308 edges · 115 communities (103 shown, 9 thin omitted)
+- 1616 nodes · 2311 edges · 116 communities (104 shown, 9 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 35 edges (avg confidence: 0.81)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1bcd12f8`
+- Built from commit: `289b9929`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -104,7 +104,7 @@
 - PinoLogger
 - MockSheetsAdapter
 - devDependencies
-- ListIntervalsQueryDto
+- summary-panel.tsx
 - .constructor
 - scripts
 - WorkerEnv
@@ -113,7 +113,7 @@
 - PrismaModule
 - KROK 2 — App shell + trasy produktowe (stuby) + redirect `/tracking`
 - worker/src/config/root-env-paths.ts
-- UpdateEmployerDto
+- tracking-panel.tsx
 - UpdateProjectDto
 - KROK 1 — `docs/mockups/main/`: auth × a/b/c
 - app/layout.tsx
@@ -128,6 +128,7 @@
 - scripts
 - E2E (Playwright)
 - next.config.ts
+- Kryteria sukcesu v1 — dowody
 
 ## God Nodes (most connected - your core abstractions)
 1. `cookieHeaderFrom()` - 37 edges
@@ -156,7 +157,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (115 total, 9 thin omitted)
+## Communities (116 total, 9 thin omitted)
 
 ### Community 0 - "Frontend / UX — Time Tracking App"
 Cohesion: 0.15
@@ -175,8 +176,8 @@ Cohesion: 0.05
 Nodes (42): description, devDependencies, eslint, @eslint/js, globals, @types/node, typescript, typescript-eslint (+34 more)
 
 ### Community 4 - "shared/src/index.ts"
-Cohesion: 0.08
-Nodes (42): formatDuration(), segmentLabel(), sessionWithDateIntervals(), TrackingPanel(), TrackingAction, TrackingProjectOption, asEmployerId(), asProjectId() (+34 more)
+Cohesion: 0.09
+Nodes (36): asEmployerId(), asProjectId(), asSheetId(), asTrackingId(), asTrackingIntervalId(), asUserId(), Brand, EmployerId (+28 more)
 
 ### Community 5 - "api/package.json"
 Cohesion: 0.06
@@ -191,8 +192,8 @@ Cohesion: 0.37
 Nodes (5): SHEETS_PORT, SyncRowHandler, Injectable, SyncSweeper, Injectable
 
 ### Community 8 - "cookieHeaderFrom"
-Cohesion: 0.06
-Nodes (59): LoginBody, POST(), POST(), POST(), DELETE(), PATCH(), RouteContext, UpdateEmployerBody (+51 more)
+Cohesion: 0.08
+Nodes (43): LoginBody, POST(), POST(), POST(), DELETE(), PATCH(), RouteContext, UpdateEmployerBody (+35 more)
 
 ### Community 9 - "components.json"
 Cohesion: 0.09
@@ -256,7 +257,7 @@ Nodes (8): compilerOptions, composite, outDir, rootDir, exclude, extends, includ
 
 ### Community 25 - "Time Tracking App (PoC)"
 Cohesion: 0.22
-Nodes (8): Dev bez compose (osobne procesy), Jakość, MCP / Jenkins, Prisma Studio, Stack lokalny (`docker-compose.dev.yml` + seed), Time Tracking App (PoC), Wymagania, Ścieżka demo
+Nodes (8): Dev bez compose (osobne procesy), Jakość, Licencja, Prisma Studio, Stack lokalny (`docker-compose.dev.yml` + seed), Time Tracking App (PoC), Wymagania, Ścieżka demo
 
 ### Community 26 - "scripts"
 Cohesion: 0.20
@@ -299,8 +300,8 @@ Cohesion: 0.50
 Nodes (3): exclude, extends, ./tsconfig.json
 
 ### Community 37 - "employers-panel.tsx"
-Cohesion: 0.20
-Nodes (7): Dialog(), DialogContent(), DialogFooter(), DialogHeader(), DialogTitle(), FormFeedback, lucide-react
+Cohesion: 0.22
+Nodes (6): Dialog(), DialogContent(), DialogFooter(), DialogHeader(), DialogTitle(), FormFeedback
 
 ### Community 39 - "MetricsService"
 Cohesion: 0.13
@@ -311,8 +312,8 @@ Cohesion: 0.08
 Nodes (24): `app-shell.tsx` — nawigacja, `apps/frontend/e2e/critical-path.spec.ts`, `apps/frontend/e2e/helpers.ts`, `apps/frontend/e2e/project-crud-smoke.spec.ts`, FAZA 1 — Unit + integracja (major 5.1), FAZA 2 — E2E Playwright (major 5.2), FAZA 3 — Weryfikacja kryteriów sukcesu v1 (major 5.4), KROK 1 — Audit pokrycia SPEC-TESTY + uzupełnienie wyłącznie realnych luk (+16 more)
 
 ### Community 41 - "EmployersService"
-Cohesion: 0.09
-Nodes (21): CreateEmployerDto, IsNotEmpty, IsString, MaxLength, MinLength, EmployersController, Body, Controller (+13 more)
+Cohesion: 0.07
+Nodes (26): CreateEmployerDto, IsNotEmpty, IsString, MaxLength, MinLength, IsNotEmpty, IsString, MaxLength (+18 more)
 
 ### Community 42 - "QueueService"
 Cohesion: 0.08
@@ -339,8 +340,8 @@ Cohesion: 0.05
 Nodes (41): `apps/api/package.json`, `apps/api/src/config/root-env-paths.ts` (nowy, kompletny), `apps/frontend/src/app/api/integrations/sheets/callback/route.ts` (nowy, kompletny), `apps/frontend/src/app/api/integrations/sheets/start/route.ts` (nowy, kompletny), `apps/frontend/src/lib/api.ts` — dopisz helper (obok `proxyToApi`), Asercja stopu (api) — jeśli jeszcze nie ma, BFF — proxy OAuth (cienkie; bez UI), `.env.example` — dopisz (bez refresh tokena) (+33 more)
 
 ### Community 48 - "intervals.controller.ts"
-Cohesion: 0.14
-Nodes (13): INTERVAL_PAGE_SIZES, IntervalPageSize, IntervalsController, Controller, Get, Query, UseGuards, IntervalListItem (+5 more)
+Cohesion: 0.10
+Nodes (21): INTERVAL_PAGE_SIZES, IntervalPageSize, ListIntervalsQueryDto, IsIn, IsOptional, IsUUID, IntervalsController, Controller (+13 more)
 
 ### Community 49 - "dependencies"
 Cohesion: 0.15
@@ -471,8 +472,8 @@ Cohesion: 0.17
 Nodes (11): ProjectsController, Body, Controller, Delete, Get, HttpCode, Param, Patch (+3 more)
 
 ### Community 86 - "projects-panel.tsx"
-Cohesion: 0.23
-Nodes (5): SelectContent(), SelectItem(), SelectTrigger(), SelectValue(), FormFeedback
+Cohesion: 0.18
+Nodes (8): SelectContent(), SelectItem(), SelectTrigger(), SelectValue(), CatalogEmployer, CatalogProject, FormFeedback, lucide-react
 
 ### Community 88 - "PinoLogger"
 Cohesion: 0.22
@@ -486,9 +487,9 @@ Nodes (4): MockSheetsAdapter, Injectable, createSheetsAdapter(), logger
 Cohesion: 0.20
 Nodes (10): devDependencies, jest, @nestjs/cli, @nestjs/schematics, @nestjs/testing, prisma, ts-jest, @types/jest (+2 more)
 
-### Community 91 - "ListIntervalsQueryDto"
-Cohesion: 0.25
-Nodes (8): ListIntervalsQueryDto, IsIn, IsOptional, IsUUID, IsInt, IsISO8601, Min, Type
+### Community 91 - "summary-panel.tsx"
+Cohesion: 0.16
+Nodes (14): Table(), TableBody(), TableCell(), TableHead(), TableHeader(), TableRow(), buildQuery(), errorMessage() (+6 more)
 
 ### Community 93 - "scripts"
 Cohesion: 0.29
@@ -514,9 +515,9 @@ Nodes (4): PRISMA, PrismaModule, Global, Module
 Cohesion: 0.20
 Nodes (10): `app-shell.tsx` (nowy — szkielet; klasy dopasuj 1:1 do pozostałego mockupa), FAZA 1 — Shell, design system, dark mode, KROK 1 — Fonty, tokeny, theme, shadcn primitives, KROK 2 — App shell + trasy produktowe (stuby) + redirect `/tracking`, `layout.tsx` (fragment `teraz` → `zamień na`), Propozycja commit message, Stub `(app)/employers/page.tsx` (przykład), `theme-script.tsx` (nowy, kompletny) (+2 more)
 
-### Community 100 - "UpdateEmployerDto"
-Cohesion: 0.33
-Nodes (5): IsNotEmpty, IsString, MaxLength, MinLength, UpdateEmployerDto
+### Community 100 - "tracking-panel.tsx"
+Cohesion: 0.36
+Nodes (6): formatDuration(), segmentLabel(), sessionWithDateIntervals(), TrackingPanel(), TrackingAction, TrackingProjectOption
 
 ### Community 101 - "UpdateProjectDto"
 Cohesion: 0.22
@@ -570,9 +571,13 @@ Nodes (6): scripts, build, dev, lint, start, test:e2e
 Cohesion: 0.40
 Nodes (4): E2E (Playwright), Uruchomienie, Wymagania, Zakres v1
 
+### Community 115 - "Kryteria sukcesu v1 — dowody"
+Cohesion: 0.50
+Nodes (3): Komendy bramki jakości (lokalnie / CI bez Google), Kryteria sukcesu v1 — dowody, Poza zakresem (świadomie — nie rozszerzać)
+
 ## Knowledge Gaps
-- **740 isolated node(s):** `$schema`, `collection`, `sourceRoot`, `deleteOutDir`, `name` (+735 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 983 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **742 isolated node(s):** `$schema`, `collection`, `sourceRoot`, `deleteOutDir`, `name` (+737 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 986 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
@@ -582,13 +587,13 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.018) - this node is a cross-community bridge._
 - **Why does `AuthUser` connect `AuthUser` to `CurrentUser`, `EmployersService`, `AuthService`, `intervals.controller.ts`, `ProjectsController`?**
   _High betweenness centrality (0.012) - this node is a cross-community bridge._
-- **Why does `react` connect `react` to `shared/src/index.ts`, `employers-panel.tsx`, `app/layout.tsx`, `cookieHeaderFrom`, `frontend/package.json`, `dropdown-menu.tsx`, `projects-panel.tsx`, `button.tsx`?**
+- **Why does `react` connect `react` to `tracking-panel.tsx`, `employers-panel.tsx`, `app/layout.tsx`, `cookieHeaderFrom`, `summary-panel.tsx`, `frontend/package.json`, `dropdown-menu.tsx`, `projects-panel.tsx`, `button.tsx`?**
   _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **What connects `$schema`, `collection`, `sourceRoot` to the rest of the system?**
-  _740 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _742 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `worker/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
 - **Should `scripts` be split into smaller, more focused modules?**
   _Cohesion score 0.04756871035940803 - nodes in this community are weakly interconnected._
 - **Should `shared/src/index.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07547169811320754 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09191919191919191 - nodes in this community are weakly interconnected._

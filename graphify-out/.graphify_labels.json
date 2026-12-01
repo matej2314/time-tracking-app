@@ -90,7 +90,7 @@
   "88": "PinoLogger",
   "89": "MockSheetsAdapter",
   "90": "devDependencies",
-  "91": "ListIntervalsQueryDto",
+  "91": "summary-panel.tsx",
   "92": ".constructor",
   "93": "scripts",
   "94": "WorkerEnv",
@@ -99,7 +99,7 @@
   "97": "PrismaModule",
   "98": "KROK 2 — App shell + trasy produktowe (stuby) + redirect `/tracking`",
   "99": "worker/src/config/root-env-paths.ts",
-  "100": "UpdateEmployerDto",
+  "100": "tracking-panel.tsx",
   "101": "UpdateProjectDto",
   "102": "KROK 1 — `docs/mockups/main/`: auth × a/b/c",
   "103": "app/layout.tsx",
@@ -113,5 +113,6 @@
   "111": "helpers.ts",
   "112": "scripts",
   "113": "E2E (Playwright)",
-  "114": "next.config.ts"
+  "114": "next.config.ts",
+  "115": "Kryteria sukcesu v1 — dowody"
 }

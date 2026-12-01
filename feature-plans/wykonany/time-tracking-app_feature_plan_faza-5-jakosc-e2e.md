@@ -551,11 +551,13 @@ Cover login → tracking lifecycle → summary against the running compose stack
 ## FAZA 3 — Weryfikacja kryteriów sukcesu v1 (major 5.4)
 
 **Mapowanie major:** Krok 5.4 — Weryfikacja kryteriów sukcesu pierwszej kompletnej wersji.  
-**Status fazy (informacyjnie):** `NIE_ROZPOCZĘTY`
+**Status fazy (informacyjnie):** `WYKONANY`
+
+**Nota (po akceptacji):** Macierz `apps/frontend/e2e/SUCCESS_CRITERIA.md` z wynikami bramki + ręcznym smoke Sheets (#2); F-01 (precyzja dowodu filtrów) przyjęte.
 
 ### KROK 1 — Macierz kryteriów → dowód
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Jawnie przejść listę z `docs/dokumentacja_koncepcyjna.md` § „Kryteria sukcesu pierwszej kompletnej wersji” i przypisać obserwowalny dowód (test / produkt / ręczny smoke Sheets). Źródła: major 5.4, docs koncepcyjne, `docs/testy.md` (Sheets poza obowiązkowym CI E2E).
 

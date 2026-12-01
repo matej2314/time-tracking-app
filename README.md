@@ -1,11 +1,13 @@
 # Time Tracking App (PoC)
 
-Monorepo pnpm: `apps/api`, `apps/worker`, `apps/frontend`, `packages/shared`, `packages/db`.
+Aplikacja do śledzenia czasu pracy: sesje Start / Pause / Resume / Stop, katalog projektów i synchronizacja wiersza do arkusza Google.
+
+Monorepo **pnpm**: `apps/api`, `apps/worker`, `apps/frontend`, `packages/shared`, `packages/db`.
 
 ## Wymagania
 
-- Node 22+, pnpm 12
-- Docker (ścieżka oddania PoC)
+- Node 24, pnpm 12
+- Docker
 
 ## Stack lokalny (`docker-compose.dev.yml` + seed)
 
@@ -26,7 +28,7 @@ Konto seed (tylko dev): **demo** / **demo1234**. Projekt seed: `PoC Demo`.
 4. **Stop** → job `sheets.sync-row` → worker + `MockSheetsAdapter` → `tracking.isSynced=true`.
 5. Health: `curl -s http://localhost:3001/health`.
 
-Google login UI jest poza PoC (auth = login + hasło + JWT cookie).
+Auth: login + hasło + JWT cookie (Google login UI poza zakresem).
 
 Stop stacku:
 
@@ -69,6 +71,8 @@ Integracyjne API (prawdziwy HTTP → Nest + osobna Postgres na `:5433`, `QUEUE_D
 pnpm test:integration
 ```
 
-## MCP / Jenkins
+## Licencja
 
-Implementacja MCP i zmiany Jenkins są poza PoC (wzmiance w decyzjach sprintu). Google login UI też poza PoC.
+Projekt jest **własnościowy** (nie open-source). Kod jest publiczny wyłącznie do oceny portfolio / przeglądu technicznego. Szczegóły: [LICENSE](./LICENSE).
+
+© 2026 Mateusz Śliwowski. All rights reserved.

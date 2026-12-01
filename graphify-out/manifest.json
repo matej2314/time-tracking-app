@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1796131999.0900488,
-    "seen": 1796132473.0723586,
-    "ast_hash": "51c9db05d0bb459e46d0ebdef3b87bbf",
+    "mtime": 1796133464.1424656,
+    "seen": 1796134343.1304555,
+    "ast_hash": "dbecb302c40ea149a97c2d8c2a9bd63e",
     "semantic_hash": ""
   },
   "packages/db/package.json": {
@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795950339.4644105,
-    "seen": 1795950375.3149388,
-    "ast_hash": "c635763bd6fd5f69fe760aab542a4a17",
+    "mtime": 1796133608.6827607,
+    "seen": 1796134343.1307962,
+    "ast_hash": "4ea65487c1a257d2e31572e9ea098b5f",
     "semantic_hash": ""
   },
   "pnpm-workspace.yaml": {
@@ -1188,9 +1188,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/features/tracking/tracking-panel.tsx": {
-    "mtime": 1796131667.0063431,
-    "seen": 1796131800.5207522,
-    "ast_hash": "f8ec54abd39188f30d9dadf32fabe13d",
+    "mtime": 1796132977.591453,
+    "seen": 1796134343.1295142,
+    "ast_hash": "ddece475153ed497c7a4cc1b861f65a3",
     "semantic_hash": ""
   },
   "apps/frontend/src/features/tracking/tracking.types.ts": {
@@ -1236,9 +1236,9 @@
     "semantic_hash": ""
   },
   "feature-plans/time-tracking-app_feature_plan_faza-5-jakosc-e2e.md": {
-    "mtime": 1796132152.0314171,
-    "seen": 1796132473.0731244,
-    "ast_hash": "6d19adf2e0f7cb3f513fbd98e0a3a9a2",
+    "mtime": 1796132656.833719,
+    "seen": 1796132935.9344268,
+    "ast_hash": "e03c2370792615815c82a8fd4ce1168d",
     "semantic_hash": ""
   },
   "feature-plans/wykonany/time-tracking-app_feature_plan_faza-4-frontend-ux.md": {
@@ -1272,8 +1272,8 @@
     "semantic_hash": ""
   },
   "apps/frontend/e2e/project-crud-smoke.spec.ts": {
-    "mtime": 1796132466.0092916,
-    "seen": 1796132473.0704405,
+    "mtime": 1796132479.2822018,
+    "seen": 1796132935.9317174,
     "ast_hash": "50b3db715f96a3a7ef0d8c1aefe4cf46",
     "semantic_hash": ""
   },
@@ -1287,6 +1287,12 @@
     "mtime": 1796131999.0659602,
     "seen": 1796132473.0727153,
     "ast_hash": "c86341b1264c550e91e7bd57347e5726",
+    "semantic_hash": ""
+  },
+  "apps/frontend/e2e/SUCCESS_CRITERIA.md": {
+    "mtime": 1796134065.8049698,
+    "seen": 1796134343.1308458,
+    "ast_hash": "cee0e34634441cf56ed8f4d169b6a116",
     "semantic_hash": ""
   }
 }

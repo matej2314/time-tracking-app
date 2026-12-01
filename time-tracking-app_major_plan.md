@@ -359,7 +359,7 @@
 
 ## Faza 5 — Jakość i domknięcie pierwszej kompletnej wersji
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Domknięcie poprzeczki jakości z docs: utrzymanie unit/integracji, **priorytetowo E2E Playwright** na ścieżce krytycznej, weryfikacja kryteriów sukcesu pierwszej kompletnej wersji. Compose split (`docker-compose.dev.yml` / `docker-compose.yml`) jest już na miejscu — bez zmian w tej fazie. Źródła: `docs/testy.md`, `SPEC-TESTY.md`, `docs/dokumentacja_koncepcyjna.md` (kryteria sukcesu), `docs/deployment.md`.
 
@@ -371,7 +371,7 @@
 
 ### Krok 5.1 — Utrzymanie / rozszerzenie unit + integracji
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Dokładanie przypadków obok istniejącego Jest (shared/api/worker + integracja API), bez przepisywania suite dla estetyki.
 
@@ -382,7 +382,7 @@
 
 ### Krok 5.2 — E2E Playwright: login → tracking → summary
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** **Priorytet Fazy 5.** Krytyczna ścieżka UI end-to-end; bez wymogu żywego OAuth Google w domyślnym CI.
 
@@ -406,7 +406,7 @@
 
 ### Krok 5.4 — Weryfikacja kryteriów sukcesu pierwszej kompletnej wersji
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Jawne przejście listy z `docs/dokumentacja_koncepcyjna.md` § „Kryteria sukcesu pierwszej kompletnej wersji” po Fazach 1–4 i krokach 5.1–5.2.
 
