@@ -2,18 +2,39 @@
 
 import {
   useEffect,
+  useRef,
   useState,
   type FormEvent,
   type ReactElement,
 } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type {
   CatalogEmployer,
   CatalogProject,
 } from "@/features/catalog/catalog.types";
+
+const SUCCESS_CLOSE_MS = 600;
+
+type FormFeedback =
+  | { readonly kind: "error"; readonly text: string }
+  | { readonly kind: "success"; readonly text: string };
 
 function errorMessage(body: unknown, status: number): string {
   if (
@@ -42,7 +63,11 @@ export function ProjectsPanel({
     initialEmployers[0]?.id ?? "",
   );
   const [stack, setStack] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<FormFeedback | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const closeGenerationRef = useRef(0);
 
   useEffect(() => {
     setEmployers(initialEmployers);
@@ -57,6 +82,21 @@ export function ProjectsPanel({
   useEffect(() => {
     setProjects(initialProjects);
   }, [initialProjects]);
+
+  function resetForm(): void {
+    setName("");
+    setStack("");
+    setFeedback(null);
+    setEmployerId(employers[0]?.id ?? "");
+  }
+
+  function handleOpenChange(next: boolean): void {
+    setOpen(next);
+    if (!next) {
+      closeGenerationRef.current += 1;
+      resetForm();
+    }
+  }
 
   async function refresh(): Promise<void> {
     const [empRes, projRes] = await Promise.all([
@@ -78,31 +118,50 @@ export function ProjectsPanel({
 
   async function createProject(e: FormEvent): Promise<void> {
     e.preventDefault();
-    setError(null);
-    const res = await fetch("/api/projects", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        name,
-        employerId,
-        ...(stack ? { stack } : {}),
-      }),
-    });
-    if (!res.ok) {
-      setError(errorMessage(await res.json().catch(() => null), res.status));
-      return;
+    setFeedback(null);
+    setSubmitting(true);
+    const closeGen = closeGenerationRef.current;
+    try {
+      const res = await fetch("/api/projects", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name,
+          employerId,
+          ...(stack ? { stack } : {}),
+        }),
+      });
+      if (closeGen !== closeGenerationRef.current) {
+        return;
+      }
+      if (!res.ok) {
+        setFeedback({
+          kind: "error",
+          text: errorMessage(await res.json().catch(() => null), res.status),
+        });
+        return;
+      }
+      setFeedback({ kind: "success", text: "Dodano projekt." });
+      await new Promise<void>((resolve) => {
+        window.setTimeout(resolve, SUCCESS_CLOSE_MS);
+      });
+      if (closeGen !== closeGenerationRef.current) {
+        await refresh();
+        return;
+      }
+      handleOpenChange(false);
+      await refresh();
+    } finally {
+      setSubmitting(false);
     }
-    setName("");
-    setStack("");
-    await refresh();
   }
 
   async function deleteProject(id: string, projectName: string): Promise<void> {
     if (!window.confirm(`Usunąć projekt „${projectName}”?`)) return;
-    setError(null);
+    setListError(null);
     const res = await fetch(`/api/projects/${id}`, { method: "DELETE" });
     if (!res.ok && res.status !== 204) {
-      setError(errorMessage(await res.json().catch(() => null), res.status));
+      setListError(errorMessage(await res.json().catch(() => null), res.status));
       return;
     }
     await refresh();
@@ -114,6 +173,16 @@ export function ProjectsPanel({
         Projects
       </h1>
       <p className="mt-1 text-muted-foreground">CRUD projektów przez BFF.</p>
+
+      <div className="mt-4 flex justify-end">
+        <Button
+          type="button"
+          className="rounded-full"
+          onClick={() => handleOpenChange(!open)}
+        >
+          Dodaj
+        </Button>
+      </div>
 
       <ul className="mt-4">
         {projects.map((project) => (
@@ -144,61 +213,90 @@ export function ProjectsPanel({
         ) : null}
       </ul>
 
-      <form
-        className="mt-4 flex flex-col gap-3"
-        onSubmit={(e) => void createProject(e)}
-      >
-        <div className="flex flex-col gap-1.5 text-[0.95rem]">
-          <Label htmlFor="project-name">Nazwa projektu</Label>
-          <Input
-            id="project-name"
-            placeholder="Nazwa"
-            value={name}
-            onChange={(ev) => setName(ev.target.value)}
-            required
-          />
-        </div>
-        <div className="flex flex-col gap-1.5 text-[0.95rem]">
-          <Label htmlFor="project-employer">Pracodawca</Label>
-          <select
-            id="project-employer"
-            className="rounded-[var(--radius)] border border-border bg-card px-3.5 py-2.5 text-foreground disabled:opacity-50"
-            value={employerId}
-            onChange={(ev) => setEmployerId(ev.target.value)}
-            required
-            disabled={employers.length === 0}
-          >
-            {employers.length === 0 ? (
-              <option value="">Brak pracodawców</option>
-            ) : null}
-            {employers.map((employer) => (
-              <option key={employer.id} value={employer.id}>
-                {employer.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-1.5 text-[0.95rem]">
-          <Label htmlFor="project-stack">Stack (opcjonalnie)</Label>
-          <Input
-            id="project-stack"
-            placeholder="Nest / Next"
-            value={stack}
-            onChange={(ev) => setStack(ev.target.value)}
-          />
-        </div>
-        <Button
-          type="submit"
-          className="self-start rounded-full"
-          disabled={!employerId}
-        >
-          Dodaj projekt
-        </Button>
-      </form>
-
-      {error ? (
-        <p className="mt-3 text-[0.9rem] text-destructive">{error}</p>
+      {listError ? (
+        <p className="mt-3 text-[0.9rem] text-destructive">{listError}</p>
       ) : null}
+
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Nowy projekt</DialogTitle>
+          </DialogHeader>
+          <form
+            className="flex flex-col gap-3"
+            onSubmit={(e) => void createProject(e)}
+          >
+            <div className="flex flex-col gap-1.5 text-[0.95rem]">
+              <Label htmlFor="project-name">Nazwa projektu</Label>
+              <Input
+                id="project-name"
+                placeholder="Nazwa"
+                value={name}
+                onChange={(ev) => setName(ev.target.value)}
+                required
+                disabled={submitting}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5 text-[0.95rem]">
+              <Label htmlFor="project-employer">Pracodawca</Label>
+              <Select
+                value={employerId || null}
+                onValueChange={(value) => {
+                  if (typeof value === "string") {
+                    setEmployerId(value);
+                  }
+                }}
+                items={employers.map((employer) => ({
+                  value: employer.id,
+                  label: employer.name,
+                }))}
+                disabled={employers.length === 0 || submitting}
+              >
+                <SelectTrigger id="project-employer" className="w-full">
+                  <SelectValue placeholder="Wybierz pracodawcę" />
+                </SelectTrigger>
+                <SelectContent>
+                  {employers.map((employer) => (
+                    <SelectItem key={employer.id} value={employer.id}>
+                      {employer.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-1.5 text-[0.95rem]">
+              <Label htmlFor="project-stack">Stack (opcjonalnie)</Label>
+              <Input
+                id="project-stack"
+                placeholder="Nest / Next"
+                value={stack}
+                onChange={(ev) => setStack(ev.target.value)}
+                disabled={submitting}
+              />
+              {feedback ? (
+                <p
+                  className={
+                    feedback.kind === "error"
+                      ? "text-[0.9rem] text-destructive"
+                      : "text-[0.9rem] text-muted-foreground"
+                  }
+                >
+                  {feedback.text}
+                </p>
+              ) : null}
+            </div>
+            <DialogFooter>
+              <Button
+                type="submit"
+                className="rounded-full"
+                disabled={!employerId || submitting}
+              >
+                Zapisz
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

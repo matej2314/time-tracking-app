@@ -1,7 +1,7 @@
 ---
-wersja: 2
+wersja: 3
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-11-30
+data_modyfikacji: 2026-12-01
 ---
 
 # Frontend / UX — Time Tracking App
@@ -25,6 +25,7 @@ Shell po zalogowaniu: nawigacja między `/home`, `/employers`, `/projects`, `/su
 - **Licznik segmentowy:** przy pause/resume reset od ~0 (bieżący segment); nie pokazuje sumy sesji jako głównego timera.
 - **Druga aktywna sesja:** API 403 → czytelny komunikat w UI (envelope / `code`).
 - **Podsumowanie:** dane z `GET /intervals` (BFF → API); filtry (projekt, pracodawca, typ, zakres dat) + `page` / `pageSize` z wyborem rozmiaru strony w UI.
+- **Create katalogu (`/employers`, `/projects`):** nad listą button **Dodaj** (toggle otwórz/zamknij modal). Formularz create wyłącznie w modalu (Dialog shadcn); submit **Zapisz**. Sukces: message pod inputem → pauza 0,5–0,7 s → auto-zamknięcie modala → refresh listy/stanu widoku. Błąd: message pod inputem, modal zostaje otwarty. Zamknięcie bez create: **×** oraz klik w overlay; przy zamknięciu reset stanu formularza.
 - **BFF:** Zod + proxy; bez reguł domenowych trackingu / syncu Sheets.
 - Docelowa organizacja kodu: `features/<obszar>/` (komponenty, hooki, `*.types.ts`); `components/` na UI wspólne.
 - **Auth w produkcie v1:** login (seed). Zakładka rejestracji — tylko wizualnie (disabled submit / hint „poza v1”), bez endpointu.
@@ -33,24 +34,19 @@ Shell po zalogowaniu: nawigacja między `/home`, `/employers`, `/projects`, `/su
 
 Next.js App Router, **shadcn/ui**, **Tailwind**, **iconify/react**, Zod w BFF/formularzach.
 
-## Źródło prawdy układu (mockupy)
+## Źródło prawdy układu
 
-Po akceptacji layoutu obowiązuje **wariant c**:
+Kanon układu i zachowań: ten dokument (design system + zachowania UX) oraz `spec/SPEC-FRONTEND.md`.
 
-| Obszar | Ścieżka |
-|--------|---------|
-| Auth (`/`) | `docs/mockups/main/c/` |
-| Shell + widoki aplikacji | `docs/mockups/pages/c/` (`home`, `employers`, `projects`, `summary` + wspólny `style.css`) |
+Pliki w `docs/mockups/` (wariant c: `main/c/`, `pages/c/`) to **startowy wzór / podpowiedź historyczna** — nie trwałe SoT i nie bramka akceptacji układu. Tokeny i rytm v1 poniżej pochodzą z tego wzoru; dalsze zmiany układu robi się w tym dokumencie i w SPEC, bez wymogu edycji mockupów.
 
-Implementacja UI **odtwarza** te pliki (układ, hierarchia, tokeny). Nie inventuje równoległego design systemu.
-
-Zmiana względem: wcześniejszy zapis bez SoT mockupów i z zakazem cream+terracotta jako domyślnego looku. Powód: zaakceptowany mockup c.
+Zmiana względem: wcześniejszy zapis „po akceptacji layoutu obowiązuje wariant c jako SoT; implementacja odtwarza te pliki”. Powód: mockupy były kotwicą startową; kanon przechodzi na DS i zachowania w docs/SPEC.
 
 ## Design system (v1)
 
 Kierunek: **ciepły tool** — ciepłe szarości / off-white + **jeden accent terracotta**; bez marketingowego hero. Gęstość: **comfortable** (tabele i formy z luźniejszym rytmem niż compact).
 
-Układ z mockupu c: **slim top bar** (brand + nav + theme/logout); na `/home` **timer-first** (duży licznik segmentu nad akcjami i wyborem projektu).
+Układ v1: **slim top bar** (brand + nav + theme/logout); na `/home` **timer-first** (duży licznik segmentu nad akcjami i wyborem projektu).
 
 ### Typografia
 
@@ -65,7 +61,7 @@ Bez domyślnego stacku systemowego jako jedynej typografii produktu.
 
 - Tokeny CSS variables (shadcn-compatible): tło, foreground, muted, border, **primary** (jedyny accent), destructive, ring.
 - **Light** i **dark** — te same role tokenów; dark = domyślnie dostępny, przełączany toggle w shellu (persystencja `localStorage` klucz np. `tt-theme` / class `dark` na `html`).
-- Accent i tło v1 z mockupu c (mapować na tokeny shadcn przy wdrożeniu):
+- Accent i tło v1 (mapować na tokeny shadcn przy wdrożeniu):
 
 | Token (rola) | Light | Dark |
 |--------------|-------|------|
@@ -79,7 +75,7 @@ Bez domyślnego stacku systemowego jako jedynej typografii produktu.
 | destructive | `#b42318` | `#f97066` |
 
 - Unikać „fioletowego gradientu AI” i drugiego, konkurencyjnego accentu. Terracotta jest **jedynym** accentem v1.
-- Promień / kontener z mockupu: `--radius: 12px`, treść w kontenerze ok. `--shell-max: 960px`; primary button może być pill (`border-radius: 999px`) jak w mockupie.
+- Promień / kontener: `--radius: 12px`, treść w kontenerze ok. `--shell-max: 960px`; primary button może być pill (`border-radius: 999px`).
 
 ### Spacing i layout
 
@@ -89,7 +85,7 @@ Bez domyślnego stacku systemowego jako jedynej typografii produktu.
 ### Komponenty
 
 - Preferuj **shadcn** (Button, Input, Table, Select, Dialog, …) ostylowane tokenami DS — nie równoległy zestaw „gołych” kontrolek.
-- Karty tylko gdy niosą interakcję / grupę form; unikaj zbędnego card-wrap na całej stronie. Blok timera na `/home` to dopuszczalny surface (jak w mockupie), nie zbędny card-wrap całej strony.
+- Karty tylko gdy niosą interakcję / grupę form; unikaj zbędnego card-wrap na całej stronie. Blok timera na `/home` to dopuszczalny surface, nie zbędny card-wrap całej strony.
 - Ikony: iconify; jeden styl grubości w shellu.
 
 ### Stany

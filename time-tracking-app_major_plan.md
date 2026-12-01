@@ -417,6 +417,42 @@
 
 ---
 
+## Faza 6 — Create katalogu w modalu (`/employers`, `/projects`)
+
+**Status:** `WYKONANY`
+
+**Opis:** Refaktor UX create katalogu względem Fazy 4 / Kroku 4.3 (WYKONANY). Formularz create employers/projects przenosi się do modala (Dialog shadcn) wg zaktualizowanego `docs/frontend_ux.md` i `SPEC-FRONTEND.md` (F-8). Mockupy w `docs/mockups/` pozostają wzorem startowym / podpowiedzią — bez wymogu ich edycji. API / BFF / I/O bez zmian.
+
+**DoD (faza):**
+
+- Na `/employers` i `/projects` create działa wyłącznie przez modal (symetrycznie).
+- Zachowania Dodaj / Zapisz / message / close spełniają kanon docs i SPEC-FRONTEND.
+- Historia Fazy 4 / Milestone D nietknięta; brak regresji CRUD poza patternem create.
+
+### Krok 6.1 — Modal create na `/employers` i `/projects`
+
+**Status:** `WYKONANY`
+
+**Opis:** Nad listą button **Dodaj** (toggle modala); formularz create w Dialog; submit **Zapisz**. Sukces: message pod inputem → pauza 0,5–0,7 s → zamknięcie + refresh stanu widoku. Błąd: message pod inputem, modal otwarty. Zamknięcie bez create: **×** oraz klik w overlay; reset formularza przy zamknięciu.
+
+**DoD (krok):**
+
+- Obserwowalne zachowania modala na obu trasach zgodne z `docs/frontend_ux.md` / F-8.
+- Brak inline create na stronie.
+
+### Krok 6.2 — Spójność z design systemem
+
+**Status:** `WYKONANY`
+
+**Opis:** Dialog i kontrolki z istniejącego zestawu shadcn (`components/ui`), tokeny DS v1; bez nowego zestawu kontrolek i bez edycji `docs/mockups/`.
+
+**DoD (krok):**
+
+- Create używa Dialog shadcn + tokenów z `docs/frontend_ux.md`.
+- Brak równoległego zestawu UI pod ten flow.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |

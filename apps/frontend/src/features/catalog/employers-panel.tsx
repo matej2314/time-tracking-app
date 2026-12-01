@@ -1,15 +1,29 @@
 "use client";
 
 import {
+  useRef,
   useState,
   type FormEvent,
   type ReactElement,
 } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { CatalogEmployer } from "@/features/catalog/catalog.types";
+
+const SUCCESS_CLOSE_MS = 600;
+
+type FormFeedback =
+  | { readonly kind: "error"; readonly text: string }
+  | { readonly kind: "success"; readonly text: string };
 
 function errorMessage(body: unknown, status: number): string {
   if (
@@ -31,7 +45,24 @@ export function EmployersPanel({
   const router = useRouter();
   const [employers, setEmployers] = useState(initialEmployers);
   const [name, setName] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<FormFeedback | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const closeGenerationRef = useRef(0);
+
+  function resetForm(): void {
+    setName("");
+    setFeedback(null);
+  }
+
+  function handleOpenChange(next: boolean): void {
+    setOpen(next);
+    if (!next) {
+      closeGenerationRef.current += 1;
+      resetForm();
+    }
+  }
 
   async function refresh(): Promise<void> {
     const res = await fetch("/api/employers");
@@ -43,26 +74,46 @@ export function EmployersPanel({
 
   async function createEmployer(e: FormEvent): Promise<void> {
     e.preventDefault();
-    setError(null);
-    const res = await fetch("/api/employers", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name }),
-    });
-    if (!res.ok) {
-      setError(errorMessage(await res.json().catch(() => null), res.status));
-      return;
+    setFeedback(null);
+    setSubmitting(true);
+    const closeGen = closeGenerationRef.current;
+    try {
+      const res = await fetch("/api/employers", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      if (closeGen !== closeGenerationRef.current) {
+        return;
+      }
+      if (!res.ok) {
+        setFeedback({
+          kind: "error",
+          text: errorMessage(await res.json().catch(() => null), res.status),
+        });
+        return;
+      }
+      setFeedback({ kind: "success", text: "Dodano pracodawcę." });
+      await new Promise<void>((resolve) => {
+        window.setTimeout(resolve, SUCCESS_CLOSE_MS);
+      });
+      if (closeGen !== closeGenerationRef.current) {
+        await refresh();
+        return;
+      }
+      handleOpenChange(false);
+      await refresh();
+    } finally {
+      setSubmitting(false);
     }
-    setName("");
-    await refresh();
   }
 
   async function deleteEmployer(id: string, employerName: string): Promise<void> {
     if (!window.confirm(`Usunąć pracodawcę „${employerName}”?`)) return;
-    setError(null);
+    setListError(null);
     const res = await fetch(`/api/employers/${id}`, { method: "DELETE" });
     if (!res.ok && res.status !== 204) {
-      setError(errorMessage(await res.json().catch(() => null), res.status));
+      setListError(errorMessage(await res.json().catch(() => null), res.status));
       return;
     }
     await refresh();
@@ -74,6 +125,16 @@ export function EmployersPanel({
         Employers
       </h1>
       <p className="mt-1 text-muted-foreground">CRUD pracodawców przez BFF.</p>
+
+      <div className="mt-4 flex justify-end">
+        <Button
+          type="button"
+          className="rounded-full"
+          onClick={() => handleOpenChange(!open)}
+        >
+          Dodaj
+        </Button>
+      </div>
 
       <ul className="mt-4">
         {employers.map((employer) => (
@@ -99,28 +160,53 @@ export function EmployersPanel({
         ) : null}
       </ul>
 
-      <form
-        className="mt-4 flex flex-wrap items-end gap-2"
-        onSubmit={(e) => void createEmployer(e)}
-      >
-        <div className="flex min-w-[12rem] flex-1 flex-col gap-1.5">
-          <Label htmlFor="employer-name">Nazwa</Label>
-          <Input
-            id="employer-name"
-            placeholder="np. self"
-            value={name}
-            onChange={(ev) => setName(ev.target.value)}
-            required
-          />
-        </div>
-        <Button type="submit" className="rounded-full">
-          Dodaj
-        </Button>
-      </form>
-
-      {error ? (
-        <p className="mt-3 text-[0.9rem] text-destructive">{error}</p>
+      {listError ? (
+        <p className="mt-3 text-[0.9rem] text-destructive">{listError}</p>
       ) : null}
+
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Nowy pracodawca</DialogTitle>
+          </DialogHeader>
+          <form
+            className="flex flex-col gap-3"
+            onSubmit={(e) => void createEmployer(e)}
+          >
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="employer-name">Nazwa</Label>
+              <Input
+                id="employer-name"
+                placeholder="np. self"
+                value={name}
+                onChange={(ev) => setName(ev.target.value)}
+                required
+                disabled={submitting}
+              />
+              {feedback ? (
+                <p
+                  className={
+                    feedback.kind === "error"
+                      ? "text-[0.9rem] text-destructive"
+                      : "text-[0.9rem] text-muted-foreground"
+                  }
+                >
+                  {feedback.text}
+                </p>
+              ) : null}
+            </div>
+            <DialogFooter>
+              <Button
+                type="submit"
+                className="rounded-full"
+                disabled={submitting}
+              >
+                Zapisz
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

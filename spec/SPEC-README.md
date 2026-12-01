@@ -1,7 +1,7 @@
 ---
-wersja: 2
+wersja: 3
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-11-30
+data_modyfikacji: 2026-12-01
 ---
 
 # SPEC — spis
@@ -24,7 +24,7 @@ Normy implementacji uszczegóławiające `docs/`. Wejście do dokumentacji: `../
 | `SPEC-TESTY.md` | `testy.md` | Jest, integracja, Playwright E2E |
 | `SPEC-BEZPIECZENSTWO.md` | `auth_security.md` | Cookie JWT, API key Bearer, OAuth Sheets / sekrety |
 | `SPEC-SHEETS.md` | `sheets_integracja.md` | Port, adapter, szablon, kolumny wiersza |
-| `SPEC-FRONTEND.md` | `frontend_ux.md`, `mockups/main/c/`, `mockups/pages/c/` | Trasy, DS (mockup c / terracotta), dark mode, BFF, summary |
+| `SPEC-FRONTEND.md` | `frontend_ux.md` (mockupy: wzór startowy / podpowiedź) | Trasy, DS (terracotta), dark mode, BFF, summary, create katalogu w modalu |
 
 ## Docs bez osobnego SPEC
 

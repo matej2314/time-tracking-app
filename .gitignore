@@ -10,6 +10,7 @@ coverage/
 .env.*
 !.env.example
 !.env.google.example
+aux-plans/
 
 next-env.d.ts
 post-poc.md
