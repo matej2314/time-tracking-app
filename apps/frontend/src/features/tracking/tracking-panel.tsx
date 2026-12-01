@@ -1,0 +1,206 @@
+"use client";
+
+import { useEffect, useState, type ReactElement } from "react";
+import {
+  currentSegmentDurationMs,
+  type TrackingSession,
+} from "@time-tracking/shared";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import type {
+  TrackingAction,
+  TrackingProjectOption,
+} from "@/features/tracking/tracking.types";
+
+function formatDuration(ms: number): string {
+  const totalSec = Math.floor(ms / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
+}
+
+function sessionWithDateIntervals(
+  session: TrackingSession,
+): TrackingSession {
+  const intervals = session.intervals.map((i) => ({
+    type: i.type,
+    startedAt: new Date(i.startedAt),
+    endedAt: i.endedAt ? new Date(i.endedAt) : null,
+  }));
+  if (session.status === "stopped") {
+    return {
+      ...session,
+      startedAt: new Date(session.startedAt),
+      stoppedAt: new Date(session.stoppedAt),
+      intervals,
+    };
+  }
+  return {
+    ...session,
+    startedAt: new Date(session.startedAt),
+    intervals,
+  };
+}
+
+function segmentLabel(session: TrackingSession | null): string {
+  if (session == null || session.status === "stopped") {
+    return "segment · idle";
+  }
+  if (session.status === "paused") {
+    return "segment · pauza";
+  }
+  return "segment · praca";
+}
+
+export function TrackingPanel({
+  initialProjects,
+  initialSession,
+}: {
+  initialProjects: TrackingProjectOption[];
+  initialSession: TrackingSession | null;
+}): ReactElement {
+  const [projects, setProjects] = useState(initialProjects);
+  const [projectId, setProjectId] = useState(
+    initialSession?.projectId ?? initialProjects[0]?.id ?? "",
+  );
+  const [session, setSession] = useState<TrackingSession | null>(
+    initialSession,
+  );
+  const [error, setError] = useState<string | null>(null);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    setProjects(initialProjects);
+    if (
+      initialProjects.length > 0 &&
+      !initialProjects.some((p) => p.id === projectId)
+    ) {
+      setProjectId(initialProjects[0]?.id ?? "");
+    }
+  }, [initialProjects, projectId]);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const displayMs = currentSegmentDurationMs(
+    session == null ? null : sessionWithDateIntervals(session),
+    now,
+  );
+
+  const selectedProject = projects.find((p) => p.id === projectId);
+  const statusText = session?.status ?? "idle";
+  const projectLine = selectedProject
+    ? `${selectedProject.name} · status ${statusText}`
+    : `status ${statusText}`;
+
+  async function call(action: TrackingAction): Promise<void> {
+    setError(null);
+    const res = await fetch(`/api/tracking/${action}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body:
+        action === "start" ? JSON.stringify({ projectId }) : undefined,
+    });
+    if (res.status === 204) {
+      setSession(null);
+      return;
+    }
+    if (!res.ok) {
+      const data = (await res.json().catch(() => null)) as {
+        message?: string;
+        code?: string;
+      } | null;
+      setError(data?.message ?? `Błąd ${res.status}`);
+      return;
+    }
+    const data = (await res.json().catch(() => null)) as TrackingSession | null;
+    setSession(data);
+  }
+
+  const canStart =
+    Boolean(projectId) &&
+    (session == null || session.status === "stopped");
+  const canPause = session?.status === "running";
+  const canResume = session?.status === "paused";
+  const canStop =
+    session != null &&
+    (session.status === "running" || session.status === "paused");
+  const projectLocked =
+    session != null && session.status !== "stopped";
+
+  return (
+    <div className="w-full">
+      <div className="my-2 mb-5 rounded-[calc(var(--radius)+6px)] border border-border bg-card px-5 py-8 text-center">
+        <div className="text-xs tracking-[0.08em] text-muted-foreground uppercase">
+          {segmentLabel(session)}
+        </div>
+        <div className="my-2 font-[family-name:var(--font-display)] text-5xl tabular-nums sm:text-6xl md:text-[4rem]">
+          {formatDuration(displayMs)}
+        </div>
+        <div className="text-muted-foreground">{projectLine}</div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        <Button
+          type="button"
+          className="rounded-full"
+          disabled={!canStart}
+          onClick={() => void call("start")}
+        >
+          Start
+        </Button>
+        <Button
+          type="button"
+          className="rounded-full"
+          disabled={!canPause}
+          onClick={() => void call("pause")}
+        >
+          Pause
+        </Button>
+        <Button
+          type="button"
+          className="rounded-full"
+          disabled={!canResume}
+          onClick={() => void call("resume")}
+        >
+          Resume
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!canStop}
+          onClick={() => void call("stop")}
+        >
+          Stop
+        </Button>
+      </div>
+
+      <div className="mt-5 flex flex-col gap-1.5 text-[0.95rem]">
+        <Label htmlFor="tracking-project">Projekt</Label>
+        <select
+          id="tracking-project"
+          className="rounded-[var(--radius)] border border-border bg-card px-3.5 py-2.5 text-foreground disabled:opacity-50"
+          value={projectId}
+          disabled={projectLocked}
+          onChange={(e) => setProjectId(e.target.value)}
+        >
+          {projects.length === 0 ? (
+            <option value="">Brak projektów</option>
+          ) : null}
+          {projects.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name} ({p.employerName})
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {error ? (
+        <p className="mt-3 text-[0.9rem] text-destructive">{error}</p>
+      ) : null}
+    </div>
+  );
+}

@@ -1,5 +1,21 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import type { ReactElement } from "react";
+import { EmployersPanel } from "@/features/catalog/employers-panel";
+import type { CatalogEmployer } from "@/features/catalog/catalog.types";
+import { proxyToApi } from "@/lib/api";
+import { cookieHeaderFrom } from "@/lib/cookies";
 
-export default function EmployersPage(): ReactElement {
-  return <p className="text-muted-foreground">Employers — FAZA 3</p>;
+export default async function EmployersPage(): Promise<ReactElement> {
+  const jar = await cookies();
+  const cookieHeader = cookieHeaderFrom(jar);
+  const result = await proxyToApi("/employers", { cookieHeader });
+
+  if (result.status === 401 || result.status >= 400) {
+    redirect("/");
+  }
+
+  return (
+    <EmployersPanel initialEmployers={result.body as CatalogEmployer[]} />
+  );
 }

@@ -274,7 +274,7 @@
 
 ## Faza 4 — Frontend / UX pierwszej kompletnej wersji
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Obowiązkowa zmiana layoutu i domknięcie UX: shell, design system, dark mode, licznik segmentowy na `/home`, CRUD employers/projects, `/summary` z filtrami i paginacją, cienki BFF, organizacja `features/`. Źródła: `docs/frontend_ux.md`, `SPEC-FRONTEND.md`, `docs/dokumentacja_komunikacji.md`.
 
@@ -287,7 +287,7 @@
 
 ### Krok 4.1 — Shell, layout, design system, dark mode
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Nowy shell aplikacji, typografia i tokeny z `docs/frontend_ux.md`, toggle light/dark.
 
@@ -298,7 +298,7 @@
 
 ### Krok 4.2 — /home: licznik segmentowy + błędy sesji
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Tracking w UI zgodnie z regułą jednego timera segmentowego z docs koncepcyjnych / UX.
 
@@ -309,7 +309,7 @@
 
 ### Krok 4.3 — /employers i /projects
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Widoki katalogu i CRUD pracodawców oraz projektów przez BFF.
 
@@ -320,7 +320,7 @@
 
 ### Krok 4.4 — /summary: filtry + paginacja
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Tabela podsumowania z filtrami (projekt, pracodawca, typ, data) oraz wyborem `pageSize` / stron.
 
@@ -331,7 +331,7 @@
 
 ### Krok 4.5 — BFF cienki; kod w features/
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Utrzymanie granic BFF i docelowej organizacji UI z `architektura_katalogi_pliki.md` / `SPEC-FRONTEND.md`.
 
@@ -343,6 +343,8 @@
 ---
 
 ## MILESTONE D — UI v1 spełnia kryteria produktu
+
+**Status:** `OSIĄGNIĘTY`
 
 **Opis:** Bramka po Fazie 4. Duży skok: pierwsza kompletna wersja jest używalna w przeglądarce zgodnie z kryteriami sukcesu docs (layout, tracking, summary), przy API i Sheets już domkniętych wcześniej.
 

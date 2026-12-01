@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactElement, ReactNode } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -46,6 +46,12 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
         </nav>
         <div className="ml-auto flex items-center gap-[0.45rem]">
           <ThemeToggle />
+          <a
+            href="/api/integrations/sheets/start"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            Połącz Sheets
+          </a>
           <Button
             type="button"
             variant="outline"

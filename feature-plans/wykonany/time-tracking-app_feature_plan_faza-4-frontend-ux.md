@@ -1922,7 +1922,7 @@ Replace the demo single-column UI with the chosen mockup shell and product paths
 
 ### KROK 1 — `features/tracking`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Tracking UI na `/home` z licznikiem segmentowym (`currentSegmentDurationMs`) i czytelnym 403 (`SPEC-FRONTEND` F-3). Layout sekcji jak mockup `pages/*/home.html`.
 
@@ -1978,7 +1978,7 @@ Keep session rules on the API while the /home view matches the accepted mockup a
 
 ### KROK 1 — `features/catalog`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Osobne widoki CRUD pracodawców i projektów przez istniejący BFF (`SPEC-FRONTEND` F-1, F-2).
 
@@ -2013,7 +2013,7 @@ Drop the demo single-page catalog so CRUD matches the product IA and accepted mo
 
 ### KROK 1 — BFF `GET /api/intervals`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Cienkie proxy + Zod query (`dokumentacja_komunikacji.md`, `SPEC-FRONTEND` F-2, F-4). Zero reguł sync/max-sesji.
 
@@ -2084,7 +2084,7 @@ Uwaga Zod 4: jeśli `.datetime({ offset: true })` okaże się zbyt ostre względ
 
 ### KROK 2 — `features/summary`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Tabela + filtry + `page`/`pageSize` (`SPEC-FRONTEND` F-4). Dane wyłącznie z BFF intervals.
 
@@ -2144,7 +2144,7 @@ Expose filtered session intervals from the API so summary stays DB-backed and th
 
 ### KROK 1 — Sprzątanie i weryfikacja granic
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Kod UI obszarowy w `features/*`; BFF bez max-1-sesji / enqueue Sheets (`SPEC-FRONTEND` F-2, F-7; `SPEC-GRANICE`).
 
