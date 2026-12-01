@@ -3,10 +3,7 @@ import { Test } from "@nestjs/testing";
 import { SEED } from "@time-tracking/db";
 import cookieParser from "cookie-parser";
 import { AppModule } from "../../src/app.module";
-import {
-  ACCESS_COOKIE,
-  REFRESH_COOKIE,
-} from "../../src/auth/auth.constants";
+import { ACCESS_COOKIE, REFRESH_COOKIE } from "../../src/auth/auth.constants";
 import { HttpEnvelopeFilter } from "../../src/common/http-exception.filter";
 import { PrismaService } from "../../src/prisma/prisma.service";
 import { QueueService } from "../../src/queue/queue.service";
@@ -41,7 +38,9 @@ type IntervalsBody = {
 function cookieJarFromResponse(res: Response): string {
   const headers = res.headers as Headers & { getSetCookie?: () => string[] };
   const setCookies: string[] =
-    typeof headers.getSetCookie === "function" ? [...headers.getSetCookie()] : [];
+    typeof headers.getSetCookie === "function"
+      ? [...headers.getSetCookie()]
+      : [];
   if (setCookies.length === 0) {
     const single = res.headers.get("set-cookie");
     if (single) {
@@ -207,7 +206,6 @@ describe("API integration", () => {
     });
   });
 
-
   it("integration_tracking_start_pause_resume_stop", async () => {
     const cookie = await login();
 
@@ -355,9 +353,7 @@ describe("API integration", () => {
     expect(filtered.status).toBe(200);
     const filteredBody = (await filtered.json()) as IntervalsBody;
     expect(filteredBody.items.length).toBeGreaterThanOrEqual(1);
-    expect(
-      filteredBody.items.every((row) => row.type === "work"),
-    ).toBe(true);
+    expect(filteredBody.items.every((row) => row.type === "work")).toBe(true);
 
     const byEmployer = await fetch(
       `${baseUrl}/intervals?employerId=${SEED.employerId}&pageSize=10`,
@@ -461,5 +457,188 @@ describe("API integration", () => {
           j.spreadsheetId === `integration-sheet-${created.id}`,
       ),
     ).toBe(true);
+  });
+
+  it("integration_login_short_password_returns_400_envelope", async () => {
+    const res = await fetch(`${baseUrl}/auth/login`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ login: SEED.login, password: "ab" }),
+    });
+    expect(res.status).toBe(400);
+    const body: unknown = await res.json();
+    expect(body).toMatchObject({
+      statusCode: 400,
+      message: expect.any(String),
+    });
+    expect(body).not.toHaveProperty("error");
+  });
+
+  it("integration_broken_access_cookie_returns_401_envelope", async () => {
+    const res = await fetch(`${baseUrl}/tracking/active`, {
+      headers: { cookie: `${ACCESS_COOKIE}=not.a.valid.jwt` },
+    });
+    expect(res.status).toBe(401);
+    const body: unknown = await res.json();
+    expect(body).toMatchObject({
+      statusCode: 401,
+      message: expect.any(String),
+    });
+    expect(body).not.toHaveProperty("error");
+  });
+
+  it("integration_tracking_pause_resume_wrong_state_returns_400_envelope", async () => {
+    const cookie = await login();
+
+    const pauseNoSession = await fetch(`${baseUrl}/tracking/pause`, {
+      method: "POST",
+      headers: { cookie },
+    });
+    expect(pauseNoSession.status).toBe(400);
+    const pauseBody: unknown = await pauseNoSession.json();
+    expect(pauseBody).toMatchObject({
+      statusCode: 400,
+      message: expect.any(String),
+    });
+    expect(pauseBody).not.toHaveProperty("error");
+
+    const startRes = await fetch(`${baseUrl}/tracking/start`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie,
+      },
+      body: JSON.stringify({ projectId: SEED.projectId }),
+    });
+    expect(startRes.status).toBe(201);
+
+    const resumeWhileRunning = await fetch(`${baseUrl}/tracking/resume`, {
+      method: "POST",
+      headers: { cookie },
+    });
+    expect(resumeWhileRunning.status).toBe(400);
+    const resumeBody: unknown = await resumeWhileRunning.json();
+    expect(resumeBody).toMatchObject({
+      statusCode: 400,
+      message: expect.any(String),
+    });
+    expect(resumeBody).not.toHaveProperty("error");
+  });
+
+  it("integration_tracking_stop_enqueues_sheets_sync_job", async () => {
+    const cookie = await login();
+    const queue = app.get(QueueService);
+    queue.drainMemoryJobs();
+
+    const startRes = await fetch(`${baseUrl}/tracking/start`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie,
+      },
+      body: JSON.stringify({ projectId: SEED.projectId }),
+    });
+    expect(startRes.status).toBe(201);
+    const started = (await startRes.json()) as SessionBody;
+
+    const stopRes = await fetch(`${baseUrl}/tracking/stop`, {
+      method: "POST",
+      headers: { cookie },
+    });
+    expect(stopRes.status).toBe(201);
+
+    const jobs = queue.drainMemoryJobs();
+    expect(jobs.some((j) => j.trackingId === started.trackingId)).toBe(true);
+  });
+
+  it("integration_project_delete_with_active_tracking_returns_409_envelope", async () => {
+    const cookie = await login();
+    const queue = app.get(QueueService);
+
+    const createRes = await fetch(`${baseUrl}/projects`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({
+        name: `tmp-active-${Date.now()}`,
+        employerId: SEED.employerId,
+      }),
+    });
+    expect(createRes.status).toBeGreaterThanOrEqual(200);
+    expect(createRes.status).toBeLessThan(300);
+    const created = (await createRes.json()) as { id: string };
+
+    await prisma.sheet.create({
+      data: {
+        projectId: created.id,
+        spreadsheetId: `integration-sheet-${created.id}`,
+        spreadsheetUrl: `https://example.invalid/sheets/${created.id}`,
+      },
+    });
+
+    const startRes = await fetch(`${baseUrl}/tracking/start`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie,
+      },
+      body: JSON.stringify({ projectId: created.id }),
+    });
+    expect(startRes.status).toBe(201);
+
+    queue.drainMemoryDeleteJobs();
+    const delRes = await fetch(`${baseUrl}/projects/${created.id}`, {
+      method: "DELETE",
+      headers: { cookie },
+    });
+    expect(delRes.status).toBe(409);
+    const body: unknown = await delRes.json();
+    expect(body).toMatchObject({
+      statusCode: 409,
+      message: expect.any(String),
+    });
+    expect(body).not.toHaveProperty("error");
+    expect(queue.drainMemoryDeleteJobs()).toHaveLength(0);
+
+    await fetch(`${baseUrl}/tracking/stop`, {
+      method: "POST",
+      headers: { cookie },
+    });
+    await fetch(`${baseUrl}/projects/${created.id}`, {
+      method: "DELETE",
+      headers: { cookie },
+    });
+  });
+
+  it("integration_employer_create_and_delete_without_projects", async () => {
+    const cookie = await login();
+    const createRes = await fetch(`${baseUrl}/employers`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ name: `tmp-emp-${Date.now()}` }),
+    });
+    expect(createRes.status).toBeGreaterThanOrEqual(200);
+    expect(createRes.status).toBeLessThan(300);
+    const created = (await createRes.json()) as { id: string };
+
+    const delRes = await fetch(`${baseUrl}/employers/${created.id}`, {
+      method: "DELETE",
+      headers: { cookie },
+    });
+    expect(delRes.status).toBe(204);
+  });
+
+  it("integration_employer_delete_with_projects_returns_409_envelope", async () => {
+    const cookie = await login();
+    const res = await fetch(`${baseUrl}/employers/${SEED.employerId}`, {
+      method: "DELETE",
+      headers: { cookie },
+    });
+    expect(res.status).toBe(409);
+    const body: unknown = await res.json();
+    expect(body).toMatchObject({
+      statusCode: 409,
+      message: expect.any(String),
+    });
+    expect(body).not.toHaveProperty("error");
   });
 });

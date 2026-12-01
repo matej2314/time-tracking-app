@@ -1,17 +1,17 @@
 # Graph Report - time-tracking-app  (2026-12-01)
 
 ## Corpus Check
-- 203 files · ~65,091 words
+- 204 files · ~66,696 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 9, .css 3, .example 2)
 
 ## Summary
-- 1595 nodes · 2287 edges · 110 communities (99 shown, 8 thin omitted)
+- 1597 nodes · 2290 edges · 113 communities (100 shown, 10 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 35 edges (avg confidence: 0.81)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `483d7385`
+- Built from commit: `3cb54b8e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -29,7 +29,7 @@
 - compilerOptions
 - 1. HTTP API (Nest)
 - dependencies
-- AuthService
+- .login
 - frontend/package.json
 - compilerOptions
 - dependencies
@@ -51,7 +51,7 @@
 - api.integration.spec.ts
 - api/tsconfig.build.json
 - worker/tsconfig.build.json
-- projects-panel.tsx
+- employers-panel.tsx
 - postcss.config.mjs
 - MetricsService
 - Time Tracking App — feature plan: Faza 5 Jakość / E2E
@@ -63,7 +63,7 @@
 - auth.guard.ts
 - KROK 1 — OAuth Sheets (oddzielony od auth UI)
 - intervals.controller.ts
-- dependencies
+- AuthService
 - SPEC — Frontend / UX
 - CreateProjectDto
 - SPEC — Integracja Sheets
@@ -99,8 +99,8 @@
 - MetricsService
 - health.controller.ts
 - FAZA 1 — Rdzeń API produktu (auth, tracking, CRUD, odczyty)
-- tracking-panel.tsx
-- Time Tracking App — feature plan: Faza 6 Create katalogu w modalu
+- ProjectsController
+- projects-panel.tsx
 - PinoLogger
 - MockSheetsAdapter
 - devDependencies
@@ -118,11 +118,14 @@
 - KROK 1 — `docs/mockups/main/`: auth × a/b/c
 - app/layout.tsx
 - EmployersPanel
-- devDependencies
+- Time Tracking App — feature plan: Faza 6 Create katalogu w modalu
 - FAZA 4 — BFF intervals + `/summary`
 - FAZA 3 — `/employers` i `/projects`
 - ApiEnv
 - ProjectsPanel
+- ProjectsService
+- queue.service.ts
+- .create
 
 ## God Nodes (most connected - your core abstractions)
 1. `cookieHeaderFrom()` - 37 edges
@@ -151,7 +154,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (110 total, 8 thin omitted)
+## Communities (113 total, 10 thin omitted)
 
 ### Community 0 - "Frontend / UX — Time Tracking App"
 Cohesion: 0.15
@@ -170,8 +173,8 @@ Cohesion: 0.05
 Nodes (41): description, devDependencies, eslint, @eslint/js, globals, @types/node, typescript, typescript-eslint (+33 more)
 
 ### Community 4 - "shared/src/index.ts"
-Cohesion: 0.09
-Nodes (35): asEmployerId(), asProjectId(), asSheetId(), asTrackingId(), asTrackingIntervalId(), asUserId(), Brand, EmployerId (+27 more)
+Cohesion: 0.08
+Nodes (42): formatDuration(), segmentLabel(), sessionWithDateIntervals(), TrackingPanel(), TrackingAction, TrackingProjectOption, asEmployerId(), asProjectId() (+34 more)
 
 ### Community 5 - "api/package.json"
 Cohesion: 0.06
@@ -205,13 +208,13 @@ Nodes (15): 1. HTTP API (Nest), 2. BFF (Next.js), 3. Kolejka pg-boss (wewnętrzn
 Cohesion: 0.10
 Nodes (20): dependencies, class-transformer, class-validator, cookie-parser, google-auth-library, @nestjs/authentication, @nestjs/common, @nestjs/config (+12 more)
 
-### Community 13 - "AuthService"
-Cohesion: 0.09
-Nodes (17): AuthController, Body, Controller, HttpCode, Post, Req, Res, UseGuards (+9 more)
+### Community 13 - ".login"
+Cohesion: 0.16
+Nodes (12): AuthController, Body, Controller, HttpCode, Post, Req, Res, UseGuards (+4 more)
 
 ### Community 14 - "frontend/package.json"
-Cohesion: 0.08
-Nodes (23): nextConfig, @time-tracking/shared, @types/node, typescript, name, private, scripts, build (+15 more)
+Cohesion: 0.04
+Nodes (43): nextConfig, dependencies, @base-ui/react, class-variance-authority, cn, @iconify/react, lucide-react, next (+35 more)
 
 ### Community 15 - "compilerOptions"
 Cohesion: 0.12
@@ -278,11 +281,11 @@ Cohesion: 0.33
 Nodes (5): collection, compilerOptions, deleteOutDir, $schema, sourceRoot
 
 ### Community 32 - "EmployersService"
-Cohesion: 0.12
-Nodes (13): EmployersController, Body, Controller, Delete, Get, HttpCode, Post, UseGuards (+5 more)
+Cohesion: 0.32
+Nodes (5): EmployersService, createHarness(), EmployerRow, toView(), Injectable
 
 ### Community 33 - "api.integration.spec.ts"
-Cohesion: 0.10
+Cohesion: 0.09
 Nodes (17): AppModule, Module, ErrorEnvelope, isErrorEnvelope(), HttpEnvelopeFilter, normalizeMessage(), toEnvelope(), PinoLogger (+9 more)
 
 ### Community 34 - "api/tsconfig.build.json"
@@ -293,9 +296,9 @@ Nodes (3): exclude, extends, ./tsconfig.json
 Cohesion: 0.50
 Nodes (3): exclude, extends, ./tsconfig.json
 
-### Community 37 - "projects-panel.tsx"
-Cohesion: 0.12
-Nodes (12): Dialog(), DialogContent(), DialogFooter(), DialogHeader(), DialogTitle(), SelectContent(), SelectItem(), SelectTrigger() (+4 more)
+### Community 37 - "employers-panel.tsx"
+Cohesion: 0.20
+Nodes (7): Dialog(), DialogContent(), DialogFooter(), DialogHeader(), DialogTitle(), FormFeedback, lucide-react
 
 ### Community 39 - "MetricsService"
 Cohesion: 0.13
@@ -306,12 +309,8 @@ Cohesion: 0.08
 Nodes (24): `app-shell.tsx` — nawigacja, `apps/frontend/e2e/critical-path.spec.ts`, `apps/frontend/e2e/helpers.ts`, `apps/frontend/e2e/project-crud-smoke.spec.ts`, FAZA 1 — Unit + integracja (major 5.1), FAZA 2 — E2E Playwright (major 5.2), FAZA 3 — Weryfikacja kryteriów sukcesu v1 (major 5.4), KROK 1 — Audit pokrycia SPEC-TESTY + uzupełnienie wyłącznie realnych luk (+16 more)
 
 ### Community 41 - "AuthUser"
-Cohesion: 0.10
-Nodes (24): AuthUser, CurrentUser, Param, Patch, EmployerView, ProjectsController, Body, Controller (+16 more)
-
-### Community 42 - "QueueService"
-Cohesion: 0.08
-Nodes (11): ProjectsService, createHarness(), ProjectRow, toView(), Injectable, QueueModule, Global, Module (+3 more)
+Cohesion: 0.11
+Nodes (21): AuthUser, CurrentUser, EmployersController, Body, Controller, Delete, Get, HttpCode (+13 more)
 
 ### Community 43 - "KROK 2 — `docs/mockups/pages/`: widoki aplikacji × a/b/c"
 Cohesion: 0.12
@@ -337,9 +336,9 @@ Nodes (41): `apps/api/package.json`, `apps/api/src/config/root-env-paths.ts` (no
 Cohesion: 0.10
 Nodes (21): INTERVAL_PAGE_SIZES, IntervalPageSize, ListIntervalsQueryDto, IsIn, IsOptional, IsUUID, IntervalsController, Controller (+13 more)
 
-### Community 49 - "dependencies"
-Cohesion: 0.15
-Nodes (13): dependencies, @base-ui/react, class-variance-authority, cn, @iconify/react, lucide-react, next, react (+5 more)
+### Community 49 - "AuthService"
+Cohesion: 0.16
+Nodes (5): bearerTokenFrom(), apiAccessKeyMatches(), AuthService, jwtSecret(), Injectable
 
 ### Community 50 - "SPEC — Frontend / UX"
 Cohesion: 0.18
@@ -461,13 +460,13 @@ Nodes (12): HealthController, Controller, Get, HealthModule, Module, HealthCheck
 Cohesion: 0.15
 Nodes (12): FAZA 1 — Rdzeń API produktu (auth, tracking, CRUD, odczyty), KROK 1 — Auth UI: login / refresh / logout, KROK 2 — Dual auth: cookie UI + Bearer API key, KROK 3 — Tracking: lifecycle i 403 drugiej sesji, KROK 4 — GET /intervals: filtry + paginacja, KROK 5 — CRUD employers / projects + enqueue arkusza, Meta, Propozycja commit message (+4 more)
 
-### Community 85 - "tracking-panel.tsx"
-Cohesion: 0.35
-Nodes (7): formatDuration(), segmentLabel(), sessionWithDateIntervals(), TrackingPanel(), TrackingAction, TrackingProjectOption, TrackingSession
+### Community 85 - "ProjectsController"
+Cohesion: 0.18
+Nodes (10): ProjectsController, Body, Controller, Delete, Get, HttpCode, Param, Patch (+2 more)
 
-### Community 86 - "Time Tracking App — feature plan: Faza 6 Create katalogu w modalu"
-Cohesion: 0.17
-Nodes (11): FAZA 1 — Create katalogu w modalu, KROK 1 — Modal create na `/employers` i `/projects`, KROK 2 — Spójność z design systemem, Meta, Propozycja commit message, Refaktor — `employers-panel.tsx`, Refaktor — `projects-panel.tsx`, Time Tracking App — feature plan: Faza 6 Create katalogu w modalu (+3 more)
+### Community 86 - "projects-panel.tsx"
+Cohesion: 0.23
+Nodes (5): SelectContent(), SelectItem(), SelectTrigger(), SelectValue(), FormFeedback
 
 ### Community 88 - "PinoLogger"
 Cohesion: 0.22
@@ -498,7 +497,7 @@ Cohesion: 0.17
 Nodes (11): FAZA 2 — `/home`: licznik segmentowy + błędy sesji, FAZA 5 — Audit BFF + domknięcie `features/`, KROK 1 — `features/tracking`, KROK 1 — Sprzątanie i weryfikacja granic, Meta, Propozycja commit message, Propozycja commit message, Time Tracking App — feature plan: Faza 4 Frontend / UX (+3 more)
 
 ### Community 96 - "PrismaService"
-Cohesion: 0.18
+Cohesion: 0.16
 Nodes (6): PrismaModule, Global, Module, PrismaService, Injectable, TrackingWithIntervals
 
 ### Community 97 - "PrismaModule"
@@ -529,9 +528,9 @@ Nodes (3): sora, sourceSans, ThemeScript()
 Cohesion: 0.57
 Nodes (7): EmployersPanel(), createEmployer(), deleteEmployer(), handleOpenChange(), refresh(), resetForm(), errorMessage()
 
-### Community 105 - "devDependencies"
-Cohesion: 0.29
-Nodes (7): devDependencies, tailwindcss, @tailwindcss/postcss, @types/node, @types/react, @types/react-dom, typescript
+### Community 105 - "Time Tracking App — feature plan: Faza 6 Create katalogu w modalu"
+Cohesion: 0.17
+Nodes (11): FAZA 1 — Create katalogu w modalu, KROK 1 — Modal create na `/employers` i `/projects`, KROK 2 — Spójność z design systemem, Meta, Propozycja commit message, Refaktor — `employers-panel.tsx`, Refaktor — `projects-panel.tsx`, Time Tracking App — feature plan: Faza 6 Create katalogu w modalu (+3 more)
 
 ### Community 106 - "FAZA 4 — BFF intervals + `/summary`"
 Cohesion: 0.50
@@ -549,20 +548,28 @@ Nodes (5): ApiEnv, IsNotEmpty, IsOptional, IsString, IsBooleanString
 Cohesion: 0.57
 Nodes (7): errorMessage(), ProjectsPanel(), createProject(), deleteProject(), handleOpenChange(), refresh(), resetForm()
 
+### Community 110 - "ProjectsService"
+Cohesion: 0.31
+Nodes (5): ProjectsService, createHarness(), ProjectRow, toView(), Injectable
+
+### Community 111 - "queue.service.ts"
+Cohesion: 0.29
+Nodes (4): QueueModule, Global, Module, MemoryJob
+
 ## Knowledge Gaps
 - **733 isolated node(s):** `$schema`, `collection`, `sourceRoot`, `deleteOutDir`, `name` (+728 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 973 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 974 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `cookie-parser` connect `api.integration.spec.ts` to `api/package.json`?**
   _High betweenness centrality (0.018) - this node is a cross-community bridge._
-- **Why does `AuthUser` connect `AuthUser` to `EmployersService`, `intervals.controller.ts`, `AuthService`, `auth.guard.ts`?**
+- **Why does `AuthUser` connect `AuthUser` to `.login`, `auth.guard.ts`, `intervals.controller.ts`, `AuthService`, `.create`, `ProjectsController`?**
   _High betweenness centrality (0.012) - this node is a cross-community bridge._
-- **Why does `react` connect `react` to `projects-panel.tsx`, `app/layout.tsx`, `cookieHeaderFrom`, `frontend/package.json`, `dropdown-menu.tsx`, `tracking-panel.tsx`, `button.tsx`?**
-  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `shared/src/index.ts`, `employers-panel.tsx`, `app/layout.tsx`, `cookieHeaderFrom`, `frontend/package.json`, `dropdown-menu.tsx`, `projects-panel.tsx`, `button.tsx`?**
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **What connects `$schema`, `collection`, `sourceRoot` to the rest of the system?**
   _733 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `worker/package.json` be split into smaller, more focused modules?**
@@ -570,4 +577,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `scripts` be split into smaller, more focused modules?**
   _Cohesion score 0.048726467331118496 - nodes in this community are weakly interconnected._
 - **Should `shared/src/index.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.09408033826638477 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07547169811320754 - nodes in this community are weakly interconnected._

@@ -43,7 +43,9 @@ describe("worker_sync_row_calls_mock_adapter_and_marks_synced", () => {
           return { id: sheetId, syncedAt: sheetSyncedAt };
         }),
       },
-      $transaction: jest.fn(async (ops: Promise<unknown>[]) => Promise.all(ops)),
+      $transaction: jest.fn(async (ops: Promise<unknown>[]) =>
+        Promise.all(ops),
+      ),
     };
 
     const mock = new MockSheetsAdapter();
@@ -59,6 +61,113 @@ describe("worker_sync_row_calls_mock_adapter_and_marks_synced", () => {
 
     await handler.handle({ trackingId });
     expect(mock.appended).toHaveLength(1);
+  });
+});
+
+describe("sync_row_missing_tracking_drops_job", () => {
+  it("returns without append when tracking is gone", async () => {
+    const appendSessionRow = jest.fn(async () => undefined);
+    const prisma = {
+      tracking: {
+        findUnique: jest.fn(async () => null),
+      },
+    };
+    const handler = new SyncRowHandler(
+      prisma as never,
+      {
+        appendSessionRow,
+        createSpreadsheet: jest.fn(),
+        deleteSpreadsheet: jest.fn(),
+      } as never,
+    );
+
+    await expect(
+      handler.handle({ trackingId: "55555555-5555-4555-8555-555555555555" }),
+    ).resolves.toBeUndefined();
+    expect(appendSessionRow).not.toHaveBeenCalled();
+  });
+});
+
+describe("sync_row_not_stopped_throws", () => {
+  it("throws when tracking has no stoppedAt", async () => {
+    const trackingId = "55555555-5555-4555-8555-555555555555";
+    const projectId = "33333333-3333-4333-8333-333333333333";
+    const startedAt = new Date("2026-01-01T10:00:00.000Z");
+    const appendSessionRow = jest.fn(async () => undefined);
+    const prisma = {
+      tracking: {
+        findUnique: jest.fn(async () => ({
+          id: trackingId,
+          projectId,
+          startedAt,
+          stoppedAt: null,
+          isSynced: false,
+          intervals: [{ type: "work", startedAt, endedAt: null }],
+          project: {
+            name: "Demo",
+            employer: { name: "Acme" },
+            sheet: {
+              id: "44444444-4444-4444-8444-444444444444",
+              spreadsheetId: "mock-sheet",
+              spreadsheetUrl: "https://example.invalid/s",
+            },
+          },
+        })),
+      },
+    };
+    const handler = new SyncRowHandler(
+      prisma as never,
+      {
+        appendSessionRow,
+        createSpreadsheet: jest.fn(),
+        deleteSpreadsheet: jest.fn(),
+      } as never,
+    );
+
+    await expect(handler.handle({ trackingId })).rejects.toThrow(
+      `Tracking ${trackingId} is not stopped`,
+    );
+    expect(appendSessionRow).not.toHaveBeenCalled();
+  });
+});
+
+describe("sync_row_missing_sheet_throws", () => {
+  it("throws when project has no sheet", async () => {
+    const trackingId = "55555555-5555-4555-8555-555555555555";
+    const projectId = "33333333-3333-4333-8333-333333333333";
+    const startedAt = new Date("2026-01-01T10:00:00.000Z");
+    const stoppedAt = new Date("2026-01-01T11:00:00.000Z");
+    const appendSessionRow = jest.fn(async () => undefined);
+    const prisma = {
+      tracking: {
+        findUnique: jest.fn(async () => ({
+          id: trackingId,
+          projectId,
+          startedAt,
+          stoppedAt,
+          isSynced: false,
+          intervals: [{ type: "work", startedAt, endedAt: stoppedAt }],
+          project: {
+            name: "Demo",
+            employer: { name: "Acme" },
+            sheet: null,
+          },
+        })),
+      },
+    };
+    const handler = new SyncRowHandler(
+      prisma as never,
+      {
+        appendSessionRow,
+        createSpreadsheet: jest.fn(),
+        deleteSpreadsheet: jest.fn(),
+      } as never,
+    );
+
+    await expect(handler.handle({ trackingId })).rejects.toThrow(
+      `Project ${projectId} has no sheet`,
+    );
+    expect(appendSessionRow).not.toHaveBeenCalled();
   });
 });
 
@@ -96,16 +205,21 @@ describe("sync_row_adapter_failure_leaves_isSynced_false", () => {
         }),
       },
       sheet: { update: jest.fn() },
-      $transaction: jest.fn(async (ops: Promise<unknown>[]) => Promise.all(ops)),
+      $transaction: jest.fn(async (ops: Promise<unknown>[]) =>
+        Promise.all(ops),
+      ),
     };
 
-    const handler = new SyncRowHandler(prisma as never, {
-      appendSessionRow: jest.fn(async () => {
-        throw new Error("Google unavailable");
-      }),
-      createSpreadsheet: jest.fn(),
-      deleteSpreadsheet: jest.fn(),
-    } as never);
+    const handler = new SyncRowHandler(
+      prisma as never,
+      {
+        appendSessionRow: jest.fn(async () => {
+          throw new Error("Google unavailable");
+        }),
+        createSpreadsheet: jest.fn(),
+        deleteSpreadsheet: jest.fn(),
+      } as never,
+    );
 
     await expect(handler.handle({ trackingId })).rejects.toThrow(
       "Google unavailable",

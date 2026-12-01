@@ -33,11 +33,13 @@
 ## FAZA 1 — Unit + integracja (major 5.1)
 
 **Mapowanie major:** Krok 5.1 — Utrzymanie / rozszerzenie unit + integracji.  
-**Status fazy (informacyjnie):** `NIE_ROZPOCZĘTY`
+**Status fazy (informacyjnie):** `WYKONANY`
 
 ### KROK 1 — Audit pokrycia SPEC-TESTY + uzupełnienie wyłącznie realnych luk
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
+
+**Nota (po akceptacji):** Macierz SPEC-TESTY zielona bez luk obowiązkowych; dodatkowo wdrożono zatwierdzone przypadki poza minimum audytu (envelope, auth cookie, tracking/CRUD edge, worker sync/create/delete).
 
 **Cel:** Potwierdzić, że unit + integracja pokrywają minimum z `SPEC-TESTY` (auth cookies, tracking + 403, envelope błędu) i że zielone testy nie zostały usunięte. Dokładać przypadki **tylko** gdy audit wykaże lukę — bez przepisywania suite. Źródła: major 5.1, `SPEC-TESTY` F-1/F-2/F-6, `docs/testy.md`.
 

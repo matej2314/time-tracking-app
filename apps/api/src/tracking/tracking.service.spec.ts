@@ -1,5 +1,9 @@
 import { jest } from "@jest/globals";
-import { BadRequestException, ForbiddenException } from "@nestjs/common";
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { asProjectId, asUserId } from "@time-tracking/shared";
 import { TrackingService } from "./tracking.service";
@@ -82,11 +86,13 @@ function createHarness() {
           return row;
         },
       ),
-      findUniqueOrThrow: jest.fn(async ({ where }: { where: { id: string } }) => {
-        const found = trackings.find((t) => t.id === where.id);
-        if (!found) throw new Error("not found");
-        return found;
-      }),
+      findUniqueOrThrow: jest.fn(
+        async ({ where }: { where: { id: string } }) => {
+          const found = trackings.find((t) => t.id === where.id);
+          if (!found) throw new Error("not found");
+          return found;
+        },
+      ),
       update: jest.fn(
         async ({
           where,
@@ -280,5 +286,30 @@ describe("tracking_stop_without_active_session_fails", () => {
     await expect(service.stop(userId)).rejects.toBeInstanceOf(
       BadRequestException,
     );
+  });
+});
+
+describe("tracking_start_unknown_project_returns_404", () => {
+  it("rejects project not owned by user", async () => {
+    const { service } = createHarness();
+    await expect(
+      service.start(
+        userId,
+        asProjectId("00000000-0000-4000-8000-000000000099"),
+      ),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+});
+
+describe("tracking_stop_from_paused_enqueues_sync", () => {
+  it("stops paused session and enqueues sync", async () => {
+    const { service, trackings, enqueued } = createHarness();
+    await service.start(userId, projectId);
+    await service.pause(userId);
+    const stopped = await service.stop(userId);
+    expect(stopped.status).toBe("stopped");
+    expect(trackings[0]?.stoppedAt).not.toBeNull();
+    expect(trackings[0]?.intervals.every((i) => i.endedAt !== null)).toBe(true);
+    expect(enqueued).toEqual([trackings[0]?.id]);
   });
 });

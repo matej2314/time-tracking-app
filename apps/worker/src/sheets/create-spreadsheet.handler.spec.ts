@@ -47,6 +47,69 @@ describe("worker_create_spreadsheet_persists_sheet_via_mock", () => {
   });
 });
 
+describe("create_spreadsheet_missing_project_drops_job", () => {
+  it("returns without create when project is gone", async () => {
+    const createSpreadsheet = jest.fn(async () => ({
+      spreadsheetId: "x",
+      spreadsheetUrl: "https://example.invalid/x",
+    }));
+    const prisma = {
+      project: {
+        findUnique: jest.fn(async () => null),
+      },
+      sheet: { upsert: jest.fn() },
+    };
+    const handler = new CreateSpreadsheetHandler(
+      prisma as never,
+      {
+        createSpreadsheet,
+        appendSessionRow: jest.fn(),
+        deleteSpreadsheet: jest.fn(),
+      } as never,
+    );
+
+    await expect(
+      handler.handle({ projectId: "33333333-3333-4333-8333-333333333399" }),
+    ).resolves.toBeUndefined();
+    expect(createSpreadsheet).not.toHaveBeenCalled();
+  });
+});
+
+describe("create_spreadsheet_existing_sheet_skips_create", () => {
+  it("does not call adapter when sheet already exists", async () => {
+    const projectId = "33333333-3333-4333-8333-333333333333";
+    const createSpreadsheet = jest.fn(async () => ({
+      spreadsheetId: "x",
+      spreadsheetUrl: "https://example.invalid/x",
+    }));
+    const prisma = {
+      project: {
+        findUnique: jest.fn(async () => ({
+          id: projectId,
+          name: "Demo",
+          sheet: {
+            spreadsheetId: "existing-sheet",
+            spreadsheetUrl: "https://example.invalid/existing",
+          },
+        })),
+      },
+      sheet: { upsert: jest.fn() },
+    };
+    const handler = new CreateSpreadsheetHandler(
+      prisma as never,
+      {
+        createSpreadsheet,
+        appendSessionRow: jest.fn(),
+        deleteSpreadsheet: jest.fn(),
+      } as never,
+    );
+
+    await handler.handle({ projectId });
+    expect(createSpreadsheet).not.toHaveBeenCalled();
+    expect(prisma.sheet.upsert).not.toHaveBeenCalled();
+  });
+});
+
 describe("sheets_create_job_retries_on_adapter_failure", () => {
   it("succeeds after mock fails once (retryLimit calls >= 2)", async () => {
     const projectId = "33333333-3333-4333-8333-333333333334";

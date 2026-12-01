@@ -14,9 +14,10 @@ type ProjectRow = {
 
 function createHarness() {
   const projects: ProjectRow[] = [];
-  const employers = new Map<string, { id: string; userId: string; name: string }>([
-    ["emp-1", { id: "emp-1", userId: "user-1", name: "self" }],
-  ]);
+  const employers = new Map<
+    string,
+    { id: string; userId: string; name: string }
+  >([["emp-1", { id: "emp-1", userId: "user-1", name: "self" }]]);
   const activeByProject = new Map<string, boolean>();
   let idSeq = 1;
   const nextId = (): string =>
@@ -93,7 +94,28 @@ function createHarness() {
           };
         },
       ),
-      update: jest.fn(),
+      update: jest.fn(
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: Partial<{
+            name: string;
+            employerId: string;
+            stack: string | null;
+            githubUrl: string | null;
+          }>;
+        }) => {
+          const row = projects.find((p) => p.id === where.id);
+          if (!row) throw new Error("missing project");
+          Object.assign(row, data);
+          return {
+            ...row,
+            employer: { name: employers.get(row.employerId)?.name ?? "?" },
+          };
+        },
+      ),
       delete: jest.fn(async ({ where }: { where: { id: string } }) => {
         const idx = projects.findIndex((p) => p.id === where.id);
         if (idx >= 0) projects.splice(idx, 1);
@@ -101,11 +123,8 @@ function createHarness() {
     },
     tracking: {
       findFirst: jest.fn(
-        async ({
-          where,
-        }: {
-          where: { projectId: string; stoppedAt: null };
-        }) => (activeByProject.get(where.projectId) ? { id: "t-1" } : null),
+        async ({ where }: { where: { projectId: string; stoppedAt: null } }) =>
+          activeByProject.get(where.projectId) ? { id: "t-1" } : null,
       ),
     },
   };
@@ -194,5 +213,21 @@ describe("project_delete_with_active_tracking_returns_409", () => {
     );
     expect(deleteJobs).toHaveLength(0);
     expect(projects).toHaveLength(1);
+  });
+});
+
+describe("project_update_foreign_employer_returns_404", () => {
+  it("rejects employer not owned by user", async () => {
+    const { service, projects } = createHarness();
+    const created = await service.create("user-1", {
+      name: "App",
+      employerId: "emp-1",
+    });
+    await expect(
+      service.update("user-1", created.id, {
+        employerId: "00000000-0000-4000-8000-000000000099",
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(projects[0]?.employerId).toBe("emp-1");
   });
 });
