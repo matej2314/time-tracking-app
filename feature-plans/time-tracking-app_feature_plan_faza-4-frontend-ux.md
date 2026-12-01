@@ -1674,7 +1674,7 @@ Give the product owner comparable a/b/c shells so one remaining set becomes the 
 
 ### KROK 1 — Fonty, tokeny, theme, shadcn primitives
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** DS v1 z `docs/frontend_ux.md` / `SPEC-FRONTEND` F-5, F-6: Sora + Source Sans 3, tokeny light/dark, toggle z persystencją; bazowe komponenty shadcn pod shell i formy. Układ wizualny **zgodny z pozostałym mockupem** po FAZA 0.
 
@@ -1794,7 +1794,7 @@ export function ThemeToggle(): ReactElement {
 
 ### KROK 2 — App shell + trasy produktowe (stuby) + redirect `/tracking`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Shell z nav `/home` ↔ `/employers` ↔ `/projects` ↔ `/summary` + toggle (`SPEC-FRONTEND` F-1, F-5). Redirect ze starego `/tracking`. Wizualnie jak pozostały mockup (top-nav **a**, sidebar **b**, slim top **c**).
 

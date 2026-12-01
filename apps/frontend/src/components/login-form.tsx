@@ -2,9 +2,16 @@
 
 import { useState, type FormEvent, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+
+type AuthTab = "login" | "register";
 
 export function LoginForm(): ReactElement {
   const router = useRouter();
+  const [tab, setTab] = useState<AuthTab>("login");
   const [login, setLogin] = useState("demo");
   const [password, setPassword] = useState("demo1234");
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +34,7 @@ export function LoginForm(): ReactElement {
         setError(data?.message ?? "Logowanie nieudane");
         return;
       }
-      router.push("/tracking");
+      router.push("/home");
       router.refresh();
     } finally {
       setPending(false);
@@ -35,36 +42,116 @@ export function LoginForm(): ReactElement {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex w-full max-w-sm flex-col gap-3">
-      <label className="flex flex-col gap-1 text-sm">
-        Login
-        <input
-          className="rounded border border-neutral-300 px-3 py-2"
-          value={login}
-          onChange={(e) => setLogin(e.target.value)}
-          autoComplete="username"
-          required
-        />
-      </label>
-      <label className="flex flex-col gap-1 text-sm">
-        Hasło
-        <input
-          type="password"
-          className="rounded border border-neutral-300 px-3 py-2"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
-          required
-        />
-      </label>
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded bg-neutral-900 px-3 py-2 text-white disabled:opacity-50"
+    <div className="w-full">
+      <div
+        className="mb-5 inline-flex gap-1 rounded-full border border-border bg-card p-[0.2rem]"
+        role="tablist"
       >
-        {pending ? "Logowanie…" : "Zaloguj"}
-      </button>
-    </form>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "login"}
+          className={cn(
+            "rounded-full px-[0.95rem] py-[0.45rem] text-sm text-muted-foreground",
+            tab === "login" && "bg-foreground font-semibold text-background",
+          )}
+          onClick={() => setTab("login")}
+        >
+          Logowanie
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "register"}
+          className={cn(
+            "rounded-full px-[0.95rem] py-[0.45rem] text-sm text-muted-foreground",
+            tab === "register" && "bg-foreground font-semibold text-background",
+          )}
+          onClick={() => setTab("register")}
+        >
+          Rejestracja
+        </button>
+      </div>
+
+      {tab === "login" ? (
+        <form onSubmit={onSubmit} className="flex w-full flex-col gap-3">
+          <div className="flex flex-col gap-[0.35rem]">
+            <Label htmlFor="login">Login</Label>
+            <Input
+              id="login"
+              className="h-10 rounded-xl px-3"
+              value={login}
+              onChange={(e) => setLogin(e.target.value)}
+              autoComplete="username"
+              required
+            />
+          </div>
+          <div className="flex flex-col gap-[0.35rem]">
+            <Label htmlFor="password">Hasło</Label>
+            <Input
+              id="password"
+              type="password"
+              className="h-10 rounded-xl px-3"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
+          </div>
+          {error ? (
+            <p className="text-sm text-destructive">{error}</p>
+          ) : null}
+          <Button
+            type="submit"
+            disabled={pending}
+            className="mt-1 h-10 rounded-full px-4"
+          >
+            {pending ? "Logowanie…" : "Zaloguj"}
+          </Button>
+        </form>
+      ) : (
+        <form
+          onSubmit={(e) => e.preventDefault()}
+          className="flex w-full flex-col gap-3"
+        >
+          <div className="flex flex-col gap-[0.35rem]">
+            <Label htmlFor="reg-login">Login</Label>
+            <Input
+              id="reg-login"
+              className="h-10 rounded-xl px-3"
+              autoComplete="username"
+            />
+          </div>
+          <div className="flex flex-col gap-[0.35rem]">
+            <Label htmlFor="reg-password">Hasło</Label>
+            <Input
+              id="reg-password"
+              type="password"
+              className="h-10 rounded-xl px-3"
+              autoComplete="new-password"
+            />
+          </div>
+          <div className="flex flex-col gap-[0.35rem]">
+            <Label htmlFor="reg-password2">Powtórz hasło</Label>
+            <Input
+              id="reg-password2"
+              type="password"
+              className="h-10 rounded-xl px-3"
+              autoComplete="new-password"
+            />
+          </div>
+          <Button
+            type="submit"
+            disabled
+            className="mt-1 h-10 rounded-full px-4"
+          >
+            Utwórz konto
+          </Button>
+          <p className="text-[0.85rem] text-muted-foreground">
+            Rejestracja tylko wizualnie — poza v1 produktu.
+          </p>
+        </form>
+      )}
+    </div>
   );
 }

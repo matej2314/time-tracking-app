@@ -1,10 +1,18 @@
 import type { ReactNode } from "react";
-import { Geist } from "next/font/google";
+import { Sora, Source_Sans_3 } from "next/font/google";
+import { ThemeScript } from "@/components/theme-script";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-const geist = Geist({
+const sora = Sora({
   subsets: ["latin"],
+  display: "swap",
+  variable: "--font-display",
+});
+
+const sourceSans = Source_Sans_3({
+  subsets: ["latin"],
+  display: "swap",
   variable: "--font-sans",
 });
 
@@ -14,7 +22,14 @@ export default function RootLayout({
   children: ReactNode;
 }>): ReactNode {
   return (
-    <html lang="pl" className={cn("font-sans", geist.variable)}>
+    <html
+      lang="pl"
+      className={cn("font-sans", sora.variable, sourceSans.variable)}
+      suppressHydrationWarning
+    >
+      <head>
+        <ThemeScript />
+      </head>
       <body>{children}</body>
     </html>
   );
