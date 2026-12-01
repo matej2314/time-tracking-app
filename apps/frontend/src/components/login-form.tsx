@@ -79,6 +79,7 @@ export function LoginForm(): ReactElement {
             <Label htmlFor="login">Login</Label>
             <Input
               id="login"
+              data-testid="login-input"
               className="h-10 rounded-xl px-3"
               value={login}
               onChange={(e) => setLogin(e.target.value)}
@@ -90,6 +91,7 @@ export function LoginForm(): ReactElement {
             <Label htmlFor="password">Hasło</Label>
             <Input
               id="password"
+              data-testid="login-password"
               type="password"
               className="h-10 rounded-xl px-3"
               value={password}
@@ -103,6 +105,7 @@ export function LoginForm(): ReactElement {
           ) : null}
           <Button
             type="submit"
+            data-testid="login-submit"
             disabled={pending}
             className="mt-1 h-10 rounded-full px-4"
           >

@@ -19,6 +19,7 @@
     "pretest:integration": "bash apps/api/test/integration/pretest-integration-db.sh",
     "test:integration": "pnpm --filter @time-tracking/api test:integration",
     "posttest:integration": "bash apps/api/test/integration/posttest-integration-db.sh",
+    "test:e2e": "pnpm --filter @time-tracking/frontend test:e2e",
     "prisma:studio": "pnpm --filter @time-tracking/db prisma:studio",
     "prepare": "pnpm --filter @time-tracking/shared build && pnpm --filter @time-tracking/db prisma:generate"
   },

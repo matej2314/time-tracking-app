@@ -134,10 +134,16 @@ export function TrackingPanel({
   return (
     <div className="w-full">
       <div className="my-2 mb-5 rounded-[calc(var(--radius)+6px)] border border-border bg-card px-5 py-8 text-center">
-        <div className="text-xs tracking-[0.08em] text-muted-foreground uppercase">
+        <div
+          data-testid="tracking-segment-label"
+          className="text-xs tracking-[0.08em] text-muted-foreground uppercase"
+        >
           {segmentLabel(session)}
         </div>
-        <div className="my-2 font-[family-name:var(--font-display)] text-5xl tabular-nums sm:text-6xl md:text-[4rem]">
+        <div
+          data-testid="tracking-timer"
+          className="my-2 font-[family-name:var(--font-display)] text-5xl tabular-nums sm:text-6xl md:text-[4rem]"
+        >
           {formatDuration(displayMs)}
         </div>
         <div className="text-muted-foreground">{projectLine}</div>
@@ -146,6 +152,7 @@ export function TrackingPanel({
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <Button
           type="button"
+          data-testid="tracking-start"
           className="rounded-full"
           disabled={!canStart}
           onClick={() => void call("start")}
@@ -154,6 +161,7 @@ export function TrackingPanel({
         </Button>
         <Button
           type="button"
+          data-testid="tracking-pause"
           className="rounded-full"
           disabled={!canPause}
           onClick={() => void call("pause")}
@@ -162,6 +170,7 @@ export function TrackingPanel({
         </Button>
         <Button
           type="button"
+          data-testid="tracking-resume"
           className="rounded-full"
           disabled={!canResume}
           onClick={() => void call("resume")}
@@ -170,6 +179,7 @@ export function TrackingPanel({
         </Button>
         <Button
           type="button"
+          data-testid="tracking-stop"
           variant="outline"
           disabled={!canStop}
           onClick={() => void call("stop")}
@@ -182,6 +192,7 @@ export function TrackingPanel({
         <Label htmlFor="tracking-project">Projekt</Label>
         <select
           id="tracking-project"
+          data-testid="tracking-project"
           className="rounded-[var(--radius)] border border-border bg-card px-3.5 py-2.5 text-foreground disabled:opacity-50"
           value={projectId}
           disabled={projectLocked}
@@ -199,7 +210,12 @@ export function TrackingPanel({
       </div>
 
       {error ? (
-        <p className="mt-3 text-[0.9rem] text-destructive">{error}</p>
+        <p
+          data-testid="tracking-error"
+          className="mt-3 text-[0.9rem] text-destructive"
+        >
+          {error}
+        </p>
       ) : null}
     </div>
   );

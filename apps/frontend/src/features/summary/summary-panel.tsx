@@ -161,6 +161,7 @@ export function SummaryPanel({
           <Label htmlFor="summary-project">Projekt</Label>
           <select
             id="summary-project"
+            data-testid="summary-project"
             className={selectClassName}
             value={filters.projectId}
             onChange={(ev) => onFilterChange("projectId", ev.target.value)}
@@ -179,6 +180,7 @@ export function SummaryPanel({
           <Label htmlFor="summary-employer">Pracodawca</Label>
           <select
             id="summary-employer"
+            data-testid="summary-employer"
             className={selectClassName}
             value={filters.employerId}
             onChange={(ev) => onFilterChange("employerId", ev.target.value)}
@@ -197,6 +199,7 @@ export function SummaryPanel({
           <Label htmlFor="summary-type">Typ</Label>
           <select
             id="summary-type"
+            data-testid="summary-type"
             className={selectClassName}
             value={filters.type}
             onChange={(ev) =>
@@ -214,6 +217,7 @@ export function SummaryPanel({
           <Label htmlFor="summary-from">Od</Label>
           <Input
             id="summary-from"
+            data-testid="summary-from"
             type="date"
             value={filters.from}
             onChange={(ev) => onFilterChange("from", ev.target.value)}
@@ -225,6 +229,7 @@ export function SummaryPanel({
           <Label htmlFor="summary-to">Do</Label>
           <Input
             id="summary-to"
+            data-testid="summary-to"
             type="date"
             value={filters.to}
             onChange={(ev) => onFilterChange("to", ev.target.value)}
@@ -236,6 +241,7 @@ export function SummaryPanel({
           <Label htmlFor="summary-page-size">pageSize</Label>
           <select
             id="summary-page-size"
+            data-testid="summary-page-size"
             className={selectClassName}
             value={filters.pageSize}
             onChange={(ev) =>
@@ -255,7 +261,7 @@ export function SummaryPanel({
         </div>
       </div>
 
-      <Table className="mt-2">
+      <Table className="mt-2" data-testid="summary-table">
         <TableHeader>
           <TableRow>
             <TableHead>Projekt</TableHead>

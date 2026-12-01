@@ -177,6 +177,7 @@ export function ProjectsPanel({
       <div className="mt-4 flex justify-end">
         <Button
           type="button"
+          data-testid="project-add"
           className="rounded-full"
           onClick={() => handleOpenChange(!open)}
         >
@@ -184,10 +185,11 @@ export function ProjectsPanel({
         </Button>
       </div>
 
-      <ul className="mt-4">
+      <ul className="mt-4" data-testid="project-list">
         {projects.map((project) => (
           <li
             key={project.id}
+            data-testid={`project-item-${project.id}`}
             className="flex items-center justify-between gap-3 border-b border-border py-3"
           >
             <span>
@@ -230,6 +232,7 @@ export function ProjectsPanel({
               <Label htmlFor="project-name">Nazwa projektu</Label>
               <Input
                 id="project-name"
+                data-testid="project-name"
                 placeholder="Nazwa"
                 value={name}
                 onChange={(ev) => setName(ev.target.value)}
@@ -252,7 +255,11 @@ export function ProjectsPanel({
                 }))}
                 disabled={employers.length === 0 || submitting}
               >
-                <SelectTrigger id="project-employer" className="w-full">
+                <SelectTrigger
+                  id="project-employer"
+                  data-testid="project-employer"
+                  className="w-full"
+                >
                   <SelectValue placeholder="Wybierz pracodawcę" />
                 </SelectTrigger>
                 <SelectContent>
@@ -288,6 +295,7 @@ export function ProjectsPanel({
             <DialogFooter>
               <Button
                 type="submit"
+                data-testid="project-submit"
                 className="rounded-full"
                 disabled={!employerId || submitting}
               >

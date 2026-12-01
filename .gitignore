@@ -12,6 +12,11 @@ coverage/
 !.env.google.example
 aux-plans/
 
+# Playwright
+apps/frontend/test-results/
+apps/frontend/playwright-report/
+apps/frontend/blob-report/
+
 next-env.d.ts
 post-poc.md
 graphify-out/2026-*

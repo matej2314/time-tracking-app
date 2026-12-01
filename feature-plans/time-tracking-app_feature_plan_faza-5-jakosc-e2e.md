@@ -93,11 +93,13 @@ Keep Jest coverage of cookies, second-session 403, and error envelope before add
 ## FAZA 2 — E2E Playwright (major 5.2)
 
 **Mapowanie major:** Krok 5.2 — E2E Playwright: login → tracking → summary (+ smoke CRUD projektu z wywiadu).  
-**Status fazy (informacyjnie):** `NIE_ROZPOCZĘTY`
+**Status fazy (informacyjnie):** `WYKONANY`
+
+**Nota (po akceptacji):** Haki `data-testid`, scaffold Playwright i spece (critical path + smoke create w Dialogu) — `pnpm test:e2e` zielone przy `dev:stack:up`; poprawki F-01/F-02 przyjęte.
 
 ### KROK 1 — Stabilne haki UI (`data-testid`)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Dodać `data-testid` na ścieżce login / tracking / summary / projects / nav, żeby scenariusze Playwright nie zależały od kruchego tekstu CSS. Przed spece (pass rozwojowy). Źródła: major 5.2, `docs/testy.md`, `SPEC-TESTY` F-3.
 
@@ -310,7 +312,7 @@ Opcjonalnie: `data-testid="tracking-error"` na `<p>` błędu (gdy `error`).
 
 ### KROK 2 — Scaffold Playwright (deps, config, skrypty)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Dodać `@playwright/test` przy frontendzie, config z `baseURL` na działający stack (bez `webServer`), skrypty root/frontend, wykluczenie E2E z kompilacji Next. Źródła: major 5.2, `SPEC-TESTY` F-3/F-7, `docs/testy.md`.
 
@@ -417,7 +419,7 @@ Opcjonalnie: `E2E_BASE_URL=http://localhost:3000 pnpm test:e2e`.
 
 ### KROK 3 — Spec ścieżki krytycznej + smoke CRUD projektu
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Dwa pliki Playwright: (1) login → start/pause/resume/stop → `/summary` z widocznymi intervalami; (2) smoke utworzenia projektu. Bez asercji arkusza. Źródła: major 5.2, `docs/testy.md`, `SPEC-TESTY` F-3/F-7.
 

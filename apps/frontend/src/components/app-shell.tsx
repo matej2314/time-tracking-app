@@ -35,6 +35,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             <Link
               key={item.href}
               href={item.href}
+              data-testid={`nav-${item.href.slice(1)}`}
               className={cn(
                 "text-muted-foreground",
                 pathname === item.href && "font-semibold text-foreground",
