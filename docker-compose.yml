@@ -59,7 +59,7 @@ services:
     volumes:
       - ./.env.google:/app/.env.google
     ports:
-      - "3001:3001"
+      - "5600:3001"
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -78,7 +78,7 @@ services:
     volumes:
       - ./.env.google:/app/.env.google
     ports:
-      - "3002:3002"
+      - "5601:3002"
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -93,7 +93,7 @@ services:
       API_URL: http://api:3001
       PORT: "3000"
     ports:
-      - "3000:3000"
+      - "5602:3000"
     depends_on:
       - api
 
