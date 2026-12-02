@@ -14,7 +14,7 @@ export default function Page(): ReactElement {
         <h1 className="font-heading mb-1 text-[clamp(1.75rem,8vw,2rem)] font-semibold tracking-tight">
           Time Tracking
         </h1>
-        <LoginForm />
+        <LoginForm registrationEnabled={process.env.NODE_ENV === "production"} />
       </div>
     </main>
   );

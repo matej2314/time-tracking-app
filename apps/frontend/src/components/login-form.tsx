@@ -9,11 +9,20 @@ import { cn } from "@/lib/utils";
 
 type AuthTab = "login" | "register";
 
-export function LoginForm(): ReactElement {
+type LoginFormProps = {
+  registrationEnabled: boolean;
+};
+
+export function LoginForm({
+  registrationEnabled,
+}: LoginFormProps): ReactElement {
   const router = useRouter();
   const [tab, setTab] = useState<AuthTab>("login");
   const [login, setLogin] = useState("demo");
   const [password, setPassword] = useState("demo1234");
+  const [regEmail, setRegEmail] = useState("");
+  const [regPassword, setRegPassword] = useState("");
+  const [regPasswordConfirm, setRegPasswordConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -41,6 +50,46 @@ export function LoginForm(): ReactElement {
     }
   }
 
+  async function onRegisterSubmit(event: FormEvent): Promise<void> {
+    event.preventDefault();
+    if (!registrationEnabled) {
+      return;
+    }
+    if (regPassword !== regPasswordConfirm) {
+      setError("Hasła muszą być takie same");
+      return;
+    }
+    setPending(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          email: regEmail,
+          password: regPassword,
+          passwordConfirm: regPasswordConfirm,
+        }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as {
+          message?: string;
+        } | null;
+        setError(data?.message ?? "Rejestracja nieudana");
+        return;
+      }
+      setTab("login");
+      setLogin(regEmail);
+      setPassword("");
+      setRegPassword("");
+      setRegPasswordConfirm("");
+      router.push("/");
+      router.refresh();
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
     <div className="w-full">
       <div
@@ -51,11 +100,15 @@ export function LoginForm(): ReactElement {
           type="button"
           role="tab"
           aria-selected={tab === "login"}
+          disabled={pending}
           className={cn(
             "inline-flex min-h-11 items-center rounded-full px-[0.95rem] py-[0.45rem] text-sm text-muted-foreground md:min-h-0",
             tab === "login" && "bg-foreground font-semibold text-background",
           )}
-          onClick={() => setTab("login")}
+          onClick={() => {
+            setError(null);
+            setTab("login");
+          }}
         >
           Logowanie
         </button>
@@ -63,11 +116,15 @@ export function LoginForm(): ReactElement {
           type="button"
           role="tab"
           aria-selected={tab === "register"}
+          disabled={pending}
           className={cn(
             "inline-flex min-h-11 items-center rounded-full px-[0.95rem] py-[0.45rem] text-sm text-muted-foreground md:min-h-0",
             tab === "register" && "bg-foreground font-semibold text-background",
           )}
-          onClick={() => setTab("register")}
+          onClick={() => {
+            setError(null);
+            setTab("register");
+          }}
         >
           Rejestracja
         </button>
@@ -113,46 +170,65 @@ export function LoginForm(): ReactElement {
           </Button>
         </form>
       ) : (
-        <form
-          onSubmit={(e) => e.preventDefault()}
-          className="flex w-full flex-col gap-3"
-        >
+        <form onSubmit={onRegisterSubmit} className="flex w-full flex-col gap-3">
           <div className="flex flex-col gap-[0.35rem]">
-            <Label htmlFor="reg-login">Login</Label>
+            <Label htmlFor="reg-email">E-mail</Label>
             <Input
-              id="reg-login"
+              id="reg-email"
+              data-testid="register-email"
+              type="email"
               className="h-11 rounded-xl px-3 md:h-10"
+              value={regEmail}
+              onChange={(e) => setRegEmail(e.target.value)}
               autoComplete="username"
+              required
+              disabled={!registrationEnabled}
             />
           </div>
           <div className="flex flex-col gap-[0.35rem]">
             <Label htmlFor="reg-password">Hasło</Label>
             <Input
               id="reg-password"
+              data-testid="register-password"
               type="password"
               className="h-11 rounded-xl px-3 md:h-10"
+              value={regPassword}
+              onChange={(e) => setRegPassword(e.target.value)}
               autoComplete="new-password"
+              required
+              disabled={!registrationEnabled}
             />
           </div>
           <div className="flex flex-col gap-[0.35rem]">
             <Label htmlFor="reg-password2">Powtórz hasło</Label>
             <Input
               id="reg-password2"
+              data-testid="register-password-confirm"
               type="password"
               className="h-11 rounded-xl px-3 md:h-10"
+              value={regPasswordConfirm}
+              onChange={(e) => setRegPasswordConfirm(e.target.value)}
               autoComplete="new-password"
+              required
+              disabled={!registrationEnabled}
             />
           </div>
+          {error && tab === "register" ? (
+            <p className="text-sm text-destructive">{error}</p>
+          ) : null}
           <Button
             type="submit"
-            disabled
+            data-testid="register-submit"
+            disabled={!registrationEnabled || pending}
             className="mt-1 h-11 rounded-full px-4 md:h-10"
           >
-            Utwórz konto
+            {pending ? "Tworzenie…" : "Utwórz konto"}
           </Button>
-          <p className="text-[0.85rem] text-muted-foreground">
-            Rejestracja tylko wizualnie — poza v1 produktu.
-          </p>
+          {!registrationEnabled ? (
+            <p className="text-[0.85rem] text-muted-foreground">
+              Rejestracja dostępna tylko w production.
+            </p>
+          ) : null}
         </form>
       )}
     </div>

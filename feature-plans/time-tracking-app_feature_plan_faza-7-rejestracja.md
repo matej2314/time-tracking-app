@@ -340,7 +340,7 @@ Mapowanie: major 7.3. Bez unitów komponentów (`SPEC-TESTY` F-4 / `SPEC-FRONTEN
 
 ### KROK 1 — `LoginForm` + flaga production z page
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Formularz e-mail + hasło + powtórzone hasło aktywny tylko w production; po sukcesie `/` bez sesji (`SPEC-FRONTEND` F-9; `docs/frontend_ux.md`).
 

@@ -46,6 +46,7 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
       SHEETS_ADAPTER: ${SHEETS_ADAPTER:-mock}
+      NODE_ENV: production
     volumes:
       - sheets_oauth:/app/oauth
     networks:

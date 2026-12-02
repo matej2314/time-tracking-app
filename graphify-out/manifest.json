@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/app/page.tsx": {
-    "mtime": 1796136433.5832803,
-    "seen": 1796211090.92412,
-    "ast_hash": "86bbf54b03bba46f7874c557410448d8",
+    "mtime": 1796219330.4951344,
+    "seen": 1796219723.6683342,
+    "ast_hash": "9dcbb5c973decdfad668bb46805f8a20",
     "semantic_hash": ""
   },
   "apps/frontend/src/app/tracking/page.tsx": {
@@ -240,9 +240,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/login-form.tsx": {
-    "mtime": 1796136433.5668747,
-    "seen": 1796211090.9241683,
-    "ast_hash": "8b278c99be3467528fcbbff3b7ee4a09",
+    "mtime": 1796219989.3624709,
+    "seen": 1796219990.664731,
+    "ast_hash": "a02a6ed55eb83581d9fc14eeadc76708",
     "semantic_hash": ""
   },
   "apps/frontend/src/lib/api.ts": {
@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "docker-compose.yml": {
-    "mtime": 1796212342.4971983,
-    "seen": 1796215791.612253,
-    "ast_hash": "b4d4fc3c589a1ecebdeb0b92c3f86285",
+    "mtime": 1796219562.6345615,
+    "seen": 1796219723.6702528,
+    "ast_hash": "cf601429b3b0ef71385fb797c5d73789",
     "semantic_hash": ""
   },
   "docs/README.md": {
@@ -1308,14 +1308,14 @@
     "semantic_hash": ""
   },
   "feature-plans/time-tracking-app_feature_plan_faza-7-rejestracja.md": {
-    "mtime": 1796216888.4751947,
-    "seen": 1796218834.1662257,
-    "ast_hash": "bad996fe5d14c3fb76e9865898beb6d9",
+    "mtime": 1796219330.459893,
+    "seen": 1796219723.670646,
+    "ast_hash": "e99d62029081c03789d54e2cd127b2e5",
     "semantic_hash": ""
   },
   "apps/frontend/src/app/api/auth/register/route.ts": {
-    "mtime": 1796218833.0330005,
-    "seen": 1796218834.1634958,
+    "mtime": 1796218840.2900064,
+    "seen": 1796218977.523383,
     "ast_hash": "af9d8f85366b8d91870dc5fd2fa2d0b4",
     "semantic_hash": ""
   }
