@@ -12,11 +12,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "pg_isready -U ${DB_USER} -d ${DB_NAME}",
-        ]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
       interval: 3s
       timeout: 5s
       retries: 20
@@ -58,6 +54,8 @@ services:
       SHEETS_ADAPTER: ${SHEETS_ADAPTER:-mock}
     volumes:
       - ./.env.google:/app/.env.google
+    networks:
+      - main_network
     ports:
       - "5600:3001"
     depends_on:
@@ -77,12 +75,13 @@ services:
       SHEETS_ADAPTER: ${SHEETS_ADAPTER:-mock}
     volumes:
       - ./.env.google:/app/.env.google
+    networks:
+      - main_network
     ports:
       - "5601:3002"
     depends_on:
       migrate:
         condition: service_completed_successfully
-
 
   frontend:
     build:
@@ -92,6 +91,8 @@ services:
     environment:
       API_URL: http://api:3001
       PORT: "3000"
+    networks:
+      - main_network
     ports:
       - "5602:3000"
     depends_on:
@@ -100,3 +101,7 @@ services:
 volumes:
   pgdata:
   migrate_node_modules:
+
+networks:
+  main_network:
+    external: true
