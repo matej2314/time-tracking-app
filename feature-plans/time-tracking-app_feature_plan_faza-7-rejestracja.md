@@ -264,7 +264,7 @@ Mapowanie: major 7.2.
 
 ### KROK 1 — `POST /api/auth/register`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Walidacja równości haseł w BFF przed Nest; proxy tylko `email` + `password` (`SPEC-KOMUNIKACJA` F-4). Bez unitów BFF — mismatch i proxy weryfikuje FAZA 4 (integracja API + Playwright inactive / smoke).
 

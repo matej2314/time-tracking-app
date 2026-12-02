@@ -54,8 +54,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/auth/auth.service.ts": {
-    "mtime": 1796216322.8138366,
-    "seen": 1796216345.4279585,
+    "mtime": 1796216353.0183668,
+    "seen": 1796216609.0339966,
     "ast_hash": "578874cc298c8eb9ddd858f96c60fe83",
     "semantic_hash": ""
   },
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/auth/auth.service.spec.ts": {
-    "mtime": 1796216331.2477674,
-    "seen": 1796216345.4279575,
-    "ast_hash": "9241a646177895d84de36f511758c469",
+    "mtime": 1796216353.0195887,
+    "seen": 1796216609.0339956,
+    "ast_hash": "a69f1aaa79fc354b5c2eb9f12167ee36",
     "semantic_hash": ""
   },
   "apps/api/src/employers/dto/create-employer.dto.ts": {
@@ -1308,9 +1308,15 @@
     "semantic_hash": ""
   },
   "feature-plans/time-tracking-app_feature_plan_faza-7-rejestracja.md": {
-    "mtime": 1796216080.6818235,
-    "seen": 1796216345.4321973,
-    "ast_hash": "756183722e4ade89da809b86a9289e33",
+    "mtime": 1796216888.4751947,
+    "seen": 1796218834.1662257,
+    "ast_hash": "bad996fe5d14c3fb76e9865898beb6d9",
+    "semantic_hash": ""
+  },
+  "apps/frontend/src/app/api/auth/register/route.ts": {
+    "mtime": 1796218833.0330005,
+    "seen": 1796218834.1634958,
+    "ast_hash": "af9d8f85366b8d91870dc5fd2fa2d0b4",
     "semantic_hash": ""
   }
 }
