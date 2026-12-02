@@ -1,12 +1,11 @@
 import {
+  ConflictException,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from "@nestjs/common";
-import {
-  JwtSigner,
-  JwtVerifier,
-  PasswordHasher,
-} from "@nestjs/authentication";
+import { JwtSigner, JwtVerifier, PasswordHasher } from "@nestjs/authentication";
+import { Prisma } from "@prisma/client";
 import { asUserId } from "@time-tracking/shared";
 import { timingSafeEqual } from "node:crypto";
 import type { Response } from "express";
@@ -60,6 +59,42 @@ export class AuthService {
     this.refreshVerifier = new JwtVerifier({ ...common });
   }
 
+  async register(email: string, password: string): Promise<AuthUser> {
+    if (process.env.NODE_ENV !== "production") {
+      throw new NotFoundException();
+    }
+
+    const passwordHash = await this.hasher.hash(password);
+
+    try {
+      const user = await this.prisma.$transaction(
+        async (tx) => {
+          const existing = await tx.user.count();
+          if (existing > 0) {
+            throw new ConflictException("User already registered");
+          }
+          return tx.user.create({
+            data: { login: email, passwordHash },
+          });
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      );
+
+      return { id: asUserId(user.id), login: user.login };
+    } catch (err) {
+      if (err instanceof ConflictException) {
+        throw err;
+      }
+      if (
+        err instanceof Prisma.PrismaClientKnownRequestError &&
+        (err.code === "P2034" || err.code === "P2002")
+      ) {
+        throw new ConflictException("User already registered");
+      }
+      throw err;
+    }
+  }
+
   async login(
     login: string,
     password: string,
@@ -74,7 +109,10 @@ export class AuthService {
     return { id: asUserId(user.id), login: user.login };
   }
 
-  async refresh(refreshToken: string | undefined, res: Response): Promise<AuthUser> {
+  async refresh(
+    refreshToken: string | undefined,
+    res: Response,
+  ): Promise<AuthUser> {
     if (!refreshToken) {
       throw new UnauthorizedException("Missing refresh token");
     }

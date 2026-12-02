@@ -1,6 +1,11 @@
 import { jest } from "@jest/globals";
-import { UnauthorizedException } from "@nestjs/common";
+import {
+  ConflictException,
+  NotFoundException,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { PasswordHasher } from "@nestjs/authentication";
+import { Prisma } from "@prisma/client";
 import type { Response } from "express";
 import { AuthService } from "./auth.service";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "./auth.constants";
@@ -73,11 +78,7 @@ describe("auth_refresh_rotates_or_renews_session", () => {
     const prisma = {
       user: {
         findUnique: jest.fn(
-          async ({
-            where,
-          }: {
-            where: { login?: string; id?: string };
-          }) => {
+          async ({ where }: { where: { login?: string; id?: string } }) => {
             if (where.login === "demo" || where.id === userId) {
               return { id: userId, login: "demo", passwordHash };
             }
@@ -146,5 +147,111 @@ describe("auth_userFromApiAccessKey", () => {
     };
     const service = new AuthService(prisma as never);
     await expect(service.userFromApiAccessKey(key)).resolves.toBeNull();
+  });
+});
+
+describe("auth_register", () => {
+  const previousEnv = process.env.NODE_ENV;
+
+  afterEach(() => {
+    process.env.NODE_ENV = previousEnv;
+  });
+
+  function prismaForRegister(opts: {
+    count: number;
+    created?: { id: string; login: string; passwordHash: string };
+  }) {
+    const create = jest.fn(
+      async (args: { data: { login: string; passwordHash: string } }) => {
+        if (!opts.created) {
+          throw new Error("create not expected");
+        }
+        return { ...opts.created, login: args.data.login };
+      },
+    );
+    return {
+      create,
+      $transaction: jest.fn(
+        async (
+          fn: (tx: unknown) => Promise<unknown>,
+          _options?: { isolationLevel?: string },
+        ) => {
+          const tx = {
+            user: {
+              count: jest.fn(async () => opts.count),
+              create,
+            },
+          };
+          return fn(tx);
+        },
+      ),
+    };
+  }
+
+  it("creates first user in production with hashed password", async () => {
+    process.env.NODE_ENV = "production";
+    const created = {
+      id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      login: "owner@example.com",
+      passwordHash: "hash",
+    };
+    const prisma = prismaForRegister({ count: 0, created });
+    const service = new AuthService(prisma as never);
+    const user = await service.register("owner@example.com", "secret12");
+    expect(user).toEqual({
+      id: created.id,
+      login: "owner@example.com",
+    });
+    expect(prisma.$transaction).toHaveBeenCalledWith(expect.any(Function), {
+      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+    });
+    expect(prisma.create).toHaveBeenCalledWith({
+      data: {
+        login: "owner@example.com",
+        passwordHash: expect.any(String),
+      },
+    });
+    const storedHash = (
+      prisma.create.mock.calls[0] as [
+        { data: { login: string; passwordHash: string } },
+      ]
+    )[0].data.passwordHash;
+    expect(storedHash).not.toBe("secret12");
+    expect(storedHash.length).toBeGreaterThan(0);
+  });
+
+  it("rejects second user with ConflictException", async () => {
+    process.env.NODE_ENV = "production";
+    const prisma = prismaForRegister({ count: 1 });
+    const service = new AuthService(prisma as never);
+    await expect(
+      service.register("other@example.com", "secret12"),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(prisma.create).not.toHaveBeenCalled();
+  });
+
+  it("maps serialization failure to ConflictException", async () => {
+    process.env.NODE_ENV = "production";
+    const prisma = {
+      $transaction: jest.fn(async () => {
+        throw new Prisma.PrismaClientKnownRequestError("write conflict", {
+          code: "P2034",
+          clientVersion: "test",
+        });
+      }),
+    };
+    const service = new AuthService(prisma as never);
+    await expect(
+      service.register("owner@example.com", "secret12"),
+    ).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it("is unavailable outside production", async () => {
+    process.env.NODE_ENV = "development";
+    const prisma = prismaForRegister({ count: 0 });
+    const service = new AuthService(prisma as never);
+    await expect(
+      service.register("owner@example.com", "secret12"),
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 });

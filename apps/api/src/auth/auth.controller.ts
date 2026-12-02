@@ -9,6 +9,7 @@ import {
 } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { LoginDto } from "./dto/login.dto";
+import { RegisterDto } from "./dto/register.dto";
 import { REFRESH_COOKIE } from "./auth.constants";
 import { AuthGuard } from "./auth.guard";
 import { CurrentUser } from "./current-user.decorator";
@@ -18,6 +19,13 @@ import type { Request, Response } from "express";
 @Controller("auth")
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
+
+  @Post("register")
+  @HttpCode(201)
+  async register(@Body() body: RegisterDto): Promise<{ user: AuthUser }> {
+    const user = await this.auth.register(body.email, body.password);
+    return { user };
+  }
 
   @Post("login")
   @HttpCode(200)

@@ -37,7 +37,7 @@ Mapowanie: major 7.1.
 
 ### KROK 1 — `RegisterDto` + `AuthService.register` + unity
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Utworzenie pierwszego (jedynego) użytkownika w production: hash hasła, limit 1, bez cookies (`SPEC-BEZPIECZENSTWO` F-7; `docs/auth_security.md`).
 
@@ -192,7 +192,7 @@ Uwaga: `register` nie przyjmuje `Response` — asercja „bez cookies” w unici
 
 ### KROK 2 — `AuthController` `POST /auth/register`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Publiczny endpoint HTTP bez ustawiania cookies (`docs/dokumentacja_komunikacji.md`; major 7.1).
 
