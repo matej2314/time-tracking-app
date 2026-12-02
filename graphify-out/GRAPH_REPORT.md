@@ -1,17 +1,17 @@
-# Graph Report - time-tracking-app  (2026-12-01)
+# Graph Report - time-tracking-app  (2026-12-02)
 
 ## Corpus Check
-- 210 files · ~67,975 words
+- 211 files · ~68,062 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 16 file(s) not represented in the graph (top: (none) 9, .css 3, .example 2)
+- Unclassified: 17 file(s) not represented in the graph (top: (none) 9, .css 3, .example 2)
 
 ## Summary
-- 1618 nodes · 2314 edges · 114 communities (103 shown, 8 thin omitted)
+- 1620 nodes · 2315 edges · 119 communities (106 shown, 10 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 36 edges (avg confidence: 0.81)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `83323c15`
+- Built from commit: `d1d6b678`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -48,7 +48,7 @@
 - react
 - worker/nest-cli.json
 - CurrentUser
-- api.integration.spec.ts
+- PinoLogger
 - api/tsconfig.build.json
 - worker/tsconfig.build.json
 - employers-panel.tsx
@@ -113,6 +113,7 @@
 - PrismaModule
 - KROK 2 — App shell + trasy produktowe (stuby) + redirect `/tracking`
 - worker/src/config/root-env-paths.ts
+- api.integration.spec.ts
 - UpdateProjectDto
 - KROK 1 — `docs/mockups/main/`: auth × a/b/c
 - app/layout.tsx
@@ -126,7 +127,11 @@
 - helpers.ts
 - scripts
 - E2E (Playwright)
+- ProjectsService
 - Kryteria sukcesu v1 — dowody
+- http-exception.filter.ts
+- queue.service.ts
+- ensure-env-google.sh
 
 ## God Nodes (most connected - your core abstractions)
 1. `cookieHeaderFrom()` - 37 edges
@@ -155,7 +160,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (114 total, 8 thin omitted)
+## Communities (119 total, 10 thin omitted)
 
 ### Community 0 - "Frontend / UX — Time Tracking App"
 Cohesion: 0.15
@@ -285,9 +290,9 @@ Nodes (5): collection, compilerOptions, deleteOutDir, $schema, sourceRoot
 Cohesion: 0.16
 Nodes (12): CurrentUser, StartTrackingDto, IsNotEmpty, IsUUID, TrackingController, Body, Controller, Get (+4 more)
 
-### Community 33 - "api.integration.spec.ts"
-Cohesion: 0.09
-Nodes (17): AppModule, Module, ErrorEnvelope, isErrorEnvelope(), HttpEnvelopeFilter, normalizeMessage(), toEnvelope(), PinoLogger (+9 more)
+### Community 33 - "PinoLogger"
+Cohesion: 0.21
+Nodes (5): HttpEnvelopeFilter, PinoLogger, bootstrap(), Catch, cookie-parser
 
 ### Community 34 - "api/tsconfig.build.json"
 Cohesion: 0.50
@@ -312,10 +317,6 @@ Nodes (24): `app-shell.tsx` — nawigacja, `apps/frontend/e2e/critical-path.spec
 ### Community 41 - "EmployersService"
 Cohesion: 0.09
 Nodes (21): IsNotEmpty, IsString, MaxLength, MinLength, UpdateEmployerDto, EmployersController, Body, Controller (+13 more)
-
-### Community 42 - "QueueService"
-Cohesion: 0.09
-Nodes (11): ProjectsService, createHarness(), ProjectRow, toView(), Injectable, QueueModule, Global, Module (+3 more)
 
 ### Community 43 - "KROK 2 — `docs/mockups/pages/`: widoki aplikacji × a/b/c"
 Cohesion: 0.12
@@ -513,6 +514,10 @@ Nodes (4): PRISMA, PrismaModule, Global, Module
 Cohesion: 0.20
 Nodes (10): `app-shell.tsx` (nowy — szkielet; klasy dopasuj 1:1 do pozostałego mockupa), FAZA 1 — Shell, design system, dark mode, KROK 1 — Fonty, tokeny, theme, shadcn primitives, KROK 2 — App shell + trasy produktowe (stuby) + redirect `/tracking`, `layout.tsx` (fragment `teraz` → `zamień na`), Propozycja commit message, Stub `(app)/employers/page.tsx` (przykład), `theme-script.tsx` (nowy, kompletny) (+2 more)
 
+### Community 100 - "api.integration.spec.ts"
+Cohesion: 0.22
+Nodes (8): AppModule, Module, cookieJarFromResponse(), hasCookie(), IntervalItemBody, IntervalsBody, login(), SessionBody
+
 ### Community 101 - "UpdateProjectDto"
 Cohesion: 0.22
 Nodes (8): IsNotEmpty, IsOptional, IsString, IsUrl, IsUUID, MaxLength, MinLength, UpdateProjectDto
@@ -565,26 +570,38 @@ Nodes (6): scripts, build, dev, lint, start, test:e2e
 Cohesion: 0.40
 Nodes (4): E2E (Playwright), Uruchomienie, Wymagania, Zakres v1
 
+### Community 114 - "ProjectsService"
+Cohesion: 0.31
+Nodes (5): ProjectsService, createHarness(), ProjectRow, toView(), Injectable
+
 ### Community 115 - "Kryteria sukcesu v1 — dowody"
 Cohesion: 0.50
 Nodes (3): Komendy bramki jakości (lokalnie / CI bez Google), Kryteria sukcesu v1 — dowody, Poza zakresem (świadomie — nie rozszerzać)
 
+### Community 116 - "http-exception.filter.ts"
+Cohesion: 0.33
+Nodes (4): ErrorEnvelope, isErrorEnvelope(), normalizeMessage(), toEnvelope()
+
+### Community 117 - "queue.service.ts"
+Cohesion: 0.29
+Nodes (4): QueueModule, Global, Module, MemoryJob
+
 ## Knowledge Gaps
-- **743 isolated node(s):** `$schema`, `collection`, `sourceRoot`, `deleteOutDir`, `name` (+738 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 988 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **744 isolated node(s):** `$schema`, `collection`, `sourceRoot`, `deleteOutDir`, `name` (+739 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 990 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cookie-parser` connect `api.integration.spec.ts` to `api/package.json`?**
+- **Why does `cookie-parser` connect `PinoLogger` to `api.integration.spec.ts`, `api/package.json`?**
   _High betweenness centrality (0.018) - this node is a cross-community bridge._
 - **Why does `AuthUser` connect `AuthUser` to `CurrentUser`, `EmployersService`, `.login`, `intervals.controller.ts`, `ProjectsController`?**
   _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Why does `react` connect `react` to `shared/src/index.ts`, `employers-panel.tsx`, `app/layout.tsx`, `cookieHeaderFrom`, `frontend/package.json`, `dropdown-menu.tsx`, `projects-panel.tsx`, `button.tsx`?**
   _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **What connects `$schema`, `collection`, `sourceRoot` to the rest of the system?**
-  _743 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _744 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `worker/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
 - **Should `scripts` be split into smaller, more focused modules?**

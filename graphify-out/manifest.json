@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "docker-compose.yml": {
-    "mtime": 1796211089.7292814,
-    "seen": 1796211090.9258578,
-    "ast_hash": "ff5ad03560f47e7c7cdb7d141451000c",
+    "mtime": 1796212328.9847164,
+    "seen": 1796212333.7833428,
+    "ast_hash": "b4d4fc3c589a1ecebdeb0b92c3f86285",
     "semantic_hash": ""
   },
   "docs/README.md": {
@@ -1293,6 +1293,12 @@
     "mtime": 1796134549.1288488,
     "seen": 1796136397.2511692,
     "ast_hash": "2bdeb5356c5710bcea8616e6e35684f9",
+    "semantic_hash": ""
+  },
+  "scripts/ensure-env-google.sh": {
+    "mtime": 1796212327.2196026,
+    "seen": 1796212333.7832153,
+    "ast_hash": "7f95d61ccb5aa040de7f726d6284e3f1",
     "semantic_hash": ""
   }
 }

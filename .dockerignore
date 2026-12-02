@@ -8,3 +8,6 @@ LICENSE
 README.md
 Dockerfile
 aux-plans/
+docs/
+spec/
+time-tracking-app_major_plan.md

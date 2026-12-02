@@ -25,5 +25,8 @@ ENV NODE_ENV=production
 RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
 RUN corepack enable
 COPY --from=build /app /app
+COPY scripts/ensure-env-google.sh /usr/local/bin/ensure-env-google.sh
+RUN chmod +x /usr/local/bin/ensure-env-google.sh
 WORKDIR /app/apps/worker
+ENTRYPOINT ["ensure-env-google.sh"]
 CMD ["node", "dist/main.js"]

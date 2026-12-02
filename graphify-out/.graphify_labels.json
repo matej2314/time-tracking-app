@@ -32,7 +32,7 @@
   "30": "react",
   "31": "worker/nest-cli.json",
   "32": "CurrentUser",
-  "33": "api.integration.spec.ts",
+  "33": "PinoLogger",
   "34": "api/tsconfig.build.json",
   "35": "worker/tsconfig.build.json",
   "36": "jest",
@@ -99,6 +99,7 @@
   "97": "PrismaModule",
   "98": "KROK 2 — App shell + trasy produktowe (stuby) + redirect `/tracking`",
   "99": "worker/src/config/root-env-paths.ts",
+  "100": "api.integration.spec.ts",
   "101": "UpdateProjectDto",
   "102": "KROK 1 — `docs/mockups/main/`: auth × a/b/c",
   "103": "app/layout.tsx",
@@ -112,5 +113,9 @@
   "111": "helpers.ts",
   "112": "scripts",
   "113": "E2E (Playwright)",
-  "115": "Kryteria sukcesu v1 — dowody"
+  "114": "ProjectsService",
+  "115": "Kryteria sukcesu v1 — dowody",
+  "116": "http-exception.filter.ts",
+  "117": "queue.service.ts",
+  "118": "ensure-env-google.sh"
 }

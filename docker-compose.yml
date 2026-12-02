@@ -47,7 +47,7 @@ services:
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
       SHEETS_ADAPTER: ${SHEETS_ADAPTER:-mock}
     volumes:
-      - ./.env.google:/app/.env.google
+      - sheets_oauth:/app/oauth
     networks:
       - main_network
     ports:
@@ -68,7 +68,7 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       SHEETS_ADAPTER: ${SHEETS_ADAPTER:-mock}
     volumes:
-      - ./.env.google:/app/.env.google
+      - sheets_oauth:/app/oauth
     networks:
       - main_network
     ports:
@@ -94,6 +94,7 @@ services:
 
 volumes:
   pgdata:
+  sheets_oauth:
 
 networks:
   main_network:
