@@ -228,8 +228,8 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/app/page.tsx": {
-    "mtime": 1796135982.5885205,
-    "seen": 1796136397.2490869,
+    "mtime": 1796136433.5832803,
+    "seen": 1796211090.92412,
     "ast_hash": "86bbf54b03bba46f7874c557410448d8",
     "semantic_hash": ""
   },
@@ -240,8 +240,8 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/login-form.tsx": {
-    "mtime": 1796136001.496936,
-    "seen": 1796136397.2491164,
+    "mtime": 1796136433.5668747,
+    "seen": 1796211090.9241683,
     "ast_hash": "8b278c99be3467528fcbbff3b7ee4a09",
     "semantic_hash": ""
   },
@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "docker-compose.yml": {
-    "mtime": 1796042491.779818,
-    "seen": 1796042794.1154926,
-    "ast_hash": "0d8e870b45d3fdd6765c5045654b9c3d",
+    "mtime": 1796211089.7292814,
+    "seen": 1796211090.9258578,
+    "ast_hash": "ff5ad03560f47e7c7cdb7d141451000c",
     "semantic_hash": ""
   },
   "docs/README.md": {
@@ -1206,14 +1206,14 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/features/catalog/employers-panel.tsx": {
-    "mtime": 1796135978.5333354,
-    "seen": 1796136397.2493486,
+    "mtime": 1796136433.5753193,
+    "seen": 1796211090.9244504,
     "ast_hash": "3525a30d6230b7131dcc3de4df71f79c",
     "semantic_hash": ""
   },
   "apps/frontend/src/features/catalog/projects-panel.tsx": {
-    "mtime": 1796135977.0845654,
-    "seen": 1796136397.2493494,
+    "mtime": 1796136433.5825117,
+    "seen": 1796211090.9244514,
     "ast_hash": "71e576521a0f02d13439856dd06d9156",
     "semantic_hash": ""
   },
@@ -1224,8 +1224,8 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/features/summary/summary-panel.tsx": {
-    "mtime": 1796136052.2730207,
-    "seen": 1796136397.24935,
+    "mtime": 1796136433.563429,
+    "seen": 1796211090.9244523,
     "ast_hash": "85e3affa7a3a6359c85251bcf0e419cb",
     "semantic_hash": ""
   },
