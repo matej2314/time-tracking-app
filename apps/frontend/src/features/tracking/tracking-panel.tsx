@@ -7,6 +7,7 @@ import {
 } from "@time-tracking/shared";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { sessionFromBody } from "@/features/tracking/tracking-parse";
 import type {
   TrackingAction,
   TrackingProjectOption,
@@ -23,7 +24,7 @@ function formatDuration(ms: number): string {
 function sessionWithDateIntervals(
   session: TrackingSession,
 ): TrackingSession {
-  const intervals = session.intervals.map((i) => ({
+  const intervals = (session.intervals ?? []).map((i) => ({
     type: i.type,
     startedAt: new Date(i.startedAt),
     endedAt: i.endedAt ? new Date(i.endedAt) : null,
@@ -60,9 +61,10 @@ export function TrackingPanel({
   initialProjects: TrackingProjectOption[];
   initialSession: TrackingSession | null;
 }): ReactElement {
-  const [projects, setProjects] = useState(initialProjects);
+  const safeInitialProjects = initialProjects ?? [];
+  const [projects, setProjects] = useState(safeInitialProjects);
   const [projectId, setProjectId] = useState(
-    initialSession?.projectId ?? initialProjects[0]?.id ?? "",
+    initialSession?.projectId ?? safeInitialProjects[0]?.id ?? "",
   );
   const [session, setSession] = useState<TrackingSession | null>(
     initialSession,
@@ -71,12 +73,13 @@ export function TrackingPanel({
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
-    setProjects(initialProjects);
+    const nextProjects = initialProjects ?? [];
+    setProjects(nextProjects);
     if (
-      initialProjects.length > 0 &&
-      !initialProjects.some((p) => p.id === projectId)
+      nextProjects.length > 0 &&
+      !nextProjects.some((p) => p.id === projectId)
     ) {
-      setProjectId(initialProjects[0]?.id ?? "");
+      setProjectId(nextProjects[0]?.id ?? "");
     }
   }, [initialProjects, projectId]);
 
@@ -116,8 +119,13 @@ export function TrackingPanel({
       setError(data?.message ?? `Błąd ${res.status}`);
       return;
     }
-    const data = (await res.json().catch(() => null)) as TrackingSession | null;
-    setSession(data);
+    const data: unknown = await res.json().catch(() => null);
+    const next = sessionFromBody(data);
+    if (next == null) {
+      setError("Nieprawidłowa odpowiedź sesji");
+      return;
+    }
+    setSession(next);
   }
 
   const canStart =

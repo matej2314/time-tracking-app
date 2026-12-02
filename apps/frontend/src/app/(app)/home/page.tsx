@@ -1,9 +1,11 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ReactElement } from "react";
-import type { TrackingSession } from "@time-tracking/shared";
 import { TrackingPanel } from "@/features/tracking/tracking-panel";
-import type { TrackingProjectOption } from "@/features/tracking/tracking.types";
+import {
+  projectsFromBody,
+  sessionFromActive,
+} from "@/features/tracking/tracking-parse";
 import { proxyToApi } from "@/lib/api";
 import { cookieHeaderFrom } from "@/lib/cookies";
 
@@ -16,16 +18,16 @@ export default async function HomePage(): Promise<ReactElement> {
     proxyToApi("/tracking/active", { cookieHeader }),
   ]);
 
-  if (projectsResult.status === 401 || projectsResult.status >= 400) {
+  if (
+    projectsResult.status === 401 ||
+    projectsResult.status >= 400 ||
+    activeResult.status === 401
+  ) {
     redirect("/");
   }
 
-  const session =
-    activeResult.status === 204
-      ? null
-      : (activeResult.body as TrackingSession);
-
-  const projects = projectsResult.body as TrackingProjectOption[];
+  const projects = projectsFromBody(projectsResult.body);
+  const session = sessionFromActive(activeResult.status, activeResult.body);
 
   return (
     <TrackingPanel initialProjects={projects} initialSession={session} />

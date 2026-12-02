@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "docker-compose.dev.yml": {
-    "mtime": 1796220674.7599585,
-    "seen": 1796220776.8449523,
-    "ast_hash": "d1ebf032cf3a6c9d07b78961a194ad6e",
+    "mtime": 1796221082.5362456,
+    "seen": 1796222728.098694,
+    "ast_hash": "48066181a0963affa2bdc32cc9770ca4",
     "semantic_hash": ""
   },
   "docs/anty_patterny.md": {
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "time-tracking-app_major_plan.md": {
-    "mtime": 1796214582.60321,
-    "seen": 1796215791.6127763,
-    "ast_hash": "c6c3d9c5c7e69b3b12b264a9b87c62af",
+    "mtime": 1796221883.3157537,
+    "seen": 1796222728.099378,
+    "ast_hash": "6a0c70e562fb7fd318b19cc62b3d5b5f",
     "semantic_hash": ""
   },
   "apps/api/test/integration/setup-env.cjs": {
@@ -1098,9 +1098,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/app/(app)/home/page.tsx": {
-    "mtime": 1796119690.935645,
-    "seen": 1796120943.955327,
-    "ast_hash": "57ba58ea288185b0200904a66c6f8fce",
+    "mtime": 1796222704.1919591,
+    "seen": 1796222728.096252,
+    "ast_hash": "a2ba82c80b17422b24115ef7d90d7e51",
     "semantic_hash": ""
   },
   "apps/frontend/src/app/(app)/layout.tsx": {
@@ -1188,9 +1188,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/features/tracking/tracking-panel.tsx": {
-    "mtime": 1796135942.5788157,
-    "seen": 1796136397.2493768,
-    "ast_hash": "24d1369db509a9e873c10b516ae62630",
+    "mtime": 1796222705.9999468,
+    "seen": 1796222728.0972705,
+    "ast_hash": "a9a4b6ce910737a92bc60257745e370d",
     "semantic_hash": ""
   },
   "apps/frontend/src/features/tracking/tracking.types.ts": {
@@ -1307,12 +1307,6 @@
     "ast_hash": "9f7b495089b4206f35a8deefdc129864",
     "semantic_hash": ""
   },
-  "feature-plans/time-tracking-app_feature_plan_faza-7-rejestracja.md": {
-    "mtime": 1796220464.501169,
-    "seen": 1796220776.8453696,
-    "ast_hash": "b715dcccb92a5f87e03c9025ba32d46e",
-    "semantic_hash": ""
-  },
   "apps/frontend/src/app/api/auth/register/route.ts": {
     "mtime": 1796218840.2900064,
     "seen": 1796218977.523383,
@@ -1329,6 +1323,18 @@
     "mtime": 1796220464.561278,
     "seen": 1796220776.8423765,
     "ast_hash": "153f42b5ca444422a8004f5ca467e858",
+    "semantic_hash": ""
+  },
+  "apps/frontend/src/features/tracking/tracking-parse.ts": {
+    "mtime": 1796222703.0211837,
+    "seen": 1796222728.097272,
+    "ast_hash": "1177e8cc7a5f387a66ed9af8b5bffe10",
+    "semantic_hash": ""
+  },
+  "feature-plans/wykonany/time-tracking-app_feature_plan_faza-7-rejestracja.md": {
+    "mtime": 1796221849.2603943,
+    "seen": 1796222728.0992198,
+    "ast_hash": "55c566ac912caeacafb349161729d6c3",
     "semantic_hash": ""
   }
 }
