@@ -523,7 +523,7 @@ Faza dodatkowa HOW (poza numeracją major). Domknięcie obserwowalności DoD Faz
 
 ### KROK 1 — Integracja Jest: gate, hash, 409, brak cookies, login po register
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** HTTP+DB dla `POST /auth/register` (`SPEC-TESTY` F-2; `SPEC-BEZPIECZENSTWO` kryteria register).
 
@@ -682,7 +682,7 @@ Jeśli kolejność `it` w suite jest równoległa — wyłącz (`fullyParallel` 
 
 ### KROK 2 — Playwright: rejestracja nieaktywna w domyślnym e2e
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Jeden dodatkowy test E2E na stacku `pnpm dev:stack:up` (non-production + seed) — UI register pozostaje nieaktywne (`SPEC-FRONTEND` F-9 non-prod; decyzja HOW: bez unitów frontu). Pełna ścieżka UI production (submit → `/` → login) = smoke poza domyślnym CI (compose/`NODE_ENV=production` bez seed); krytyczna ścieżka happy-path w CI = integracja (KROK 1).
 

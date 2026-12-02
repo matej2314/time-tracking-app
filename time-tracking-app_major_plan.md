@@ -455,7 +455,7 @@
 
 ## Faza 7 — Rejestracja użytkowników (production)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Rozszerzenie auth/UI o rejestrację pierwszego (i jedynego) użytkownika w production: e-mail + hasło + powtórzone hasło, bez potwierdzenia mailowego, bez sesji po register. Odniesienie: Faza 2 / Krok 2.1 — Auth UI login/refresh/logout (`WYKONANY`) oraz Faza 4 — Frontend/UX auth (`WYKONANY`); ta faza **nie** przepisuje ich historii. Kontrakt: `docs/auth_security.md`, `docs/frontend_ux.md`, `SPEC-BEZPIECZENSTWO.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`.
 
@@ -467,7 +467,7 @@
 
 ### Krok 7.1 — API: `POST /auth/register`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Endpoint rejestracji: body e-mail + hasło; `PasswordHasher` przed DB; max 1 użytkownik (konflikt przy kolejnej); gate `NODE_ENV=production`; sukces bez cookies sesji.
 
@@ -477,7 +477,7 @@
 
 ### Krok 7.2 — BFF: walidacja powtórzonego hasła + proxy
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Route BFF rejestracji: Zod sprawdza równość hasło / powtórzone hasło; przy mismatch odrzucenie bez wywołania API; proxy przekazuje tylko e-mail + hasło.
 
@@ -487,7 +487,7 @@
 
 ### Krok 7.3 — Frontend: aktywacja formularza w production
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Formularz rejestracji (e-mail, hasło, powtórzone hasło) aktywny w production; po sukcesie przejście na `/` i wymóg logowania. W non-production UI rejestracji nieaktywne / niedostępne.
 

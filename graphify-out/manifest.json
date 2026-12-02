@@ -240,8 +240,8 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/login-form.tsx": {
-    "mtime": 1796219989.3624709,
-    "seen": 1796219990.664731,
+    "mtime": 1796219998.6372933,
+    "seen": 1796220776.8431,
     "ast_hash": "a02a6ed55eb83581d9fc14eeadc76708",
     "semantic_hash": ""
   },
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "docker-compose.dev.yml": {
-    "mtime": 1796045023.6920269,
-    "seen": 1796045601.1271281,
-    "ast_hash": "d64213cc2ff696596d85ff5feaa9d9d1",
+    "mtime": 1796220674.7599585,
+    "seen": 1796220776.8449523,
+    "ast_hash": "d1ebf032cf3a6c9d07b78961a194ad6e",
     "semantic_hash": ""
   },
   "docs/anty_patterny.md": {
@@ -1308,15 +1308,27 @@
     "semantic_hash": ""
   },
   "feature-plans/time-tracking-app_feature_plan_faza-7-rejestracja.md": {
-    "mtime": 1796219330.459893,
-    "seen": 1796219723.670646,
-    "ast_hash": "e99d62029081c03789d54e2cd127b2e5",
+    "mtime": 1796220464.501169,
+    "seen": 1796220776.8453696,
+    "ast_hash": "b715dcccb92a5f87e03c9025ba32d46e",
     "semantic_hash": ""
   },
   "apps/frontend/src/app/api/auth/register/route.ts": {
     "mtime": 1796218840.2900064,
     "seen": 1796218977.523383,
     "ast_hash": "af9d8f85366b8d91870dc5fd2fa2d0b4",
+    "semantic_hash": ""
+  },
+  "apps/api/test/integration/auth-register.integration.spec.ts": {
+    "mtime": 1796220464.561278,
+    "seen": 1796220776.842142,
+    "ast_hash": "b4dacdfd46d91312df9f5452a781a6d2",
+    "semantic_hash": ""
+  },
+  "apps/frontend/e2e/register-inactive.spec.ts": {
+    "mtime": 1796220464.561278,
+    "seen": 1796220776.8423765,
+    "ast_hash": "153f42b5ca444422a8004f5ca467e858",
     "semantic_hash": ""
   }
 }

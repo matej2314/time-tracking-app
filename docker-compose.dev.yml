@@ -11,11 +11,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "pg_isready -U ${DB_USER} -d ${DB_NAME}",
-        ]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
       interval: 3s
       timeout: 5s
       retries: 20
@@ -47,6 +43,7 @@ services:
       dockerfile: apps/api/Dockerfile
     container_name: time-tracking-api
     environment:
+      NODE_ENV: development
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@db:${DB_PORT}/${DB_NAME}
       JWT_SECRET: compose-dev-jwt-secret-min-32-chars
       API_ACCESS_KEY: compose-dev-api-access-key
@@ -83,15 +80,19 @@ services:
       migrate:
         condition: service_completed_successfully
 
-
   frontend:
     build:
       context: .
       dockerfile: apps/frontend/Dockerfile
     container_name: time-tracking-frontend
+    # next start = production build → registrationEnabled=true (wpieczone w SSR).
+    # Dev stack musi być non-production: next dev + NODE_ENV=development.
     environment:
+      NODE_ENV: development
       API_URL: http://api:3001
       PORT: "3000"
+    command:
+      ["pnpm", "exec", "next", "dev", "--hostname", "0.0.0.0", "--port", "3000"]
     ports:
       - "3000:3000"
     depends_on:
