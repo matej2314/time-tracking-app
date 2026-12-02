@@ -84,7 +84,7 @@ services:
       dockerfile: apps/frontend/Dockerfile
     container_name: time-tracking-frontend
     environment:
-      API_URL: http://api:3001
+      API_URL: http://time-tracking-api:3001
       PORT: "3000"
     networks:
       - main_network
