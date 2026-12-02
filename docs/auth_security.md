@@ -1,7 +1,7 @@
 ---
-wersja: 1
+wersja: 2
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-11-29
+data_modyfikacji: 2026-12-02
 ---
 
 # Auth i bezpieczeństwo — Time Tracking App
@@ -20,11 +20,12 @@ Nie mylić: OAuth Sheets **nie** loguje do UI; API key **nie** zastępuje cookie
 
 ## Auth UI
 
-- Hash haseł: `PasswordHasher` (`@nestjs/authentication`).
+- Hash haseł: `PasswordHasher` (`@nestjs/authentication`) — hasło hashowane przed zapisem do DB (także przy rejestracji).
 - JWT: access TTL **15m**, refresh TTL **7d**; claim `typ`: `access` | `refresh`.
 - Cookies httpOnly: `tt_access`, `tt_refresh`, path `/`.
 - Atrybuty (jak w kodzie): `sameSite: "lax"`; `secure` gdy `COOKIE_SECURE=true`.
-- Endpointy: `POST /auth/login`, `/auth/refresh`, `/auth/logout`.
+- Endpointy sesji: `POST /auth/login`, `/auth/refresh`, `/auth/logout`.
+- **Rejestracja (production):** `POST /auth/register` — body: e-mail + hasło; konto od razu aktywne (bez potwierdzenia e-mail); max **1** użytkownik w instancji (kolejna rejestracja → konflikt). Endpoint aktywny **tylko** przy `NODE_ENV=production`; poza production niedostępny (dev bez zmian — seed / login jak dziś). Sukces rejestracji **nie** ustawia cookies; użytkownik loguje się osobno przez `POST /auth/login`.
 
 ## Bearer (MCP / API)
 

@@ -1,7 +1,7 @@
 ---
-wersja: 3
+wersja: 4
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-11-29
+data_modyfikacji: 2026-12-02
 ---
 
 # Dokumentacja komunikacji — Time Tracking App
@@ -52,11 +52,12 @@ Wszystkie błędy HTTP API w jednym kształcie:
 
 | Metoda | Ścieżka | Auth | Opis |
 |--------|---------|------|------|
+| `POST` | `/auth/register` | nie | body: e-mail + hasło; **bez** cookies; tylko `NODE_ENV=production`; konflikt (409) gdy użytkownik już istnieje (limit 1) |
 | `POST` | `/auth/login` | nie | body: login + hasło → ustawia cookies |
 | `POST` | `/auth/refresh` | refresh cookie | nowe cookies |
 | `POST` | `/auth/logout` | sesja | czyści cookies |
 
-OAuth Google **Sheets** nie należy do `/auth/*` (patrz integracje).
+`POST /auth/register` poza production jest niedostępny. OAuth Google **Sheets** nie należy do `/auth/*` (patrz integracje).
 
 ### Tracking
 
@@ -127,6 +128,7 @@ Szczegóły ścieżek start/callback doprecyzowuje implementacja przy zachowaniu
 
 - Lokalizacja: `apps/frontend/src/app/api/**`.
 - Rola: przekazać cookie / odpowiedź z Nest; **podstawowa walidacja Zod** wejścia.
+- Przy rejestracji: BFF sprawdza zgodność hasło / powtórzone hasło przed proxy; API dostaje tylko e-mail + hasło (bez pola confirm).
 - **Nie** implementuje reguł trackingu, max 1 sesji ani syncu Sheets.
 - Ścieżki lustrzane względem API (auth, tracking, employers, projects, intervals, …).
 

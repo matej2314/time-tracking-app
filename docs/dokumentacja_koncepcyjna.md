@@ -1,7 +1,7 @@
 ---
-wersja: 2
+wersja: 3
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-11-29
+data_modyfikacji: 2026-12-02
 ---
 
 # Dokumentacja koncepcyjna — Time Tracking App
@@ -27,13 +27,13 @@ Stan wyjściowy repozytorium to działający monorepo (api, worker, frontend, Po
 | **Przyszły klient MCP (osobne repozytorium)** | Te same operacje trackingu i CRUD oraz odczyt kontekstu z bazy — przez API z unikalnym kluczem w nagłówku. |
 | **Integracja Google Sheets** | Automatyczny arkusz przy projekcie; wiersz z wynikiem sesji po stop; właścicielem arkuszy jest zalogowany użytkownik (OAuth Sheets ≠ login UI). |
 
-Instancja jest **jednoużytkownikowa**: brak multi-tenancy i multi-user UX. Model `user` istnieje pod auth.
+Instancja jest **jednoużytkownikowa**: brak multi-tenancy i multi-user UX. Model `user` istnieje pod auth — max **1** konto. W **production** pierwszy (i jedyny) użytkownik powstaje przez rejestrację e-mail + hasło; w **dev** bootstrap bez zmian (seed).
 
 ## Zakres produktu (pierwsza kompletna wersja)
 
 ### Rdzeń domenowy
 
-- Auth UI: login + hasło, sesja JWT w cookie projektowym, refresh token.
+- Auth UI: login + hasło, sesja JWT w cookie projektowym, refresh token; w production — jednorazowa rejestracja pierwszego użytkownika (e-mail + hasło, bez sesji po register).
 - Tracking: `start` / `stop` / `pause` / `resume`; maksymalnie jedna aktywna sesja (kolejny start → 403 + komunikat w UI).
 - Czas pracy sesji = suma intervali pracy; czasy w DB w ISO-8601 UTC; UI i arkusze — formatowanie prezentacyjne.
 - Encje i relacje: użytkownik, pracodawca, projekt, arkusz (sheet), tracking, tracking interval.

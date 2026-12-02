@@ -1,7 +1,7 @@
 ---
-wersja: 3
+wersja: 4
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-01
+data_modyfikacji: 2026-12-02
 ---
 
 # SPEC — Frontend / UX
@@ -30,6 +30,10 @@ F-7. Docelowo kod UI obszarowy w `features/<obszar>/` zgodnie z `architektura_ka
 
 F-8. Create na `/employers` i `/projects`: nad listą button **Dodaj** (toggle modala); formularz create wyłącznie w Dialog (shadcn); submit **Zapisz**. Sukces: message pod inputem → pauza 0,5–0,7 s → zamknięcie modala → refresh stanu widoku. Błąd: message pod inputem, modal otwarty. Zamknięcie bez create: **×** oraz klik w overlay; reset formularza przy zamknięciu.
 
+F-9. Formularz rejestracji (e-mail, hasło, powtórzone hasło) **aktywny w production**; po sukcesie UI na `/` bez sesji (wymóg osobnego logowania). W non-production rejestracja nieaktywna / niedostępna.
+
+Zmiana względem: wcześniejsze „Wolno: zakładka rejestracji wyłącznie wizualnie…” oraz „Poza zakresem: … działająca rejestracja”. Obowiązuje aktywny flow register w production wg `docs/frontend_ux.md`.
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
@@ -45,8 +49,8 @@ F-8. Create na `/employers` i `/projects`: nad listą button **Dodaj** (toggle m
 - Persystować preferencję dark mode w `localStorage` (lub równoważne).
 - Używać wspólnych komponentów shadcn w `components/ui` (w tym Dialog do create katalogu).
 - Stopniowo przenosić panele ze stanu wyjściowego do `features/*`.
-- Pokazać zakładkę rejestracji wyłącznie wizualnie (disabled / hint poza v1), bez endpointu.
 - Traktować `docs/mockups/` jako podpowiedź historyczną przy implementacji DS — bez wymogu 1:1 z plikami mockupów.
+- Pozostawić UI rejestracji nieaktywne w non-production (spójnie z F-9 / decyzją production-only).
 
 ### Nie wolno
 
@@ -58,6 +62,8 @@ F-8. Create na `/employers` i `/projects`: nad listą button **Dodaj** (toggle m
 - Wymagać unit testów komponentów jako bramki v1 (`docs/testy.md`).
 - Wdrażać fioletowego gradientu AI ani drugiego accentu konkurującego z terracotta v1.
 - Trzymać formularz create employers/projects jako inline na stronie zamiast w modalu (F-8).
+- Traktować disabled submit rejestracji jako kanon produktu w production (F-9).
+- Ustawiać sesję / cookies po samym sukcesie rejestracji — wymagane osobne logowanie.
 
 ### Zatwierdzony stack (obszar)
 
@@ -74,9 +80,11 @@ F-8. Create na `/employers` i `/projects`: nad listą button **Dodaj** (toggle m
 - [ ] BFF nie zawiera logiki max-1-sesji ani enqueue Sheets.
 - [ ] Tokeny primary / tła są zgodne z tabelą w `docs/frontend_ux.md`, nie z domyślnym szablonem shadcn „purple”.
 - [ ] Na `/employers` i `/projects`: **Dodaj** otwiera/zamyka modal; create tylko w Dialog; **Zapisz**; sukces z message + pauzą 0,5–0,7 s + close + refresh; błąd bez close; ×/overlay zamyka bez create i resetuje formularz.
+- [ ] W production formularz rejestracji (e-mail, hasło, powtórzone hasło) jest aktywny; po sukcesie UI na `/` bez sesji.
+- [ ] W non-production rejestracja nieaktywna / niedostępna.
 
 ## Poza zakresem
 
-- i18n, Google login UI, osobny brand book, działająca rejestracja.
+- i18n, Google login UI, osobny brand book, multi-user / rejestracja kolejnych kont poza limitem 1.
 - Visual regression / Storybook jako wymóg v1.
 - Edycja plików w `docs/mockups/` jako warunek zmiany układu.

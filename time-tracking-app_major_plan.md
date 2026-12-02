@@ -453,6 +453,50 @@
 
 ---
 
+## Faza 7 — Rejestracja użytkowników (production)
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Rozszerzenie auth/UI o rejestrację pierwszego (i jedynego) użytkownika w production: e-mail + hasło + powtórzone hasło, bez potwierdzenia mailowego, bez sesji po register. Odniesienie: Faza 2 / Krok 2.1 — Auth UI login/refresh/logout (`WYKONANY`) oraz Faza 4 — Frontend/UX auth (`WYKONANY`); ta faza **nie** przepisuje ich historii. Kontrakt: `docs/auth_security.md`, `docs/frontend_ux.md`, `SPEC-BEZPIECZENSTWO.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`.
+
+**DoD (faza):**
+
+- W production działa `POST /auth/register` (hash, limit 1, bez cookies na sukcesie); poza production niedostępny.
+- BFF odrzuca mismatch haseł przed API; UI po sukcesie wraca na `/` i wymaga osobnego logowania.
+- Non-production: seed / login bez zmian; UI rejestracji nieaktywne.
+
+### Krok 7.1 — API: `POST /auth/register`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Endpoint rejestracji: body e-mail + hasło; `PasswordHasher` przed DB; max 1 użytkownik (konflikt przy kolejnej); gate `NODE_ENV=production`; sukces bez cookies sesji.
+
+**DoD (krok):**
+
+- Obserwowalne: register w production tworzy konto z hashem; druga próba → konflikt; poza production endpoint niedostępny; odpowiedź sukcesu bez `Set-Cookie` sesji.
+
+### Krok 7.2 — BFF: walidacja powtórzonego hasła + proxy
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Route BFF rejestracji: Zod sprawdza równość hasło / powtórzone hasło; przy mismatch odrzucenie bez wywołania API; proxy przekazuje tylko e-mail + hasło.
+
+**DoD (krok):**
+
+- Mismatch haseł nie trafia do API; zgodne hasła → proxy do Nest.
+
+### Krok 7.3 — Frontend: aktywacja formularza w production
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Formularz rejestracji (e-mail, hasło, powtórzone hasło) aktywny w production; po sukcesie przejście na `/` i wymóg logowania. W non-production UI rejestracji nieaktywne / niedostępne.
+
+**DoD (krok):**
+
+- W production użytkownik może zarejestrować pierwsze konto i musi zalogować się osobno; w non-production flow register nie jest aktywny.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |

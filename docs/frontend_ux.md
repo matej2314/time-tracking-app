@@ -1,7 +1,7 @@
 ---
-wersja: 3
+wersja: 4
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-01
+data_modyfikacji: 2026-12-02
 ---
 
 # Frontend / UX — Time Tracking App
@@ -28,7 +28,7 @@ Shell po zalogowaniu: nawigacja między `/home`, `/employers`, `/projects`, `/su
 - **Create katalogu (`/employers`, `/projects`):** nad listą button **Dodaj** (toggle otwórz/zamknij modal). Formularz create wyłącznie w modalu (Dialog shadcn); submit **Zapisz**. Sukces: message pod inputem → pauza 0,5–0,7 s → auto-zamknięcie modala → refresh listy/stanu widoku. Błąd: message pod inputem, modal zostaje otwarty. Zamknięcie bez create: **×** oraz klik w overlay; przy zamknięciu reset stanu formularza.
 - **BFF:** Zod + proxy; bez reguł domenowych trackingu / syncu Sheets.
 - Docelowa organizacja kodu: `features/<obszar>/` (komponenty, hooki, `*.types.ts`); `components/` na UI wspólne.
-- **Auth w produkcie v1:** login (seed). Zakładka rejestracji — tylko wizualnie (disabled submit / hint „poza v1”), bez endpointu.
+- **Auth w produkcie v1:** login (seed w non-production). **Rejestracja w production:** formularz e-mail + hasło + powtórzone hasło; BFF odrzuca mismatch przed API; po sukcesie powrót na `/` i wymóg osobnego logowania (bez sesji po register). W non-production UI rejestracji nieaktywne / niedostępne (dev bez zmian względem seed login).
 
 ## Stack UI
 
@@ -95,4 +95,4 @@ Bez domyślnego stacku systemowego jako jedynej typografii produktu.
 
 ## Poza v1
 
-Osobny brand book PDF, i18n, unit testy komponentów, Google login UI, działająca rejestracja.
+Osobny brand book PDF, i18n, unit testy komponentów, Google login UI, multi-user / rejestracja kolejnych kont poza limitem 1.

@@ -1,7 +1,7 @@
 ---
-wersja: 2
+wersja: 3
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-11-29
+data_modyfikacji: 2026-12-02
 ---
 
 # Przepływy danych — Time Tracking App
@@ -36,6 +36,31 @@ sequenceDiagram
 Sesja auth = stan runtime zalogowania. Refresh / logout idą tą samą ścieżką BFF → API.
 
 **MCP:** bez tego flow — `Authorization: Bearer` prosto na API (te same zasoby chronione).
+
+---
+
+## 1a. Rejestracja (tylko production)
+
+```mermaid
+sequenceDiagram
+  participant UI
+  participant BFF
+  participant API
+  participant DB
+  UI->>BFF: POST register (e-mail, hasło, powtórzone hasło)
+  BFF->>BFF: walidacja zgodności haseł (Zod)
+  alt mismatch haseł
+    BFF-->>UI: odrzucenie (bez wywołania API)
+  else zgodne
+    BFF->>API: POST /auth/register (e-mail, hasło)
+    API->>DB: hash (PasswordHasher) + zapis user (limit 1)
+    API-->>BFF: sukces bez Set-Cookie
+    BFF-->>UI: sukces
+    UI->>UI: przejście na /
+  end
+```
+
+Na ścieżce register **nie** ma cookies sesji. Po sukcesie użytkownik loguje się osobno (`POST /auth/login`). Poza production endpoint i UI rejestracji niedostępne / nieaktywne.
 
 ---
 

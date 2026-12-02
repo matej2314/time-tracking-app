@@ -1,7 +1,7 @@
 ---
-wersja: 3
+wersja: 4
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-11-29
+data_modyfikacji: 2026-12-02
 ---
 
 # SPEC — Komunikacja / I/O
@@ -12,13 +12,15 @@ Norma implementacji powierzchni z `docs/dokumentacja_komunikacji.md` oraz orkies
 
 ## Wymagania
 
-F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (cookie), tracking, CRUD employers/projects, `GET /intervals`, OAuth Sheets pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`.
+F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`), tracking, CRUD employers/projects, `GET /intervals`, OAuth Sheets pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`.
 
-F-2. Błędy HTTP API zwracają JSON: `{ statusCode, message, code? }` — jeden kształt dla walidacji, auth i błędów biznesowych mapowanych na HTTP.
+Zmiana względem: wcześniejsze F-1 wymieniające auth (cookie) bez jawnego `POST /auth/register`.
 
-F-3. UI (przez BFF) używa cookies `tt_access` / `tt_refresh`; klient MCP / API machine używa `Authorization: Bearer <token>`. Oba mechanizmy chronią te same zasoby chronione (poza health/metrics).
+F-2. Błędy HTTP API zwracają JSON: `{ statusCode, message, code? }` — jeden kształt dla walidacji, auth i błędów biznesowych mapowanych na HTTP (w tym konflikt limitu 1 użytkownika przy register).
 
-F-4. BFF waliduje wejście (Zod) i proxy’uje; **zero** reguł domenowych trackingu / syncu.
+F-3. UI (przez BFF) używa cookies `tt_access` / `tt_refresh`; klient MCP / API machine używa `Authorization: Bearer <token>`. Oba mechanizmy chronią te same zasoby chronione (poza health/metrics). Sukces `POST /auth/register` **nie** ustawia cookies.
+
+F-4. BFF waliduje wejście (Zod) i proxy’uje; **zero** reguł domenowych trackingu / syncu. Przy rejestracji BFF sprawdza równość hasło / powtórzone hasło przed proxy; API nie przyjmuje pola confirm.
 
 F-5. Joby Sheets wyłącznie o nazwach `sheets.sync-row`, `sheets.create-spreadsheet`, `sheets.delete-spreadsheet` z payloadami zgodnymi ze shared; publikacja z api, obsługa w workerze przez port.
 
