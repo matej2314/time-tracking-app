@@ -1,5 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { google } from "googleapis";
+import { readGoogleRefreshToken } from "../config/read-google-refresh-token";
+import { sessionRowValues, SHEET_HEADER_ROW } from "./sheet-display";
 import type {
   AppendSessionRowInput,
   CreateSpreadsheetInput,
@@ -7,7 +9,6 @@ import type {
   DeleteSpreadsheetInput,
   SheetsPort,
 } from "@time-tracking/shared";
-import { sessionRowValues, SHEET_HEADER_ROW } from "./sheet-display";
 
 @Injectable()
 export class GoogleSheetsAdapter implements SheetsPort {
@@ -80,7 +81,8 @@ export class GoogleSheetsAdapter implements SheetsPort {
   private oauthClient() {
     const clientId = process.env.GOOGLE_CLIENT_ID;
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-    const refreshToken = process.env.GOOGLE_REFRESH_TOKEN;
+    const refreshToken =
+      readGoogleRefreshToken() ?? process.env.GOOGLE_REFRESH_TOKEN;
     if (!clientId || !clientSecret || !refreshToken) {
       const missing = [
         !clientId ? "GOOGLE_CLIENT_ID" : null,

@@ -58,10 +58,12 @@ export class SheetsOauthService {
     }
 
     const envPath = upsertGoogleRefreshToken(refresh);
-    // Mirror into current process; worker needs restart or own reload of `.env.google`.
+    // Worker re-reads `.env.google` on each Google call, so no restart.
     process.env[ENV_GOOGLE_REFRESH_TOKEN] = refresh;
 
-    this.logger.log(`Sheets OAuth linked; refresh token upserted to ${envPath}`);
+    this.logger.log(
+      `Sheets OAuth linked; refresh token upserted to ${envPath}`,
+    );
   }
 
   private requireOAuthClient(): OAuth2Client {

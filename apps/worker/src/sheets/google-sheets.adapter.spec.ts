@@ -1,5 +1,6 @@
 import { jest } from "@jest/globals";
 import { asProjectId, asTrackingId } from "@time-tracking/shared";
+import { readGoogleRefreshToken } from "../config/read-google-refresh-token";
 import { SHEET_HEADER_ROW } from "./sheet-display";
 
 const appendMock = jest.fn(async () => ({ data: {} }));
@@ -12,8 +13,12 @@ const createMock = jest.fn(async () => ({
 const updateMock = jest.fn(async () => ({ data: {} }));
 const deleteMock = jest.fn(async () => ({ data: {} }));
 
+let lastRefreshToken: string | undefined;
+
 class FakeOAuth2 {
-  setCredentials(_creds: { refresh_token: string }): void {}
+  setCredentials(creds: { refresh_token: string }): void {
+    lastRefreshToken = creds.refresh_token;
+  }
 }
 
 jest.unstable_mockModule("googleapis", () => ({
@@ -45,6 +50,7 @@ describe("google_sheets_adapter", () => {
     process.env.GOOGLE_CLIENT_ID = "client";
     process.env.GOOGLE_CLIENT_SECRET = "secret";
     process.env.GOOGLE_REFRESH_TOKEN = "refresh";
+    lastRefreshToken = undefined;
   });
 
   it("createSpreadsheet writes header row via values.update", async () => {
@@ -56,6 +62,9 @@ describe("google_sheets_adapter", () => {
     });
 
     expect(result.spreadsheetId).toBe("sheet-created");
+    expect(lastRefreshToken).toBe(
+      readGoogleRefreshToken() ?? process.env.GOOGLE_REFRESH_TOKEN,
+    );
     expect(createMock).toHaveBeenCalled();
     expect(updateMock).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -124,8 +124,6 @@ export function EmployersPanel({
       <h1 className="font-(family-name:--font-display) text-3xl font-semibold tracking-tight">
         Employers
       </h1>
-      <p className="mt-1 text-muted-foreground">CRUD pracodawców przez BFF.</p>
-
       <div className="mt-4 flex justify-end">
         <Button
           type="button"

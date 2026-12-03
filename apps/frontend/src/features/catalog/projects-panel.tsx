@@ -172,8 +172,6 @@ export function ProjectsPanel({
       <h1 className="font-(family-name:--font-display) text-3xl font-semibold tracking-tight">
         Projects
       </h1>
-      <p className="mt-1 text-muted-foreground">CRUD projektów przez BFF.</p>
-
       <div className="mt-4 flex justify-end">
         <Button
           type="button"
