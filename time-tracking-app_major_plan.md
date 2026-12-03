@@ -6,7 +6,7 @@
 
 **Poza planem v1** (zgodnie z `docs/dokumentacja_koncepcyjna.md`): Dashboard Grafana; logowanie Google w UI; deploy przez Jenkins na VPS; implementacja serwera/modułu MCP (osobne repo); multi-tenancy SaaS / RBAC; Google Sheets jako źródło prawdy.
 
-**Statusy (fazy / kroki):** `NIE_ROZPOCZĘTY` | `W_TRAKCIE` | `WYKONANY`  
+**Statusy (fazy / kroki):** `NIE_ROZPOCZĘTY` | `W_TRAKCIE` | `WYKONANY` | `ODŁOŻONA` / `ODŁOŻONY`  
 **Milestone:** domyślnie bez statusu; po spełnieniu DoD → wyłącznie `OSIĄGNIĘTY`
 
 ---
@@ -542,7 +542,7 @@
 
 ## Faza 9 — Mutacje Tracking + sync wierszy Sheets + `/summary`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `ODŁOŻONA`
 
 **Opis:** Edit/delete sesji Tracking z `/summary` oraz update/delete wiersza w Sheets po ukrytym `Tracking.id`. Odniesienie: Faza 2 / Krok 2.4, Faza 3 / Krok 3.3, Faza 4 / Krok 4.4 (`WYKONANY`) — rozszerzenie, bez przepisywania historii. Kontrakt: `docs/dokumentacja_komunikacji.md`, `docs/sheets_integracja.md`, `docs/frontend_ux.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-SHEETS.md`, `SPEC-FRONTEND.md`.
 
