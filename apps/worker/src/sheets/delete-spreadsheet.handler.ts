@@ -4,36 +4,26 @@ import {
   type SheetsDeleteJobPayload,
   type SheetsPort,
 } from "@time-tracking/shared";
-import { PrismaClient } from "@time-tracking/db";
 import { SHEETS_PORT } from "./sheets.tokens";
 
 @Injectable()
 export class DeleteSpreadsheetHandler {
   private readonly logger = new Logger(DeleteSpreadsheetHandler.name);
 
-  constructor(
-    private readonly prisma: PrismaClient,
-    @Inject(SHEETS_PORT) private readonly sheets: SheetsPort,
-  ) {}
+  constructor(@Inject(SHEETS_PORT) private readonly sheets: SheetsPort) {}
 
   async handle(payload: SheetsDeleteJobPayload): Promise<void> {
     this.logger.log(
-      `Handling delete-spreadsheet projectId=${payload.projectId} spreadsheetId=${payload.spreadsheetId}`,
+      `Handling delete-spreadsheet sheetId=${payload.sheetId} spreadsheetId=${payload.spreadsheetId}`,
     );
     await this.sheets.deleteSpreadsheet({
-      projectId: asProjectId(payload.projectId),
       spreadsheetId: payload.spreadsheetId,
+      ...(payload.projectId !== undefined
+        ? { projectId: asProjectId(payload.projectId) }
+        : {}),
     });
-
-    const sheet = await this.prisma.sheet.findUnique({
-      where: { projectId: payload.projectId },
-    });
-    if (sheet) {
-      await this.prisma.sheet.delete({ where: { id: sheet.id } });
-    }
-
     this.logger.log(
-      `Delete sheet job done project=${payload.projectId} spreadsheet=${payload.spreadsheetId}`,
+      `Delete spreadsheet job done sheetId=${payload.sheetId} spreadsheet=${payload.spreadsheetId}`,
     );
   }
 }

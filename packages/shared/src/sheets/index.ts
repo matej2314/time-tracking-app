@@ -22,8 +22,9 @@ export type CreateSpreadsheetResult = {
 };
 
 export type DeleteSpreadsheetInput = {
-  projectId: ProjectId;
   spreadsheetId: string;
+  /** Optional — diagnostics only when sheet was active. */
+  projectId?: ProjectId;
 };
 
 /** Port for Sheets adapters — Google implementation comes after PoC. */
@@ -55,6 +56,7 @@ export type SheetsCreateJobPayload = {
 };
 
 export type SheetsDeleteJobPayload = {
-  projectId: string;
+  sheetId: string;
   spreadsheetId: string;
+  projectId?: string;
 };

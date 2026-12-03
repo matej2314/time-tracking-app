@@ -44,7 +44,7 @@ export class MockSheetsAdapter implements SheetsPort {
   async deleteSpreadsheet(input: DeleteSpreadsheetInput): Promise<void> {
     this.deleted.push(input);
     this.logger.log(
-      `MockSheets delete project=${input.projectId} sheet=${input.spreadsheetId}`,
+      `MockSheets delete project=${input.projectId ?? "n/a"} sheet=${input.spreadsheetId}`,
     );
   }
 }

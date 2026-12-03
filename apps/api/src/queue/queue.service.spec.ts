@@ -1,8 +1,5 @@
 import { jest } from "@jest/globals";
-import {
-  SHEETS_JOB_RETRY,
-  SHEETS_SYNC_QUEUE,
-} from "@time-tracking/shared";
+import { SHEETS_JOB_RETRY, SHEETS_SYNC_QUEUE } from "@time-tracking/shared";
 import { QueueService } from "./queue.service";
 
 describe("sheets_job_retry_limit_configured", () => {
@@ -20,10 +17,18 @@ describe("memory_queue_create_and_delete_jobs", () => {
     const queue = new QueueService();
     await queue.onModuleInit();
     await queue.enqueueSheetsCreate("proj-1");
-    await queue.enqueueSheetsDelete("proj-1", "sheet-1");
+    await queue.enqueueSheetsDelete({
+      sheetId: "sheet-row-1",
+      spreadsheetId: "ss-1",
+      projectId: "proj-1",
+    });
     expect(queue.drainMemoryCreateJobs()).toEqual([{ projectId: "proj-1" }]);
     expect(queue.drainMemoryDeleteJobs()).toEqual([
-      { projectId: "proj-1", spreadsheetId: "sheet-1" },
+      {
+        sheetId: "sheet-row-1",
+        spreadsheetId: "ss-1",
+        projectId: "proj-1",
+      },
     ]);
   });
 });

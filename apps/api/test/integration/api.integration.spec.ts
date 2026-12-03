@@ -415,6 +415,117 @@ describe("API integration", () => {
     expect(res.status).toBe(401);
   });
 
+  it("integration_sheets_delete_active_enqueues_and_keeps_project", async () => {
+    const cookie = await login();
+    const queue = app.get(QueueService);
+
+    const createRes = await fetch(`${baseUrl}/projects`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({
+        name: `tmp-sheet-del-active-${Date.now()}`,
+        employerId: SEED.employerId,
+      }),
+    });
+    expect(createRes.status).toBeGreaterThanOrEqual(200);
+    expect(createRes.status).toBeLessThan(300);
+    const created = (await createRes.json()) as { id: string };
+
+    const sheet = await prisma.sheet.create({
+      data: {
+        status: "active",
+        userId: SEED.userId,
+        projectId: created.id,
+        spreadsheetId: `integration-del-active-${created.id}`,
+        spreadsheetUrl: `https://example.invalid/sheets/${created.id}`,
+      },
+    });
+
+    queue.drainMemoryDeleteJobs();
+    const delRes = await fetch(`${baseUrl}/sheets/${sheet.id}`, {
+      method: "DELETE",
+      headers: { cookie },
+    });
+    expect(delRes.status).toBe(204);
+
+    expect(
+      await prisma.sheet.findUnique({ where: { id: sheet.id } }),
+    ).toBeNull();
+    expect(
+      await prisma.project.findUnique({ where: { id: created.id } }),
+    ).not.toBeNull();
+
+    expect(queue.drainMemoryDeleteJobs()).toEqual([
+      {
+        sheetId: sheet.id,
+        spreadsheetId: sheet.spreadsheetId,
+        projectId: created.id,
+      },
+    ]);
+
+    await fetch(`${baseUrl}/projects/${created.id}`, {
+      method: "DELETE",
+      headers: { cookie },
+    });
+  });
+
+  it("integration_sheets_delete_archived_enqueues_without_project_id", async () => {
+    const cookie = await login();
+    const queue = app.get(QueueService);
+
+    const sheet = await prisma.sheet.create({
+      data: {
+        status: "archived",
+        userId: SEED.userId,
+        projectId: null,
+        spreadsheetId: `integration-del-archived-${Date.now()}`,
+        spreadsheetUrl: "https://example.invalid/sheets/archived-del",
+      },
+    });
+
+    queue.drainMemoryDeleteJobs();
+    const delRes = await fetch(`${baseUrl}/sheets/${sheet.id}`, {
+      method: "DELETE",
+      headers: { cookie },
+    });
+    expect(delRes.status).toBe(204);
+    expect(
+      await prisma.sheet.findUnique({ where: { id: sheet.id } }),
+    ).toBeNull();
+    expect(queue.drainMemoryDeleteJobs()).toEqual([
+      {
+        sheetId: sheet.id,
+        spreadsheetId: sheet.spreadsheetId,
+      },
+    ]);
+  });
+
+  it("integration_sheets_delete_missing_returns_404_envelope", async () => {
+    const cookie = await login();
+    const res = await fetch(
+      `${baseUrl}/sheets/44444444-4444-4444-8444-444444449999`,
+      {
+        method: "DELETE",
+        headers: { cookie },
+      },
+    );
+    expect(res.status).toBe(404);
+    const body: unknown = await res.json();
+    expect(body).toMatchObject({
+      statusCode: 404,
+      message: expect.any(String),
+    });
+    expect(body).not.toHaveProperty("error");
+  });
+
+  it("integration_sheets_delete_without_auth_returns_401", async () => {
+    const res = await fetch(
+      `${baseUrl}/sheets/44444444-4444-4444-8444-444444449999`,
+      { method: "DELETE" },
+    );
+    expect(res.status).toBe(401);
+  });
+
   it("integration_project_create_enqueues_sheets_create", async () => {
     const cookie = await login();
     const queue = app.get(QueueService);

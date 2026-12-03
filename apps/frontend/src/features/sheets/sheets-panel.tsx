@@ -1,18 +1,49 @@
 "use client";
 
 import { useEffect, useState, type ReactElement } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import type { CatalogSheet } from "@/features/sheets/sheets.types";
+
+function errorMessage(body: unknown, status: number): string {
+  if (
+    body != null &&
+    typeof body === "object" &&
+    "message" in body &&
+    typeof (body as { message: unknown }).message === "string"
+  ) {
+    return (body as { message: string }).message;
+  }
+  return `Błąd ${status}`;
+}
 
 export function SheetsPanel({
   initialSheets,
 }: {
   initialSheets: CatalogSheet[];
 }): ReactElement {
+  const router = useRouter();
   const [sheets, setSheets] = useState(initialSheets);
+  const [listError, setListError] = useState<string | null>(null);
 
   useEffect(() => {
     setSheets(initialSheets);
   }, [initialSheets]);
+
+  async function deleteSheet(
+    id: string,
+    spreadsheetId: string,
+  ): Promise<void> {
+    if (!window.confirm(`Usunąć arkusz „${spreadsheetId}”?`)) return;
+    setListError(null);
+    const res = await fetch(`/api/sheets/${id}`, { method: "DELETE" });
+    if (!res.ok && res.status !== 204) {
+      setListError(errorMessage(await res.json().catch(() => null), res.status));
+      return;
+    }
+    setSheets((prev) => prev.filter((s) => s.id !== id));
+    router.refresh();
+  }
 
   return (
     <div>
@@ -42,6 +73,16 @@ export function SheetsPanel({
                 </span>
               </p>
             </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-11 shrink-0 md:h-7"
+              data-testid={`sheet-delete-${sheet.id}`}
+              onClick={() => void deleteSheet(sheet.id, sheet.spreadsheetId)}
+            >
+              Usuń
+            </Button>
           </li>
         ))}
         {sheets.length === 0 ? (
@@ -50,6 +91,9 @@ export function SheetsPanel({
           </li>
         ) : null}
       </ul>
+      {listError ? (
+        <p className="mt-3 text-[0.9rem] text-destructive">{listError}</p>
+      ) : null}
     </div>
   );
 }

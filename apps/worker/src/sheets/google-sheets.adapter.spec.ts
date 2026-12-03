@@ -110,4 +110,15 @@ describe("google_sheets_adapter", () => {
     });
     expect(deleteMock).toHaveBeenCalledWith({ fileId: "sheet-1" });
   });
+
+  it("deleteSpreadsheet treats Drive 404 as success", async () => {
+    deleteMock.mockRejectedValueOnce(
+      Object.assign(new Error("Not Found"), { code: 404 }),
+    );
+    const { GoogleSheetsAdapter } = await import("./google-sheets.adapter");
+    const adapter = new GoogleSheetsAdapter();
+    await expect(
+      adapter.deleteSpreadsheet({ spreadsheetId: "already-gone" }),
+    ).resolves.toBeUndefined();
+  });
 });

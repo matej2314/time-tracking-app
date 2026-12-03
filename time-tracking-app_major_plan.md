@@ -499,7 +499,7 @@
 
 ## Faza 8 — Lifecycle Sheet: archive + `/sheets`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Zmiana lifecycle względem Faza 2 / Krok 2.5 oraz Faza 3 / Krok 3.3 (`WYKONANY`): delete projektu **nie** usuwa Spreadsheet w Google — Sheet → `archived` (orphan). Nowa powierzchnia zarządzania arkuszami (`/sheets`: lista ze statusem, delete wg `active`/`archived`). Kontrakt: `docs/sheets_integracja.md`, `docs/data_flow.md`, `docs/frontend_ux.md`, `SPEC-SHEETS.md`, `SPEC-PERSISTENCE.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`.
 
@@ -510,7 +510,7 @@
 
 ### Krok 8.1 — Archive przy delete projektu
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Model i API: po `DELETE /projects/:id` Sheet → `archived` (orphan); brak joba delete spreadsheet. Odniesienie: Faza 2 / Krok 2.5, Faza 3 / Krok 3.3 (`WYKONANY`).
 
@@ -520,7 +520,7 @@
 
 ### Krok 8.2 — Powierzchnia listy i statusów `/sheets`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** `GET /sheets` + UI `/sheets` z listą i statusami `active` / `archived`; nav w shellu obejmuje nową trasę.
 
@@ -530,7 +530,7 @@
 
 ### Krok 8.3 — Delete z `/sheets` (active vs archived)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** `DELETE /sheets/:sheetId` + job `sheets.delete-spreadsheet` wyłącznie z tej ścieżki. Gałąź `active`: odpięcie od projektu + usunięcie Spreadsheet + usunięcie metadanych. Gałąź `archived`: bez lookupu projektu — tylko Spreadsheet + metadane.
 

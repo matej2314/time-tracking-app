@@ -92,13 +92,13 @@ export class BossService implements OnModuleInit, OnModuleDestroy {
       if (!job) return;
       const data = job.data as SheetsDeleteJobPayload;
       this.logger.log(
-        `Received ${SHEETS_DELETE_QUEUE} jobId=${job.id} projectId=${data.projectId} spreadsheetId=${data.spreadsheetId}`,
+        `Received ${SHEETS_DELETE_QUEUE} jobId=${job.id} sheetId=${data.sheetId} spreadsheetId=${data.spreadsheetId}`,
       );
       try {
         await this.deleteSheet.handle(data);
       } catch (err: unknown) {
         this.logger.error(
-          `Failed ${SHEETS_DELETE_QUEUE} jobId=${job.id} projectId=${data.projectId}: ${err instanceof Error ? err.message : String(err)}`,
+          `Failed ${SHEETS_DELETE_QUEUE} jobId=${job.id} sheetId=${data.sheetId}: ${err instanceof Error ? err.message : String(err)}`,
           err instanceof Error ? err.stack : undefined,
         );
         throw err;

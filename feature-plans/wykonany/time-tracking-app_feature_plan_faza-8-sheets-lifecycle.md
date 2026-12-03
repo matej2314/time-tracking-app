@@ -599,7 +599,7 @@ Mapowanie: major 8.3.
 
 ### KROK 1 — Shared payload `sheetId` + QueueService + worker handler
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Kontrakt joba zgodny z `docs/sheets_integracja.md`; worker kasuje tylko Spreadsheet (metadane już usunięte w API).
 
@@ -699,7 +699,7 @@ Adapter Google/Mock: log bez wymogu `projectId`; Drive nadal `files.delete({ fil
 
 ### KROK 2 — API `DELETE /sheets/:sheetId`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Gałęzie `active` / `archived` wg `docs/data_flow.md` §5a; enqueue wyłącznie stąd.
 
@@ -772,7 +772,7 @@ describe("sheets_delete_archived_skips_project_lookup", () => {
 
 ### KROK 3 — BFF + UI delete
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Delete z listy `/sheets` przez BFF proxy (`SPEC-FRONTEND` F-12).
 

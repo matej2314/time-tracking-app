@@ -1,7 +1,8 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { asSheetId, type SheetId, type UserId } from "@time-tracking/shared";
 import type { Sheet } from "@time-tracking/db";
 import { PrismaService } from "../prisma/prisma.service";
+import { QueueService } from "../queue/queue.service";
 
 export type SheetStatus = "active" | "archived";
 
@@ -22,7 +23,10 @@ type SheetListRow = Sheet & {
 
 @Injectable()
 export class SheetsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly queue: QueueService,
+  ) {}
 
   async list(userId: UserId): Promise<SheetView[]> {
     const rows = await this.prisma.sheet.findMany({
@@ -33,7 +37,26 @@ export class SheetsService {
     return rows.map(toView);
   }
 
-  // remove — FAZA 3 / KROK 2
+  async remove(userId: UserId, sheetId: SheetId): Promise<void> {
+    const sheet = await this.prisma.sheet.findFirst({
+      where: { id: sheetId, userId },
+    });
+    if (!sheet) {
+      throw new NotFoundException("Sheet not found");
+    }
+
+    const projectId =
+      sheet.status === "active" ? (sheet.projectId ?? undefined) : undefined;
+
+    // active: usunięcie wiersza = odpięcie od projektu; archived: bez lookupu projektu
+    await this.prisma.sheet.delete({ where: { id: sheet.id } });
+
+    await this.queue.enqueueSheetsDelete({
+      sheetId: sheet.id,
+      spreadsheetId: sheet.spreadsheetId,
+      ...(projectId !== undefined ? { projectId } : {}),
+    });
+  }
 }
 
 function toView(row: SheetListRow): SheetView {

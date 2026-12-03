@@ -83,14 +83,19 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     return jobId;
   }
 
-  async enqueueSheetsDelete(
-    projectId: string,
-    spreadsheetId: string,
-  ): Promise<string | null> {
-    const payload: SheetsDeleteJobPayload = { projectId, spreadsheetId };
+  async enqueueSheetsDelete(input: {
+    sheetId: string;
+    spreadsheetId: string;
+    projectId?: string;
+  }): Promise<string | null> {
+    const payload: SheetsDeleteJobPayload = {
+      sheetId: input.sheetId,
+      spreadsheetId: input.spreadsheetId,
+      ...(input.projectId !== undefined ? { projectId: input.projectId } : {}),
+    };
     const jobId = await this.send(SHEETS_DELETE_QUEUE, payload);
     this.logger.log(
-      `Enqueued ${SHEETS_DELETE_QUEUE} jobId=${jobId ?? "null"} projectId=${projectId} spreadsheetId=${spreadsheetId}`,
+      `Enqueued ${SHEETS_DELETE_QUEUE} jobId=${jobId ?? "null"} sheetId=${input.sheetId} spreadsheetId=${input.spreadsheetId}`,
     );
     return jobId;
   }

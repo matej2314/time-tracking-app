@@ -69,11 +69,22 @@ export class GoogleSheetsAdapter implements SheetsPort {
   async deleteSpreadsheet(input: DeleteSpreadsheetInput): Promise<void> {
     const drive = this.driveClient();
     this.logger.log(
-      `Google deleteSpreadsheet request project=${input.projectId} spreadsheetId=${input.spreadsheetId}`,
+      `Google deleteSpreadsheet request project=${input.projectId ?? "n/a"} spreadsheetId=${input.spreadsheetId}`,
     );
-    await drive.files.delete({ fileId: input.spreadsheetId });
+    try {
+      await drive.files.delete({ fileId: input.spreadsheetId });
+    } catch (err: unknown) {
+      // Already gone — treat as success so retries stay idempotent.
+      if (isGoogleNotFoundError(err)) {
+        this.logger.log(
+          `Google deleteSpreadsheet already absent project=${input.projectId ?? "n/a"} spreadsheetId=${input.spreadsheetId}`,
+        );
+        return;
+      }
+      throw err;
+    }
     this.logger.log(
-      `Google deleteSpreadsheet ok project=${input.projectId} spreadsheetId=${input.spreadsheetId}`,
+      `Google deleteSpreadsheet ok project=${input.projectId ?? "n/a"} spreadsheetId=${input.spreadsheetId}`,
     );
   }
 
@@ -105,4 +116,16 @@ export class GoogleSheetsAdapter implements SheetsPort {
   private driveClient() {
     return google.drive({ version: "v3", auth: this.oauthClient() });
   }
+}
+
+/** gaxios / googleapis — HTTP 404 on Drive file already deleted. */
+function isGoogleNotFoundError(err: unknown): boolean {
+  if (err == null || typeof err !== "object") {
+    return false;
+  }
+  const e = err as {
+    code?: number | string;
+    response?: { status?: number };
+  };
+  return e.code === 404 || e.code === "404" || e.response?.status === 404;
 }
