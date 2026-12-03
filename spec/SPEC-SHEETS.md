@@ -1,44 +1,56 @@
 ---
-wersja: 1
+wersja: 3
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-11-29
+data_modyfikacji: 2026-12-03
 ---
 
 # SPEC — Integracja Sheets
 
 ## Cel / zakres względem dokumentacji
 
-Norma implementacji Google Sheets wg `docs/sheets_integracja.md`. Orkiestracja stop/sync: `docs/data_flow.md`, `SPEC-KOMUNIKACJA.md`. Tokeny: `docs/auth_security.md`.
+Norma implementacji Google Sheets wg `docs/sheets_integracja.md`. Orkiestracja stop/sync i mutacji wierszy: `docs/data_flow.md`, `SPEC-KOMUNIKACJA.md`. Tokeny: `docs/auth_security.md`.
 
 ## Wymagania
 
 F-1. Jedyny kontrakt wyjścia do arkuszy: `SheetsPort` w `packages/shared`; implementacje wyłącznie w `apps/worker/src/sheets/`.
 
-F-2. Wybór adaptera: env **`SHEETS_ADAPTER=mock|google`**; Google przez **`googleapis`**.
+F-2. Wybór adaptera: env **`SHEETS_ADAPTER=mock|google`**; Google przez **`googleapis`**. Adapter Google używa refresh tokena **właściciela zasobu** (User / `userId`), nie współdzielonego pliku env jako SoT.
 
-F-3. Joby wyłącznie: `sheets.sync-row`, `sheets.create-spreadsheet`, `sheets.delete-spreadsheet` + retry jak `SHEETS_JOB_RETRY`.
+**Zmiana względem:** wcześniejsza norma auth tokenów „v1 = `.env` / single-user”. Obowiązuje credential per właściciel z `User.googleRefreshToken` (`SPEC-PERSISTENCE.md`, `SPEC-BEZPIECZENSTWO.md`).
 
-F-4. `appendSessionRow` zapisuje wiersz z kolumnami: nazwa projektu, nazwa pracodawcy, start, stop, czas pracy — czasy w arkuszu **prezentacyjne lokalne**; bez wierszy pauz.
+F-3. Joby Sheets: `sheets.sync-row`, `sheets.create-spreadsheet`, `sheets.update-row`, `sheets.delete-row`, `sheets.delete-spreadsheet` + retry jak `SHEETS_JOB_RETRY`.
 
-F-5. `createSpreadsheet` zakłada **szablon z nagłówkami** pod te kolumny; **bez wykresów** w v1.
+Zmiana względem: wcześniejsze F-3 ograniczające zestaw do trzech jobów oraz triggera `sheets.delete-spreadsheet` przy delete projektu. Obowiązuje: delete spreadsheet **wyłącznie** ze ścieżki zarządzania arkuszami (`/sheets`); delete projektu **nie** enqueue’uje tego joba.
+
+F-4. `appendSessionRow` zapisuje wiersz z kolumnami: **ukryte `Tracking.id`**, nazwa projektu, nazwa pracodawcy, start, stop, czas pracy — czasy w arkuszu **prezentacyjne lokalne**; bez wierszy pauz. `updateSessionRow` / `deleteSessionRow` identyfikują wiersz po ukrytym `Tracking.id`.
+
+Zmiana względem: wcześniejsze F-4 bez kolumny `Tracking.id` i bez mutacji wiersza.
+
+F-5. `createSpreadsheet` zakłada **szablon z nagłówkami** pod te kolumny (w tym mechanizm niewidoczności `Tracking.id` dla użytkownika końcowego); **bez wykresów** w v1.
 
 F-6. Brak wywołań Google API z procesu api, BFF i frontendu.
 
-F-7. Niepowodzenie Sheets nie cofa `stoppedAt`; `isSynced` / sweeper opisują dostarczenie.
+F-7. Niepowodzenie Sheets nie cofa `stoppedAt` ani mutacji Tracking w DB; `isSynced` / sweeper opisują dostarczenie po stop.
+
+F-8. Metadane Sheet mają status **`active`** | **`archived`**. Delete projektu → Sheet `archived` (orphan), Spreadsheet Google zostaje. Delete z `/sheets`: `active` = odpięcie od projektu + usunięcie Spreadsheet + usunięcie metadanych (projekt/trackingi zostają); `archived` = usunięcie Spreadsheet + metadanych **bez** weryfikacji projektu w DB.
+
+F-9. Brak credentiala właściciela (`googleRefreshToken` null / brak deszyfracji) = błąd **tej** operacji; **zakaz** fallbacku do tokena innego usera albo legacy `.env.google`.
 
 ## Norma implementacji
 
 ### Wzorce i decyzje
 
-- Handler joba ładuje dane z DB (projekt, employer, tracking) → mapuje na input portu / wiersz.
-- Mock używany w testach CI; Google w środowisku z OAuth/env.
+- Handler joba ładuje dane z DB (projekt, employer, tracking) → resolve właściciela (`userId`) → deszyfracja jego `googleRefreshToken` → mapuje na input portu / wiersz; update/delete wiersza po ukrytym id.
+- Mock używany w testach CI; Google w środowisku z OAuth + tokenem właściciela w DB.
 - Format lokalny dat/czasu: spójna strefa/konwencja w adapterze (jedna funkcja formatująca).
+- Operacje portu: `createSpreadsheet`, `deleteSpreadsheet`, `appendSessionRow`, `updateSessionRow`, `deleteSessionRow`.
 
 ### Wolno
 
 - Trzymać `MockSheetsAdapter` obok adaptera Google.
 - Rozszerzyć prezentację duration (np. `1h 02m`) bez zmiany semantyki `workDurationMs` w porcie.
-- Uzupełniać metadane Sheet w DB po udanym create.
+- Uzupełniać metadane Sheet w DB po udanym create (status `active`).
+- Ukryć kolumnę `Tracking.id` w szablonie Google (lub równoważny mechanizm), o ile worker nadal może po niej lookupować.
 
 ### Nie wolno
 
@@ -46,7 +58,10 @@ F-7. Niepowodzenie Sheets nie cofa `stoppedAt`; `isSynced` / sweeper opisują do
 - Czytać podsumowanie UI z Sheets.
 - Wołać `googleapis` spoza workera.
 - Wymagać wykresów / bogatego dashboardu w szablonie v1.
+- Enqueue `sheets.delete-spreadsheet` przy delete projektu.
+- Używać tokena innego użytkownika albo legacy `.env.google` jako fallback.
 - Zmieniać nazw kolejek bez aktualizacji docs komunikacji / data_flow / tego SPEC.
+- Wymagać weryfikacji projektu w DB przy delete Sheet w statusie `archived`.
 
 ### Zatwierdzony stack (obszar)
 
@@ -56,14 +71,18 @@ F-7. Niepowodzenie Sheets nie cofa `stoppedAt`; `isSynced` / sweeper opisują do
 
 ## Kryteria akceptacji
 
-- [ ] Przy `SHEETS_ADAPTER=mock` testy workera / sync przechodzą bez sieci Google.
-- [ ] Create projektu (ścieżka z jobem) tworzy arkusz z wierszem nagłówków zgodnym z kolumnami F-4.
-- [ ] Po stop + udanym sync: wiersz zawiera projekt, pracodawcę, start/stop lokalne, czas pracy; `isSynced=true`.
+- [ ] Przy `SHEETS_ADAPTER=mock` testy workera / sync / update / delete wiersza przechodzą bez sieci Google.
+- [ ] Create projektu (ścieżka z jobem) tworzy arkusz z wierszem nagłówków zgodnym z kolumnami F-4 (w tym ukryte id).
+- [ ] Po stop + udanym sync: wiersz zawiera projekt, pracodawcę, start/stop lokalne, czas pracy oraz ukryte `Tracking.id`; `isSynced=true`.
+- [ ] Po edycji/usunięciu Tracking: job update/delete-row aktualizuje/usuwa wiersz po ukrytym id; błąd Google nie cofa mutacji DB.
+- [ ] Delete projektu ustawia Sheet `archived` i **nie** woła delete spreadsheet.
+- [ ] Delete z `/sheets` dla `active` i `archived` zgodny z F-8.
+- [ ] Job Google przy braku `googleRefreshToken` właściciela kończy się błędem konfiguracji / braku credentiali — bez fallbacku globalnego.
 - [ ] Review zależności: brak `googleapis` w frontend / BFF jako ścieżka runtime UI.
 - [ ] Brak wykresów w kodzie szablonu create v1.
 
 ## Poza zakresem
 
 - Wykresy i zaawansowane formatowanie arkusza.
-- Multi-user OAuth token store w DB (v1 = `.env`).
+- Migracja tokena z `.env.google` (wymagany ponowny OAuth).
 - Sheets jako SSOT.

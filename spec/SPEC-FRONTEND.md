@@ -1,7 +1,7 @@
 ---
-wersja: 4
+wersja: 6
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-02
+data_modyfikacji: 2026-12-03
 ---
 
 # SPEC — Frontend / UX
@@ -12,13 +12,15 @@ Norma implementacji UI wg `docs/frontend_ux.md` (design system + zachowania UX).
 
 ## Wymagania
 
-F-1. Trasy App Router: `/` (login), `/home` (tracking), `/employers`, `/projects`, `/summary`.
+F-1. Trasy App Router: `/` (login), `/home` (tracking + feed dnia), `/employers`, `/projects`, `/summary` (podsumowanie + mutacje Tracking), `/export`, `/sheets`.
+
+Zmiana względem: wcześniejsze F-1 z zestawem `/`, `/home`, `/employers`, `/projects`, `/summary` bez `/export` i `/sheets` oraz bez feedu/mutacji na tych trasach.
 
 F-2. BFF wyłącznie w `app/api`: Zod + proxy; **zero** reguł domenowych trackingu / syncu.
 
 F-3. Licznik na `/home` jest **segmentowy** (reset przy pause/resume); suma sesji nie jest głównym timerem; układ **timer-first** jak w DS v1 (`docs/frontend_ux.md`).
 
-F-4. `/summary` korzysta z `GET /intervals` z filtrami oraz `page` / `pageSize` (wybór rozmiaru strony w UI).
+F-4. `/summary` korzysta z `GET /intervals` z filtrami oraz `page` / `pageSize` (wybór rozmiaru strony w UI) oraz eksponuje **edycję** i **delete** sesji Tracking (`startedAt` / `stoppedAt`; bez zmiany projektu sesji).
 
 F-5. Dark mode z **toggle** w shellu (light/dark); tokeny CSS spójne dla obu motywów; persystencja np. `localStorage` (`tt-theme`) + class `dark` na `html`.
 
@@ -34,15 +36,24 @@ F-9. Formularz rejestracji (e-mail, hasło, powtórzone hasło) **aktywny w prod
 
 Zmiana względem: wcześniejsze „Wolno: zakładka rejestracji wyłącznie wizualnie…” oraz „Poza zakresem: … działająca rejestracja”. Obowiązuje aktywny flow register w production wg `docs/frontend_ux.md`.
 
+F-10. `/home` pokazuje pod selectem Projekt **feed interwałów bieżącej doby lokalnej** (wszystkie projekty), kolejność newest-first, transport **SSE**; nowa doba = pusta lista. Polling **nie** jest kanonem tego feedu. Select Projekt steruje startem trackingu — nie filtruje feedu dnia.
+
+F-11. `/export`: UI filtrów łączonych (`projectId` / `employerId` / zakres dat) + ręczne generowanie wyłącznie **`.xlsx`**.
+
+F-12. `/sheets`: lista ze statusem `active`/`archived`; delete zgodny z semantyką docs (`active` vs `archived`).
+
+F-13. Shell/nav obejmuje linki do `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + toggle motywu.
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
 
 - Hooki do stanu i wywołań BFF; typy w `*.types.ts`.
-- Shell: slim top bar z nav do czterech widoków aplikacji + toggle motywu (DS v1).
+- Shell: slim top bar z nav do sześciu widoków aplikacji + toggle motywu (DS v1).
 - Komunikat błędu aktywnej sesji mapowany z envelope API (403).
 - Układ i tokeny kolorów **zgodne** z DS w `docs/frontend_ux.md` — nie równoległy zestaw barw „na oko”.
 - Create katalogu: Dialog z `components/ui`; bez inline create na stronie.
+- Feed dnia: EventSource / SSE zgodnie z `SPEC-KOMUNIKACJA.md`; bez pollingu jako kanonu.
 
 ### Wolno
 
@@ -54,7 +65,7 @@ Zmiana względem: wcześniejsze „Wolno: zakładka rejestracji wyłącznie wizu
 
 ### Nie wolno
 
-- Wołać Nest, Prisma, workera ani Google bezpośrednio z klienta przeglądarki z pominięciem BFF.
+- Wołać Nest, Prisma, workera ani Google bezpośrednio z klienta przeglądarki z pominięciem BFF (wyjątek techniczny: podłączenie SSE do API przy zachowaniu auth cookie — bez reguł domenowych w kliencie).
 - Implementować przejść sesji trackingu wyłącznie w React jako SSOT.
 - Pomijać paginacji na `/summary` albo hardcodować nieskończoną listę bez `page`/`pageSize`.
 - Wprowadzać drugiego zestawu fontów/kolorów poza tokenami DS bez aktualizacji `frontend_ux.md`.
@@ -64,18 +75,22 @@ Zmiana względem: wcześniejsze „Wolno: zakładka rejestracji wyłącznie wizu
 - Trzymać formularz create employers/projects jako inline na stronie zamiast w modalu (F-8).
 - Traktować disabled submit rejestracji jako kanon produktu w production (F-9).
 - Ustawiać sesję / cookies po samym sukcesie rejestracji — wymagane osobne logowanie.
+- Uznawać polling za kanon feedu dnia na `/home`.
+- Oferować eksport w formatach innych niż `.xlsx` jako część v1.
 
 ### Zatwierdzony stack (obszar)
 
 - Next.js (App Router), React, Tailwind, shadcn/ui, iconify/react, Zod.
 - Fonty: Sora, Source Sans 3 via `next/font`.
 - Palette / layout: tabela tokenów i DS w `docs/frontend_ux.md` (mockupy = wzór startowy, nie SoT).
+- SSE (EventSource) dla feedu dnia.
 
 ## Kryteria akceptacji
 
-- [ ] Zalogowany user nawiguje `/home` ↔ `/employers` ↔ `/projects` ↔ `/summary`.
-- [ ] Pause/resume resetuje widoczny licznik segmentu; `/home` ma dominantę timera wg DS v1.
-- [ ] `/summary` zmienia stronę i `pageSize` z widocznym efektem na liście (API paginuje).
+- [ ] Zalogowany user nawiguje `/home` ↔ `/employers` ↔ `/projects` ↔ `/summary` ↔ `/export` ↔ `/sheets`.
+- [ ] Pause/resume resetuje widoczny licznik segmentu; `/home` ma dominantę timera wg DS v1 oraz feed dnia (SSE, newest-first, wszystkie projekty bieżącej doby).
+- [ ] `/summary` zmienia stronę i `pageSize` z widocznym efektem na liście (API paginuje); edycja/delete Tracking są dostępne.
+- [ ] `/export` generuje `.xlsx` z wybranymi filtrami; `/sheets` pokazuje statusy i delete.
 - [ ] Toggle dark mode przełącza tokeny na `html` / root (w tym primary terracotta light/dark).
 - [ ] BFF nie zawiera logiki max-1-sesji ani enqueue Sheets.
 - [ ] Tokeny primary / tła są zgodne z tabelą w `docs/frontend_ux.md`, nie z domyślnym szablonem shadcn „purple”.
@@ -85,6 +100,7 @@ Zmiana względem: wcześniejsze „Wolno: zakładka rejestracji wyłącznie wizu
 
 ## Poza zakresem
 
-- i18n, Google login UI, osobny brand book, multi-user / rejestracja kolejnych kont poza limitem 1.
+- i18n, Google login UI, osobny brand book, RBAC.
 - Visual regression / Storybook jako wymóg v1.
 - Edycja plików w `docs/mockups/` jako warunek zmiany układu.
+- Formaty eksportu inne niż `.xlsx`; polling / WebSocket jako kanon feedu `/home`.

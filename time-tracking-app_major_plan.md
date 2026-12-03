@@ -4,7 +4,7 @@
 
 **Cel planu:** domknięcie **pierwszej kompletnej wersji** produktu od działającego stanu wyjściowego monorepo (auth, tracking, CRUD, mock Sheets) — nie „demo od zera”.
 
-**Poza planem v1** (zgodnie z `docs/dokumentacja_koncepcyjna.md`): Dashboard Grafana; logowanie Google w UI; deploy przez Jenkins na VPS; implementacja serwera/modułu MCP (osobne repo); multi-user / multi-tenancy; Google Sheets jako źródło prawdy.
+**Poza planem v1** (zgodnie z `docs/dokumentacja_koncepcyjna.md`): Dashboard Grafana; logowanie Google w UI; deploy przez Jenkins na VPS; implementacja serwera/modułu MCP (osobne repo); multi-tenancy SaaS / RBAC; Google Sheets jako źródło prawdy.
 
 **Statusy (fazy / kroki):** `NIE_ROZPOCZĘTY` | `W_TRAKCIE` | `WYKONANY`  
 **Milestone:** domyślnie bez statusu; po spełnieniu DoD → wyłącznie `OSIĄGNIĘTY`
@@ -497,13 +497,251 @@
 
 ---
 
+## Faza 8 — Lifecycle Sheet: archive + `/sheets`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Zmiana lifecycle względem Faza 2 / Krok 2.5 oraz Faza 3 / Krok 3.3 (`WYKONANY`): delete projektu **nie** usuwa Spreadsheet w Google — Sheet → `archived` (orphan). Nowa powierzchnia zarządzania arkuszami (`/sheets`: lista ze statusem, delete wg `active`/`archived`). Kontrakt: `docs/sheets_integracja.md`, `docs/data_flow.md`, `docs/frontend_ux.md`, `SPEC-SHEETS.md`, `SPEC-PERSISTENCE.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`.
+
+**DoD (faza):**
+
+- Delete projektu ustawia Sheet `archived` i nie enqueue’uje `sheets.delete-spreadsheet`.
+- UI/API `/sheets`: lista ze statusem; delete `active` = odpięcie + Google + metadane (projekt/trackingi zostają); delete `archived` = tylko Google + metadane, bez weryfikacji projektu w DB.
+
+### Krok 8.1 — Archive przy delete projektu
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Model i API: po `DELETE /projects/:id` Sheet → `archived` (orphan); brak joba delete spreadsheet. Odniesienie: Faza 2 / Krok 2.5, Faza 3 / Krok 3.3 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Obserwowalne: po delete projektu Spreadsheet Google nadal istnieje; metadane Sheet mają status `archived`.
+
+### Krok 8.2 — Powierzchnia listy i statusów `/sheets`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** `GET /sheets` + UI `/sheets` z listą i statusami `active` / `archived`; nav w shellu obejmuje nową trasę.
+
+**DoD (krok):**
+
+- Zalogowany user widzi listę arkuszy ze statusem; BFF lustrzanie proxy bez reguł domenowych.
+
+### Krok 8.3 — Delete z `/sheets` (active vs archived)
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** `DELETE /sheets/:sheetId` + job `sheets.delete-spreadsheet` wyłącznie z tej ścieżki. Gałąź `active`: odpięcie od projektu + usunięcie Spreadsheet + usunięcie metadanych. Gałąź `archived`: bez lookupu projektu — tylko Spreadsheet + metadane.
+
+**DoD (krok):**
+
+- Obserwowalne: obie gałęzie usuwają Spreadsheet i znikanie z listy; przy `active` projekt/trackingi pozostają w DB.
+
+---
+
+## Faza 9 — Mutacje Tracking + sync wierszy Sheets + `/summary`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Edit/delete sesji Tracking z `/summary` oraz update/delete wiersza w Sheets po ukrytym `Tracking.id`. Odniesienie: Faza 2 / Krok 2.4, Faza 3 / Krok 3.3, Faza 4 / Krok 4.4 (`WYKONANY`) — rozszerzenie, bez przepisywania historii. Kontrakt: `docs/dokumentacja_komunikacji.md`, `docs/sheets_integracja.md`, `docs/frontend_ux.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-SHEETS.md`, `SPEC-FRONTEND.md`.
+
+**DoD (faza):**
+
+- API `PATCH`/`DELETE /tracking/:trackingId` mutuje DB, potem enqueue update/delete-row; fail-soft jak przy sync po stop.
+- Port/szablon wspierają ukryte `Tracking.id`; UI `/summary` eksponuje edycję (`startedAt`/`stoppedAt`) i delete sesji.
+
+### Krok 9.1 — API mutacji Tracking
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Endpointy edycji i usuwania sesji; pola edycji `startedAt`/`stoppedAt` → przeliczenie czasu pracy; bez zmiany projektu sesji; commit DB przed enqueue.
+
+**DoD (krok):**
+
+- Mutacja widoczna w DB; błąd Google nie cofa commitów; BFF mirror ścieżek.
+
+### Krok 9.2 — Joby i port: update + delete wiersza
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** `sheets.update-row` / `sheets.delete-row`; operacje portu `updateSessionRow` / `deleteSessionRow`; szablon z niewidocznym `Tracking.id` dla lookupu. Odniesienie: Faza 3 / Krok 3.3 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Worker po `trackingId` aktualizuje/usuwa właściwy wiersz; mock przechodzi bez sieci Google.
+
+### Krok 9.3 — UI edit/delete na `/summary`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Operacje edycja + delete na poziomie sesji Tracking w widoku `/summary` (nie zastępuje feedu `/home`). Odniesienie: Faza 4 / Krok 4.4 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Użytkownik edytuje czasy sesji / usuwa sesję z UI; lista `/summary` odświeża się po sukcesie.
+
+---
+
+## Faza 10 — Feed dnia + SSE na `/home`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Lista interwałów bieżącej doby lokalnej (wszystkie projekty) na `/home`, transport SSE, newest-first. Odniesienie: Faza 4 / Krok 4.2 (`WYKONANY`) — rozszerzenie `/home`, nie przepisanie historii. Kontrakt: `docs/frontend_ux.md`, `docs/data_flow.md`, `docs/dokumentacja_komunikacji.md`, `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md`.
+
+**DoD (faza):**
+
+- UI pod selectem Projekt pokazuje feed dnia; nowa doba = pusta lista; brak pollingu jako kanonu.
+
+### Krok 10.1 — Kontrakt SSE feedu dnia
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** `GET /events/day-feed` (SSE); emisja m.in. po stopie / mutacjach dnia bieżącego; zakres = bieżąca doba lokalna, wszystkie projekty.
+
+**DoD (krok):**
+
+- Klient EventSource otrzymuje zdarzenia zgodne z kontraktem; auth jak pozostałe zasoby chronione.
+
+### Krok 10.2 — UI lista newest-first na `/home`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Feed pod selectem Projekt; kolejność najnowszy zakończony na górze; select Projekt nie filtruje feedu (tylko start trackingu). Odniesienie: Faza 4 / Krok 4.2 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Po stopie / mutacji dnia wpis pojawia się / znika zgodnie z SSE; po zmianie doby lokalnej lista startuje pusta.
+
+---
+
+## Faza 11 — Eksport `.xlsx` (`/export`)
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Ręczny fallback eksportu z DB: endpoint + UI `/export`; tylko `.xlsx`; on-demand; filtry łączone projekt / pracodawca / zakres dat. Nowa powierzchnia (bez refaktorowania historii Fazy 1–7). Kontrakt: `docs/frontend_ux.md`, `docs/dokumentacja_komunikacji.md`, `docs/data_flow.md`, `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md`.
+
+**DoD (faza):**
+
+- `GET /export` zwraca `.xlsx` bez trwałego magazynu; UI pozwala wybrać filtry i pobrać plik; inne formaty poza zakresem.
+
+### Krok 11.1 — Endpoint eksportu `.xlsx`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** `GET /export` z filtrami łączonymi `projectId` / `employerId` / `from` / `to`; generowanie on-demand z DB; bez wołania Google Sheets.
+
+**DoD (krok):**
+
+- Odpowiedź to plik `.xlsx`; brak filtrów = eksport zgodny z kontraktem (pełny zakres albo walidacja — jak w docs); BFF proxy.
+
+### Krok 11.2 — UI `/export`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Widok filtrów + ręczne generowanie / pobranie `.xlsx`; link w nav shellu.
+
+**DoD (krok):**
+
+- Użytkownik wybiera filtry i pobiera plik; stany loading/error jawne.
+
+---
+
+## Faza 12 — Multi-user: rejestracja bez limitu + izolacja per `userId`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Odwołanie limitu jednego konta względem **Faza 7 / Kroki 7.1–7.3 (`WYKONANY`)**: rejestracja wielu kont w production; listy i mutacje API/UI izolowane per `userId`. Ta faza **nie** przepisuje historii Fazy 7. Kontrakt: `docs/dokumentacja_koncepcyjna.md`, `docs/auth_security.md`, `docs/dokumentacja_komunikacji.md`, `docs/frontend_ux.md`, `SPEC-BEZPIECZENSTWO.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`.
+
+**DoD (faza):**
+
+- W production kolejna rejestracja z unikalnym e-mailem tworzy kolejne konto; konflikt tylko przy kolizji unikalności.
+- Chronione zasoby (employers, projects, tracking, intervals, sheets, export, day-feed, OAuth start) nie ujawniają danych innych użytkowników.
+- UI nie traktuje drugiego konta jako „tylko pierwsze konto”.
+
+### Krok 12.1 — API register bez limitu 1
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** `POST /auth/register` bez max 1; gate `NODE_ENV=production` i brak cookies po sukcesie bez zmian względem intencji Fazy 7. Odniesienie: Faza 7 / Krok 7.1 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Obserwowalne: drugie unikalne konto w production powstaje; kolizja e-mail/login → 409; poza production endpoint niedostępny.
+
+### Krok 12.2 — Izolacja list i mutacji per `userId`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Odczyty i mutacje employers / projects / tracking / intervals / sheets / export / day-feed scoped do właściciela sesji (lub równoważnego subject). Odniesienie: Faza 2 / Faza 7 (`WYKONANY`) — rozszerzenie kontraktu izolacji, bez przepisywania historii.
+
+**DoD (krok):**
+
+- Request usera A nie zwraca / nie mutuje zasobów usera B; test lub przegląd ścieżek potwierdza filtr `userId`.
+
+### Krok 12.3 — UI bez „tylko pierwsze konto”
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Formularz register w production pozostaje aktywny dla kolejnych osób; copy/UX bez założenia limitu 1. Odniesienie: Faza 7 / Krok 7.3 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Kolejny użytkownik może zarejestrować konto w production i zalogować się osobno; non-production bez zmian (seed).
+
+---
+
+## Faza 13 — Credentials Sheets: `User.googleRefreshToken` zamiast `.env.google`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Podmiana SoT refresh tokena Sheets względem **Faza 3** (OAuth / credentials / worker Google — kroki `WYKONANY`): kolumna `User.googleRefreshToken` (szyfrowana at-rest); porzucenie `.env.google` jako SoT; brak migracji — wymagany ponowny OAuth. App secrets OAuth nadal w `.env`. Ta faza **nie** przepisuje historii Fazy 3. Kontrakt: `docs/auth_security.md`, `docs/data_flow.md`, `docs/sheets_integracja.md`, `SPEC-BEZPIECZENSTWO.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md`.
+
+**DoD (faza):**
+
+- Po OAuth callback zaszyfrowany refresh token trafia do `User.googleRefreshToken` właściciela sesji.
+- Worker resolve właściciela zasobu joba i używa wyłącznie jego tokena; brak credentiala = błąd operacji bez fallbacku globalnego / cudzego tokena.
+- `.env.google` nie jest SoT runtime.
+
+### Krok 13.1 — Persistence: kolumna `googleRefreshToken`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Migracja / model User: nullable `googleRefreshToken` (ciphertext); klucz szyfrowania w env. Odniesienie: Faza 1 / persistence (`WYKONANY`) oraz Faza 3 (`WYKONANY`) — rozszerzenie modelu, nie przepisanie historii.
+
+**DoD (krok):**
+
+- Schemat w `packages/db` zawiera pole; semantyka ≠ `passwordHash`.
+
+### Krok 13.2 — OAuth callback → zapis na User
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Callback `/integrations/sheets/*` zapisuje zaszyfrowany refresh token na rekordzie użytkownika sesji UI; bez upsertu `.env.google`. Odniesienie: Faza 3 / Krok 3.1 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Po udanym OAuth wartość w DB; brak SoT plikowego dla refresh tokena.
+
+### Krok 13.3 — Worker: resolve właściciela + odczyt tokena
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Handlery jobów Sheets ładują właściciela zasobu → deszyfracja jego `googleRefreshToken` → `setCredentials`; zakaz fallbacku do env / innego usera. App client secrets nadal z `.env`. Odniesienie: Faza 3 / Kroki 3.2–3.4 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Job bez tokena właściciela kończy się błędem konfiguracji; z tokenem — Google jak dotychczasowy port, innym źródłem credentiala.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
 |--------|------|------|
 | Zakres / sukces v1 | `dokumentacja_koncepcyjna.md` | — |
 | Granice / katalogi / brand / obs / compose | `architektura.md`, `architektura_katalogi_pliki.md`, `brand_types.md`, `observability.md`, `deployment.md` | `SPEC-GRANICE.md` |
-| Persistence | `architektura.md`, koncepcja | `SPEC-PERSISTENCE.md` |
+| Persistence | `architektura.md`, koncepcja, `sheets_integracja.md` | `SPEC-PERSISTENCE.md` |
 | I/O / przepływy | `dokumentacja_komunikacji.md`, `data_flow.md` | `SPEC-KOMUNIKACJA.md` |
 | Auth | `auth_security.md` | `SPEC-BEZPIECZENSTWO.md` |
 | Sheets | `sheets_integracja.md`, `data_flow.md` | `SPEC-SHEETS.md` |

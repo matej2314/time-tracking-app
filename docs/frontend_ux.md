@@ -1,7 +1,7 @@
 ---
-wersja: 4
+wersja: 6
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-02
+data_modyfikacji: 2026-12-03
 ---
 
 # Frontend / UX — Time Tracking App
@@ -13,22 +13,27 @@ Warstwa UI i doświadczenie użytkownika. Granice BFF: `dokumentacja_komunikacji
 | Ścieżka | Widok |
 |---------|--------|
 | `/` | Uwierzytelnianie (login) |
-| `/home` | Tracking — start/pause/resume/stop, licznik segmentowy |
+| `/home` | Tracking — start/pause/resume/stop, licznik segmentowy; pod selectem Projekt — live feed interwałów bieżącej doby |
 | `/employers` | Katalog + CRUD pracodawców |
 | `/projects` | Katalog + CRUD projektów |
-| `/summary` | Podsumowanie sesji/intervali: tabela, filtry zaawansowane, paginacja |
+| `/summary` | Podsumowanie sesji/intervali: tabela, filtry zaawansowane, paginacja; edycja + delete sesji Tracking |
+| `/export` | Ręczne generowanie eksportu `.xlsx` (filtry łączone) |
+| `/sheets` | Lista arkuszy ze statusem `active`/`archived` + delete |
 
-Shell po zalogowaniu: nawigacja między `/home`, `/employers`, `/projects`, `/summary` + **toggle dark mode**.
+**Zmiana względem:** wcześniejszy zestaw czterech tras po zalogowaniu bez `/export` i `/sheets`. Obowiązuje: shell z nawigacją między `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + **toggle dark mode**.
 
 ## Zachowania UX
 
 - **Licznik segmentowy:** przy pause/resume reset od ~0 (bieżący segment); nie pokazuje sumy sesji jako głównego timera.
 - **Druga aktywna sesja:** API 403 → czytelny komunikat w UI (envelope / `code`).
-- **Podsumowanie:** dane z `GET /intervals` (BFF → API); filtry (projekt, pracodawca, typ, zakres dat) + `page` / `pageSize` z wyborem rozmiaru strony w UI.
+- **`/home` — feed dnia:** pod selectem Projekt lista interwałów **całej** bieżącej doby lokalnej (**wszystkie** projekty); kolejność **najnowszy zakończony na górze**; aktualizacja przez **SSE** (bez pollingu jako kanonu); nowa doba lokalna = pusta lista. Select Projekt nadal steruje startem trackingu — nie filtruje feedu dnia.
+- **Podsumowanie:** dane z `GET /intervals` (BFF → API); filtry (projekt, pracodawca, typ, zakres dat) + `page` / `pageSize` z wyborem rozmiaru strony w UI. Operacje **edycja** i **delete** na sesji Tracking (`startedAt` / `stoppedAt`; bez zmiany projektu sesji). Feed `/home` **nie** zastępuje pełnego podsumowania.
+- **`/export`:** wybór filtrów (`projectId` / `employerId` / zakres dat) + ręczne wygenerowanie pliku **`.xlsx`** on-demand.
+- **`/sheets`:** lista arkuszy ze statusem; delete: `active` = odpięcie + usunięcie Spreadsheet + metadane (projekt/trackingi zostają); `archived` = tylko Spreadsheet + metadane, bez weryfikacji projektu.
 - **Create katalogu (`/employers`, `/projects`):** nad listą button **Dodaj** (toggle otwórz/zamknij modal). Formularz create wyłącznie w modalu (Dialog shadcn); submit **Zapisz**. Sukces: message pod inputem → pauza 0,5–0,7 s → auto-zamknięcie modala → refresh listy/stanu widoku. Błąd: message pod inputem, modal zostaje otwarty. Zamknięcie bez create: **×** oraz klik w overlay; przy zamknięciu reset stanu formularza.
 - **BFF:** Zod + proxy; bez reguł domenowych trackingu / syncu Sheets.
 - Docelowa organizacja kodu: `features/<obszar>/` (komponenty, hooki, `*.types.ts`); `components/` na UI wspólne.
-- **Auth w produkcie v1:** login (seed w non-production). **Rejestracja w production:** formularz e-mail + hasło + powtórzone hasło; BFF odrzuca mismatch przed API; po sukcesie powrót na `/` i wymóg osobnego logowania (bez sesji po register). W non-production UI rejestracji nieaktywne / niedostępne (dev bez zmian względem seed login).
+- **Auth w produkcie v1:** login (seed w non-production). **Rejestracja w production:** formularz e-mail + hasło + powtórzone hasło; **bez limitu** jednego konta (kolejne osoby mogą założyć konto); BFF odrzuca mismatch przed API; po sukcesie powrót na `/` i wymóg osobnego logowania (bez sesji po register). W non-production UI rejestracji nieaktywne / niedostępne (dev bez zmian względem seed login).
 
 ## Stack UI
 
@@ -46,7 +51,7 @@ Zmiana względem: wcześniejszy zapis „po akceptacji layoutu obowiązuje waria
 
 Kierunek: **ciepły tool** — ciepłe szarości / off-white + **jeden accent terracotta**; bez marketingowego hero. Gęstość: **comfortable** (tabele i formy z luźniejszym rytmem niż compact).
 
-Układ v1: **slim top bar** (brand + nav + theme/logout); na `/home` **timer-first** (duży licznik segmentu nad akcjami i wyborem projektu).
+Układ v1: **slim top bar** (brand + nav + theme/logout); na `/home` **timer-first** (duży licznik segmentu nad akcjami i wyborem projektu; feed dnia pod selectem).
 
 ### Typografia
 
@@ -80,7 +85,7 @@ Bez domyślnego stacku systemowego jako jedynej typografii produktu.
 ### Spacing i layout
 
 - Skala Tailwind / tokenów spacing spójna z comfortable (więcej oddechu w tabeli `/summary` i formularzach CRUD).
-- Shell: slim top bar z linkami tras + toggle motywu; treść w jednym głównym kontenerze szerokości czytelnej dla tabel (~960px).
+- Shell: slim top bar z linkami tras (sześć widoków po zalogowaniu) + toggle motywu; treść w jednym głównym kontenerze szerokości czytelnej dla tabel (~960px).
 
 ### Komponenty
 
@@ -95,4 +100,4 @@ Bez domyślnego stacku systemowego jako jedynej typografii produktu.
 
 ## Poza v1
 
-Osobny brand book PDF, i18n, unit testy komponentów, Google login UI, multi-user / rejestracja kolejnych kont poza limitem 1.
+Osobny brand book PDF, i18n, unit testy komponentów, Google login UI, RBAC; formaty eksportu inne niż `.xlsx`; polling / WebSocket jako kanon feedu `/home`.

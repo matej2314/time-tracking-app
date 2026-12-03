@@ -1,7 +1,7 @@
 ---
-wersja: 3
+wersja: 5
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-02
+data_modyfikacji: 2026-12-03
 ---
 
 # Dokumentacja koncepcyjna — Time Tracking App
@@ -22,29 +22,32 @@ Stan wyjściowy repozytorium to działający monorepo (api, worker, frontend, Po
 
 | Segment | Potrzeba |
 |---------|----------|
-| **Właściciel instancji (jedyny użytkownik)** | Start/pauza/wznowienie/stop pracy nad projektem; zarządzanie projektami i pracodawcami; podgląd historii intervali i podsumowań. |
-| **Warstwa UI (Next.js + BFF)** | Cienki klient HTTP do API: walidacja wejścia, proxy, licznik segmentowy, widoki zarządzania i podsumowania. |
+| **Użytkownik konta (na wspólnej instancji)** | Start/pauza/wznowienie/stop pracy nad własnymi projektami; zarządzanie własnymi projektami i pracodawcami; podgląd historii intervali i podsumowań; feed dnia na `/home`; eksport `.xlsx`; zarządzanie arkuszami — w izolacji od innych kont. |
+| **Warstwa UI (Next.js + BFF)** | Cienki klient HTTP do API: walidacja wejścia, proxy, licznik segmentowy, widoki zarządzania, podsumowania, eksportu i arkuszy; odbiór SSE feedu dnia. |
 | **Przyszły klient MCP (osobne repozytorium)** | Te same operacje trackingu i CRUD oraz odczyt kontekstu z bazy — przez API z unikalnym kluczem w nagłówku. |
-| **Integracja Google Sheets** | Automatyczny arkusz przy projekcie; wiersz z wynikiem sesji po stop; właścicielem arkuszy jest zalogowany użytkownik (OAuth Sheets ≠ login UI). |
+| **Integracja Google Sheets** | Automatyczny arkusz przy projekcie; wiersz z wynikiem sesji po stop; aktualizacja/usuwanie wiersza po mutacji sesji; właścicielem arkuszy jest zalogowany użytkownik (OAuth Sheets ≠ login UI; credential per konto). |
 
-Instancja jest **jednoużytkownikowa**: brak multi-tenancy i multi-user UX. Model `user` istnieje pod auth — max **1** konto. W **production** pierwszy (i jedyny) użytkownik powstaje przez rejestrację e-mail + hasło; w **dev** bootstrap bez zmian (seed).
+**Zmiana względem:** wcześniejsza norma „instancja jednoużytkownikowa / max **1** konto”. Obowiązuje: **wielu niezależnych użytkowników** na jednej instancji VPS; dane domenowe i credential Sheets izolowane per konto (`userId`). Brak multi-tenancy SaaS (osobne tenanty / billing). W **production** kolejne konta powstają przez rejestrację e-mail + hasło **bez limitu** liczby użytkowników; w **dev** bootstrap bez zmian (seed).
 
 ## Zakres produktu (pierwsza kompletna wersja)
 
 ### Rdzeń domenowy
 
-- Auth UI: login + hasło, sesja JWT w cookie projektowym, refresh token; w production — jednorazowa rejestracja pierwszego użytkownika (e-mail + hasło, bez sesji po register).
-- Tracking: `start` / `stop` / `pause` / `resume`; maksymalnie jedna aktywna sesja (kolejny start → 403 + komunikat w UI).
+- Auth UI: login + hasło, sesja JWT w cookie projektowym, refresh token; w production — rejestracja e-mail + hasło **bez limitu** liczby kont (bez sesji po register).
+- Tracking: `start` / `stop` / `pause` / `resume`; maksymalnie jedna aktywna sesja **per użytkownik** (kolejny start → 403 + komunikat w UI).
 - Czas pracy sesji = suma intervali pracy; czasy w DB w ISO-8601 UTC; UI i arkusze — formatowanie prezentacyjne.
 - Encje i relacje: użytkownik, pracodawca, projekt, arkusz (sheet), tracking, tracking interval.
 - Interwały z typem **`work` | `pause`**: tabela intervali jest logiem sesji (praca–przerwa–praca…); typ zapisywany wraz z rekordem.
-- Widok podsumowania pracy: tabela (projekt, pracodawca, typ interwału, czas, data) z filtrami (projekt, pracodawca, typ, dzień lub przedział dat).
+- Widok podsumowania pracy: tabela (projekt, pracodawca, typ interwału, czas, data) z filtrami (projekt, pracodawca, typ, dzień lub przedział dat); **edycja i usuwanie sesji Tracking** z efektem w DB oraz w wierszu Sheets (lookup po niewidocznym `Tracking.id`).
+- `/home`: pod selectem Projekt — **live lista interwałów bieżącej doby lokalnej** (wszystkie projekty), kolejność newest-first, transport **SSE** (bez pollingu).
+- Widok `/export`: ręczne generowanie pliku **`.xlsx` on-demand** z filtrami łączonymi (projekt / pracodawca / zakres dat) — fallback względem syncu Sheets.
+- Widok `/sheets`: lista arkuszy ze statusem `active` / `archived`; delete wg semantyki statusu (patrz Sheets).
 - Obowiązkowa zmiana layoutu aplikacji względem stanu wyjściowego UI.
-- CRUD projektów i pracodawców; arkusz tworzony przy dodaniu projektu, usuwany przy usunięciu projektu.
+- CRUD projektów i pracodawców; arkusz tworzony przy dodaniu projektu. **Zmiana względem:** wcześniejsza norma „arkusz usuwany przy usunięciu projektu”. Obowiązuje: delete projektu **archiwizuje** Sheet (`archived`, orphan); Spreadsheet Google **zostaje** jako archiwum — bez enqueue `sheets.delete-spreadsheet`.
 
 ### Integracje i jakość w zakresie
 
-- **Prawdziwy Google Sheets + OAuth Sheets** — port/adapter; synchronizacja po stop obejmuje wyłącznie segmenty / wynik pracy (nie pauzy jako osobne wiersze rozliczeniowe, o ile kontrakt syncu tego nie wymaga inaczej w detalach technicznych).
+- **Prawdziwy Google Sheets + OAuth Sheets** — port/adapter; synchronizacja po stop obejmuje wyłącznie segmenty / wynik pracy (nie pauzy jako osobne wiersze rozliczeniowe, o ile kontrakt syncu tego nie wymaga inaczej w detalach technicznych); po edycji/usunięciu sesji — update/delete wiersza po ukrytym `Tracking.id`.
 - **API gotowe pod MCP** — kontrakt HTTP używalny przez zewnętrzny klient z kluczem w nagłówku; implementacja modułu MCP **nie** jest częścią tego repozytorium.
 - **Testy E2E** jako element poprzeczki jakości produktu.
 - Utrzymanie monorepo (pnpm workspaces, bez turbo): procesy **api**, **worker**, **frontend**; wspólne typy/logika w `packages/` bez Zod i class-validator.
@@ -57,7 +60,7 @@ Bez osobnych „feature’ów produktowych”, ale jako oczekiwany stan kodu:
 - wydzielony moduł logowania (zamiast luźnego pliku loggera w api),
 - ConfigModule w api,
 - na froncie: grupowanie stanu, logika w hookach, typy w `*.types.ts` (współdzielone w shared procesu),
-- przegląd delete / powiązań sheet–project, guardy z `APP_GUARD`, poprawny refresh sesji, wspólny obiekt błędu.
+- przegląd delete / powiązań sheet–project (archive vs delete z `/sheets`), guardy z `APP_GUARD`, poprawny refresh sesji, wspólny obiekt błędu.
 
 ## Poza zakresem (świadomie później lub poza tym repo)
 
@@ -67,17 +70,19 @@ Bez osobnych „feature’ów produktowych”, ale jako oczekiwany stan kodu:
 | Logowanie Google w UI | Później |
 | Deploy tej aplikacji przez istniejący pipeline Jenkins na VPS | Później (pipeline istnieje; dopięcie poza pierwszą kompletną wersją w tym dokumencie) |
 | Implementacja serwera / modułu MCP | Osobne repozytorium |
-| Multi-user / multi-tenancy | Poza produktem |
+| Multi-tenancy SaaS (osobne tenanty / billing); RBAC | Poza produktem (multi-user na jednej instancji — w zakresie) |
 | Google Sheets jako źródło prawdy | Poza produktem |
+| Eksport w formatach innych niż `.xlsx` | Poza pierwszą kompletną wersją |
+| Polling / WebSocket jako kanon feedu `/home` | Poza produktem (kanon = SSE) |
 
 ## Główne założenia
 
 1. **Baza danych = jedyne źródło prawdy** — Sheets i UI są konsumentami / adapterami.
-2. **Trzy procesy aplikacyjne** — api (HTTP + komendy trackingu i CRUD), worker (async: create/delete arkusza, sync wierszy, retry), frontend (BFF → api; bez reguł biznesowych poza podstawową walidacją).
+2. **Trzy procesy aplikacyjne** — api (HTTP + komendy trackingu i CRUD + SSE + export), worker (async: create arkusza, sync/update/delete wierszy, delete spreadsheet ze ścieżki `/sheets`, retry), frontend (BFF → api; bez reguł biznesowych poza podstawową walidacją).
 3. **Tracking w tle** — lifecycle sesji nie zależy od otwartego UI.
 4. **Jeden timer w UI** — przy pauzie reset i odliczanie pauzy; przy resume reset i odliczanie **bieżącego segmentu pracy**, nie sumy sesji (suma zostaje regułą domenową / DB / sync).
 5. **OAuth Sheets ≠ auth UI** — osobny mechanizm; właścicielem arkuszy jest użytkownik aplikacji.
-6. **Fail-soft na efekcie ubocznym Sheets** — niepowodzenie syncu nie unieważnia zatrzymanej sesji w DB; dostarczenie jest asynchroniczne (kolejka + odzyskiwanie).
+6. **Fail-soft na efekcie ubocznym Sheets** — niepowodzenie syncu / update / delete wiersza nie unieważnia zatrzymanej ani zmutowanej sesji w DB; dostarczenie jest asynchroniczne (kolejka + odzyskiwanie gdzie dotyczy).
 
 ## Słownik skrótowy
 
@@ -86,17 +91,21 @@ Bez osobnych „feature’ów produktowych”, ale jako oczekiwany stan kodu:
 | Tracking | Sesja pracy nad jednym projektem (od start do stop) |
 | Interval | Odcinek `work` lub `pause` w ramach trackingu |
 | Employer | Zleceniodawca: `self` albo nazwa firmy |
-| Sheet | Metadane arkusza Google powiązanego 1:1 z projektem |
+| Sheet | Metadane arkusza Google; status `active` albo `archived` |
 | BFF | Cienka warstwa Next.js proxy/walidacja przed API |
 | MCP | Zewnętrzny klient AI/IDE korzystający z API |
+| SSE | Server-Sent Events — transport feedu dnia na `/home` |
 
 Szczegóły pojęć: `dictionary.md`. Struktura systemu: `architektura.md`. Auth: `auth_security.md`. Sheets: `sheets_integracja.md`. UI: `frontend_ux.md`. Spis: `README.md`.
 
 ## Kryteria sukcesu pierwszej kompletnej wersji
 
 - Użytkownik prowadzi sesję start → pause → resume → stop; w DB powstaje ciąg intervali `work`/`pause`; UI pokazuje licznik segmentowy zgodnie z regułami.
-- Po stop wiersz trafia do prawdziwego arkusza Google projektu (OAuth Sheets działa end-to-end).
-- Widok podsumowania filtruje historię po projekcie, pracodawcy, typie interwału i dacie.
+- Po stop wiersz trafia do prawdziwego arkusza Google projektu (OAuth Sheets działa end-to-end); po edycji/usunięciu sesji z `/summary` wiersz w Sheets jest aktualizowany / usuwany (po ukrytym `Tracking.id`).
+- Widok podsumowania filtruje historię po projekcie, pracodawcy, typie interwału i dacie; umożliwia edycję i usuwanie sesji Tracking.
+- Na `/home` widać live listę interwałów bieżącej doby (wszystkie projekty), newest-first, przez SSE.
+- `/export` generuje `.xlsx` on-demand z filtrami; `/sheets` pokazuje statusy i pozwala usunąć arkusz wg semantyki `active`/`archived`.
+- Delete projektu archiwizuje Sheet (`archived`) bez usuwania Spreadsheet w Google.
 - API pozwala wykonać tracking i CRUD w sposób używalny dla przyszłego klienta MCP (klucz w nagłówku).
 - Zamknięcie przeglądarki nie kończy aktywnej sesji; drugi start przy aktywnej sesji kończy się 403.
 - Suite obejmuje m.in. typy, lint, unit, integrację API oraz E2E na krytycznej ścieżce.

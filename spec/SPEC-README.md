@@ -1,7 +1,7 @@
 ---
-wersja: 4
+wersja: 6
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-02
+data_modyfikacji: 2026-12-03
 ---
 
 # SPEC — spis
@@ -14,19 +14,23 @@ Normy implementacji uszczegóławiające `docs/`. Wejście do dokumentacji: `../
 2. Potem `SPEC-*.md` obszaru (reguły przy PR / implementacji).  
 3. Kryteria akceptacji w SPEC = checklist weryfikowalny.
 
-Rejestracja w production (limit 1 użytkownika, bez sesji po register) — normy w `SPEC-BEZPIECZENSTWO.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`.
+Rejestracja w production (**bez limitu** liczby kont, bez sesji po register) oraz izolacja zasobów per `userId` — normy w `SPEC-BEZPIECZENSTWO.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`.
+
+SoT refresh tokena Sheets: `User.googleRefreshToken` (zaszyfrowany) — normy w `SPEC-BEZPIECZENSTWO.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md`.
+
+Lifecycle Sheets (`active`/`archived`, mutacje wierszy, delete tylko z `/sheets`), feed dnia SSE, eksport `.xlsx` oraz mutacje Tracking z `/summary` — normy w `SPEC-SHEETS.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-PERSISTENCE.md`, `SPEC-FRONTEND.md`.
 
 ## Spis obszarów
 
 | SPEC | Docs (główne) | Zakres normy |
 |------|---------------|--------------|
 | `SPEC-GRANICE.md` | `architektura.md`, `architektura_katalogi_pliki.md`, `brand_types.md`, `observability.md`, `deployment.md` | Monorepo, warstwy, katalogi, brand ID, pino/metrics, compose |
-| `SPEC-PERSISTENCE.md` | `architektura.md` | PostgreSQL / Prisma / właściciel schematu |
-| `SPEC-KOMUNIKACJA.md` | `dokumentacja_komunikacji.md`, `data_flow.md` | HTTP/BFF/kolejka, orkiestracja stop/sync, paginacja `/intervals`, register |
+| `SPEC-PERSISTENCE.md` | `architektura.md`, `sheets_integracja.md`, `auth_security.md` | PostgreSQL / Prisma / właściciel schematu; `User.googleRefreshToken`; izolacja per `userId`; status Sheet `active`/`archived`; archive przy delete projektu |
+| `SPEC-KOMUNIKACJA.md` | `dokumentacja_komunikacji.md`, `data_flow.md` | HTTP/BFF/kolejka, mutacje Tracking, sheets list/delete, export xlsx, SSE feed dnia, orkiestracja stop/sync/update/delete wiersza, paginacja `/intervals`, register multi-user, izolacja chronionych zasobów |
 | `SPEC-TESTY.md` | `testy.md` | Jest, integracja, Playwright E2E |
-| `SPEC-BEZPIECZENSTWO.md` | `auth_security.md` | Cookie JWT, API key Bearer, OAuth Sheets / sekrety, register production |
-| `SPEC-SHEETS.md` | `sheets_integracja.md` | Port, adapter, szablon, kolumny wiersza |
-| `SPEC-FRONTEND.md` | `frontend_ux.md` (mockupy: wzór startowy / podpowiedź) | Trasy, DS (terracotta), dark mode, BFF, summary, create katalogu w modalu, rejestracja production |
+| `SPEC-BEZPIECZENSTWO.md` | `auth_security.md` | Cookie JWT, API key Bearer, OAuth Sheets / `googleRefreshToken` w DB, register production bez limitu |
+| `SPEC-SHEETS.md` | `sheets_integracja.md` | Port (append/update/delete wiersza), joby, credentials per właściciel, szablon z ukrytym `Tracking.id`, statusy, delete spreadsheet tylko z `/sheets` |
+| `SPEC-FRONTEND.md` | `frontend_ux.md` (mockupy: wzór startowy / podpowiedź) | Trasy (w tym `/export`, `/sheets`), feed SSE na `/home`, mutacje `/summary`, DS (terracotta), dark mode, BFF, create katalogu w modalu, rejestracja production (kolejne konta) |
 
 ## Docs bez osobnego SPEC
 
@@ -34,4 +38,4 @@ Rejestracja w production (limit 1 użytkownika, bez sesji po register) — normy
 
 ## Następny krok (ręcznie)
 
-`/create-major-implementation-plan` — gdy owner jawnie poprosi. Brakujących par SPEC na teraz nie zakładamy (auth/sheets/frontend dociągnięte w sesji docs).
+Major / feature plan / implementacja kodu — tylko gdy owner jawnie poprosi. Brakujących par SPEC na teraz nie zakładamy.

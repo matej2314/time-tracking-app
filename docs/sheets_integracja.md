@@ -1,7 +1,7 @@
 ---
-wersja: 1
+wersja: 3
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-11-29
+data_modyfikacji: 2026-12-03
 ---
 
 # Integracja Google Sheets — Time Tracking App
@@ -24,7 +24,7 @@ Efekt uboczny po sesji i lifecycle arkusza per projekt. Przepływy: `data_flow.m
 
 Przełącznik: **`SHEETS_ADAPTER=mock|google`** (env).
 
-Operacje portu: `createSpreadsheet`, `deleteSpreadsheet`, `appendSessionRow`.
+Operacje portu: `createSpreadsheet`, `deleteSpreadsheet`, `appendSessionRow`, **`updateSessionRow`**, **`deleteSessionRow`**.
 
 ## Joby
 
@@ -32,37 +32,58 @@ Operacje portu: `createSpreadsheet`, `deleteSpreadsheet`, `appendSessionRow`.
 |---------|---------|---------|
 | `sheets.sync-row` | stop trackingu | `{ trackingId }` |
 | `sheets.create-spreadsheet` | create projektu | `{ projectId }` |
-| `sheets.delete-spreadsheet` | delete projektu | `{ projectId, spreadsheetId }` |
+| `sheets.update-row` | edycja sesji Tracking (`/summary`) | `{ trackingId }` |
+| `sheets.delete-row` | usunięcie sesji Tracking (`/summary`) | `{ trackingId }` |
+| `sheets.delete-spreadsheet` | delete arkusza z `/sheets` | `{ sheetId, spreadsheetId }` (+ opcjonalnie `projectId` gdy `active`) |
 
-Retry: limit / delay / backoff jak w shared. Odzysk syncu: sweeper (`isSynced=false`).
+**Zmiana względem:** wcześniejsza reguła „delete projektu → `sheets.delete-spreadsheet`”. Obowiązuje: delete projektu **nie** enqueue’uje delete spreadsheet — Sheet przechodzi w status **`archived`** (orphan); Spreadsheet Google zostaje. Delete spreadsheet wyłącznie ze ścieżki zarządzania arkuszami (`/sheets`).
+
+Retry: limit / delay / backoff jak w shared. Odzysk syncu po stop: sweeper (`isSynced=false`).
+
+## Statusy Sheet i delete z UI
+
+| Status | Znaczenie |
+|--------|-----------|
+| `active` | Projekt powiązany istnieje; Sheet ↔ Project 1:1 |
+| `archived` | Orphan po delete projektu; brak żywego powiązania projektu; Spreadsheet Google nadal istnieje jako archiwum |
+
+Delete z `/sheets`:
+
+| Status | Semantyka |
+|--------|-----------|
+| `active` | Odpięcie od projektu w DB + usunięcie Spreadsheet w Google + usunięcie metadanych Sheet; rekordy projektu / trackingów **zostają** |
+| `archived` | **Bez** weryfikacji projektu w DB; **tylko** usunięcie Spreadsheet w Google + usunięcie metadanych Sheet (zniknięcie z listy) |
 
 ## Szablon arkusza (v1)
 
 Przy `createSpreadsheet` powstaje arkusz z **szablonem bez wykresów**: wiersz nagłówków pod kolumny syncu (poniżej). Bez dashboardów / chartów w v1.
 
-## Wiersz sesji (`appendSessionRow`)
+## Wiersz sesji (`appendSessionRow` / update / delete)
 
 Kolumny (kolejność ustalona w adapterze, semantyka stała):
 
-| Kolumna | Źródło |
-|---------|--------|
-| Nazwa projektu | z DB przy syncu |
-| Nazwa pracodawcy | z DB przy syncu |
-| Start | z sesji; **format prezentacyjny lokalny** |
-| Stop | z sesji; **format prezentacyjny lokalny** |
-| Czas pracy | z `workDurationMs` (prezentacja czytelna, np. hh:mm:ss) |
+| Kolumna | Źródło | Widoczność |
+|---------|--------|------------|
+| **Tracking.id** | id sesji z DB | **Niewidoczne** dla użytkownika końcowego (ukryta kolumna lub równoważny mechanizm szablonu); lookup update/delete wiersza |
+| Nazwa projektu | z DB przy syncu | widoczna |
+| Nazwa pracodawcy | z DB przy syncu | widoczna |
+| Start | z sesji; **format prezentacyjny lokalny** | widoczna |
+| Stop | z sesji; **format prezentacyjny lokalny** | widoczna |
+| Czas pracy | z `workDurationMs` (prezentacja czytelna, np. hh:mm:ss) | widoczna |
 
-Pauzy **nie** tworzą osobnych wierszy rozliczeniowych. Kontrakt wejścia portu nadal niesie ISO/`workDurationMs` — formatowanie prezentacyjne jest w adapterze Google.
+Pauzy **nie** tworzą osobnych wierszy rozliczeniowych. Kontrakt wejścia portu nadal niesie ISO/`workDurationMs` — formatowanie prezentacyjne jest w adapterze Google. `updateSessionRow` / `deleteSessionRow` identyfikują wiersz wyłącznie po ukrytym `Tracking.id`.
 
-## OAuth
+## OAuth i credentials
 
-- Flow HTTP pod `/integrations/sheets/*` (api).
-- Tokeny w **`.env`** (v1, single-user).
-- Worker używa tych credentials przy `SHEETS_ADAPTER=google`.
+- Flow HTTP pod `/integrations/sheets/*` (api) — start w kontekście zalogowanego użytkownika.
+- **Zmiana względem:** „tokeny w `.env` (v1, single-user)”. Obowiązuje: refresh token per `userId` w **`User.googleRefreshToken`** (zaszyfrowany at-rest; klucz w env); app client secrets (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI`) nadal w `.env`. `.env.google` nie jest SoT.
+- Create / sync / update / delete spreadsheet i wierszy w kontekście **właściciela** projektu / trackingu / sheet; worker resolve właściciela zasobu i używa wyłącznie jego credentiala — bez cudzego tokena i bez fallbacku do globalnego env.
+- Brak `googleRefreshToken` u właściciela = błąd tej operacji (brak credentiali), nie „cichy” fallback.
+- Worker używa credentials właściciela przy `SHEETS_ADAPTER=google`.
 
 ## Niezawodność
 
-Stop w DB najpierw (`isSynced=false`) → enqueue → sukces → `isSynced=true`. Błąd Google nie cofa stopu.
+Stop w DB najpierw (`isSynced=false`) → enqueue → sukces → `isSynced=true`. Błąd Google nie cofa stopu. Analogicznie: mutacja Tracking w DB najpierw → enqueue update/delete wiersza; błąd Google nie cofa mutacji DB.
 
 ## Poza v1
 

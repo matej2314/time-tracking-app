@@ -1,7 +1,7 @@
 ---
-wersja: 4
+wersja: 6
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-02
+data_modyfikacji: 2026-12-03
 ---
 
 # Dokumentacja komunikacji — Time Tracking App
@@ -12,10 +12,11 @@ Normatywny kontrakt I/O systemu z otoczeniem. Architektura *dlaczego* — w `arc
 
 | Powierzchnia | Zakres | Świadomie poza |
 |--------------|--------|----------------|
-| **HTTP API (Nest)** | Auth, tracking, CRUD, intervals, OAuth Sheets, health, metrics; klienci: BFF + MCP | Osobne API „tylko MCP” |
+| **HTTP API (Nest)** | Auth, tracking, CRUD, intervals, mutacje Tracking, sheets list/delete, export xlsx, SSE feed dnia, OAuth Sheets, health, metrics; klienci: BFF + MCP | Osobne API „tylko MCP” |
 | **BFF (Next `app/api`)** | Proxy + walidacja Zod → API | Reguły domenowe |
 | **Kolejka pg-boss** | Joby Sheets api → worker | Publiczny broker dla trzecich stron |
 | **Google Sheets API** | Adapter worker → Google | SSOT; sync pauz jako wierszy rozliczeniowych |
+| **SSE** | Strumień zdarzeń feedu dnia dla `/home` | Polling / WebSocket jako kanon |
 
 Brak: webhooki przychodzące, CLI.
 
@@ -52,12 +53,14 @@ Wszystkie błędy HTTP API w jednym kształcie:
 
 | Metoda | Ścieżka | Auth | Opis |
 |--------|---------|------|------|
-| `POST` | `/auth/register` | nie | body: e-mail + hasło; **bez** cookies; tylko `NODE_ENV=production`; konflikt (409) gdy użytkownik już istnieje (limit 1) |
+| `POST` | `/auth/register` | nie | body: e-mail + hasło; **bez** cookies; tylko `NODE_ENV=production`; konflikt (409) wyłącznie przy kolizji unikalnego e-mail/login (**bez** limitu liczby kont) |
 | `POST` | `/auth/login` | nie | body: login + hasło → ustawia cookies |
 | `POST` | `/auth/refresh` | refresh cookie | nowe cookies |
 | `POST` | `/auth/logout` | sesja | czyści cookies |
 
 `POST /auth/register` poza production jest niedostępny. OAuth Google **Sheets** nie należy do `/auth/*` (patrz integracje).
+
+Chronione zasoby (tracking, employers, projects, intervals, sheets, export, day-feed, start OAuth Sheets) działają w kontekście **zalogowanego** `userId` — bez wglądu w dane innych użytkowników na tej samej instancji.
 
 ### Tracking
 
@@ -68,8 +71,10 @@ Wszystkie błędy HTTP API w jednym kształcie:
 | `POST` | `/tracking/resume` | domyka `pause`, otwiera `work` |
 | `POST` | `/tracking/stop` | domyka otwarty interval + `stoppedAt`; enqueue sync |
 | `GET` | `/tracking/active` | aktywna sesja lub pusty wynik |
+| `PATCH` | `/tracking/:trackingId` | edycja sesji: body `startedAt` / `stoppedAt` → przeliczenie czasu pracy; **bez** zmiany projektu; enqueue `sheets.update-row` |
+| `DELETE` | `/tracking/:trackingId` | usunięcie sesji (+ intervali); enqueue `sheets.delete-row` |
 
-Pause/resume to operacje na sesji, nie osobne zasoby REST.
+Pause/resume to operacje na sesji, nie osobne zasoby REST. Mutacje `PATCH`/`DELETE` służą widokowi `/summary`.
 
 ### Interwały / podsumowanie
 
@@ -105,7 +110,26 @@ Standardowy CRUD:
 - `GET/POST /projects`, `GET/PATCH/DELETE /projects/:id`
 
 Create projektu → efekt uboczny: enqueue **create spreadsheet**.  
-Delete projektu → enqueue **delete spreadsheet** (zgodnie z regułami delete w domenie).
+Delete projektu → **bez** enqueue delete spreadsheet; efekt uboczny = Sheet → status **`archived`** (orphan); Spreadsheet Google zostaje.
+
+### Zarządzanie arkuszami (`/sheets`)
+
+| Metoda | Ścieżka | Opis |
+|--------|---------|------|
+| `GET` | `/sheets` | lista metadanych Sheet ze statusem `active` / `archived` |
+| `DELETE` | `/sheets/:sheetId` | delete wg statusu: `active` = odpięcie + Google + metadane; `archived` = tylko Google + metadane (**bez** weryfikacji projektu) |
+
+### Eksport
+
+| Metoda | Ścieżka | Opis |
+|--------|---------|------|
+| `GET` | `/export` | generuje plik **`.xlsx` on-demand**; query: `projectId` / `employerId` / `from` / `to` (łączone, opcjonalne); bez trwałego magazynu |
+
+### SSE — feed dnia
+
+| Metoda | Ścieżka | Opis |
+|--------|---------|------|
+| `GET` | `/events/day-feed` | strumień SSE zdarzeń feedu dnia dla `/home` (interwały bieżącej doby lokalnej, wszystkie projekty) |
 
 ### Integracja Sheets (OAuth)
 
@@ -118,7 +142,7 @@ Szczegóły ścieżek start/callback doprecyzowuje implementacja przy zachowaniu
 ### Operacje
 
 | Metoda | Ścieżka | Auth | Opis |
-|--------|---------|------|------|
+|--------|--------|------|------|
 | `GET` | `/health` | nie | m.in. ping DB |
 | `GET` | `/metrics` | nie | Prometheus text |
 
@@ -130,7 +154,7 @@ Szczegóły ścieżek start/callback doprecyzowuje implementacja przy zachowaniu
 - Rola: przekazać cookie / odpowiedź z Nest; **podstawowa walidacja Zod** wejścia.
 - Przy rejestracji: BFF sprawdza zgodność hasło / powtórzone hasło przed proxy; API dostaje tylko e-mail + hasło (bez pola confirm).
 - **Nie** implementuje reguł trackingu, max 1 sesji ani syncu Sheets.
-- Ścieżki lustrzane względem API (auth, tracking, employers, projects, intervals, …).
+- Ścieżki lustrzane względem API (auth, tracking, employers, projects, intervals, sheets, export, …). SSE: proxy lub bezpośrednie podłączenie UI do API zgodnie z ograniczeniami EventSource / cookie — bez reguł domenowych w BFF.
 
 ---
 
@@ -142,10 +166,12 @@ Publikacja z api; konsumpcja w workerze. Nazwy i retry ze shared:
 |---------|---------|-----------------|
 | `sheets.sync-row` | stop trackingu | `{ trackingId }` |
 | `sheets.create-spreadsheet` | create projektu | `{ projectId }` |
-| `sheets.delete-spreadsheet` | delete projektu | `{ projectId, spreadsheetId }` |
+| `sheets.update-row` | edycja sesji Tracking | `{ trackingId }` |
+| `sheets.delete-row` | usunięcie sesji Tracking | `{ trackingId }` |
+| `sheets.delete-spreadsheet` | delete z `/sheets` (nie delete projektu) | `{ sheetId, spreadsheetId }` (+ opcjonalnie `projectId` gdy `active`) |
 
 Retry: limit / delay / backoff jak w kontrakcie shared (`SHEETS_JOB_RETRY`).  
-Odzyskiwanie utraconych synców: sweeper workera (nie osobna kolejka publiczna).
+Odzyskiwanie utraconych synców po stop: sweeper workera (nie osobna kolejka publiczna).
 
 ---
 
@@ -155,11 +181,13 @@ Worker woła port:
 
 | Operacja | Sens |
 |----------|------|
-| `createSpreadsheet` | arkusz per projekt |
-| `deleteSpreadsheet` | przy usunięciu projektu |
+| `createSpreadsheet` | arkusz per projekt (szablon z ukrytym `Tracking.id`) |
+| `deleteSpreadsheet` | wyłącznie ze ścieżki zarządzania arkuszami (`/sheets`) |
 | `appendSessionRow` | wiersz po stop (czas **pracy** sesji) |
+| `updateSessionRow` | aktualizacja wiersza po edycji Tracking (lookup po ukrytym id) |
+| `deleteSessionRow` | usunięcie wiersza po delete Tracking (lookup po ukrytym id) |
 
-Sheets ≠ źródło prawdy. Niepowodzenie syncu nie cofa `stoppedAt` w DB; `isSynced` / sweeper opisują dostarczenie.
+Sheets ≠ źródło prawdy. Niepowodzenie syncu / update / delete wiersza nie cofa mutacji w DB; `isSynced` / sweeper opisują dostarczenie po stop.
 
 ---
 
@@ -167,5 +195,6 @@ Sheets ≠ źródło prawdy. Niepowodzenie syncu nie cofa `stoppedAt` w DB; `isS
 
 1. UI polega na cookie sesyjnych przez BFF; MCP na `Authorization: Bearer`.
 2. Drugi `start` przy aktywnej sesji → **403** + envelope z komunikatem.
-3. Podsumowanie UI czyta **`GET /intervals`**, nie Sheets.
-4. Format dat w arkuszach może być prezentacyjny; kontrakt API pozostaje UTC ISO-8601.
+3. Podsumowanie UI czyta **`GET /intervals`**, nie Sheets; mutacje sesji przez `PATCH`/`DELETE /tracking/:trackingId`.
+4. Feed dnia na `/home` przez **SSE** (`GET /events/day-feed`), bez pollingu jako kanonu.
+5. Format dat w arkuszach może być prezentacyjny; kontrakt API pozostaje UTC ISO-8601.

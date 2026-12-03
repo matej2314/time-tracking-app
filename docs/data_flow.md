@@ -1,7 +1,7 @@
 ---
-wersja: 3
+wersja: 5
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-02
+data_modyfikacji: 2026-12-03
 ---
 
 # Przepływy danych — Time Tracking App
@@ -12,8 +12,9 @@ Jak dane i komendy przechodzą przez procesy. Kontrakty ścieżek: `dokumentacja
 
 ```text
 UI ──BFF──► API ──enqueue──► Worker ──SheetsPort──► Google Sheets
-              │                 │
-              └──── PostgreSQL (SSOT) ────┘
+ │            │                 │
+ │            └──── PostgreSQL (SSOT) ────┘
+ └── SSE ◄── API (feed dnia /home)
 ```
 
 ---
@@ -53,14 +54,14 @@ sequenceDiagram
     BFF-->>UI: odrzucenie (bez wywołania API)
   else zgodne
     BFF->>API: POST /auth/register (e-mail, hasło)
-    API->>DB: hash (PasswordHasher) + zapis user (limit 1)
+    API->>DB: hash (PasswordHasher) + zapis user (bez limitu liczby kont)
     API-->>BFF: sukces bez Set-Cookie
     BFF-->>UI: sukces
     UI->>UI: przejście na /
   end
 ```
 
-Na ścieżce register **nie** ma cookies sesji. Po sukcesie użytkownik loguje się osobno (`POST /auth/login`). Poza production endpoint i UI rejestracji niedostępne / nieaktywne.
+Na ścieżce register **nie** ma cookies sesji. Po sukcesie użytkownik loguje się osobno (`POST /auth/login`). Poza production endpoint i UI rejestracji niedostępne / nieaktywne. Konflikt tylko przy kolizji unikalnego e-mail/login.
 
 ---
 
@@ -94,7 +95,7 @@ Kolejność v1 (bez outboxa transakcyjnego):
 
 1. **Commit** w API: stan stop + `isSynced = false`.
 2. **Enqueue** `sheets.sync-row` `{ trackingId }`.
-3. Worker: `appendSessionRow` (czas **pracy** sesji) → przy sukcesie `isSynced = true`.
+3. Worker: `appendSessionRow` (czas **pracy** sesji; wiersz z ukrytym `Tracking.id`) → przy sukcesie `isSynced = true`.
 
 ```mermaid
 sequenceDiagram
@@ -114,6 +115,21 @@ Niepowodzenie Google / joba **nie** cofa `stoppedAt`. Utrata enqueue → sweeper
 
 ---
 
+## 3a. Edycja / usunięcie Tracking → wiersz Sheets
+
+Źródło: mutacje z `/summary` (poziom sesji Tracking; pola edycji: `startedAt` / `stoppedAt` → przeliczenie czasu pracy; bez zmiany projektu sesji).
+
+| Zdarzenie | DB (commit najpierw) | Kolejka | Worker |
+|-----------|----------------------|---------|--------|
+| Edycja sesji | Aktualizacja Tracking (+ intervale wg reguł domeny) | `sheets.update-row` `{ trackingId }` | `updateSessionRow` po ukrytym `Tracking.id` |
+| Usunięcie sesji | Usunięcie Tracking (+ powiązanych intervali) | `sheets.delete-row` `{ trackingId }` | `deleteSessionRow` po ukrytym `Tracking.id` |
+
+Fail-soft jak przy stop: błąd Google **nie** cofa mutacji DB.
+
+Po udanej mutacji dnia bieżącego API może emitować zdarzenie SSE do klientów feedu `/home`.
+
+---
+
 ## 4. Sweeper
 
 Worker okresowo znajduje trackingi ze `isSynced = false` (po stopie) bez skutecznego dostarczenia i ponownie publikuje / dokańcza sync. To **wewnętrzna** orkiestracja — nie osobna powierzchnia HTTP.
@@ -122,12 +138,21 @@ Worker okresowo znajduje trackingi ze `isSynced = false` (po stopie) bez skutecz
 
 ## 5. Projekt → arkusz
 
-| Zdarzenie | Kolejka | Efekt |
-|-----------|---------|--------|
-| `POST /projects` (sukces w DB) | `sheets.create-spreadsheet` `{ projectId }` | Worker tworzy Spreadsheet + metadane Sheet |
-| `DELETE /projects/:id` | `sheets.delete-spreadsheet` `{ projectId, spreadsheetId }` | Worker usuwa arkusz Google |
+| Zdarzenie | Kolejka / efekt DB | Efekt |
+|-----------|--------------------|--------|
+| `POST /projects` (sukces w DB) | `sheets.create-spreadsheet` `{ projectId }` | Worker tworzy Spreadsheet + metadane Sheet (`active`) |
+| `DELETE /projects/:id` | **Bez** enqueue `sheets.delete-spreadsheet` | Sheet → status **`archived`** (orphan); Spreadsheet Google **zostaje** |
 
-Fail-soft jak przy sync: stan projektu w DB pozostaje SSOT; dostarczenie asynchroniczne + retry.
+Fail-soft przy create: stan projektu w DB pozostaje SSOT; dostarczenie asynchroniczne + retry.
+
+---
+
+## 5a. Delete arkusza z `/sheets`
+
+| Status Sheet | Orkiestracja |
+|--------------|--------------|
+| `active` | Commit: odpięcie od projektu + usunięcie metadanych Sheet → enqueue `sheets.delete-spreadsheet` → worker usuwa Spreadsheet w Google. Projekt / trackingi **zostają**. |
+| `archived` | **Bez** lookupu / weryfikacji projektu w DB. Commit: usunięcie metadanych Sheet → enqueue delete spreadsheet → worker usuwa Spreadsheet w Google. |
 
 ---
 
@@ -137,7 +162,32 @@ Fail-soft jak przy sync: stan projektu w DB pozostaje SSOT; dostarczenie asynchr
 UI → BFF → GET /intervals?filtry → API → DB → lista intervali
 ```
 
-**Nie** czyta Google Sheets. Filtry: projekt, pracodawca, typ, zakres dat (UTC).
+**Nie** czyta Google Sheets. Filtry: projekt, pracodawca, typ, zakres dat (UTC). Mutacje sesji: sekcja 3a.
+
+---
+
+## 6a. Feed dnia na `/home` (SSE)
+
+```text
+UI ──EventSource──► API GET /events/day-feed  ──►  strumień zdarzeń
+UI ──BFF (opcjonalny snapshot)──► API ──► DB (interwały bieżącej doby)
+```
+
+- Zakres: **wszystkie** projekty / interwały **bieżącej doby lokalnej**.
+- Kolejność prezentacji: **najnowszy zakończony na górze**.
+- Transport: **SSE** — bez pollingu jako kanonu.
+- Nowa doba lokalna = pusta lista (do pojawienia się nowych zdarzeń).
+- Emisja m.in. po domknięciu interwału / stopie oraz po mutacjach trackingu dnia bieżącego.
+
+---
+
+## 6b. Eksport `.xlsx` (on-demand)
+
+```text
+UI → BFF → GET /export?filtry → API → DB → plik .xlsx (bez trwałego magazynu)
+```
+
+Filtry łączone: `projectId` / `employerId` / zakres dat. Tylko format **`.xlsx`**. Nie woła Google Sheets.
 
 ---
 
@@ -147,15 +197,18 @@ UI → BFF → GET /intervals?filtry → API → DB → lista intervali
 sequenceDiagram
   participant UI
   participant API
+  participant DB
   participant Google
-  UI->>API: GET/POST /integrations/sheets/... (start)
+  UI->>API: GET/POST /integrations/sheets/... (start, sesja UI)
   API->>Google: redirect OAuth
   Google-->>API: callback z kodem
-  API->>API: zapis tokenów Sheets (nie login UI)
+  API->>DB: zaszyfrowany refresh token → User.googleRefreshToken właściciela sesji
   API-->>UI: powiązanie konta arkuszy OK
 ```
 
 Osobny mechanizm od auth UI (hasło + JWT). Właściciel arkuszy = użytkownik aplikacji.
+
+**Zmiana względem:** wcześniejszy SoT plikowy (upsert `.env.google` / tokeny w `.env`). Obowiązuje: SoT = kolumna **`User.googleRefreshToken`** (ciphertext); app secrets OAuth nadal w `.env`. Przy jobach Sheets worker resolve właściciela zasobu (`userId`) → odczyt / deszyfracja jego tokena → Google; **bez** fallbacku do globalnego env ani cudzego tokena. Brak wartości = błąd konfiguracji / brak credentiali dla tej operacji.
 
 ---
 
@@ -164,4 +217,5 @@ Osobny mechanizm od auth UI (hasło + JWT). Właściciel arkuszy = użytkownik a
 - Transakcyjny outbox.
 - Osobny host / flow „tylko MCP”.
 - Sync pauz jako osobnych wierszy rozliczeniowych w Sheets.
-- Szczegół kolumn arkusza (poza semantyką wyniku pracy sesji).
+- Polling / WebSocket jako kanon feedu dnia.
+- Trwały magazyn plików eksportu.

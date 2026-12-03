@@ -1,7 +1,7 @@
 ---
-wersja: 1
+wersja: 3
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-11-29
+data_modyfikacji: 2026-12-03
 ---
 
 # Słownik — Time Tracking App
@@ -12,18 +12,22 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 
 | Pojęcie | Znaczenie |
 |---------|-----------|
-| **Użytkownik (User)** | Właściciel instancji; model pod auth. Produkt v1 jest jednoużytkownikowy. |
+| **Użytkownik (User)** | Konto na współdzielonej instancji; model pod auth. Ma własne dane domenowe (employer, project, tracking, sheet) izolowane per `userId`. Wielu użytkowników na jednej instancji — bez multi-tenancy SaaS. |
+| **googleRefreshToken** | Pole na User: **zaszyfrowany** (odwracalnie) refresh token OAuth Google Sheets; nullable do podłączenia OAuth. **Nie** jest hashem hasła (`passwordHash`) ani loginem Google do UI. |
 | **Sesja (auth)** | Stan runtime zalogowania (JWT / cookie). Istnieje, gdy użytkownik jest zalogowany — **nie** mylić z trackingiem. |
 | **Tracking / sesja trackingu** | Encja sesji pracy nad jednym projektem: od `start` do `stop`, z ciągami intervali `work` / `pause`. |
 | **Interval** | Trwały rekord w DB: odcinek `work` albo `pause` w ramach jednego trackingu. Log sesji (praca–przerwa–praca…). |
 | **Segment** | Bieżący odcinek licznika **w UI** (praca lub pauza). Resetuje się przy pause/resume; **nie** jest osobną encją DB. |
 | **IntervalType** | `'work' \| 'pause'` — typ intervala (i prezentacji segmentu). |
 | **Employer (pracodawca / zleceniodawca)** | Encja opisująca, **dla kogo** idzie projekt. W v1: **zwykły rekord** w DB (CRUD jak każdy employer). Rekord o konwencji „dla siebie” (np. nazwa `self`) służy do side-projectów / pracy własnej przy pełnym trackingu — bez osobnej ścieżki produktowej. |
-| **Project** | Projekt pracy; należy do użytkownika i jest powiązany z employerem oraz arkuszem 1:1. |
-| **Sheet** | Metadane arkusza Google w DB (nie treść Spreadsheet API). Powiązanie 1:1 z projektem. |
+| **Project** | Projekt pracy; należy do użytkownika i jest powiązany z employerem oraz (gdy Sheet `active`) arkuszem 1:1. |
+| **Sheet** | Metadane arkusza Google w DB (nie treść Spreadsheet API). Status: **`active`** (powiązany projekt istnieje) albo **`archived`** (orphan po delete projektu — Spreadsheet Google zostaje). |
+| **Spreadsheet Google** | Zasób zewnętrzny za portem; lifecycle usuwania tylko ze ścieżki zarządzania arkuszami (`/sheets`), nie przy delete projektu. |
 | **Aktywna sesja trackingu** | Tracking bez `stoppedAt` (otwarty). Co najwyżej jedna na użytkownika; kolejny `start` → 403. |
 | **Czas pracy sesji** | Suma zamkniętych (i domkniętego przy stop) intervali typu `work`; pauzy nie wchodzą do sumy rozliczeniowej. |
 | **isSynced** | Flaga na trackingu po stop: czy wynik sesji został dostarczony do Sheets. `false` → kolejka / sweeper. |
+| **Feed dnia** | Lista interwałów **bieżącej doby lokalnej** na `/home` (wszystkie projekty); kolejność: najnowszy zakończony na górze. |
+| **Eksport `.xlsx`** | Ręczne, on-demand generowanie pliku z DB (filtry łączone); **nie** jest automatycznym syncem Sheets. |
 
 ## Techniczne / integracje
 
@@ -31,13 +35,16 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 |---------|-----------|
 | **SSOT** | Jedyna prawda stanu: PostgreSQL. Sheets i UI są konsumentami. |
 | **BFF** | Cienkie route’y Next.js (`app/api`): Zod + proxy do API; bez reguł domenowych. |
-| **API** | Proces Nest HTTP — auth, tracking, CRUD, health, metrics; klientami są BFF i przyszły MCP. |
-| **Worker** | Proces Nest konsumujący joby pg-boss (Sheets create/delete/sync) + sweeper. |
+| **API** | Proces Nest HTTP — auth, tracking, CRUD, health, metrics, export, SSE, zarządzanie arkuszami; klientami są BFF i przyszły MCP. |
+| **Worker** | Proces Nest konsumujący joby pg-boss (Sheets create / sync / update / delete wiersza / delete spreadsheet) + sweeper. |
 | **pg-boss** | Kolejka jobów w PostgreSQL między api a workerem. |
 | **SheetsPort** | Port (kontrakt) operacji na arkuszach w `packages/shared`; adapter Google (lub mock) w workerze. |
 | **Job Sheets — sync** | Po `stop`: zapis wyniku sesji (efekt pracy) do arkusza projektu; payload z `trackingId`. |
-| **Job Sheets — create** | Po utworzeniu projektu: utworzenie arkusza Google + zapis metadanych Sheet. |
-| **Job Sheets — delete** | Po usunięciu projektu: usunięcie arkusza Google. |
+| **Job Sheets — create** | Po utworzeniu projektu: utworzenie arkusza Google + zapis metadanych Sheet (`active`). |
+| **Job Sheets — update-row** | Po edycji sesji Tracking: aktualizacja wiersza w Spreadsheet po ukrytym `Tracking.id`. |
+| **Job Sheets — delete-row** | Po usunięciu sesji Tracking: usunięcie wiersza w Spreadsheet po ukrytym `Tracking.id`. |
+| **Job Sheets — delete** | Usunięcie Spreadsheet Google — **wyłącznie** ze ścieżki zarządzania arkuszami (`/sheets`), nie przy delete projektu. |
+| **SSE** | Server-Sent Events — transport zdarzeń feedu dnia dla `/home` (bez pollingu jako kanonu). |
 | **Sweeper** | Okresowe odzyskiwanie trackingów ze `isSynced = false` bez skutecznego enqueue (retry / ponowna publikacja). |
 | **MCP** | Zewnętrzny klient AI/IDE (osobne repo) wołający to samo HTTP API z `Authorization: Bearer`; implementacja serwera MCP **nie** jest w tym monorepo. |
 | **OAuth Sheets** | Autoryzacja Google pod dostęp do arkuszy użytkownika; **osobna** od loginu UI (hasło + JWT). |
@@ -49,6 +56,10 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 |-----------|---|
 | Sesja (auth) | Tracking / sesja trackingu |
 | Segment (UI) | Interval (DB) |
-| Sheet (encja DB) | Spreadsheet Google (zasób zewnętrzny za portem) |
+| Sheet (encja DB, status `active`/`archived`) | Spreadsheet Google (zasób zewnętrzny za portem) |
+| Archive Sheet (delete projektu) | Delete Spreadsheet (ścieżka `/sheets`) |
+| Eksport `.xlsx` (ręczny, on-demand) | Automatyczny sync wiersza Sheets |
 | OAuth Sheets | Auth UI (login/hasło) |
+| `googleRefreshToken` (ciphertext refresh tokena Sheets) | `passwordHash` (hash hasła loginu) |
 | BFF | API (miejsce reguł domenowych) |
+| SSE (feed dnia) | Polling / WebSocket |
