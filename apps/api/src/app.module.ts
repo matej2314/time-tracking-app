@@ -11,6 +11,7 @@ import { MetricsModule } from "./metrics/metrics.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { ProjectsModule } from "./projects/projects.module";
 import { QueueModule } from "./queue/queue.module";
+import { SheetsModule } from "./sheets/sheets.module";
 import { TrackingModule } from "./tracking/tracking.module";
 
 @Module({
@@ -27,10 +28,10 @@ import { TrackingModule } from "./tracking/tracking.module";
     ProjectsModule,
     EmployersModule,
     IntervalsModule,
+    SheetsModule,
     SheetsOauthModule,
     HealthModule,
     MetricsModule,
   ],
 })
 export class AppModule {}
-

@@ -16,6 +16,7 @@ model User {
   employers    Employer[]
   projects     Project[]
   trackings    Tracking[]
+  sheets       Sheet[]
 }
 
 model Employer {
@@ -31,46 +32,58 @@ model Employer {
 }
 
 model Project {
-  id        String     @id @default(uuid()) @db.Uuid
-  name      String
-  stack     String?
-  githubUrl String?
-  userId    String     @db.Uuid
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  employerId String    @db.Uuid
-  employer  Employer   @relation(fields: [employerId], references: [id], onDelete: Restrict)
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  sheet     Sheet?
-  trackings Tracking[]
+  id         String     @id @default(uuid()) @db.Uuid
+  name       String
+  stack      String?
+  githubUrl  String?
+  userId     String     @db.Uuid
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employerId String     @db.Uuid
+  employer   Employer   @relation(fields: [employerId], references: [id], onDelete: Restrict)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  sheet      Sheet?
+  trackings  Tracking[]
 
   @@index([userId])
   @@index([employerId])
 }
 
+enum SheetStatus {
+  active
+  archived
+}
+
 model Sheet {
-  id             String    @id @default(uuid()) @db.Uuid
-  projectId      String    @unique @db.Uuid
-  project        Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id             String      @id @default(uuid()) @db.Uuid
+  status         SheetStatus @default(active)
+  userId         String      @db.Uuid
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId      String?     @unique @db.Uuid
+  project        Project?    @relation(fields: [projectId], references: [id], onDelete: SetNull)
   spreadsheetId  String
   spreadsheetUrl String
   syncedAt       DateTime?
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  // CHECK "Sheet_status_project_consistency" (active⇔projectId set; archived⇔null) — SQL migration only; not expressible in Prisma DSL.
+  @@index([userId])
+  @@index([status])
 }
 
 model Tracking {
-  id         String             @id @default(uuid()) @db.Uuid
-  projectId  String             @db.Uuid
-  project    Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  userId     String             @db.Uuid
-  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  startedAt  DateTime
-  stoppedAt  DateTime?
-  isSynced   Boolean            @default(false)
-  createdAt  DateTime           @default(now())
-  updatedAt  DateTime           @updatedAt
-  intervals  TrackingInterval[]
+  id        String             @id @default(uuid()) @db.Uuid
+  projectId String             @db.Uuid
+  project   Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String             @db.Uuid
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startedAt DateTime
+  stoppedAt DateTime?
+  isSynced  Boolean            @default(false)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  intervals TrackingInterval[]
 
   // Partial unique "Tracking_one_active_per_user" (userId WHERE stoppedAt IS NULL) — SQL migration only; not expressible in Prisma DSL.
   @@index([userId, stoppedAt])

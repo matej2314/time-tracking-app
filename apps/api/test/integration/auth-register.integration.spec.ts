@@ -76,6 +76,8 @@ describe("auth register", () => {
     await prisma.sheet.create({
       data: {
         id: SEED.sheetId,
+        status: "active",
+        userId: SEED.userId,
         projectId: SEED.projectId,
         spreadsheetId: "seed-sheet",
         spreadsheetUrl: "https://example.invalid/seed",

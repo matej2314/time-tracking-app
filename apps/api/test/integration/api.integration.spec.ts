@@ -395,6 +395,26 @@ describe("API integration", () => {
     expect(Array.isArray(body)).toBe(true);
   });
 
+  it("integration_sheets_list_with_auth", async () => {
+    const cookie = await login();
+    const res = await fetch(`${baseUrl}/sheets`, {
+      headers: { cookie },
+    });
+    expect(res.status).toBe(200);
+    const body: unknown = await res.json();
+    expect(Array.isArray(body)).toBe(true);
+    expect(
+      (body as { status: string }[]).every(
+        (row) => row.status === "active" || row.status === "archived",
+      ),
+    ).toBe(true);
+  });
+
+  it("integration_sheets_list_without_auth_returns_401", async () => {
+    const res = await fetch(`${baseUrl}/sheets`);
+    expect(res.status).toBe(401);
+  });
+
   it("integration_project_create_enqueues_sheets_create", async () => {
     const cookie = await login();
     const queue = app.get(QueueService);
@@ -418,7 +438,7 @@ describe("API integration", () => {
     });
   });
 
-  it("integration_project_delete_with_sheet_enqueues_delete", async () => {
+  it("integration_project_delete_archives_sheet_without_delete_job", async () => {
     const cookie = await login();
     const queue = app.get(QueueService);
 
@@ -434,8 +454,10 @@ describe("API integration", () => {
     expect(createRes.status).toBeLessThan(300);
     const created = (await createRes.json()) as { id: string };
 
-    await prisma.sheet.create({
+    const sheet = await prisma.sheet.create({
       data: {
+        status: "active",
+        userId: SEED.userId,
         projectId: created.id,
         spreadsheetId: `integration-sheet-${created.id}`,
         spreadsheetUrl: `https://example.invalid/sheets/${created.id}`,
@@ -449,14 +471,11 @@ describe("API integration", () => {
     });
     expect(delRes.status).toBeGreaterThanOrEqual(200);
     expect(delRes.status).toBeLessThan(300);
-    const jobs = queue.drainMemoryDeleteJobs();
-    expect(
-      jobs.some(
-        (j) =>
-          j.projectId === created.id &&
-          j.spreadsheetId === `integration-sheet-${created.id}`,
-      ),
-    ).toBe(true);
+    expect(queue.drainMemoryDeleteJobs()).toHaveLength(0);
+
+    const archived = await prisma.sheet.findUnique({ where: { id: sheet.id } });
+    expect(archived?.status).toBe("archived");
+    expect(archived?.projectId).toBeNull();
   });
 
   it("integration_login_short_password_returns_400_envelope", async () => {
@@ -569,6 +588,8 @@ describe("API integration", () => {
 
     await prisma.sheet.create({
       data: {
+        status: "active",
+        userId: SEED.userId,
         projectId: created.id,
         spreadsheetId: `integration-sheet-${created.id}`,
         spreadsheetUrl: `https://example.invalid/sheets/${created.id}`,

@@ -5,7 +5,10 @@ import { MockSheetsAdapter } from "./mock-sheets.adapter";
 describe("worker_create_spreadsheet_persists_sheet_via_mock", () => {
   it("persists sheet from mock result", async () => {
     const projectId = "33333333-3333-4333-8333-333333333333";
+    const userId = "11111111-1111-4111-8111-111111111111";
     let sheet: {
+      status: string;
+      userId: string;
       projectId: string;
       spreadsheetId: string;
       spreadsheetUrl: string;
@@ -15,6 +18,7 @@ describe("worker_create_spreadsheet_persists_sheet_via_mock", () => {
       project: {
         findUnique: jest.fn(async () => ({
           id: projectId,
+          userId,
           name: "Demo",
           sheet: null,
         })),
@@ -25,6 +29,8 @@ describe("worker_create_spreadsheet_persists_sheet_via_mock", () => {
             create,
           }: {
             create: {
+              status: string;
+              userId: string;
               projectId: string;
               spreadsheetId: string;
               spreadsheetUrl: string;
@@ -42,6 +48,8 @@ describe("worker_create_spreadsheet_persists_sheet_via_mock", () => {
     await handler.handle({ projectId });
 
     expect(mock.created).toHaveLength(1);
+    expect(sheet?.status).toBe("active");
+    expect(sheet?.userId).toBe(userId);
     expect(sheet?.spreadsheetId).toBe(`mock-sheet-${projectId}`);
     expect(sheet?.spreadsheetUrl).toContain(sheet?.spreadsheetId ?? "");
   });
@@ -117,6 +125,7 @@ describe("sheets_create_job_retries_on_adapter_failure", () => {
       project: {
         findUnique: jest.fn(async () => ({
           id: projectId,
+          userId: "11111111-1111-4111-8111-111111111111",
           name: "Retry",
           sheet: null,
         })),

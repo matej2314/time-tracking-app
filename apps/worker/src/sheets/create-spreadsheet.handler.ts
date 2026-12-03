@@ -26,7 +26,9 @@ export class CreateSpreadsheetHandler {
     });
 
     if (!project) {
-      this.logger.warn(`Project ${payload.projectId} missing — drop create job`);
+      this.logger.warn(
+        `Project ${payload.projectId} missing — drop create job`,
+      );
       return;
     }
 
@@ -48,11 +50,15 @@ export class CreateSpreadsheetHandler {
     await this.prisma.sheet.upsert({
       where: { projectId: project.id },
       create: {
+        status: "active",
+        userId: project.userId,
         projectId: project.id,
         spreadsheetId: created.spreadsheetId,
         spreadsheetUrl: created.spreadsheetUrl,
       },
       update: {
+        status: "active",
+        userId: project.userId,
         spreadsheetId: created.spreadsheetId,
         spreadsheetUrl: created.spreadsheetUrl,
       },

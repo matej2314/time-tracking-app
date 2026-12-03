@@ -51,11 +51,16 @@ async function main(): Promise<void> {
       where: { id: SEED.sheetId },
       create: {
         id: SEED.sheetId,
+        status: "active",
+        userId: SEED.userId,
         projectId: SEED.projectId,
         spreadsheetId: "mock-spreadsheet-demo",
         spreadsheetUrl: "https://example.invalid/sheets/mock-spreadsheet-demo",
       },
       update: {
+        status: "active",
+        userId: SEED.userId,
+        projectId: SEED.projectId,
         spreadsheetId: "mock-spreadsheet-demo",
         spreadsheetUrl: "https://example.invalid/sheets/mock-spreadsheet-demo",
       },

@@ -2,6 +2,13 @@ import { jest } from "@jest/globals";
 import { ConflictException, NotFoundException } from "@nestjs/common";
 import { ProjectsService } from "./projects.service";
 
+type SheetRow = {
+  id: string;
+  status: "active" | "archived";
+  projectId: string | null;
+  spreadsheetId: string;
+};
+
 type ProjectRow = {
   id: string;
   userId: string;
@@ -9,11 +16,12 @@ type ProjectRow = {
   name: string;
   stack: string | null;
   githubUrl: string | null;
-  sheet: { spreadsheetId: string } | null;
+  sheet: SheetRow | null;
 };
 
 function createHarness() {
   const projects: ProjectRow[] = [];
+  const sheets: SheetRow[] = [];
   const employers = new Map<
     string,
     { id: string; userId: string; name: string }
@@ -121,12 +129,36 @@ function createHarness() {
         if (idx >= 0) projects.splice(idx, 1);
       }),
     },
+    sheet: {
+      update: jest.fn(
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: { status: "archived"; projectId: null };
+        }) => {
+          const row = sheets.find((s) => s.id === where.id);
+          if (!row) throw new Error("missing sheet");
+          row.status = data.status;
+          row.projectId = data.projectId;
+          const project = projects.find((p) => p.sheet?.id === row.id);
+          if (project) {
+            project.sheet = row;
+          }
+          return row;
+        },
+      ),
+    },
     tracking: {
       findFirst: jest.fn(
         async ({ where }: { where: { projectId: string; stoppedAt: null } }) =>
           activeByProject.get(where.projectId) ? { id: "t-1" } : null,
       ),
     },
+    $transaction: jest.fn(async (fn: (tx: typeof prisma) => Promise<void>) =>
+      fn(prisma),
+    ),
   };
 
   const queue = {
@@ -146,6 +178,7 @@ function createHarness() {
   return {
     service,
     projects,
+    sheets,
     createJobs,
     deleteJobs,
     activeByProject,
@@ -177,22 +210,31 @@ describe("project_create_invalid_employer_returns_4xx", () => {
   });
 });
 
-describe("project_delete_enqueues_sheets_delete_job", () => {
-  it("enqueues delete when no active tracking", async () => {
-    const { service, projects, deleteJobs } = createHarness();
+describe("project_delete_archives_sheet_without_delete_job", () => {
+  it("archives sheet and does not enqueue delete", async () => {
+    const { service, projects, sheets, deleteJobs, queue } = createHarness();
     const created = await service.create("user-1", {
       name: "App",
       employerId: "emp-1",
     });
     const row = projects.find((p) => p.id === created.id);
     if (!row) throw new Error("missing project");
-    row.sheet = { spreadsheetId: "mock-sheet-1" };
+    const sheet: SheetRow = {
+      id: "44444444-4444-4444-8444-444444444444",
+      status: "active",
+      projectId: created.id,
+      spreadsheetId: "mock-sheet-1",
+    };
+    sheets.push(sheet);
+    row.sheet = sheet;
 
     await service.remove("user-1", created.id);
-    expect(deleteJobs).toEqual([
-      { projectId: created.id, spreadsheetId: "mock-sheet-1" },
-    ]);
+    expect(deleteJobs).toEqual([]);
+    expect(queue.enqueueSheetsDelete).not.toHaveBeenCalled();
     expect(projects).toHaveLength(0);
+    expect(sheets).toHaveLength(1);
+    expect(sheets[0]?.status).toBe("archived");
+    expect(sheets[0]?.projectId).toBeNull();
   });
 });
 
@@ -205,7 +247,12 @@ describe("project_delete_with_active_tracking_returns_409", () => {
     });
     const row = projects.find((p) => p.id === created.id);
     if (!row) throw new Error("missing project");
-    row.sheet = { spreadsheetId: "mock-sheet-1" };
+    row.sheet = {
+      id: "44444444-4444-4444-8444-444444444445",
+      status: "active",
+      projectId: created.id,
+      spreadsheetId: "mock-sheet-1",
+    };
     activeByProject.set(created.id, true);
 
     await expect(service.remove("user-1", created.id)).rejects.toBeInstanceOf(

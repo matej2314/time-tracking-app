@@ -141,17 +141,18 @@ export class ProjectsService {
       throw new ConflictException("Project has an active tracking session");
     }
 
-    if (project.sheet) {
-      const jobId = await this.queue.enqueueSheetsDelete(
-        project.id,
-        project.sheet.spreadsheetId,
-      );
-      this.logger.log(
-        `Project remove id=${project.id} — sheets delete jobId=${jobId ?? "null"} spreadsheetId=${project.sheet.spreadsheetId}`,
-      );
-    }
-
-    await this.prisma.project.delete({ where: { id } });
+    await this.prisma.$transaction(async (tx) => {
+      if (project.sheet) {
+        await tx.sheet.update({
+          where: { id: project.sheet.id },
+          data: { status: "archived", projectId: null },
+        });
+        this.logger.log(
+          `Project remove id=${project.id} — sheet archived id=${project.sheet.id} spreadsheetId=${project.sheet.spreadsheetId}`,
+        );
+      }
+      await tx.project.delete({ where: { id } });
+    });
   }
 
   private async findOwned(userId: UserId, id: ProjectId): Promise<Project> {
