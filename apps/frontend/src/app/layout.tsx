@@ -1,18 +1,30 @@
-import { Sora, Source_Sans_3 } from "next/font/google";
+import localFont from "next/font/local";
 import type { Viewport } from "next";
 import type { ReactNode } from "react";
 import { ThemeScript } from "@/components/theme-script";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-const sora = Sora({
-  subsets: ["latin"],
+const sora = localFont({
+  src: "../../public/fonts/sora/Sora-VariableFont_wght.ttf",
+  weight: "100 800",
   display: "swap",
   variable: "--font-display",
 });
 
-const sourceSans = Source_Sans_3({
-  subsets: ["latin"],
+const sourceSans = localFont({
+  src: [
+    {
+      path: "../../public/fonts/source-sans-3/SourceSans3-VariableFont_wght.ttf",
+      weight: "200 900",
+      style: "normal",
+    },
+    {
+      path: "../../public/fonts/source-sans-3/SourceSans3-Italic-VariableFont_wght.ttf",
+      weight: "200 900",
+      style: "italic",
+    },
+  ],
   display: "swap",
   variable: "--font-sans",
 });

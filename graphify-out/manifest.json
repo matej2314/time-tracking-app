@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/app/layout.tsx": {
-    "mtime": 1796135927.6319256,
-    "seen": 1796136397.2490857,
-    "ast_hash": "a7e93817694b7a3a971907e9b48c8aad",
+    "mtime": 1796289779.3159258,
+    "seen": 1796289794.7006748,
+    "ast_hash": "6e0f75eef08d380c13b2a86289f19d7b",
     "semantic_hash": ""
   },
   "apps/frontend/src/app/page.tsx": {
@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "docker-compose.yml": {
-    "mtime": 1796246533.9599335,
-    "seen": 1796247695.0635471,
-    "ast_hash": "240591bc27e82d320816c47d11fb9394",
+    "mtime": 1796247990.9248636,
+    "seen": 1796289794.7025368,
+    "ast_hash": "f58c1ee13d6108e552499b44ec1dfe20",
     "semantic_hash": ""
   },
   "docs/README.md": {
@@ -966,15 +966,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/integrations/sheets/sheets-oauth.service.ts": {
-    "mtime": 1796247493.436387,
-    "seen": 1796247695.0601041,
-    "ast_hash": "6d488ab014a8314144492c7c29fac8c1",
+    "mtime": 1796247732.2221029,
+    "seen": 1796289794.6990473,
+    "ast_hash": "b014733accabd98495329d3d8e6d5906",
     "semantic_hash": ""
   },
   "apps/api/src/integrations/sheets/upsert-google-env.spec.ts": {
-    "mtime": 1796247640.874232,
-    "seen": 1796247695.0601063,
-    "ast_hash": "87d69497c191e614b971098a17e291ea",
+    "mtime": 1796247732.2221029,
+    "seen": 1796289794.699049,
+    "ast_hash": "4da3998a2391aaca0d84fb60c37eb7d3",
     "semantic_hash": ""
   },
   "apps/api/src/integrations/sheets/upsert-google-env.ts": {
@@ -1008,14 +1008,14 @@
     "semantic_hash": ""
   },
   "apps/worker/src/sheets/google-sheets.adapter.spec.ts": {
-    "mtime": 1796247497.3623562,
-    "seen": 1796247695.062786,
+    "mtime": 1796247732.2040994,
+    "seen": 1796289794.7017722,
     "ast_hash": "bb06bc0082e1c2ecaa9f36c0a584b9e8",
     "semantic_hash": ""
   },
   "apps/worker/src/sheets/google-sheets.adapter.ts": {
-    "mtime": 1796247552.8849213,
-    "seen": 1796247695.0627868,
+    "mtime": 1796247732.2040994,
+    "seen": 1796289794.7017732,
     "ast_hash": "7281a321ddb1523cab979161c9f12936",
     "semantic_hash": ""
   },
@@ -1338,15 +1338,27 @@
     "semantic_hash": ""
   },
   "apps/worker/src/config/read-google-refresh-token.spec.ts": {
-    "mtime": 1796247556.237895,
-    "seen": 1796247695.0624862,
-    "ast_hash": "fa11eb730f067717827aa7c9a0c50035",
+    "mtime": 1796247732.202537,
+    "seen": 1796289794.7014945,
+    "ast_hash": "75c0a989a265044471f97d2da8589586",
     "semantic_hash": ""
   },
   "apps/worker/src/config/read-google-refresh-token.ts": {
-    "mtime": 1796247554.8899057,
-    "seen": 1796247695.0624876,
+    "mtime": 1796247732.2039008,
+    "seen": 1796289794.7014956,
     "ast_hash": "9e3230150c29afa5791f49acf13fd94d",
+    "semantic_hash": ""
+  },
+  "apps/frontend/public/fonts/sora/OFL.txt": {
+    "mtime": 1796289528.0,
+    "seen": 1796289794.7025168,
+    "ast_hash": "28f3b37db6afd303016bdda096e22256",
+    "semantic_hash": ""
+  },
+  "apps/frontend/public/fonts/source-sans-3/OFL.txt": {
+    "mtime": 1796289652.0,
+    "seen": 1796289794.7025177,
+    "ast_hash": "14199101baf2cbe56d4617654be6e784",
     "semantic_hash": ""
   }
 }

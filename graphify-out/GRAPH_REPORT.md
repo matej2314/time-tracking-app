@@ -1,9 +1,9 @@
-# Graph Report - time-tracking-app  (2026-12-02)
+# Graph Report - time-tracking-app  (2026-12-03)
 
 ## Corpus Check
-- 219 files · ~73,546 words
+- 219 files · ~74,935 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 17 file(s) not represented in the graph (top: (none) 9, .css 3, .example 2)
+- Unclassified: 20 file(s) not represented in the graph (top: (none) 9, .ttf 3, .css 3)
 
 ## Summary
 - 1675 nodes · 2411 edges · 111 communities (101 shown, 7 thin omitted)
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e1881287`
+- Built from commit: `ff2eb09d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

@@ -1568,7 +1568,7 @@
       "file_type": "code",
       "norm_label": "rootlayout()",
       "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L26"
+      "source_location": "L38"
     },
     {
       "id": "apps_frontend_src_components_theme_script_themescript",
@@ -3860,7 +3860,7 @@
       "file_type": "code",
       "norm_label": ".requireoauthclient()",
       "source_file": "apps/api/src/integrations/sheets/sheets-oauth.service.ts",
-      "source_location": "L67"
+      "source_location": "L69"
     },
     {
       "id": "apps_api_src_integrations_sheets_upsert_google_env_escapeenvvalue",
@@ -3884,7 +3884,7 @@
       "file_type": "code",
       "norm_label": "tmpmonorepo()",
       "source_file": "apps/api/src/integrations/sheets/upsert-google-env.spec.ts",
-      "source_location": "L18"
+      "source_location": "L21"
     },
     {
       "id": "apps_api_src_integrations_sheets_upsert_google_env_upsertgoogleenvkeys",
@@ -5956,7 +5956,7 @@
       "file_type": "code",
       "norm_label": "sourcesans",
       "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L14"
+      "source_location": "L15"
     },
     {
       "id": "apps_frontend_src_app_layout_viewport",
@@ -5967,7 +5967,7 @@
       "file_type": "code",
       "norm_label": "viewport",
       "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L20"
+      "source_location": "L32"
     },
     {
       "id": "apps_frontend_src_components_theme_script",
@@ -34695,7 +34695,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/integrations/sheets/upsert-google-env.spec.ts",
-      "source_location": "L18",
+      "source_location": "L21",
       "weight": 1.0
     },
     {
@@ -36587,7 +36587,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L14",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
@@ -36598,7 +36598,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L20",
+      "source_location": "L32",
       "weight": 1.0
     },
     {
@@ -36609,7 +36609,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L26",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -45817,7 +45817,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/integrations/sheets/sheets-oauth.service.ts",
-      "source_location": "L67",
+      "source_location": "L69",
       "weight": 1.0
     },
     {
@@ -47333,5 +47333,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "e18812871376aa2fee451bebebb9256ccb3dfc82"
+  "built_at_commit": "ff2eb09d2b416b81abbb7d750dc2d6a0a0d6720c"
 }
