@@ -9,6 +9,7 @@
     "dev:worker": "pnpm --filter @time-tracking/shared build && pnpm --filter @time-tracking/db build && pnpm --filter @time-tracking/worker dev",
     "dev:frontend": "pnpm --filter @time-tracking/shared build && pnpm --filter @time-tracking/frontend dev",
     "dev:stack:up": "docker compose -f docker-compose.dev.yml up --build -d",
+    "dev:stack:stop": "docker compose -f docker-compose.dev.yml stop",
     "dev:stack:down": "docker compose -f docker-compose.dev.yml down",
     "build": "pnpm -r run build",
     "lint": "eslint .",
