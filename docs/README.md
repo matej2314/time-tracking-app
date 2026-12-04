@@ -1,7 +1,7 @@
 ---
-wersja: 3
+wersja: 4
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-01
+data_modyfikacji: 2026-12-04
 ---
 
 # Dokumentacja — Time Tracking App
@@ -30,7 +30,7 @@ Dalej według tematu z tabeli.
 | Anty-patterny | `anty_patterny.md` |
 | Strategia testów | `testy.md` |
 | Observability | `observability.md` |
-| Deploy / Compose | `deployment.md` |
+| Deploy / Compose (prod slim vs `Dockerfile.dev`) | `deployment.md` |
 | Auth i sekrety | `auth_security.md` |
 | Integracja Google Sheets | `sheets_integracja.md` |
 | Frontend / UX / design system | `frontend_ux.md` |

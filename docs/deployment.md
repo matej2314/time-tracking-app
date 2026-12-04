@@ -1,7 +1,7 @@
 ---
-wersja: 1
+wersja: 2
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-11-29
+data_modyfikacji: 2026-12-04
 ---
 
 # Deployment — Time Tracking App
@@ -12,7 +12,10 @@ Jak uruchamiamy procesy i bazy. Observability (logi/metryki): `observability.md`
 
 | Artefakt | Rola |
 |----------|------|
-| `apps/*/Dockerfile` | Obraz per proces: api, worker, frontend |
+| `apps/*/Dockerfile` | Obraz **produkcyjny** per proces: api, worker, frontend (slim runner) |
+| `apps/*/Dockerfile.dev` | Obraz **deweloperski** per proces (toolchain + hot-reload) |
+| `Dockerfile.migrate` | Obraz joba migracji prod: wyłącznie `prisma migrate deploy` |
+| `.dockerignore` (root) | Kontekst builda bez `node_modules` / `dist` / `.next` / testów / sekretów |
 | `docker-compose.dev.yml` | Stack **lokalny / deweloperski** |
 | `docker-compose.yml` | Compose **produkcyjny / docelowy** |
 | Root `.env` | Sekrety i parametry DB / JWT — **nie** w git ani w warstwach obrazu |
@@ -21,6 +24,9 @@ Jak uruchamiamy procesy i bazy. Observability (logi/metryki): `observability.md`
 
 - Skrypty: `pnpm dev:stack:up` / `dev:stack:down` → **`docker-compose.dev.yml`**.
 - Usługi: `db`, `migrate` (**migrate + seed**), `api`, `worker`, `frontend`.
+- Aplikacje budowane z **`apps/*/Dockerfile.dev`** (nie z Dockerfile prod).
+- Hot-reload: bind-mount `src` (oraz `public` / `prisma` gdzie potrzeba) + procesy watch (`nest start --watch`, `tsc --watch`, `next dev`).
+- Obrazy deweloperskie są **świadomie większe** — pełny toolchain / `devDependencies` w obrazie; wolumeny nie puchną obrazu, tylko podmieniają kod przy starcie.
 - Alternatywa: sam Postgres z compose.dev + `pnpm dev:api` | `dev:worker` | `dev:frontend` na hoście (migrate/seed ręcznie przez pakiet db).
 
 Porty i zmienne: konfiguracja w `.env` oraz plikach compose — bez osobnej tabeli w docs.
@@ -28,19 +34,28 @@ Porty i zmienne: konfiguracja w `.env` oraz plikach compose — bez osobnej tabe
 ## Prod / docelowy Compose
 
 - Plik: **`docker-compose.yml`**.
-- Te same trzy aplikacje + `db` + job `migrate`.
+- Te same trzy aplikacje + `db` + job `migrate` (`Dockerfile.migrate`).
 - `migrate`: wyłącznie **`prisma migrate deploy`** — **bez seed**.
 - Sekrety (`JWT_SECRET`, hasła DB, …) z env; `COOKIE_SECURE` domyślnie twarde w kierunku prod.
+
+### Obrazy produkcyjne (slim)
+
+- Runner **nie** kopiuje całego monorepo (`COPY --from=build /app /app` zabronione w runnerze).
+- **Frontend:** Next.js `output: 'standalone'` → start `node …/server.js` (bez `pnpm` / `corepack` w runnerze).
+- **API / Worker:** po buildzie `pnpm deploy --prod` (+ wygenerowany Prisma Client); start `node dist/main.js`; zachowany entrypoint `scripts/ensure-env-google.sh`.
+- **Migrate:** CLI Prisma + `schema.prisma` + `migrations/` — bez Nest / shared runtime aplikacji.
+- Build stage ma pełny `pnpm install` (toolchain); runtime — wyłącznie zależności produkcyjne / artefakt standalone.
 
 Nie uruchamiaj jednocześnie pełnego stacku z `docker-compose.dev.yml` i `docker-compose.yml` na tych samych portach/nazwach kontenerów bez rozdzielenia projektu Compose.
 
 ## Sekrety i dane
 
 - Lokalnie: root `.env` (wzorce nazw jak w compose).
-- Obrazy budowane z Dockerfile **bez** wklejania sekretów.
+- Obrazy budowane z Dockerfile **bez** wklejania sekretów; root `.dockerignore` trzyma m.in. `.env*`, `client_secret*.json` poza kontekstem builda.
 - Seed kont demo wyłącznie w ścieżce **dev**.
 
 ## Poza zakresem tego repo / v1 docs
 
 - Opis i utrzymanie **Jenkins** / deploy na VPS — korzystasz z istniejącego pipeline’u poza tym dokumentem; monorepo nie wymaga Jenkinsfile jako warunku kompletnego produktu v1.
 - Kubernetes, multi-region, managed DB cloud jako norma v1.
+- Alpine / distroless / dalsze cięcie rozmiaru migrate poniżej rzędu api — świadomie poza obecną optymalizacją slim runnerów.

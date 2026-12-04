@@ -10,17 +10,20 @@ FROM deps AS build
 COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
 COPY apps/frontend apps/frontend
-ENV NEXT_TELEMETRY_DISABLED=0
+ENV NEXT_TELEMETRY_DISABLED=1
 ENV API_URL=http://api:3001
 RUN pnpm --filter @time-tracking/shared build \
   && pnpm --filter @time-tracking/frontend build
 
 FROM node:22-bookworm-slim AS runner
 WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=0
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
 ENV API_URL=http://api:3001
-RUN corepack enable
-COPY --from=build /app /app
-WORKDIR /app/apps/frontend
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+COPY --from=build /app/apps/frontend/.next/standalone ./
+COPY --from=build /app/apps/frontend/.next/static ./apps/frontend/.next/static
+COPY --from=build /app/apps/frontend/public ./apps/frontend/public
 EXPOSE 3000
-CMD ["pnpm", "start"]
+CMD ["node", "apps/frontend/server.js"]

@@ -16,7 +16,7 @@ pnpm install
 pnpm dev:stack:up
 ```
 
-Serwisy: PostgreSQL, API, frontend, worker (porty / env — root `.env` + compose). Compose produkcyjny/docelowy: `docker-compose.yml` (migracje bez seed).
+Serwisy: PostgreSQL, API, frontend, worker (porty / env — root `.env` + compose). Stack deweloperski buduje `apps/*/Dockerfile.dev` (hot-reload: mount `src` + watch). Compose produkcyjny/docelowy: `docker-compose.yml` + slim `Dockerfile` / `Dockerfile.migrate` (migracje **bez** seed).
 
 Konto seed (tylko dev): **demo** / **demo1234**. Projekt seed: `PoC Demo`.
 

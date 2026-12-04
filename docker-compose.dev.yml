@@ -40,7 +40,7 @@ services:
   api:
     build:
       context: .
-      dockerfile: apps/api/Dockerfile
+      dockerfile: apps/api/Dockerfile.dev
     container_name: time-tracking-api
     environment:
       NODE_ENV: development
@@ -54,6 +54,10 @@ services:
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
       SHEETS_ADAPTER: ${SHEETS_ADAPTER:-mock}
     volumes:
+      - ./apps/api/src:/app/apps/api/src
+      - ./packages/shared/src:/app/packages/shared/src
+      - ./packages/db/src:/app/packages/db/src
+      - ./packages/db/prisma:/app/packages/db/prisma
       - ./.env.google:/app/.env.google
     ports:
       - "3001:3001"
@@ -64,15 +68,20 @@ services:
   worker:
     build:
       context: .
-      dockerfile: apps/worker/Dockerfile
+      dockerfile: apps/worker/Dockerfile.dev
     container_name: time-tracking-worker
     environment:
+      NODE_ENV: development
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@db:${DB_PORT}/${DB_NAME}
       PORT: "3002"
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       SHEETS_ADAPTER: ${SHEETS_ADAPTER}
     volumes:
+      - ./apps/worker/src:/app/apps/worker/src
+      - ./packages/shared/src:/app/packages/shared/src
+      - ./packages/db/src:/app/packages/db/src
+      - ./packages/db/prisma:/app/packages/db/prisma
       - ./.env.google:/app/.env.google
     ports:
       - "3002:3002"
@@ -83,16 +92,18 @@ services:
   frontend:
     build:
       context: .
-      dockerfile: apps/frontend/Dockerfile
+      dockerfile: apps/frontend/Dockerfile.dev
     container_name: time-tracking-frontend
-    # next start = production build → registrationEnabled=true (wpieczone w SSR).
-    # Dev stack musi być non-production: next dev + NODE_ENV=development.
+    # next dev + NODE_ENV=development → registrationEnabled z SSR jak lokalnie
     environment:
       NODE_ENV: development
       API_URL: http://time-tracking-api:3001
       PORT: "3000"
-    command:
-      ["pnpm", "exec", "next", "dev", "--hostname", "0.0.0.0", "--port", "3000"]
+    volumes:
+      - ./apps/frontend/src:/app/apps/frontend/src
+      - ./apps/frontend/public:/app/apps/frontend/public
+      - ./apps/frontend/next.config.ts:/app/apps/frontend/next.config.ts
+      - ./packages/shared/src:/app/packages/shared/src
     ports:
       - "3000:3000"
     depends_on:

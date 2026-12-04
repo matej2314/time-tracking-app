@@ -1,7 +1,7 @@
 ---
-wersja: 3
+wersja: 4
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-03
+data_modyfikacji: 2026-12-04
 ---
 
 # SPEC — Bezpieczeństwo i auth
@@ -24,7 +24,7 @@ F-4. OAuth Sheets oddzielony od `/auth/*`; refresh token użytkownika w **`User.
 
 F-5. `GET /health` i `GET /metrics` bez wymogu auth.
 
-F-6. Hasła, JWT, API key i tokeny Google **nie** trafiają do logów ani do warstw obrazu Docker.
+F-6. Hasła, JWT, API key i tokeny Google **nie** trafiają do logów ani do warstw obrazu Docker; root `.dockerignore` trzyma m.in. `.env*` i `client_secret*.json` poza kontekstem builda (szczegóły: `docs/deployment.md`, `SPEC-GRANICE.md` F-13).
 
 F-7. `POST /auth/register` (e-mail + hasło): aktywny **tylko** przy `NODE_ENV=production`; hasło hashowane `PasswordHasher` przed zapisem do DB; **bez limitu** liczby użytkowników (kolejne konta dozwolone; konflikt tylko przy kolizji unikalnego e-mail/login); sukces **bez** ustawiania cookies sesji.
 

@@ -1,7 +1,7 @@
 ---
-wersja: 5
+wersja: 6
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-03
+data_modyfikacji: 2026-12-04
 ---
 
 # Dokumentacja koncepcyjna — Time Tracking App
@@ -51,7 +51,7 @@ Stan wyjściowy repozytorium to działający monorepo (api, worker, frontend, Po
 - **API gotowe pod MCP** — kontrakt HTTP używalny przez zewnętrzny klient z kluczem w nagłówku; implementacja modułu MCP **nie** jest częścią tego repozytorium.
 - **Testy E2E** jako element poprzeczki jakości produktu.
 - Utrzymanie monorepo (pnpm workspaces, bez turbo): procesy **api**, **worker**, **frontend**; wspólne typy/logika w `packages/` bez Zod i class-validator.
-- Docker per proces + compose + skrypty lokalnego stacku z możliwością seedu.
+- Docker per proces: slim obrazy prod (`Dockerfile`) vs stack deweloperski (`Dockerfile.dev` + hot-reload); compose split (dev ze seedem / prod bez seedu); skrypty `dev:stack:*`.
 
 ### Założenia jakości / DX przy dojściu do kompletnego produktu
 

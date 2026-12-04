@@ -1,7 +1,7 @@
 ---
-wersja: 5
+wersja: 6
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-11-29
+data_modyfikacji: 2026-12-04
 ---
 
 # SPEC — Granice i monorepo
@@ -30,11 +30,14 @@ F-8. Logowanie w **api i workerze** oparte o **pino** (JSON stdout); w api — w
 
 F-9. Oba procesy Nest ekspozytują **Prometheus** `GET /metrics` (api i worker) zgodnie z `docs/observability.md`.
 
-F-10. Stack lokalny: **`docker-compose.dev.yml`** (api + worker + frontend + db + migrate **z seed**); skrypty `dev:stack:*` używają tego pliku.
+F-10. Stack lokalny: **`docker-compose.dev.yml`** (api + worker + frontend + db + migrate **z seed**); skrypty `dev:stack:*` używają tego pliku; aplikacje budowane z **`apps/*/Dockerfile.dev`** (hot-reload przez bind-mount źródeł + procesy watch).
 
-F-11. Compose produkcyjny/docelowy: root **`docker-compose.yml`** (api + worker + frontend + db + migrate **bez seed**), zgodnie z `docs/deployment.md`.
+F-11. Compose produkcyjny/docelowy: root **`docker-compose.yml`** (api + worker + frontend + db + migrate **bez seed**), zgodnie z `docs/deployment.md`; aplikacje z **`apps/*/Dockerfile`**, migracje z **`Dockerfile.migrate`**.
 
 F-12. Jenkins / pipeline VPS **nie** jest wymogiem kompletności monorepo v1 (poza zakresem docs produktu).
+
+F-13. Obrazy **produkcyjne**: runner bez kopiowania całego monorepo; frontend = Next `standalone`; api/worker = artefakt deploy (`pnpm deploy --prod` lub równoważny wycinek) + Prisma Client; migrate = CLI Prisma + schema/migrations. Root **`.dockerignore`** wyklucza m.in. `node_modules`, artefakty builda, testy e2e oraz sekrety z kontekstu builda.
+Zmiana względem: wcześniejsze F-10/F-11 i stack Docker (tylko „Dockerfile per app” + split compose, bez rozróżnienia prod slim vs `Dockerfile.dev` / `.dockerignore`).
 
 ## Norma implementacji
 
@@ -69,6 +72,8 @@ F-12. Jenkins / pipeline VPS **nie** jest wymogiem kompletności monorepo v1 (po
 - Stopniowo przenosić kod ze stanu wyjściowego do docelowych katalogów w kolejnych zmianach produktu.
 - Trzymać `/metrics` workera jako scrape ops (bez wymogu UI produktu).
 - Używać `docker compose -f docker-compose.dev.yml` w skryptach deweloperskich; `docker-compose.yml` bez argumentu `-f` = ścieżka prod/docelowa.
+- Trzymać w `Dockerfile.dev` pełny toolchain (devDependencies) i montować `src` pod hot-reload — większy obraz deweloperski jest oczekiwany.
+- W prod runnerze startować proces bezpośrednio (`node dist/main.js` / `node …/server.js` / bin Prisma), bez wymogu `pnpm` / `corepack` w finalnym obrazie.
 
 ### Nie wolno
 
@@ -85,7 +90,9 @@ F-12. Jenkins / pipeline VPS **nie** jest wymogiem kompletności monorepo v1 (po
 - Wprowadzać mikroserwisów, event-sourcingu, pełnego CQRS ani „fat BFF” w v1 bez zmiany `docs/architektura.md` i tego SPEC.
 - Wymagać Grafany / Sentry jako warunku ukończenia v1 bez zmiany `docs/observability.md`.
 - Seedać bazę w produkcyjnym `docker-compose.yml`.
-- Trzymać sekrety (JWT, hasła DB) w Dockerfile / warstwach obrazu.
+- Trzymać sekrety (JWT, hasła DB) w Dockerfile / warstwach obrazu ani w kontekście builda omijanym przez `.dockerignore`.
+- W runnerze prod robić `COPY --from=build /app /app` (cały workspace) zamiast slim artefaktu.
+- Budować usługi stacku deweloperskiego z Dockerfile prod (bez hot-reload), jeśli ścieżka to `docker-compose.dev.yml` / `dev:stack:*`.
 - Wymagać Jenkinsfile w tym repo jako warunku v1 bez zmiany `docs/deployment.md`.
 
 ### Zatwierdzony stack (obszar)
@@ -94,7 +101,7 @@ F-12. Jenkins / pipeline VPS **nie** jest wymogiem kompletności monorepo v1 (po
 - pg-boss jako kolejka między api a workerem.
 - Port Sheets w shared; implementacje adaptera w workerze.
 - pino (logi); Prometheus text na `/metrics` (api + worker).
-- Docker: Dockerfile per app; Compose split: `docker-compose.dev.yml` vs `docker-compose.yml`.
+- Docker: `Dockerfile` (prod slim) + `Dockerfile.dev` (hot-reload) per app; `Dockerfile.migrate`; Compose split: `docker-compose.dev.yml` vs `docker-compose.yml`; root `.dockerignore`.
 
 ## Kryteria akceptacji
 
@@ -106,8 +113,9 @@ F-12. Jenkins / pipeline VPS **nie** jest wymogiem kompletności monorepo v1 (po
 - [ ] Po refaktorach katalogowych: obecne są (lub jawny plan w toku do) `api/src/{logging,config,common}`, `frontend/src/features/*`, `shared/src/{ids,session,sheets}` zgodnie z docs katalogów.
 - [ ] Review TS: serwisy trackingu/projektów przyjmują brandowane ID; `as*` tylko na granicach.
 - [ ] Api i worker: pino podpięte pod Nest logger; `/metrics` odpowiada tekstem Prometheus na obu procesach.
-- [ ] `pnpm dev:stack:up` używa `-f docker-compose.dev.yml`; root `docker-compose.yml` nie uruchamia seed.
+- [ ] `pnpm dev:stack:up` używa `-f docker-compose.dev.yml` i `apps/*/Dockerfile.dev`; root `docker-compose.yml` nie uruchamia seed i używa Dockerfile prod + `Dockerfile.migrate`.
 - [ ] Oba compose zawierają api, worker, frontend (+ db + migrate).
+- [ ] Review Dockerfile prod: brak `COPY --from=build /app /app` w runnerze; frontend standalone; api/worker deploy/wycinek; migrate bez Nest.
 
 ## Poza zakresem
 

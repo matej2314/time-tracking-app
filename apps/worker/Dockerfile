@@ -17,16 +17,20 @@ ENV DATABASE_URL=postgresql://postgres:postgres@localhost:5432/time_tracking
 RUN pnpm --filter @time-tracking/shared build \
   && pnpm --filter @time-tracking/db prisma:generate \
   && pnpm --filter @time-tracking/db build \
-  && pnpm --filter @time-tracking/worker build
+  && pnpm --filter @time-tracking/worker build \
+  && pnpm --filter=@time-tracking/worker --prod deploy /out \
+  && SRC="$(find /app/node_modules/.pnpm -path '*/node_modules/.prisma' -type d | head -1)" \
+  && DST="$(find /out/node_modules/.pnpm -path '*/@prisma+client@*/node_modules' -type d | head -1)" \
+  && rm -rf "$DST/.prisma" \
+  && cp -a "$SRC" "$DST/"
 
 FROM node:22-bookworm-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
-RUN corepack enable
-COPY --from=build /app /app
+COPY --from=build /out /app
 COPY scripts/ensure-env-google.sh /usr/local/bin/ensure-env-google.sh
 RUN chmod +x /usr/local/bin/ensure-env-google.sh
-WORKDIR /app/apps/worker
+EXPOSE 3002
 ENTRYPOINT ["ensure-env-google.sh"]
 CMD ["node", "dist/main.js"]

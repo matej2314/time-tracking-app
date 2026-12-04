@@ -1,7 +1,7 @@
 ---
-wersja: 3
+wersja: 4
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-03
+data_modyfikacji: 2026-12-04
 ---
 
 # Auth i bezpieczeństwo — Time Tracking App
@@ -45,7 +45,7 @@ Nie mylić: OAuth Sheets **nie** loguje do UI; API key **nie** zastępuje cookie
 ## Publiczne i sekrety
 
 - Bez auth: `GET /health`, `GET /metrics` (api; worker metrics = scrape ops).
-- W env m.in.: `JWT_SECRET`, API key MCP, klucz szyfrowania tokenów Sheets, app secrets Google OAuth, hasła DB — **nie** w obrazie Docker ani w git.
+- W env m.in.: `JWT_SECRET`, API key MCP, klucz szyfrowania tokenów Sheets, app secrets Google OAuth, hasła DB — **nie** w obrazie Docker ani w git; kontekst builda filtruje m.in. `.env*` / `client_secret*.json` (`.dockerignore`, `deployment.md`).
 - Logi: bez haseł, refresh/access tokenów, API key, tokenów Google (`observability.md`).
 
 ## Poza v1

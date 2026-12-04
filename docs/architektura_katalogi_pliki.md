@@ -1,7 +1,7 @@
 ---
-wersja: 1
+wersja: 2
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-11-29
+data_modyfikacji: 2026-12-04
 ---
 
 # Architektura katalogów i plików — Time Tracking App
@@ -25,8 +25,14 @@ data_modyfikacji: 2026-11-29
 
 ```text
 time-tracking-app/
+├── docker-compose.yml
+├── docker-compose.dev.yml
+├── Dockerfile.migrate
+├── .dockerignore
 ├── apps/
 │   ├── api/
+│   │   ├── Dockerfile
+│   │   ├── Dockerfile.dev
 │   │   ├── src/
 │   │   │   ├── main.ts
 │   │   │   ├── app.module.ts
@@ -53,6 +59,8 @@ time-tracking-app/
 │   │       └── integration/
 │   │
 │   ├── worker/
+│   │   ├── Dockerfile
+│   │   ├── Dockerfile.dev
 │   │   └── src/
 │   │       ├── main.ts
 │   │       ├── app.module.ts
@@ -62,6 +70,8 @@ time-tracking-app/
 │   │       └── sync/
 │   │
 │   └── frontend/
+│       ├── Dockerfile
+│       ├── Dockerfile.dev
 │       └── src/
 │           ├── app/
 │           │   ├── api/
@@ -101,6 +111,8 @@ time-tracking-app/
 - **`apps/worker/src/sync/`** — sweeper / odzyskiwanie niesynchronizowanych stopów.
 - **`apps/frontend/src/features/*`** — komponenty obszaru, hooki, lokalne `*.types.ts`.
 - **`packages/shared/src/{ids,session,sheets}/`** — kontrakty i reguły bez walidatorów HTTP; publiczny barrel w `index.ts`.
+- **`apps/*/Dockerfile`** vs **`Dockerfile.dev`** — prod (slim) vs lokalny hot-reload; szczegóły: `deployment.md`.
+- **`Dockerfile.migrate`** + root **`.dockerignore`** — job migracji prod i filtr kontekstu builda; nie dublować sekretów w warstwach obrazu.
 
 ## Mapowanie styl → katalogi
 
