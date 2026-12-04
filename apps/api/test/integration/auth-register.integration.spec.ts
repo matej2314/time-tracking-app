@@ -153,16 +153,45 @@ describe("auth register", () => {
     expect(hasCookie(loginJar, ACCESS_COOKIE)).toBe(true);
   });
 
-  it("integration_register_second_user_conflict", async () => {
-    process.env.NODE_ENV = "production";
-    const res = await fetch(`${baseUrl}/auth/register`, {
+  async function registerProduction(
+    email: string,
+    password: string,
+  ): Promise<Response> {
+    return fetch(`${baseUrl}/auth/register`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        email: "second@example.com",
-        password: "secret12",
-      }),
+      body: JSON.stringify({ email, password }),
     });
+  }
+
+  async function wipeAndSeedOwner(): Promise<void> {
+    await wipeUsersSubtree();
+    const seed = await registerProduction("owner@example.com", "secret12");
+    expect(seed.status).toBe(201);
+  }
+
+  it("integration_register_second_unique_user_succeeds", async () => {
+    process.env.NODE_ENV = "production";
+    await wipeAndSeedOwner();
+
+    const res = await registerProduction("second@example.com", "secret12");
+    expect(res.status).toBe(201);
+    const jar = cookieJarFromResponse(res);
+    expect(hasCookie(jar, ACCESS_COOKIE)).toBe(false);
+    expect(hasCookie(jar, REFRESH_COOKIE)).toBe(false);
+
+    const row = await prisma.user.findUnique({
+      where: { login: "second@example.com" },
+    });
+    expect(row).toBeTruthy();
+    expect(await prisma.user.count()).toBe(2);
+  });
+
+  it("integration_register_duplicate_email_conflict", async () => {
+    process.env.NODE_ENV = "production";
+    await wipeAndSeedOwner();
+
+    const res = await registerProduction("owner@example.com", "other-secret");
     expect(res.status).toBe(409);
     const body = (await res.json()) as { statusCode: number; message: string };
     expect(body.statusCode).toBe(409);
