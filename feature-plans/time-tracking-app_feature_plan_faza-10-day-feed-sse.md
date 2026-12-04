@@ -38,7 +38,7 @@ Mapowanie: major 10.1.
 
 ### KROK 1 — Typ zdarzenia w shared + DayFeed hub
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Wspólny kontrakt zdarzenia SSE i in-process pub/sub per `userId` — baza pod `@Sse` i emit z trackingu (`SPEC-KOMUNIKACJA` F-12, `docs/data_flow.md` §6a).
 
@@ -175,7 +175,7 @@ export class DayFeedModule {}
 
 ### KROK 2 — `GET /events/day-feed` (`@Sse`) + AuthGuard
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Chroniony endpoint SSE zgodny z `docs/dokumentacja_komunikacji.md` i Nest 12 `@Sse` (Context7).
 
@@ -309,7 +309,7 @@ export class AppModule {}
 
 ### KROK 3 — Emisja po stop / pause / resume
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Po domknięciu interwału API publikuje `upsert` do hubu (`docs/data_flow.md` §6a — „po domknięciu interwału / stopie”). Bez mutacji Fazy 9.
 
@@ -561,7 +561,7 @@ describe("tracking_stop_publishes_day_feed_upsert", () => {
 
 ### KROK 4 — Unit DayFeedHub
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Izolacja strumienia per `userId` (`SPEC-TESTY` F-1).
 

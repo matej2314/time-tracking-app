@@ -5,8 +5,7 @@ import {
   NestInterceptor,
 } from "@nestjs/common";
 import type { Request } from "express";
-import type { Observable } from "rxjs";
-import { tap } from "rxjs/operators";
+import { defer, type Observable } from "rxjs";
 import { MetricsService } from "./metrics.service";
 
 @Injectable()
@@ -17,10 +16,9 @@ export class HttpMetricsInterceptor implements NestInterceptor {
     const req = context.switchToHttp().getRequest<Request>();
     const route =
       typeof req.route?.path === "string" ? req.route.path : req.path;
-    return next.handle().pipe(
-      tap(() => {
-        this.metrics.recordRequest(req.method, route);
-      }),
-    );
+    return defer(() => {
+      this.metrics.recordRequest(req.method, route);
+      return next.handle();
+    });
   }
 }

@@ -7,14 +7,18 @@ import {
 import { Prisma } from "@prisma/client";
 import {
   assertSessionTransition,
+  asEmployerId,
   asProjectId,
   asTrackingId,
+  asTrackingIntervalId,
+  type DayFeedInterval,
   type ProjectId,
   type SessionStatus,
   type TrackingSession,
   type UserId,
 } from "@time-tracking/shared";
 import type { Tracking, TrackingInterval } from "@time-tracking/db";
+import { DayFeedHub } from "../day-feed/day-feed.hub";
 import { PrismaService } from "../prisma/prisma.service";
 import { QueueService } from "../queue/queue.service";
 
@@ -25,6 +29,7 @@ export class TrackingService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly queue: QueueService,
+    private readonly dayFeed: DayFeedHub,
   ) {}
 
   async start(userId: UserId, projectId: ProjectId): Promise<TrackingSession> {
@@ -95,6 +100,7 @@ export class TrackingService {
         data: { trackingId: active.id, startedAt: now, type: "pause" },
       });
     });
+    await this.publishClosedIntervalBestEffort(userId, open.id);
     const updated = await this.getById(active.id);
     return this.toSession(updated);
   }
@@ -122,6 +128,7 @@ export class TrackingService {
         data: { trackingId: active.id, startedAt: now, type: "work" },
       });
     });
+    await this.publishClosedIntervalBestEffort(userId, openPause.id);
     const updated = await this.getById(active.id);
     return this.toSession(updated);
   }
@@ -147,6 +154,9 @@ export class TrackingService {
         data: { stoppedAt: now, isSynced: false },
       });
     });
+    if (open) {
+      await this.publishClosedIntervalBestEffort(userId, open.id);
+    }
     await this.queue.enqueueSheetsSync(active.id);
     const updated = await this.getById(active.id);
     return this.toSession(updated);
@@ -217,5 +227,50 @@ export class TrackingService {
       return { status: "paused", ...base };
     }
     return { status: "running", ...base };
+  }
+
+  private async publishClosedIntervalBestEffort(
+    userId: UserId,
+    intervalId: string,
+  ): Promise<void> {
+    try {
+      await this.publishClosedInterval(userId, intervalId);
+    } catch {
+      // feed nie cofa commit i nie blokuje enqueue
+    }
+  }
+
+  private async publishClosedInterval(
+    userId: UserId,
+    intervalId: string,
+  ): Promise<void> {
+    const row = await this.prisma.trackingInterval.findUnique({
+      where: { id: intervalId },
+      include: {
+        tracking: {
+          include: { project: { include: { employer: true } } },
+        },
+      },
+    });
+    if (!row?.endedAt) {
+      return;
+    }
+    if (row.tracking.userId !== userId) {
+      return;
+    }
+    const endedAt = row.endedAt;
+    const interval: DayFeedInterval = {
+      id: asTrackingIntervalId(row.id),
+      trackingId: asTrackingId(row.trackingId),
+      projectId: asProjectId(row.tracking.projectId),
+      projectName: row.tracking.project.name,
+      employerId: asEmployerId(row.tracking.project.employerId),
+      employerName: row.tracking.project.employer.name,
+      type: row.type,
+      startedAt: row.startedAt.toISOString(),
+      endedAt: endedAt.toISOString(),
+      durationMs: Math.max(0, endedAt.getTime() - row.startedAt.getTime()),
+    };
+    this.dayFeed.publish(userId, { op: "upsert", interval });
   }
 }

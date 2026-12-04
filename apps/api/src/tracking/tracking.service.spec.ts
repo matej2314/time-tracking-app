@@ -164,8 +164,42 @@ function createHarness() {
     }),
   };
 
-  const service = new TrackingService(prisma as never, queue as never);
-  return { service, prisma, trackings, enqueued };
+  const published: Array<{ userId: string; event: unknown }> = [];
+  const dayFeed = {
+    publish: jest.fn((uid: string, event: unknown) => {
+      published.push({ userId: uid, event });
+    }),
+  };
+
+  // findUnique na trackingInterval — potrzebne do publishClosedInterval
+  prisma.trackingInterval.findUnique = jest.fn(
+    async ({ where }: { where: { id: string } }) => {
+      for (const t of trackings) {
+        const interval = t.intervals.find((i) => i.id === where.id);
+        if (!interval) continue;
+        return {
+          ...interval,
+          tracking: {
+            userId: t.userId,
+            projectId: t.projectId,
+            project: {
+              name: "Demo",
+              employerId: "emp-1",
+              employer: { name: "Acme" },
+            },
+          },
+        };
+      }
+      return null;
+    },
+  );
+
+  const service = new TrackingService(
+    prisma as never,
+    queue as never,
+    dayFeed as never,
+  );
+  return { service, prisma, trackings, enqueued, published, dayFeed };
 }
 
 describe("tracking_start_creates_tracking_and_open_interval", () => {
@@ -182,7 +216,7 @@ describe("tracking_start_creates_tracking_and_open_interval", () => {
 
 describe("tracking_pause_closes_work_and_opens_pause", () => {
   it("closes open work and opens pause", async () => {
-    const { service, trackings } = createHarness();
+    const { service, trackings, published } = createHarness();
     await service.start(userId, projectId);
     const paused = await service.pause(userId);
     expect(paused.status).toBe("paused");
@@ -191,14 +225,17 @@ describe("tracking_pause_closes_work_and_opens_pause", () => {
     expect(trackings[0]?.intervals[0]?.endedAt).not.toBeNull();
     expect(trackings[0]?.intervals[1]?.type).toBe("pause");
     expect(trackings[0]?.intervals[1]?.endedAt).toBeNull();
+    expect(published).toHaveLength(1);
+    expect((published[0]?.event as { op: string }).op).toBe("upsert");
   });
 });
 
 describe("tracking_resume_closes_pause_and_opens_work", () => {
   it("closes pause and opens new work interval", async () => {
-    const { service, trackings } = createHarness();
+    const { service, trackings, published } = createHarness();
     await service.start(userId, projectId);
     await service.pause(userId);
+    expect(published).toHaveLength(1);
     const resumed = await service.resume(userId);
     expect(resumed.status).toBe("running");
     expect(trackings[0]?.intervals).toHaveLength(3);
@@ -206,6 +243,8 @@ describe("tracking_resume_closes_pause_and_opens_work", () => {
     expect(trackings[0]?.intervals[1]?.endedAt).not.toBeNull();
     expect(trackings[0]?.intervals[2]?.type).toBe("work");
     expect(trackings[0]?.intervals[2]?.endedAt).toBeNull();
+    expect(published).toHaveLength(2);
+    expect((published[1]?.event as { op: string }).op).toBe("upsert");
   });
 });
 
@@ -227,6 +266,23 @@ describe("tracking_stop_enqueues_sheets_sync_job", () => {
     await service.start(userId, projectId);
     await service.stop(userId);
     expect(enqueued).toEqual([trackings[0]?.id]);
+  });
+});
+
+describe("tracking_stop_publishes_day_feed_upsert", () => {
+  it("publishes closed interval upsert after stop", async () => {
+    const { service, published, trackings } = createHarness();
+    await service.start(userId, projectId);
+    await service.stop(userId);
+    expect(published).toHaveLength(1);
+    expect(published[0]?.userId).toBe(userId);
+    const event = published[0]?.event as {
+      op: string;
+      interval: { id: string; endedAt: string };
+    };
+    expect(event.op).toBe("upsert");
+    expect(event.interval.id).toBe(trackings[0]?.intervals[0]?.id);
+    expect(event.interval.endedAt).toBeTruthy();
   });
 });
 

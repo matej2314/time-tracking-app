@@ -44,3 +44,5 @@ export type {
   SheetsPort,
   SheetsSyncJobPayload,
 } from "./sheets";
+
+export type { DayFeedEvent, DayFeedInterval } from "./day-feed";

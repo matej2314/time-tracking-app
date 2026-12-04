@@ -12,6 +12,7 @@ import { PrismaModule } from "./prisma/prisma.module";
 import { ProjectsModule } from "./projects/projects.module";
 import { QueueModule } from "./queue/queue.module";
 import { SheetsModule } from "./sheets/sheets.module";
+import { DayFeedModule } from "./day-feed/day-feed.module";
 import { TrackingModule } from "./tracking/tracking.module";
 
 @Module({
@@ -24,6 +25,7 @@ import { TrackingModule } from "./tracking/tracking.module";
     PrismaModule,
     QueueModule,
     AuthModule,
+    DayFeedModule,
     TrackingModule,
     ProjectsModule,
     EmployersModule,
