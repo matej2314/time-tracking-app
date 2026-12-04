@@ -6,8 +6,6 @@ export async function loadDaySnapshot(
   now: Date = new Date(),
 ): Promise<{ dayKey: string; items: DayFeedListItem[] }> {
   const bounds = localDayBounds(now);
-  // GET /intervals filtruje po startedAt — cofnij from o 1 dzień, żeby overnight
-  // (start wczoraj, end dziś) wpadł do odpowiedzi; overlap = isInLocalDay.
   const queryFrom = new Date(bounds.from);
   queryFrom.setDate(queryFrom.getDate() - 1);
   const qs = new URLSearchParams({
@@ -16,7 +14,6 @@ export async function loadDaySnapshot(
     page: "1",
     pageSize: "100",
   });
-  // shortcut: >100 interwałów / dobę — podnieść pageSize albo dołożyć kolejną stronę
   const res = await fetch(`/api/intervals?${qs.toString()}`);
   if (!res.ok) {
     throw new Error(`snapshot ${res.status}`);

@@ -4,7 +4,7 @@ function isIntervalType(value: unknown): value is "work" | "pause" {
   return value === "work" || value === "pause";
 }
 
-/** Zawęża unknown z API / SSE do zamkniętego wpisu feedu. */
+
 export function parseDayFeedItem(raw: unknown): DayFeedListItem | null {
   if (typeof raw !== "object" || raw === null) return null;
   const r = raw as Record<string, unknown>;
