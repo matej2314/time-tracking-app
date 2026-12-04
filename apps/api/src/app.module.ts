@@ -13,6 +13,7 @@ import { ProjectsModule } from "./projects/projects.module";
 import { QueueModule } from "./queue/queue.module";
 import { SheetsModule } from "./sheets/sheets.module";
 import { DayFeedModule } from "./day-feed/day-feed.module";
+import { ExportModule } from "./export/export.module";
 import { TrackingModule } from "./tracking/tracking.module";
 
 @Module({
@@ -30,6 +31,7 @@ import { TrackingModule } from "./tracking/tracking.module";
     ProjectsModule,
     EmployersModule,
     IntervalsModule,
+    ExportModule,
     SheetsModule,
     SheetsOauthModule,
     HealthModule,

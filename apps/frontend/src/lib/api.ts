@@ -89,3 +89,31 @@ export async function proxyOAuthGetToApi(
   return { status: res.status, body, setCookie, location };
 }
 
+export type BinaryProxyResult = {
+  status: number;
+  body: ArrayBuffer;
+  contentType: string | null;
+  contentDisposition: string | null;
+};
+
+/** GET binary (xlsx): do not JSON-parse body; forward Content-Type / Disposition. */
+export async function proxyBinaryToApi(
+  pathWithQuery: string,
+  cookieHeader?: string | null,
+): Promise<BinaryProxyResult> {
+  const headers = new Headers();
+  if (cookieHeader) {
+    headers.set("cookie", cookieHeader);
+  }
+  const res = await fetch(`${apiBaseUrl()}${pathWithQuery}`, {
+    method: "GET",
+    headers,
+    cache: "no-store",
+  });
+  return {
+    status: res.status,
+    body: await res.arrayBuffer(),
+    contentType: res.headers.get("content-type"),
+    contentDisposition: res.headers.get("content-disposition"),
+  };
+}

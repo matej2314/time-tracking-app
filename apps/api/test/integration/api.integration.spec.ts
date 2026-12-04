@@ -2,6 +2,7 @@ import { ValidationPipe, type INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { SEED } from "@time-tracking/db";
 import cookieParser from "cookie-parser";
+import ExcelJS from "exceljs";
 import { AppModule } from "../../src/app.module";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "../../src/auth/auth.constants";
 import { HttpEnvelopeFilter } from "../../src/common/http-exception.filter";
@@ -383,6 +384,67 @@ describe("API integration", () => {
       statusCode: 400,
       message: expect.anything(),
     });
+  });
+
+  it("integration_export_xlsx_after_stop", async () => {
+    const cookie = await login();
+
+    await fetch(`${baseUrl}/tracking/start`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie,
+      },
+      body: JSON.stringify({ projectId: SEED.projectId }),
+    });
+    await fetch(`${baseUrl}/tracking/stop`, {
+      method: "POST",
+      headers: { cookie },
+    });
+
+    const res = await fetch(`${baseUrl}/export`, { headers: { cookie } });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type") ?? "").toContain(
+      "spreadsheetml.sheet",
+    );
+    const bytes = Buffer.from(await res.arrayBuffer());
+    expect(bytes[0]).toBe(0x50);
+    expect(bytes[1]).toBe(0x4b);
+
+    const workbook = new ExcelJS.Workbook();
+    // exceljs typings: load accepts Buffer; Node Buffer is Uint8Array subclass
+    await workbook.xlsx.load(bytes);
+    const sheet = workbook.getWorksheet("Intervals");
+    expect(sheet).toBeDefined();
+    // header + ≥1 data row after start/stop
+    expect(sheet!.rowCount).toBeGreaterThanOrEqual(2);
+    expect(sheet!.getRow(2).getCell(3).value).toBe("work");
+
+    const filtered = await fetch(
+      `${baseUrl}/export?projectId=${SEED.projectId}&from=2020-01-01T00:00:00.000Z&to=2099-01-01T00:00:00.000Z`,
+      { headers: { cookie } },
+    );
+    expect(filtered.status).toBe(200);
+    const filteredBytes = Buffer.from(await filtered.arrayBuffer());
+    expect(filteredBytes[0]).toBe(0x50);
+    const filteredBook = new ExcelJS.Workbook();
+    await filteredBook.xlsx.load(filteredBytes);
+    expect(
+      filteredBook.getWorksheet("Intervals")!.rowCount,
+    ).toBeGreaterThanOrEqual(2);
+  });
+
+  it("integration_export_requires_auth", async () => {
+    const res = await fetch(`${baseUrl}/export`);
+    expect(res.status).toBe(401);
+  });
+
+  it("integration_export_invalid_project_id_returns_400", async () => {
+    const cookie = await login();
+    const res = await fetch(`${baseUrl}/export?projectId=not-a-uuid`, {
+      headers: { cookie },
+    });
+    expect(res.status).toBe(400);
   });
 
   it("integration_employers_list_with_auth", async () => {
