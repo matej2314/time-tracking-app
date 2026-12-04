@@ -607,7 +607,7 @@ Mapowanie: major 12.3.
 
 ### KROK 1 — Weryfikacja copy/UX register
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Formularz register w production pozostaje aktywny dla kolejnych osób; UX bez założenia limitu 1 (`SPEC-FRONTEND` F-9, `docs/frontend_ux.md`, major 12.3).
 

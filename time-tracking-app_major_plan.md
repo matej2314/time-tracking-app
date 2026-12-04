@@ -649,7 +649,7 @@
 
 ## Faza 12 — Multi-user: rejestracja bez limitu + izolacja per `userId`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Odwołanie limitu jednego konta względem **Faza 7 / Kroki 7.1–7.3 (`WYKONANY`)**: rejestracja wielu kont w production; listy i mutacje API/UI izolowane per `userId`. Ta faza **nie** przepisuje historii Fazy 7. Kontrakt: `docs/dokumentacja_koncepcyjna.md`, `docs/auth_security.md`, `docs/dokumentacja_komunikacji.md`, `docs/frontend_ux.md`, `SPEC-BEZPIECZENSTWO.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`.
 
@@ -661,7 +661,7 @@
 
 ### Krok 12.1 — API register bez limitu 1
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** `POST /auth/register` bez max 1; gate `NODE_ENV=production` i brak cookies po sukcesie bez zmian względem intencji Fazy 7. Odniesienie: Faza 7 / Krok 7.1 (`WYKONANY`).
 
@@ -671,7 +671,7 @@
 
 ### Krok 12.2 — Izolacja list i mutacji per `userId`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Odczyty i mutacje employers / projects / tracking / intervals / sheets / export / day-feed scoped do właściciela sesji (lub równoważnego subject). Odniesienie: Faza 2 / Faza 7 (`WYKONANY`) — rozszerzenie kontraktu izolacji, bez przepisywania historii.
 
@@ -681,7 +681,7 @@
 
 ### Krok 12.3 — UI bez „tylko pierwsze konto”
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Formularz register w production pozostaje aktywny dla kolejnych osób; copy/UX bez założenia limitu 1. Odniesienie: Faza 7 / Krok 7.3 (`WYKONANY`).
 
