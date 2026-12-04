@@ -38,7 +38,7 @@ Mapowanie: major 12.1.
 
 ### KROK 1 — `AuthService.register`: drop limitu + unity
 
-**Status:** `W_TRAKCIE`
+**Status:** `WYKONANY`
 
 **Cel:** Kolejne unikalne konta w production powstają; konflikt tylko przy kolizji e-mail/login (`SPEC-BEZPIECZENSTWO` F-7, `docs/auth_security.md`, major 12.1). Gate `NODE_ENV` i brak cookies bez zmian.
 
@@ -283,7 +283,7 @@ Usuń test `maps serialization failure to ConflictException` (P2034) — po drop
 
 ### KROK 2 — Integracja: drugie konto OK + kolizja e-mail
 
-**Status:** `W_TRAKCIE`
+**Status:** `WYKONANY`
 
 **Cel:** HTTP potwierdza major 12.1 / `SPEC-BEZPIECZENSTWO` checklist: druga rejestracja z innym e-mailem → 201; ten sam e-mail → 409.
 
@@ -374,7 +374,7 @@ Mapowanie: major 12.2.
 
 ### KROK 1 — Audyt ścieżek + łatanie luk
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Chronione zasoby nie ujawniają / nie mutują danych innego `userId` (`SPEC-KOMUNIKACJA` F-3, `SPEC-BEZPIECZENSTWO`, `SPEC-PERSISTENCE` F-3, major 12.2).
 
@@ -411,7 +411,7 @@ Jeśli audyt **nie** znajdzie luki: **zero** diffu aplikacji w tym kroku — tyl
 
 ### KROK 2 — Testy cross-user
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Dowód izolacji: request usera A nie zwraca / nie mutuje zasobów B (`SPEC-TESTY` F-1/F-2, major 12.2).
 

@@ -54,8 +54,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/auth/auth.service.ts": {
-    "mtime": 1796392325.0450664,
-    "seen": 1796392376.9647284,
+    "mtime": 1796392593.09293,
+    "seen": 1796393327.2888632,
     "ast_hash": "3cda9c6fadf6c42146762e52c0f297e6",
     "semantic_hash": ""
   },
@@ -420,8 +420,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/auth/auth.service.spec.ts": {
-    "mtime": 1796392331.6060152,
-    "seen": 1796392376.9647267,
+    "mtime": 1796392593.1078296,
+    "seen": 1796393327.2888618,
     "ast_hash": "b907d5b672fc42b960bf645a8357b183",
     "semantic_hash": ""
   },
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/employers/employers.service.spec.ts": {
-    "mtime": 1795792380.370611,
-    "seen": 1795792628.0191019,
-    "ast_hash": "5aab7208e25d23bb487f0b86d7bda511",
+    "mtime": 1796393296.4042442,
+    "seen": 1796393327.289257,
+    "ast_hash": "2d55713fe61403b66a4ac8c4477d58f6",
     "semantic_hash": ""
   },
   "apps/api/src/employers/employers.service.ts": {
@@ -1308,9 +1308,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/integration/auth-register.integration.spec.ts": {
-    "mtime": 1796392333.6569993,
-    "seen": 1796392376.965251,
-    "ast_hash": "fe9b98b8e52d34c96f8e2ec0bc79a23a",
+    "mtime": 1796392706.3295937,
+    "seen": 1796393327.2904308,
+    "ast_hash": "43736a88b0ffc5820f096d0d16159483",
     "semantic_hash": ""
   },
   "apps/frontend/e2e/register-inactive.spec.ts": {
@@ -1554,15 +1554,21 @@
     "semantic_hash": ""
   },
   "feature-plans/time-tracking-app_feature_plan_faza-12-multi-user.md": {
-    "mtime": 1796392319.4121103,
-    "seen": 1796392376.9663014,
-    "ast_hash": "f0754eac0713b6dd85187638bdb12af2",
+    "mtime": 1796393293.7472656,
+    "seen": 1796393327.2941663,
+    "ast_hash": "a28c316109279eec4bffbcd591e13b46",
     "semantic_hash": ""
   },
   "feature-plans/wykonany/time-tracking-app_feature_plan_faza-11-export-xlsx.md": {
     "mtime": 1796388262.0964468,
     "seen": 1796392376.9663043,
     "ast_hash": "3fb7092f8c2d3067aa6be3410d2730b8",
+    "semantic_hash": ""
+  },
+  "apps/api/test/integration/user-isolation.integration.spec.ts": {
+    "mtime": 1796393301.7953155,
+    "seen": 1796393327.2905288,
+    "ast_hash": "b04ef4a7cadc3138e91cfc7408c5155d",
     "semantic_hash": ""
   }
 }
