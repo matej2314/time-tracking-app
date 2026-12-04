@@ -536,7 +536,7 @@ Mapowanie: major 11.2.
 
 ### KROK 1 — Feature panel + page + link w nav
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Widok filtrów + ręczne pobranie `.xlsx`; nav obejmuje `/export` (`SPEC-FRONTEND` F-11, F-13; `docs/frontend_ux.md`; major 11.2).
 

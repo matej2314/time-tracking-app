@@ -13,6 +13,7 @@ const NAV = [
   { href: "/projects", label: "Projects" },
   { href: "/sheets", label: "Sheets" },
   { href: "/summary", label: "Summary" },
+  { href: "/export", label: "Export" },
 ] as const;
 
 const edgeX =

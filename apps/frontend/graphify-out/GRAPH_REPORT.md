@@ -1,17 +1,17 @@
 # Graph Report - frontend  (2026-12-04)
 
 ## Corpus Check
-- 68 files · ~12,549 words
+- 71 files · ~13,569 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: .ttf 3, (none) 2, .dev 1)
 
 ## Summary
-- 343 nodes · 655 edges · 18 communities (15 shown, 2 thin omitted)
+- 360 nodes · 713 edges · 18 communities (15 shown, 1 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 2 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f08aa1e6`
+- Built from commit: `a05d5d64`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,10 +23,9 @@
 - components.json
 - compilerOptions
 - use-day-feed.ts
-- dropdown-menu.tsx
 - tracking-panel.tsx
 - dependencies
-- app/layout.tsx
+- theme-toggle.tsx
 - sheets/page.tsx
 - EmployersPanel
 - ProjectsPanel
@@ -35,16 +34,16 @@
 - postcss.config.mjs
 
 ## God Nodes (most connected - your core abstractions)
-1. `cookieHeaderFrom()` - 45 edges
-2. `proxyToApi()` - 44 edges
-3. `react` - 25 edges
+1. `cookieHeaderFrom()` - 49 edges
+2. `proxyToApi()` - 46 edges
+3. `react` - 27 edges
 4. `compilerOptions` - 17 edges
-5. `Button()` - 11 edges
+5. `Button()` - 12 edges
 6. `cn` - 10 edges
-7. `zod` - 9 edges
-8. `CatalogEmployer` - 7 edges
-9. `EmployersPanel()` - 7 edges
-10. `ProjectsPanel()` - 7 edges
+7. `zod` - 10 edges
+8. `CatalogEmployer` - 9 edges
+9. `ThemeToggle()` - 7 edges
+10. `Label()` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `HomePage()` --calls--> `proxyToApi()`  [EXTRACTED]
@@ -61,15 +60,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (18 total, 2 thin omitted)
+## Communities (18 total, 1 thin omitted)
 
 ### Community 0 - "cookieHeaderFrom"
-Cohesion: 0.08
-Nodes (46): zod, LoginBody, POST(), POST(), POST(), POST(), RegisterBody, DELETE() (+38 more)
+Cohesion: 0.07
+Nodes (51): zod, LoginBody, POST(), POST(), POST(), POST(), RegisterBody, DELETE() (+43 more)
 
 ### Community 1 - "react"
 Cohesion: 0.07
-Nodes (26): cn, react, AppShell(), NAV, AuthTab, LoginForm(), LoginFormProps, readTheme() (+18 more)
+Nodes (31): cn, lucide-react, react, AppShell(), NAV, AuthTab, LoginForm(), LoginFormProps (+23 more)
 
 ### Community 2 - "package.json"
 Cohesion: 0.06
@@ -77,7 +76,7 @@ Nodes (33): E2E_USER, loginAsDemo(), devDependencies, @playwright/test, tailwind
 
 ### Community 3 - "summary-panel.tsx"
 Cohesion: 0.12
-Nodes (21): asIntervals(), EMPTY_INTERVALS, SummaryPage(), Table(), TableBody(), TableCell(), TableHead(), TableHeader() (+13 more)
+Nodes (19): asIntervals(), EMPTY_INTERVALS, SummaryPage(), Table(), TableBody(), TableCell(), TableHead(), TableHeader() (+11 more)
 
 ### Community 4 - "components.json"
 Cohesion: 0.09
@@ -99,9 +98,9 @@ Nodes (11): HomePage(), formatDuration(), segmentLabel(), sessionWithDateInterva
 Cohesion: 0.15
 Nodes (13): dependencies, @base-ui/react, class-variance-authority, cn, @iconify/react, lucide-react, next, react (+5 more)
 
-### Community 10 - "app/layout.tsx"
-Cohesion: 0.22
-Nodes (6): nextConfig, next, sora, sourceSans, viewport, ThemeScript()
+### Community 10 - "theme-toggle.tsx"
+Cohesion: 0.20
+Nodes (14): nextConfig, next, RootLayout(), sora, sourceSans, viewport, readCookieRaw(), readDomTheme() (+6 more)
 
 ### Community 11 - "sheets/page.tsx"
 Cohesion: 0.43
@@ -124,24 +123,24 @@ Cohesion: 0.50
 Nodes (3): Komendy bramki jakości (lokalnie / CI bez Google), Kryteria sukcesu v1 — dowody, Poza zakresem (świadomie — nie rozszerzać)
 
 ## Knowledge Gaps
-- **116 isolated node(s):** `$schema`, `style`, `rsc`, `tsx`, `config` (+111 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 158 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **118 isolated node(s):** `$schema`, `style`, `rsc`, `tsx`, `config` (+113 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 159 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `cookieHeaderFrom`, `package.json`, `summary-panel.tsx`, `use-day-feed.ts`, `dropdown-menu.tsx`, `tracking-panel.tsx`, `app/layout.tsx`, `sheets/page.tsx`?**
-  _High betweenness centrality (0.344) - this node is a cross-community bridge._
-- **Why does `cookieHeaderFrom()` connect `cookieHeaderFrom` to `tracking-panel.tsx`, `sheets/page.tsx`, `summary-panel.tsx`?**
-  _High betweenness centrality (0.073) - this node is a cross-community bridge._
-- **Why does `proxyToApi()` connect `cookieHeaderFrom` to `tracking-panel.tsx`, `sheets/page.tsx`, `summary-panel.tsx`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `cookieHeaderFrom`, `package.json`, `summary-panel.tsx`, `use-day-feed.ts`, `dropdown-menu.tsx`, `tracking-panel.tsx`, `theme-toggle.tsx`, `sheets/page.tsx`?**
+  _High betweenness centrality (0.346) - this node is a cross-community bridge._
+- **Why does `cookieHeaderFrom()` connect `cookieHeaderFrom` to `tracking-panel.tsx`, `react`, `sheets/page.tsx`, `summary-panel.tsx`?**
+  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+- **Why does `proxyToApi()` connect `cookieHeaderFrom` to `tracking-panel.tsx`, `react`, `sheets/page.tsx`, `summary-panel.tsx`?**
+  _High betweenness centrality (0.067) - this node is a cross-community bridge._
 - **What connects `$schema`, `style`, `rsc` to the rest of the system?**
-  _116 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _118 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `cookieHeaderFrom` be split into smaller, more focused modules?**
-  _Cohesion score 0.07785547785547786 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07081377151799687 - nodes in this community are weakly interconnected._
 - **Should `react` be split into smaller, more focused modules?**
-  _Cohesion score 0.07407407407407407 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0701484895033282 - nodes in this community are weakly interconnected._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.05668016194331984 - nodes in this community are weakly interconnected._

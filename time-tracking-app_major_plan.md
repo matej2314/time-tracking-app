@@ -617,7 +617,7 @@
 
 ## Faza 11 — Eksport `.xlsx` (`/export`)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Ręczny fallback eksportu z DB: endpoint + UI `/export`; tylko `.xlsx`; on-demand; filtry łączone projekt / pracodawca / zakres dat. Nowa powierzchnia (bez refaktorowania historii Fazy 1–7). Kontrakt: `docs/frontend_ux.md`, `docs/dokumentacja_komunikacji.md`, `docs/data_flow.md`, `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md`.
 
@@ -627,7 +627,7 @@
 
 ### Krok 11.1 — Endpoint eksportu `.xlsx`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** `GET /export` z filtrami łączonymi `projectId` / `employerId` / `from` / `to`; generowanie on-demand z DB; bez wołania Google Sheets.
 
@@ -637,7 +637,7 @@
 
 ### Krok 11.2 — UI `/export`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Widok filtrów + ręczne generowanie / pobranie `.xlsx`; link w nav shellu.
 

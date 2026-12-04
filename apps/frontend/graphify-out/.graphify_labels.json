@@ -9,7 +9,7 @@
   "7": "dropdown-menu.tsx",
   "8": "tracking-panel.tsx",
   "9": "dependencies",
-  "10": "app/layout.tsx",
+  "10": "theme-toggle.tsx",
   "11": "sheets/page.tsx",
   "12": "EmployersPanel",
   "13": "ProjectsPanel",

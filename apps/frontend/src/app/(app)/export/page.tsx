@@ -1,0 +1,36 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import type { ReactElement } from "react";
+import type {
+  CatalogEmployer,
+  CatalogProject,
+} from "@/features/catalog/catalog.types";
+import { ExportPanel } from "@/features/export/export-panel";
+import { proxyToApi } from "@/lib/api";
+import { cookieHeaderFrom } from "@/lib/cookies";
+
+export default async function ExportPage(): Promise<ReactElement> {
+  const jar = await cookies();
+  const cookieHeader = cookieHeaderFrom(jar);
+
+  const [employersResult, projectsResult] = await Promise.all([
+    proxyToApi("/employers", { cookieHeader }),
+    proxyToApi("/projects", { cookieHeader }),
+  ]);
+
+  if (
+    employersResult.status === 401 ||
+    projectsResult.status === 401 ||
+    employersResult.status >= 400 ||
+    projectsResult.status >= 400
+  ) {
+    redirect("/");
+  }
+
+  return (
+    <ExportPanel
+      initialEmployers={employersResult.body as CatalogEmployer[]}
+      initialProjects={projectsResult.body as CatalogProject[]}
+    />
+  );
+}
