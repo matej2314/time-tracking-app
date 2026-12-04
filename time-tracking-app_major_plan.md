@@ -585,7 +585,7 @@
 
 ## Faza 10 — Feed dnia + SSE na `/home`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Lista interwałów bieżącej doby lokalnej (wszystkie projekty) na `/home`, transport SSE, newest-first. Odniesienie: Faza 4 / Krok 4.2 (`WYKONANY`) — rozszerzenie `/home`, nie przepisanie historii. Kontrakt: `docs/frontend_ux.md`, `docs/data_flow.md`, `docs/dokumentacja_komunikacji.md`, `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md`.
 
@@ -595,7 +595,7 @@
 
 ### Krok 10.1 — Kontrakt SSE feedu dnia
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** `GET /events/day-feed` (SSE); emisja m.in. po stopie / mutacjach dnia bieżącego; zakres = bieżąca doba lokalna, wszystkie projekty.
 
@@ -605,7 +605,7 @@
 
 ### Krok 10.2 — UI lista newest-first na `/home`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Feed pod selectem Projekt; kolejność najnowszy zakończony na górze; select Projekt nie filtruje feedu (tylko start trackingu). Odniesienie: Faza 4 / Krok 4.2 (`WYKONANY`).
 

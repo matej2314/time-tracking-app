@@ -641,7 +641,7 @@ Mapowanie: major 10.2.
 
 ### KROK 1 — Snapshot lokalnej doby przez `GET /intervals`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Początkowa lista feedu bez pollingu — opcjonalny snapshot z `docs/data_flow.md` §6a przez istniejący BFF `/api/intervals`.
 
@@ -793,7 +793,7 @@ export async function loadDaySnapshot(
 
 ### KROK 2 — BFF stream SSE + komponent DayFeed
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Same-origin EventSource + lista UI (`SPEC-FRONTEND` F-10; transport bez pollingu).
 
@@ -1077,7 +1077,7 @@ export function DayFeedList(): ReactElement {
 
 ### KROK 3 — Wpięcie pod select Projekt w `TrackingPanel`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Feed pod selectem Projekt na `/home` (`docs/frontend_ux.md`, major 10.2). Select nadal tylko do startu — nie filtruje feedu.
 

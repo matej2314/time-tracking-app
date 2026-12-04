@@ -7,6 +7,7 @@ import {
 } from "@time-tracking/shared";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { DayFeedList } from "@/features/day-feed/day-feed-list";
 import { sessionFromBody } from "@/features/tracking/tracking-parse";
 import type {
   TrackingAction,
@@ -226,6 +227,8 @@ export function TrackingPanel({
           {error}
         </p>
       ) : null}
+
+      <DayFeedList />
     </div>
   );
 }
