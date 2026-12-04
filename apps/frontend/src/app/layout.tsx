@@ -1,8 +1,9 @@
 import localFont from "next/font/local";
+import { cookies } from "next/headers";
+import { THEME_COOKIE, themeFromCookie } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 import type { Viewport } from "next";
 import type { ReactNode } from "react";
-import { ThemeScript } from "@/components/theme-script";
-import { cn } from "@/lib/utils";
 import "./globals.css";
 
 const sora = localFont({
@@ -35,20 +36,25 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: ReactNode;
-}>): ReactNode {
+}>): Promise<ReactNode> {
+  const jar = await cookies();
+  const theme = themeFromCookie(jar.get(THEME_COOKIE)?.value);
+
   return (
     <html
       lang="pl"
-      className={cn("font-sans", sora.variable, sourceSans.variable)}
+      className={cn(
+        "font-sans",
+        sora.variable,
+        sourceSans.variable,
+        theme === "dark" && "dark",
+      )}
       suppressHydrationWarning
     >
-      <head>
-        <ThemeScript />
-      </head>
       <body>{children}</body>
     </html>
   );

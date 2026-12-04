@@ -189,8 +189,8 @@ export function TrackingPanel({
         <Button
           type="button"
           data-testid="tracking-stop"
-          variant="outline"
-          className="h-11 rounded-full hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive md:h-8"
+          variant="destructive"
+          className="h-11 rounded-full bg-destructive/15 hover:bg-destructive/25 dark:hover:bg-destructive/35 md:h-8"
           disabled={!canStop}
           onClick={() => void call("stop")}
         >

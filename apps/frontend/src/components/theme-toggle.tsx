@@ -1,13 +1,25 @@
 "use client";
 
-import { useEffect, useState, type ReactElement } from "react";
+import { useLayoutEffect, useState, type ReactElement } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  THEME_COOKIE,
+  themeFromCookie,
+  writeThemeCookie,
+  type Theme,
+} from "@/lib/theme";
 
-type Theme = "light" | "dark";
-
-function readTheme(): Theme {
-  if (typeof document === "undefined") return "light";
+function readDomTheme(): Theme {
   return document.documentElement.classList.contains("dark") ? "dark" : "light";
+}
+
+function readCookieRaw(): string | undefined {
+  const match = document.cookie.match(
+    new RegExp(`(?:^|; )${THEME_COOKIE}=([^;]*)`),
+  );
+  return match?.[1] === undefined
+    ? undefined
+    : decodeURIComponent(match[1]);
 }
 
 export function ThemeToggle({
@@ -15,16 +27,32 @@ export function ThemeToggle({
 }: {
   className?: string;
 }): ReactElement {
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>("dark");
 
-  useEffect(() => {
-    setTheme(readTheme());
+  useLayoutEffect(() => {
+    const cookieRaw = readCookieRaw();
+    if (cookieRaw === "light" || cookieRaw === "dark") {
+      setTheme(themeFromCookie(cookieRaw));
+      return;
+    }
+
+    const fromLs = localStorage.getItem(THEME_COOKIE);
+    if (fromLs === "light" || fromLs === "dark") {
+      document.documentElement.classList.toggle("dark", fromLs === "dark");
+      writeThemeCookie(fromLs);
+      localStorage.removeItem(THEME_COOKIE);
+      setTheme(fromLs);
+      return;
+    }
+
+    setTheme(readDomTheme());
   }, []);
 
   function toggle(): void {
-    const next: Theme = readTheme() === "dark" ? "light" : "dark";
+    const next: Theme = readDomTheme() === "dark" ? "light" : "dark";
     document.documentElement.classList.toggle("dark", next === "dark");
-    localStorage.setItem("tt-theme", next);
+    writeThemeCookie(next);
+    localStorage.removeItem(THEME_COOKIE);
     setTheme(next);
   }
 

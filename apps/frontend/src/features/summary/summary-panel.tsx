@@ -57,10 +57,15 @@ function formatDuration(ms: number): string {
   return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
 }
 
-function formatStartDate(iso: string): string {
+function formatStartDateTime(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toISOString().slice(0, 10);
+  const date = d.toISOString().slice(0, 10);
+  const time = d.toLocaleTimeString(undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return `${date} ${time}`;
 }
 
 function buildQuery(filters: Filters, page: number): string {
@@ -149,7 +154,7 @@ export function SummaryPanel({
 
   return (
     <div className="w-full">
-      <h1 className="font-(family-name:--font-display) text-3xl font-semibold tracking-tight">
+      <h1 className="font-heading text-3xl font-semibold tracking-tight">
         Summary
       </h1>
       <p className="mt-1 text-muted-foreground">
@@ -278,12 +283,13 @@ export function SummaryPanel({
                 <span className="min-w-0 font-medium wrap-break-word">
                   {item.projectName}
                 </span>
-                <span className="shrink-0 font-(family-name:--font-display) tabular-nums">
+                <span className="shrink-0 font-heading tabular-nums">
                   {formatDuration(item.durationMs)}
                 </span>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                {item.employerName} · {item.type} · {formatStartDate(item.startedAt)}
+                {item.employerName} · {item.type} ·{" "}
+                {formatStartDateTime(item.startedAt)}
               </p>
             </li>
           ))
@@ -315,7 +321,7 @@ export function SummaryPanel({
                   <TableCell>{item.employerName}</TableCell>
                   <TableCell>{item.type}</TableCell>
                   <TableCell>{formatDuration(item.durationMs)}</TableCell>
-                  <TableCell>{formatStartDate(item.startedAt)}</TableCell>
+                  <TableCell>{formatStartDateTime(item.startedAt)}</TableCell>
                 </TableRow>
               ))
             )}
