@@ -10,6 +10,7 @@ describe("shared_package_exports_resolvable", () => {
     expect(SHEETS_SYNC_QUEUE).toBe("sheets.sync-row");
     expect(typeof sessionWorkDurationMs).toBe("function");
     expect(typeof currentSegmentDurationMs).toBe("function");
+    expect(typeof barrel.meetsRegisterPasswordPolicy).toBe("function");
   });
 
   it("keeps crypto off the main barrel", () => {

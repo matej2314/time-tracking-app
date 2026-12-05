@@ -38,7 +38,7 @@ Mapowanie: major 14.1.
 
 ### KROK 1 — Pure helper w shared + `RegisterDto`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Jedna egzekwowalna reguła polityki w shared (bez walidatorów HTTP); `RegisterDto` odrzuca naruszenie **przed** `PasswordHasher` / DB (`SPEC-BEZPIECZENSTWO` F-8, `SPEC-GRANICE` F-5, major 14.1).
 
@@ -183,7 +183,7 @@ export class RegisterDto {
 
 ### KROK 2 — Testy shared + API (unit / integration) + fixture’y
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Obserwowalna egzekucja F-8; ścieżki sukcesu / 409 używają haseł zgodnych z polityką; słabe hasło → walidacja (`SPEC-TESTY.md`, major 14.1 DoD).
 

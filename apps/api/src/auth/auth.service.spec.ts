@@ -10,6 +10,8 @@ import type { Response } from "express";
 import { AuthService } from "./auth.service";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "./auth.constants";
 
+const REGISTER_OK = "RegPassword1!";
+
 function mockRes(): Response & {
   cookies: Record<string, string>;
 } {
@@ -188,7 +190,7 @@ describe("auth_register", () => {
     };
     const prisma = prismaForRegister({ created });
     const service = new AuthService(prisma as never);
-    const user = await service.register("owner@example.com", "secret12");
+    const user = await service.register("owner@example.com", REGISTER_OK);
     expect(user).toEqual({
       id: created.id,
       login: "owner@example.com",
@@ -204,7 +206,7 @@ describe("auth_register", () => {
         { data: { login: string; passwordHash: string } },
       ]
     )[0].data.passwordHash;
-    expect(storedHash).not.toBe("secret12");
+    expect(storedHash).not.toBe(REGISTER_OK);
     expect(storedHash.length).toBeGreaterThan(0);
   });
 
@@ -217,7 +219,7 @@ describe("auth_register", () => {
     };
     const prisma = prismaForRegister({ created });
     const service = new AuthService(prisma as never);
-    const user = await service.register("second@example.com", "secret12");
+    const user = await service.register("second@example.com", REGISTER_OK);
     expect(user.login).toBe("second@example.com");
     expect(prisma.user.create).toHaveBeenCalled();
   });
@@ -235,7 +237,7 @@ describe("auth_register", () => {
     });
     const service = new AuthService(prisma as never);
     await expect(
-      service.register("owner@example.com", "secret12"),
+      service.register("owner@example.com", REGISTER_OK),
     ).rejects.toBeInstanceOf(ConflictException);
   });
 
@@ -244,7 +246,7 @@ describe("auth_register", () => {
     const prisma = prismaForRegister({});
     const service = new AuthService(prisma as never);
     await expect(
-      service.register("owner@example.com", "secret12"),
+      service.register("owner@example.com", REGISTER_OK),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 });

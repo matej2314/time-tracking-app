@@ -8,6 +8,8 @@ import { ACCESS_COOKIE } from "../../src/auth/auth.constants";
 import { HttpEnvelopeFilter } from "../../src/common/http-exception.filter";
 import { PrismaService } from "../../src/prisma/prisma.service";
 
+const REGISTER_OK = "RegPassword1!";
+
 function cookieJarFromResponse(res: Response): string {
   const headers = res.headers as Headers & { getSetCookie?: () => string[] };
   const setCookies: string[] =
@@ -115,20 +117,20 @@ describe("user isolation", () => {
     const regA = await fetch(`${baseUrl}/auth/register`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: "a@example.com", password: "secret12" }),
+      body: JSON.stringify({ email: "a@example.com", password: REGISTER_OK }),
     });
     expect(regA.status).toBe(201);
     const regB = await fetch(`${baseUrl}/auth/register`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: "b@example.com", password: "secret12" }),
+      body: JSON.stringify({ email: "b@example.com", password: REGISTER_OK }),
     });
     expect(regB.status).toBe(201);
 
     const loginA = await fetch(`${baseUrl}/auth/login`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ login: "a@example.com", password: "secret12" }),
+      body: JSON.stringify({ login: "a@example.com", password: REGISTER_OK }),
     });
     const jarA = cookieJarFromResponse(loginA);
     expect(jarA.includes(`${ACCESS_COOKIE}=`)).toBe(true);
@@ -147,7 +149,7 @@ describe("user isolation", () => {
     const loginB = await fetch(`${baseUrl}/auth/login`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ login: "b@example.com", password: "secret12" }),
+      body: JSON.stringify({ login: "b@example.com", password: REGISTER_OK }),
     });
     const jarB = cookieJarFromResponse(loginB);
 

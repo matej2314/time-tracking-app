@@ -8,6 +8,8 @@ import { ACCESS_COOKIE, REFRESH_COOKIE } from "../../src/auth/auth.constants";
 import { HttpEnvelopeFilter } from "../../src/common/http-exception.filter";
 import { PrismaService } from "../../src/prisma/prisma.service";
 
+const REGISTER_OK = "RegPassword1!";
+
 // Env (INTEGRATION_DB_URL → DATABASE_URL, JWT_SECRET) is set in setup-env.cjs
 // before this file imports AppModule (ConfigModule.forRoot validates at import).
 
@@ -125,7 +127,7 @@ describe("auth register", () => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         email: "owner@example.com",
-        password: "secret12",
+        password: REGISTER_OK,
       }),
     });
     expect(res.status).toBe(201);
@@ -137,7 +139,7 @@ describe("auth register", () => {
       where: { login: "owner@example.com" },
     });
     expect(row).toBeTruthy();
-    expect(row!.passwordHash).not.toBe("secret12");
+    expect(row!.passwordHash).not.toBe(REGISTER_OK);
     expect(row!.passwordHash.length).toBeGreaterThan(20);
 
     const loginRes = await fetch(`${baseUrl}/auth/login`, {
@@ -145,7 +147,7 @@ describe("auth register", () => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         login: "owner@example.com",
-        password: "secret12",
+        password: REGISTER_OK,
       }),
     });
     expect(loginRes.status).toBe(200);
@@ -166,7 +168,7 @@ describe("auth register", () => {
 
   async function wipeAndSeedOwner(): Promise<void> {
     await wipeUsersSubtree();
-    const seed = await registerProduction("owner@example.com", "secret12");
+    const seed = await registerProduction("owner@example.com", REGISTER_OK);
     expect(seed.status).toBe(201);
   }
 
@@ -174,7 +176,7 @@ describe("auth register", () => {
     process.env.NODE_ENV = "production";
     await wipeAndSeedOwner();
 
-    const res = await registerProduction("second@example.com", "secret12");
+    const res = await registerProduction("second@example.com", REGISTER_OK);
     expect(res.status).toBe(201);
     const jar = cookieJarFromResponse(res);
     expect(hasCookie(jar, ACCESS_COOKIE)).toBe(false);
@@ -191,12 +193,24 @@ describe("auth register", () => {
     process.env.NODE_ENV = "production";
     await wipeAndSeedOwner();
 
-    const res = await registerProduction("owner@example.com", "other-secret");
+    const res = await registerProduction("owner@example.com", "OtherSecret1!");
     expect(res.status).toBe(409);
     const body = (await res.json()) as { statusCode: number; message: string };
     expect(body.statusCode).toBe(409);
   });
 
+  it("integration_register_weak_password_returns_400_not_409", async () => {
+    process.env.NODE_ENV = "production";
+    await wipeUsersSubtree();
+
+    const res = await registerProduction("weak@example.com", "secret12");
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { statusCode: number; message: string };
+    expect(body.statusCode).toBe(400);
+    expect(typeof body.message).toBe("string");
+    expect(body.message.length).toBeGreaterThan(0);
+    expect(await prisma.user.count()).toBe(0);
+  });
   it("integration_register_unavailable_outside_production", async () => {
     process.env.NODE_ENV = "development";
     const res = await fetch(`${baseUrl}/auth/register`, {
@@ -204,7 +218,7 @@ describe("auth register", () => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         email: "dev@example.com",
-        password: "secret12",
+        password: REGISTER_OK,
       }),
     });
     expect(res.status).toBe(404);
