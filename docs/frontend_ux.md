@@ -1,5 +1,5 @@
 ---
-wersja: 7
+wersja: 8
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-05
 ---
@@ -33,8 +33,8 @@ Warstwa UI i doświadczenie użytkownika. Granice BFF: `dokumentacja_komunikacji
 - **Create katalogu (`/employers`, `/projects`):** nad listą button **Dodaj** (toggle otwórz/zamknij modal). Formularz create wyłącznie w modalu (Dialog shadcn); submit **Zapisz**. Sukces: message pod inputem → pauza 0,5–0,7 s → auto-zamknięcie modala → refresh listy/stanu widoku. Błąd: message pod inputem, modal zostaje otwarty. Zamknięcie bez create: **×** oraz klik w overlay; przy zamknięciu reset stanu formularza.
 - **BFF:** Zod + proxy; bez reguł domenowych trackingu / syncu Sheets.
 - Docelowa organizacja kodu: `features/<obszar>/` (komponenty, hooki, `*.types.ts`); `components/` na UI wspólne.
-- **Auth w produkcie v1:** login (seed w non-production). **Rejestracja w production:** formularz e-mail + hasło + powtórzone hasło; **bez limitu** jednego konta (kolejne osoby mogą założyć konto); BFF odrzuca mismatch przed API; po sukcesie powrót na `/` i wymóg osobnego logowania (bez sesji po register). W non-production UI rejestracji nieaktywne / niedostępne (dev bez zmian względem seed login).
-- **Hasło przy register (production):** UI komunikuje i egzekwuje wymagania z `auth_security.md` — długość **12–32**, ≥1 cyfra `0-9`, ≥1 wielka litera `A-Z`, ≥1 znak z listy ``!@#$%^&*()_+-=[]{}|;:,.<>?`` (bez wymogu małej litery). Przy niezgodności: czytelny feedback; submit nie udaje sukcesu. Login UI: **bez** nowych reguł złożoności (tylko weryfikacja jak dziś).
+- **Auth w produkcie v1:** login e-mail+hasło (seed w non-production). **Production:** na `/` CTA **„Zaloguj z Google”** (pierwszorzędna opcja) **obok** formularza login e-mail+hasło oraz rejestracji — Google **nie** jest jedynym sposobem logowania. **Rejestracja w production:** formularz e-mail + hasło + powtórzone hasło; **bez limitu** jednego konta; BFF odrzuca mismatch przed API; po sukcesie powrót na `/` i wymóg osobnego logowania (bez sesji po register; login hasłem albo Google). **Non-production:** bez Google login UI; UI rejestracji nieaktywne / niedostępne (dev: seed / login hasłem jak dziś).
+- **Hasło przy register (production):** UI komunikuje i egzekwuje wymagania z `auth_security.md` — długość **12–32**, ≥1 cyfra `0-9`, ≥1 wielka litera `A-Z`, ≥1 znak z listy ``!@#$%^&*()_+-=[]{}|;:,.<>?`` (bez wymogu małej litery). Przy niezgodności: czytelny feedback; submit nie udaje sukcesu. Login UI (hasło): **bez** nowych reguł złożoności (tylko weryfikacja jak dziś).
 
 ## Stack UI
 
@@ -101,4 +101,4 @@ Bez domyślnego stacku systemowego jako jedynej typografii produktu.
 
 ## Poza v1
 
-Osobny brand book PDF, i18n, unit testy komponentów, Google login UI, RBAC; formaty eksportu inne niż `.xlsx`; polling / WebSocket jako kanon feedu `/home`.
+Osobny brand book PDF, i18n, unit testy komponentów, RBAC; formaty eksportu inne niż `.xlsx`; polling / WebSocket jako kanon feedu `/home`.

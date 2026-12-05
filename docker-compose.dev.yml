@@ -60,7 +60,7 @@ services:
       - ./packages/db/src:/app/packages/db/src
       - ./packages/db/prisma:/app/packages/db/prisma
     ports:
-      - "3001:3001"
+      - "127.0.0.1:3001:3001"
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -84,7 +84,7 @@ services:
       - ./packages/db/src:/app/packages/db/src
       - ./packages/db/prisma:/app/packages/db/prisma
     ports:
-      - "3002:3002"
+      - "127.0.0.1:3002:3002"
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -105,7 +105,7 @@ services:
       - ./apps/frontend/next.config.ts:/app/apps/frontend/next.config.ts
       - ./packages/shared/src:/app/packages/shared/src
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       - api
 

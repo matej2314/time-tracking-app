@@ -1,5 +1,5 @@
 ---
-wersja: 7
+wersja: 8
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-05
 ---
@@ -12,9 +12,9 @@ Norma implementacji powierzchni z `docs/dokumentacja_komunikacji.md` oraz orkies
 
 ## Wymagania
 
-F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`), tracking (w tym `PATCH` / `DELETE /tracking/:trackingId`), CRUD employers/projects, `GET /intervals`, `GET /sheets`, `DELETE /sheets/:sheetId`, `GET /export`, `GET /events/day-feed` (SSE), OAuth Sheets pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`.
+F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/login`, `GET /auth/google`, `GET /auth/google/callback`, `/auth/refresh`, `/auth/logout`), tracking (w tym `PATCH` / `DELETE /tracking/:trackingId`), CRUD employers/projects, `GET /intervals`, `GET /sheets`, `DELETE /sheets/:sheetId`, `GET /export`, `GET /events/day-feed` (SSE), OAuth Sheets (Connect) pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`. Google login (`/auth/google*`) **tylko** `NODE_ENV=production`; sukces callback → cookies `tt_*`; przy Google path także zapis `User.googleRefreshToken`. OAuth Sheets `/integrations/sheets/*` pozostaje dla ścieżki hasłowej.
 
-Zmiana względem: wcześniejsze F-1 bez mutacji Tracking, sheets list/delete, export i SSE.
+Zmiana względem: wcześniejsze F-1 bez mutacji Tracking, sheets list/delete, export i SSE oraz bez Google login pod `/auth/*`.
 
 F-2. Błędy HTTP API zwracają JSON: `{ statusCode, message, code? }` — jeden kształt dla walidacji, auth i błędów biznesowych mapowanych na HTTP. Przy register: naruszenie polityki hasła (`SPEC-BEZPIECZENSTWO.md` F-8 / `docs/auth_security.md`) → **błąd walidacji** (envelope); konflikt (409) wyłącznie przy kolizji unikalnego e-mail/login — **bez** mapowania „limitu 1 użytkownika” i **bez** używania 409 na niespełnioną złożoność.
 
@@ -22,7 +22,7 @@ F-2. Błędy HTTP API zwracają JSON: `{ statusCode, message, code? }` — jeden
 
 **Zmiana względem:** F-2 bez rozróżnienia walidacji polityki hasła vs 409. Obowiązuje: polityka → walidacja; 409 tylko unikalność.
 
-F-3. UI (przez BFF) używa cookies `tt_access` / `tt_refresh`; klient MCP / API machine używa `Authorization: Bearer <token>`. Oba mechanizmy chronią te same zasoby chronione (poza health/metrics). Sukces `POST /auth/register` **nie** ustawia cookies. Chronione zasoby (tracking, employers, projects, intervals, sheets, export, day-feed, start OAuth Sheets) działają w kontekście subject JWT / Bearer mapowanego użytkownika — izolacja per `userId`. `POST /auth/login` bez rewalidacji złożoności hasła.
+F-3. UI (przez BFF) używa cookies `tt_access` / `tt_refresh` (po loginie hasłem **lub** Google callback w production); klient MCP / API machine używa `Authorization: Bearer <token>`. Oba mechanizmy chronią te same zasoby chronione (poza health/metrics). Sukces `POST /auth/register` **nie** ustawia cookies. Chronione zasoby (tracking, employers, projects, intervals, sheets, export, day-feed, start OAuth Sheets Connect) działają w kontekście subject JWT / Bearer mapowanego użytkownika — izolacja per `userId`. `POST /auth/login` bez rewalidacji złożoności hasła.
 
 F-4. BFF waliduje wejście (Zod) i proxy’uje; **zero** reguł domenowych trackingu / syncu. Przy rejestracji BFF sprawdza równość hasło / powtórzone hasło przed proxy i **może** lustrzać politykę złożoności (F-8); API = SoT odrzucenia. API nie przyjmuje pola confirm.
 
@@ -53,7 +53,7 @@ F-13. `GET /export` generuje `.xlsx` on-demand z filtrami łączonymi `projectId
 - Controllery Nest cienkie; mapowanie wyjątków domenowych → envelope w jednym filterze / warstwie HTTP.
 - Pause/resume/stop/start jako akcje na zasobie trackingu; `PATCH`/`DELETE /tracking/:trackingId` dla mutacji z `/summary`.
 - Filtry i paginacja `GET /intervals` egzekwowane w api (query → zapytanie DB), nie w BFF jako „biznes”.
-- OAuth Sheets izolowany od login/hasło UI (osobny prefiks ścieżek).
+- OAuth Sheets Connect izolowany od login/hasło UI (prefiks `/integrations/sheets/*`); Google login UI pod `/auth/google*` (production-only) — osobna ścieżka od Connect.
 - Orkiestracja stop/sync/sweeper i mutacji wierszy zgodna z `docs/data_flow.md` (kolejność commit → enqueue; fail-soft na Sheets).
 - Delete projektu: Sheet → `archived`; **bez** enqueue delete spreadsheet.
 

@@ -1,7 +1,7 @@
 ---
-wersja: 3
+wersja: 4
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-03
+data_modyfikacji: 2026-12-05
 ---
 
 # SPEC — Persistence
@@ -33,6 +33,10 @@ F-8. Delete metadanych Sheet z UI: przy `active` — odpięcie od projektu + usu
 F-9. Model User ma opcjonalne pole **`googleRefreshToken`** (nullable): przechowywany jest **zaszyfrowany** refresh token OAuth Sheets (ciphertext; semantyka ≠ `passwordHash`). Brak plaintext SoT w pliku `.env.google`.
 
 **Zmiana względem:** wcześniejsza norma single-user z tokenem Sheets w env / `.env.google`. Obowiązuje SoT w kolumnie User.
+
+F-10. `passwordHash` jest **nullable**: konta utworzone wyłącznie przez Google login (production) mogą nie mieć hasła. Unikalność e-mail/login obowiązuje — Google login z istniejącym e-mailem **nie** tworzy drugiego konta.
+
+**Zmiana względem:** milczące założenie, że każdy `User` ma hasło. Obowiązuje konta Google-only wg `docs/auth_security.md`.
 
 ## Norma implementacji
 
@@ -72,7 +76,7 @@ F-9. Model User ma opcjonalne pole **`googleRefreshToken`** (nullable): przechow
 - [ ] Api i worker startują na tym samym wygenerowanym kliencie / schemacie.
 - [ ] Migracja zawiera model intervali z typem `work`/`pause` (gdy zakres produktu jest wdrożony) oraz constraint jednej aktywnej sesji na usera.
 - [ ] Model Sheet zawiera status `active`/`archived` (lub równoważny) zgodny z F-7.
-- [ ] Model User zawiera nullable `googleRefreshToken` (semantyka ciphertext) zgodne z F-9.
+- [ ] Model User zawiera nullable `googleRefreshToken` (semantyka ciphertext) zgodne z F-9 oraz nullable `passwordHash` zgodne z F-10.
 - [ ] Test/scenariusz: delete projektu ustawia Sheet `archived` i nie wymaga usunięcia Spreadsheet.
 - [ ] Test integracyjny: równoległy drugi `start` przy aktywnej sesji kończy się konfliktem / 403 zgodnym z API — DB nie utrzymuje dwóch aktywnych trackingów **tego samego** usera.
 - [ ] Brak ścieżki produkcyjnej zapisującej stan sesji wyłącznie w Sheets.

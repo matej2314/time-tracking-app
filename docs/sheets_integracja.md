@@ -1,7 +1,7 @@
 ---
-wersja: 3
+wersja: 4
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-03
+data_modyfikacji: 2026-12-05
 ---
 
 # Integracja Google Sheets — Time Tracking App
@@ -75,8 +75,10 @@ Pauzy **nie** tworzą osobnych wierszy rozliczeniowych. Kontrakt wejścia portu 
 
 ## OAuth i credentials
 
-- Flow HTTP pod `/integrations/sheets/*` (api) — start w kontekście zalogowanego użytkownika.
-- **Zmiana względem:** „tokeny w `.env` (v1, single-user)”. Obowiązuje: refresh token per `userId` w **`User.googleRefreshToken`** (zaszyfrowany at-rest; klucz w env); app client secrets (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI`) nadal w `.env`. `.env.google` nie jest SoT.
+- **SoT:** refresh token per `userId` w **`User.googleRefreshToken`** (zaszyfrowany at-rest; klucz w env). App client secrets (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`) nadal w `.env`. Redirect: Connect Sheets → `GOOGLE_REDIRECT_URI`; Google login → `GOOGLE_LOGIN_REDIRECT_URI`. `.env.google` nie jest SoT.
+- **Konta Google-login (production):** przy flow `/auth/google` + callback — jeden consent (identity + Sheets) zapisuje / odnawia `User.googleRefreshToken`. Użytkownik, który właśnie zalogował się Google z scope Sheets, **nie** musi osobno klikać „Połącz Sheets” dla pierwszego credentiala.
+- **Konta e-mail+hasło:** flow HTTP pod `/integrations/sheets/*` (api) — start w kontekście zalogowanego użytkownika (bez zmian względem Connect Sheets).
+- **Zmiana względem:** „tokeny w `.env` (v1, single-user)” oraz „jedyny zapis tokena przez `/integrations/sheets/*`”. Obowiązuje: ten sam SoT kolumny; dwa dozwolone źródła zapisu (Google login path vs Connect Sheets).
 - Create / sync / update / delete spreadsheet i wierszy w kontekście **właściciela** projektu / trackingu / sheet; worker resolve właściciela zasobu i używa wyłącznie jego credentiala — bez cudzego tokena i bez fallbacku do globalnego env.
 - Brak `googleRefreshToken` u właściciela = błąd tej operacji (brak credentiali), nie „cichy” fallback.
 - Worker używa credentials właściciela przy `SHEETS_ADAPTER=google`.
