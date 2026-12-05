@@ -1,5 +1,6 @@
 import localFont from "next/font/local";
 import { cookies } from "next/headers";
+import { Toaster } from "@/components/ui/sonner";
 import { THEME_COOKIE, themeFromCookie } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import type { Viewport } from "next";
@@ -55,7 +56,10 @@ export default async function RootLayout({
       )}
       suppressHydrationWarning
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        <Toaster />
+      </body>
     </html>
   );
 }

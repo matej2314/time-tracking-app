@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -65,18 +66,16 @@ export function ExportPanel({
     from: "",
     to: "",
   });
-  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function download(): Promise<void> {
     setLoading(true);
-    setError(null);
     try {
       const qs = buildQuery(filters);
       const res = await fetch(qs ? `/api/export?${qs}` : "/api/export");
       if (!res.ok) {
         const body: unknown = await res.json().catch(() => null);
-        setError(errorMessage(body, res.status));
+        toast.error(errorMessage(body, res.status));
         return;
       }
       const blob = await res.blob();
@@ -87,7 +86,7 @@ export function ExportPanel({
       anchor.click();
       URL.revokeObjectURL(url);
     } catch {
-      setError("Nie udało się pobrać eksportu");
+      toast.error("Nie udało się pobrać eksportu");
     } finally {
       setLoading(false);
     }
@@ -182,11 +181,6 @@ export function ExportPanel({
         >
           {loading ? "Generowanie…" : "Pobierz .xlsx"}
         </Button>
-        {error ? (
-          <p className="text-[0.95rem] text-destructive" role="alert">
-            {error}
-          </p>
-        ) : null}
       </div>
     </div>
   );

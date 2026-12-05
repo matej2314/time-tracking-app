@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { isInLocalDay, localDayBounds } from "@/features/day-feed/day-bounds";
 import type {
   DayFeedListItem,
@@ -58,7 +59,11 @@ export function useDayFeed(): {
         setDayKey(snap.dayKey);
         setItems(snap.items);
       } catch {
-        if (!cancelled) setError("Nie udało się wczytać feedu dnia");
+        if (!cancelled) {
+          const msg = "Nie udało się wczytać feedu dnia";
+          setError(msg);
+          toast.error(msg);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -85,7 +90,12 @@ export function useDayFeed(): {
       source.onerror = () => {
         if (cancelled) return;
         // EventSource reconnects alone; surface soft error once
-        setError((e) => e ?? "Połączenie feedu chwilowo niedostępne");
+        setError((e) => {
+          if (e != null) return e;
+          const msg = "Połączenie feedu chwilowo niedostępne";
+          toast.error(msg);
+          return msg;
+        });
       };
     }
 

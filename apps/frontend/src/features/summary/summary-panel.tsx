@@ -7,6 +7,7 @@ import {
   useState,
   type ReactElement,
 } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -105,7 +106,6 @@ export function SummaryPanel({
     pageSize: initialIntervals.meta.pageSize,
   });
   const [page, setPage] = useState(initialIntervals.meta.page);
-  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const loadSeq = useRef(0);
 
@@ -113,7 +113,6 @@ export function SummaryPanel({
     async (nextFilters: Filters, nextPage: number): Promise<void> => {
       const seq = ++loadSeq.current;
       setLoading(true);
-      setError(null);
       try {
         const res = await fetch(
           `/api/intervals?${buildQuery(nextFilters, nextPage)}`,
@@ -121,14 +120,14 @@ export function SummaryPanel({
         const body: unknown = await res.json().catch(() => null);
         if (seq !== loadSeq.current) return;
         if (!res.ok) {
-          setError(errorMessage(body, res.status));
+          toast.error(errorMessage(body, res.status));
           return;
         }
         setResult(body as IntervalsListResult);
         setPage(nextPage);
       } catch {
         if (seq !== loadSeq.current) return;
-        setError("Nie udało się pobrać intervali");
+        toast.error("Nie udało się pobrać intervali");
       } finally {
         if (seq === loadSeq.current) setLoading(false);
       }
@@ -350,9 +349,6 @@ export function SummaryPanel({
         </Button>
       </div>
 
-      {error ? (
-        <p className="mt-3 text-[0.9rem] text-destructive">{error}</p>
-      ) : null}
     </div>
   );
 }

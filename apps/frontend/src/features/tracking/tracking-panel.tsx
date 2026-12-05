@@ -5,6 +5,7 @@ import {
   currentSegmentDurationMs,
   type TrackingSession,
 } from "@time-tracking/shared";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { DayFeedList } from "@/features/day-feed/day-feed-list";
@@ -70,7 +71,6 @@ export function TrackingPanel({
   const [session, setSession] = useState<TrackingSession | null>(
     initialSession,
   );
-  const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -101,7 +101,6 @@ export function TrackingPanel({
     : `status ${statusText}`;
 
   async function call(action: TrackingAction): Promise<void> {
-    setError(null);
     const res = await fetch(`/api/tracking/${action}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -117,13 +116,13 @@ export function TrackingPanel({
         message?: string;
         code?: string;
       } | null;
-      setError(data?.message ?? `Błąd ${res.status}`);
+      toast.error(data?.message ?? `Błąd ${res.status}`);
       return;
     }
     const data: unknown = await res.json().catch(() => null);
     const next = sessionFromBody(data);
     if (next == null) {
-      setError("Nieprawidłowa odpowiedź sesji");
+      toast.error("Nieprawidłowa odpowiedź sesji");
       return;
     }
     setSession(next);
@@ -218,15 +217,6 @@ export function TrackingPanel({
           ))}
         </select>
       </div>
-
-      {error ? (
-        <p
-          data-testid="tracking-error"
-          className="mt-3 text-[0.9rem] text-destructive"
-        >
-          {error}
-        </p>
-      ) : null}
 
       <DayFeedList />
     </div>

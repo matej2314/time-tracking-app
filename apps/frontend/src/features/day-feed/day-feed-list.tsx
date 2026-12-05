@@ -21,7 +21,7 @@ function formatClock(iso: string): string {
 }
 
 export function DayFeedList(): ReactElement {
-  const { items, error, loading } = useDayFeed();
+  const { items, loading } = useDayFeed();
 
   return (
     <section
@@ -36,15 +36,6 @@ export function DayFeedList(): ReactElement {
         Interwały bieżącej doby · wszystkie projekty
       </p>
 
-      {error ? (
-        <p
-          data-testid="day-feed-error"
-          className="mt-3 text-[0.9rem] text-destructive"
-        >
-          {error}
-        </p>
-      ) : null}
-
       {loading ? (
         <p
           data-testid="day-feed-loading"
@@ -52,7 +43,7 @@ export function DayFeedList(): ReactElement {
         >
           Ładowanie…
         </p>
-      ) : !error && items.length === 0 ? (
+      ) : items.length === 0 ? (
         <p
           data-testid="day-feed-empty"
           className="mt-4 text-sm text-muted-foreground"

@@ -39,7 +39,7 @@ Mapowanie: major 14.5.1.
 
 ### KROK 1 — Dependencja `sonner` + `ui/sonner` + montaż w root layout
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Host toastów dostępny na `/` i w shellu aplikacji (`SPEC-FRONTEND` F-15, major 14.5.1).
 
@@ -148,7 +148,7 @@ Import: `import { Toaster } from "@/components/ui/sonner";`
 
 ### KROK 2 — Migracja ephemeralnego feedbacku paneli i auth
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Sukces/błąd ephemeralny → `toast.*`; usunąć stały tekst pod inputem / w panelu jako kanon (`SPEC-FRONTEND` F-15). **Bez** zmiany rytmu create katalogu (to FAZA 2) — w tym kroku: delete listy katalogu, auth, tracking, summary, export, sheets, day-feed error.
 

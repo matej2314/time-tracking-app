@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { CatalogSheet } from "@/features/sheets/sheets.types";
 
@@ -24,7 +25,6 @@ export function SheetsPanel({
 }): ReactElement {
   const router = useRouter();
   const [sheets, setSheets] = useState(initialSheets);
-  const [listError, setListError] = useState<string | null>(null);
 
   useEffect(() => {
     setSheets(initialSheets);
@@ -35,10 +35,11 @@ export function SheetsPanel({
     spreadsheetId: string,
   ): Promise<void> {
     if (!window.confirm(`Usunąć arkusz „${spreadsheetId}”?`)) return;
-    setListError(null);
     const res = await fetch(`/api/sheets/${id}`, { method: "DELETE" });
     if (!res.ok && res.status !== 204) {
-      setListError(errorMessage(await res.json().catch(() => null), res.status));
+      toast.error(
+        errorMessage(await res.json().catch(() => null), res.status),
+      );
       return;
     }
     setSheets((prev) => prev.filter((s) => s.id !== id));
@@ -91,9 +92,6 @@ export function SheetsPanel({
           </li>
         ) : null}
       </ul>
-      {listError ? (
-        <p className="mt-3 text-[0.9rem] text-destructive">{listError}</p>
-      ) : null}
     </div>
   );
 }

@@ -7,6 +7,7 @@ import {
   type ReactElement,
 } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -46,7 +47,6 @@ export function EmployersPanel({
   const [employers, setEmployers] = useState(initialEmployers);
   const [name, setName] = useState("");
   const [feedback, setFeedback] = useState<FormFeedback | null>(null);
-  const [listError, setListError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const closeGenerationRef = useRef(0);
@@ -110,10 +110,11 @@ export function EmployersPanel({
 
   async function deleteEmployer(id: string, employerName: string): Promise<void> {
     if (!window.confirm(`Usunąć pracodawcę „${employerName}”?`)) return;
-    setListError(null);
     const res = await fetch(`/api/employers/${id}`, { method: "DELETE" });
     if (!res.ok && res.status !== 204) {
-      setListError(errorMessage(await res.json().catch(() => null), res.status));
+      toast.error(
+        errorMessage(await res.json().catch(() => null), res.status),
+      );
       return;
     }
     await refresh();
@@ -158,10 +159,6 @@ export function EmployersPanel({
           </li>
         ) : null}
       </ul>
-
-      {listError ? (
-        <p className="mt-3 text-[0.9rem] text-destructive">{listError}</p>
-      ) : null}
 
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent>

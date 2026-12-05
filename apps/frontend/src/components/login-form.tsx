@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import { meetsRegisterPasswordPolicy } from "@time-tracking/shared";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,13 +25,11 @@ export function LoginForm({
   const [regEmail, setRegEmail] = useState("");
   const [regPassword, setRegPassword] = useState("");
   const [regPasswordConfirm, setRegPasswordConfirm] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: FormEvent): Promise<void> {
     event.preventDefault();
     setPending(true);
-    setError(null);
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -41,7 +40,7 @@ export function LoginForm({
         const data = (await res.json().catch(() => null)) as {
           message?: string;
         } | null;
-        setError(data?.message ?? "Logowanie nieudane");
+        toast.error(data?.message ?? "Logowanie nieudane");
         return;
       }
       router.push("/home");
@@ -57,17 +56,16 @@ export function LoginForm({
       return;
     }
     if (regPassword !== regPasswordConfirm) {
-      setError("Hasła muszą być takie same");
+      toast.error("Hasła muszą być takie same");
       return;
     }
     if (!meetsRegisterPasswordPolicy(regPassword)) {
-      setError(
+      toast.error(
         "Hasło: 12–32 znaków, co najmniej 1 cyfra, 1 wielka litera (A–Z) i 1 znak specjalny z listy !@#$%^&*()_+-=[]{}|;:,.<>?",
       );
       return;
     }
     setPending(true);
-    setError(null);
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",
@@ -82,9 +80,10 @@ export function LoginForm({
         const data = (await res.json().catch(() => null)) as {
           message?: string;
         } | null;
-        setError(data?.message ?? "Rejestracja nieudana");
+        toast.error(data?.message ?? "Rejestracja nieudana");
         return;
       }
+      toast.success("Konto utworzone. Zaloguj się.");
       setTab("login");
       setLogin(regEmail);
       setPassword("");
@@ -113,7 +112,6 @@ export function LoginForm({
             tab === "login" && "bg-foreground font-semibold text-background",
           )}
           onClick={() => {
-            setError(null);
             setTab("login");
           }}
         >
@@ -129,7 +127,6 @@ export function LoginForm({
             tab === "register" && "bg-foreground font-semibold text-background",
           )}
           onClick={() => {
-            setError(null);
             setTab("register");
           }}
         >
@@ -164,9 +161,6 @@ export function LoginForm({
               required
             />
           </div>
-          {error ? (
-            <p className="text-sm text-destructive">{error}</p>
-          ) : null}
           <Button
             type="submit"
             data-testid="login-submit"
@@ -225,9 +219,6 @@ export function LoginForm({
               disabled={!registrationEnabled}
             />
           </div>
-          {error && tab === "register" ? (
-            <p className="text-sm text-destructive">{error}</p>
-          ) : null}
           <Button
             type="submit"
             data-testid="register-submit"
