@@ -1,7 +1,7 @@
 ---
-wersja: 6
+wersja: 7
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-03
+data_modyfikacji: 2026-12-05
 ---
 
 # Frontend / UX — Time Tracking App
@@ -34,6 +34,7 @@ Warstwa UI i doświadczenie użytkownika. Granice BFF: `dokumentacja_komunikacji
 - **BFF:** Zod + proxy; bez reguł domenowych trackingu / syncu Sheets.
 - Docelowa organizacja kodu: `features/<obszar>/` (komponenty, hooki, `*.types.ts`); `components/` na UI wspólne.
 - **Auth w produkcie v1:** login (seed w non-production). **Rejestracja w production:** formularz e-mail + hasło + powtórzone hasło; **bez limitu** jednego konta (kolejne osoby mogą założyć konto); BFF odrzuca mismatch przed API; po sukcesie powrót na `/` i wymóg osobnego logowania (bez sesji po register). W non-production UI rejestracji nieaktywne / niedostępne (dev bez zmian względem seed login).
+- **Hasło przy register (production):** UI komunikuje i egzekwuje wymagania z `auth_security.md` — długość **12–32**, ≥1 cyfra `0-9`, ≥1 wielka litera `A-Z`, ≥1 znak z listy ``!@#$%^&*()_+-=[]{}|;:,.<>?`` (bez wymogu małej litery). Przy niezgodności: czytelny feedback; submit nie udaje sukcesu. Login UI: **bez** nowych reguł złożoności (tylko weryfikacja jak dziś).
 
 ## Stack UI
 

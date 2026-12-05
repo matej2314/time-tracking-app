@@ -41,7 +41,7 @@ Mapowanie: major 13.1.
 
 ### KROK 1 — Kolumna `User.googleRefreshToken` + env name
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Schemat w `packages/db` ma nullable ciphertext ≠ `passwordHash`; nazwa klucza w `.env.example` (`SPEC-PERSISTENCE` F-9, `SPEC-BEZPIECZENSTWO` F-4, major 13.1).
 
@@ -127,7 +127,7 @@ SHEETS_ADAPTER=mock
 
 ### KROK 2 — Helper encrypt/decrypt + testy
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Wspólna deszyfracja dla api (zapis) i workera (odczyt); ciphertext round-trip; brak logowania wartości (`SPEC-BEZPIECZENSTWO` F-4/F-6).
 

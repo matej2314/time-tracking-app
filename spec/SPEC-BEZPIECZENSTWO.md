@@ -1,7 +1,7 @@
 ---
-wersja: 4
+wersja: 5
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-04
+data_modyfikacji: 2026-12-05
 ---
 
 # SPEC — Bezpieczeństwo i auth
@@ -30,6 +30,10 @@ F-7. `POST /auth/register` (e-mail + hasło): aktywny **tylko** przy `NODE_ENV=p
 
 **Zmiana względem:** wcześniejsze F-7 „max **1** użytkownik w instancji” oraz wcześniejszy zapis ograniczający Auth UI do login/refresh/logout. Obowiązuje register multi-user w production wg `docs/auth_security.md`.
 
+F-8. Przy `POST /auth/register` hasło musi spełniać politykę złożoności z `docs/auth_security.md`: długość **12–32**; ≥1 cyfra `0-9`; ≥1 wielka litera `A-Z`; ≥1 znak specjalny z listy ``!@#$%^&*()_+-=[]{}|;:,.<>?``; alfabet liter/cyfr tylko ASCII; klasy nie zastępują się nawzajem; **bez** wymogu małej litery. Naruszenie → odrzucenie walidacji (envelope) **przed** hashem/zapisem. API = SoT; BFF może lustrzać. `POST /auth/login` **nie** rewaliduje złożoności (hash / match jak dziś); istniejące konta bez forced reset.
+
+**Zmiana względem:** F-7 bez reguł złożoności hasła. Obowiązuje polityka wyłącznie na register; login bez tej walidacji.
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
@@ -39,11 +43,13 @@ F-7. `POST /auth/register` (e-mail + hasło): aktywny **tylko** przy `NODE_ENV=p
 - Refresh rotuje/odnawia cookies zgodnie z serwisem auth; logout czyści cookies.
 - BFF przekazuje cookies; nie przechowuje haseł.
 - Register poza production niedostępny; kolizja unikalnego e-mail/login → konflikt (409 / envelope).
+- Walidacja polityki hasła (F-8) wyłącznie na `POST /auth/register`; login DTO **bez** tych reguł.
 
 ### Wolno
 
 - Trzymać nazwy zmiennych env API key / Sheets / klucza szyfrowania tokenów w `.env.example` **bez** wartości.
 - Używać tego samego modelu autoryzacji po udanym Bearer co po cookie (API key = machine entry, nie izolacja multi-user).
+- Lustrzać politykę F-8 w BFF przy register (jak mismatch haseł); SoT pozostaje w API.
 
 ### Nie wolno
 
@@ -58,6 +64,8 @@ F-7. `POST /auth/register` (e-mail + hasło): aktywny **tylko** przy `NODE_ENV=p
 - Zapisywać hasła plaintext do DB.
 - Aktywować `POST /auth/register` poza `NODE_ENV=production`.
 - Odrzucać kolejną rejestrację wyłącznie z powodu „limitu 1 użytkownika”.
+- Stosować walidację złożoności hasła (F-8) na `POST /auth/login`.
+- Przyjmować przy register hasło niespełniające F-8 (haszować/zapisywać mimo naruszenia).
 
 ### Zatwierdzony stack (obszar)
 
@@ -75,6 +83,8 @@ F-7. `POST /auth/register` (e-mail + hasło): aktywny **tylko** przy `NODE_ENV=p
 - [ ] Po sukcesie register hasło w DB jest hashem (nie plaintext); odpowiedź **bez** cookies sesji.
 - [ ] Druga rejestracja z innym e-mailem w production → sukces (kolejne konto); kolizja e-mail/login → odrzucenie (konflikt).
 - [ ] Poza production `POST /auth/register` niedostępny.
+- [ ] Register z hasłem poniżej polityki F-8 → odrzucenie walidacji (bez zapisu / bez hasha sukcesu).
+- [ ] Login ze starym/słabszym hasłem istniejącego konta → bez wymogu spełnienia F-8 przy samym loginie.
 - [ ] Po OAuth Sheets refresh token trafia do `User.googleRefreshToken` (zaszyfrowany), nie do `.env.google` jako SoT.
 
 ## Poza zakresem

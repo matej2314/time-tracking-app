@@ -1,7 +1,7 @@
 ---
-wersja: 4
+wersja: 5
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-04
+data_modyfikacji: 2026-12-05
 ---
 
 # Auth i bezpieczeństwo — Time Tracking App
@@ -26,8 +26,12 @@ Nie mylić: OAuth Sheets **nie** loguje do UI; API key **nie** zastępuje cookie
 - Atrybuty (jak w kodzie): `sameSite: "lax"`; `secure` gdy `COOKIE_SECURE=true`.
 - Endpointy sesji: `POST /auth/login`, `/auth/refresh`, `/auth/logout`.
 - **Rejestracja (production):** `POST /auth/register` — body: e-mail + hasło; konto od razu aktywne (bez potwierdzenia e-mail); **bez limitu** liczby użytkowników (kolejne rejestracje tworzą kolejne konta; konflikt tylko przy kolizji unikalnego e-mail/login). Endpoint aktywny **tylko** przy `NODE_ENV=production`; poza production niedostępny (dev bez zmian — seed / login jak dziś). Sukces rejestracji **nie** ustawia cookies; użytkownik loguje się osobno przez `POST /auth/login`.
+- **Polityka hasła (tylko register):** hasło musi mieć długość **12–32** znaków oraz ≥1 cyfrę `0-9`, ≥1 wielką literę `A-Z` i ≥1 znak specjalny z listy ``!@#$%^&*()_+-=[]{}|;:,.<>?``. Alfabet liter/cyfr: tylko ASCII; klasy nie zastępują się nawzajem; znaki spoza listy specjalnych nie liczą się jako „specjalny”. **Bez** wymogu małej litery. API = SoT odrzucenia (przed hashem/zapisem); BFF może lustrzać te same reguły (jak mismatch haseł). Istniejące konta: bez wymuszonej zmiany hasła.
+- **`POST /auth/login`:** weryfikacja hasła jak dziś (hash / match) — **bez** rewalidacji złożoności; słabsze hasła istniejących kont nadal logują się.
 
 **Zmiana względem:** wcześniejsza norma „max **1** użytkownik / kolejna rejestracja → konflikt limitu”. Obowiązuje: otwarta rejestracja wielu kont w production.
+
+**Zmiana względem:** brak reguł złożoności hasła przy register. Obowiązuje: polityka 12–32 + klasy wyłącznie przy `POST /auth/register`; login bez tej walidacji.
 
 ## Bearer (MCP / API)
 

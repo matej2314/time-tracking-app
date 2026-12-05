@@ -1,7 +1,7 @@
 ---
-wersja: 6
+wersja: 7
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-03
+data_modyfikacji: 2026-12-05
 ---
 
 # SPEC — Frontend / UX
@@ -32,9 +32,11 @@ F-7. Docelowo kod UI obszarowy w `features/<obszar>/` zgodnie z `architektura_ka
 
 F-8. Create na `/employers` i `/projects`: nad listą button **Dodaj** (toggle modala); formularz create wyłącznie w Dialog (shadcn); submit **Zapisz**. Sukces: message pod inputem → pauza 0,5–0,7 s → zamknięcie modala → refresh stanu widoku. Błąd: message pod inputem, modal otwarty. Zamknięcie bez create: **×** oraz klik w overlay; reset formularza przy zamknięciu.
 
-F-9. Formularz rejestracji (e-mail, hasło, powtórzone hasło) **aktywny w production**; po sukcesie UI na `/` bez sesji (wymóg osobnego logowania). W non-production rejestracja nieaktywna / niedostępna.
+F-9. Formularz rejestracji (e-mail, hasło, powtórzone hasło) **aktywny w production**; po sukcesie UI na `/` bez sesji (wymóg osobnego logowania). W non-production rejestracja nieaktywna / niedostępna. UI register **komunikuje i egzekwuje** politykę hasła z `docs/auth_security.md` / `SPEC-BEZPIECZENSTWO.md` F-8 (12–32, cyfra, `A-Z`, specjalny z listy); submit niespełniający polityki nie udaje sukcesu. Formularz login: **bez** nowych reguł złożoności.
 
 Zmiana względem: wcześniejsze „Wolno: zakładka rejestracji wyłącznie wizualnie…” oraz „Poza zakresem: … działająca rejestracja”. Obowiązuje aktywny flow register w production wg `docs/frontend_ux.md`.
+
+Zmiana względem: F-9 bez reguł złożoności hasła w UI. Obowiązuje hint / walidacja polityki wyłącznie na register; login UX bez tej normy.
 
 F-10. `/home` pokazuje pod selectem Projekt **feed interwałów bieżącej doby lokalnej** (wszystkie projekty), kolejność newest-first, transport **SSE**; nowa doba = pusta lista. Polling **nie** jest kanonem tego feedu. Select Projekt steruje startem trackingu — nie filtruje feedu dnia.
 
@@ -95,7 +97,9 @@ F-13. Shell/nav obejmuje linki do `/home`, `/employers`, `/projects`, `/summary`
 - [ ] BFF nie zawiera logiki max-1-sesji ani enqueue Sheets.
 - [ ] Tokeny primary / tła są zgodne z tabelą w `docs/frontend_ux.md`, nie z domyślnym szablonem shadcn „purple”.
 - [ ] Na `/employers` i `/projects`: **Dodaj** otwiera/zamyka modal; create tylko w Dialog; **Zapisz**; sukces z message + pauzą 0,5–0,7 s + close + refresh; błąd bez close; ×/overlay zamyka bez create i resetuje formularz.
-- [ ] W production formularz rejestracji (e-mail, hasło, powtórzone hasło) jest aktywny; po sukcesie UI na `/` bez sesji.
+- [ ] W production formularz rejestracji (e-mail, hasło, powtórzone hasło) jest aktywny; komunikuje politykę hasła (12–32 + klasy); po sukcesie UI na `/` bez sesji.
+- [ ] Submit register z hasłem poniżej polityki nie udaje sukcesu (feedback / odrzucenie).
+- [ ] Login UI bez nowych reguł złożoności hasła.
 - [ ] W non-production rejestracja nieaktywna / niedostępna.
 
 ## Poza zakresem
