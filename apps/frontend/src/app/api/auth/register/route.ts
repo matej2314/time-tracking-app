@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
+import { meetsRegisterPasswordPolicy } from "@time-tracking/shared";
 import { z } from "zod";
 import { proxyToApi } from "@/lib/api";
 
 const RegisterBody = z
   .object({
     email: z.string().email().min(1),
-    password: z.string().min(4),
-    passwordConfirm: z.string().min(4),
+    password: z.string().refine(meetsRegisterPasswordPolicy, {
+      error:
+        "Password must be 12-32 characters with digit, A-Z, and an allowed special character",
+    }),
+    passwordConfirm: z.string().min(1),
   })
   .refine((data) => data.password === data.passwordConfirm, {
     error: "Passwords do not match",

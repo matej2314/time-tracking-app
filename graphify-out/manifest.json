@@ -240,9 +240,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/login-form.tsx": {
-    "mtime": 1796477725.0943737,
-    "seen": 1796477843.5872204,
-    "ast_hash": "5cf3a47c7d678ed934282f11a977343a",
+    "mtime": 1796478756.0032675,
+    "seen": 1796478874.9345427,
+    "ast_hash": "d7f54c8222b97e25c4f61363d6e3209b",
     "semantic_hash": ""
   },
   "apps/frontend/src/lib/api.ts": {
@@ -1284,9 +1284,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/app/api/auth/register/route.ts": {
-    "mtime": 1796388262.0925975,
-    "seen": 1796392376.9655185,
-    "ast_hash": "af9d8f85366b8d91870dc5fd2fa2d0b4",
+    "mtime": 1796478756.0172796,
+    "seen": 1796478874.934052,
+    "ast_hash": "0cd650c2803559a51a249da164513026",
     "semantic_hash": ""
   },
   "apps/api/test/integration/auth-register.integration.spec.ts": {
@@ -1602,9 +1602,9 @@
     "semantic_hash": ""
   },
   "feature-plans/time-tracking-app_feature_plan_faza-14-password-policy.md": {
-    "mtime": 1796478058.4136248,
-    "seen": 1796478419.676794,
-    "ast_hash": "c2f78e7310127a1717745f1738fe2d2f",
+    "mtime": 1796478871.728394,
+    "seen": 1796478874.937242,
+    "ast_hash": "f2079155e87b35cca8858ec252094d80",
     "semantic_hash": ""
   },
   "packages/shared/src/password/index.ts": {
@@ -1614,8 +1614,8 @@
     "semantic_hash": ""
   },
   "packages/shared/src/password/register-password-policy.spec.ts": {
-    "mtime": 1796478417.463871,
-    "seen": 1796478419.6760616,
+    "mtime": 1796478426.2528038,
+    "seen": 1796478874.9364967,
     "ast_hash": "54a71bafc06758fe93607cdb2208318f",
     "semantic_hash": ""
   },

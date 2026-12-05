@@ -327,7 +327,7 @@ Mapowanie: major 14.2.
 
 ### KROK 1 — Zod BFF + hint / feedback w formularzu register
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Production register komunikuje i egzekwuje politykę po stronie BFF/UI; submit niespełniający nie udaje sukcesu; non-production nadal nieaktywne (`SPEC-FRONTEND` F-9, `SPEC-KOMUNIKACJA` F-4, major 14.2).
 

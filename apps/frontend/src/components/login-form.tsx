@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
+import { meetsRegisterPasswordPolicy } from "@time-tracking/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -57,6 +58,12 @@ export function LoginForm({
     }
     if (regPassword !== regPasswordConfirm) {
       setError("Hasła muszą być takie same");
+      return;
+    }
+    if (!meetsRegisterPasswordPolicy(regPassword)) {
+      setError(
+        "Hasło: 12–32 znaków, co najmniej 1 cyfra, 1 wielka litera (A–Z) i 1 znak specjalny z listy !@#$%^&*()_+-=[]{}|;:,.<>?",
+      );
       return;
     }
     setPending(true);
@@ -198,6 +205,11 @@ export function LoginForm({
               required
               disabled={!registrationEnabled}
             />
+            {registrationEnabled ? (
+              <p className="text-[0.85rem] text-muted-foreground">
+                {`12–32 znaków; cyfra; wielka litera A–Z; znak z !@#$%^&*()_+-=[]{}|;:,.<>?`}
+              </p>
+            ) : null}
           </div>
           <div className="flex flex-col gap-[0.35rem]">
             <Label htmlFor="reg-password2">Powtórz hasło</Label>
