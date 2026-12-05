@@ -1,5 +1,5 @@
 ---
-wersja: 8
+wersja: 9
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-05
 ---
@@ -30,9 +30,11 @@ Zmiana względem: wcześniejsze F-6 „neutralny tool” / zakaz cream+terracott
 
 F-7. Docelowo kod UI obszarowy w `features/<obszar>/` zgodnie z `architektura_katalogi_pliki.md`.
 
-F-8. Create na `/employers` i `/projects`: nad listą button **Dodaj** (toggle modala); formularz create wyłącznie w Dialog (shadcn); submit **Zapisz**. Sukces: message pod inputem → pauza 0,5–0,7 s → zamknięcie modala → refresh stanu widoku. Błąd: message pod inputem, modal otwarty. Zamknięcie bez create: **×** oraz klik w overlay; reset formularza przy zamknięciu.
+F-8. Create na `/employers` i `/projects`: nad listą button **Dodaj** (toggle modala); formularz create wyłącznie w Dialog (shadcn); submit **Zapisz**. Sukces: **toast** (Sonner) → pauza 0,5–0,7 s → zamknięcie modala → refresh stanu widoku. Błąd: toast, modal otwarty. Zamknięcie bez create: **×** oraz klik w overlay; reset formularza przy zamknięciu.
 
-F-9. Formularz rejestracji (e-mail, hasło, powtórzone hasło) **aktywny w production**; po sukcesie UI na `/` bez sesji (wymóg osobnego logowania — hasłem lub Google). W non-production rejestracja nieaktywna / niedostępna. UI register **komunikuje i egzekwuje** politykę hasła z `docs/auth_security.md` / `SPEC-BEZPIECZENSTWO.md` F-8 (12–32, cyfra, `A-Z`, specjalny z listy); submit niespełniający polityki nie udaje sukcesu. Formularz login: **bez** nowych reguł złożoności.
+**Zmiana względem:** F-8 z „message pod inputem” przy sukcesie/błędzie create. Obowiązuje toast Sonner + ta sama pauza przed close (wg `docs/frontend_ux.md`).
+
+F-9. Formularz rejestracji (e-mail, hasło, powtórzone hasło) **aktywny w production**; po sukcesie UI na `/` bez sesji (wymóg osobnego logowania — hasłem lub Google). W non-production rejestracja nieaktywna / niedostępna. UI register **komunikuje i egzekwuje** politykę hasła z `docs/auth_security.md` / `SPEC-BEZPIECZENSTWO.md` F-8 (12–32, cyfra, `A-Z`, specjalny z listy); hint polityki zostaje **statyczny inline**; naruszenia / mismatch / błąd API → toast (F-15), nie zastępują hintu; submit niespełniający polityki nie udaje sukcesu. Formularz login: **bez** nowych reguł złożoności.
 
 Zmiana względem: wcześniejsze „Wolno: zakładka rejestracji wyłącznie wizualnie…” oraz „Poza zakresem: … działająca rejestracja”. Obowiązuje aktywny flow register w production wg `docs/frontend_ux.md`.
 
@@ -50,6 +52,12 @@ F-12. `/sheets`: lista ze statusem `active`/`archived`; delete zgodny z semantyk
 
 F-13. Shell/nav obejmuje linki do `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + toggle motywu.
 
+F-15. Ephemeralne komunikaty sukcesu/błędu w UI (auth login/register, tracking w tym 403, katalog, summary, export, sheets) idą przez **Sonner** (shadcn; `Toaster` w shellu / root layout). Loading / empty list / etykiety pól oraz statyczny hint polityki hasła pozostają lokalnie w widoku — nie są toastami.
+
+**Zmiana względem:** kanon stałego tekstu pod inputem / w panelu dla ephemeralnego feedbacku (w tym create F-8). Obowiązuje toast wg `docs/frontend_ux.md`.
+
+F-16. Na `/` pola **hasło (login)**, **hasło (register)** i **powtórz hasło** mają przełącznik widoczności (`password` ↔ `text`); domyślnie ukryte. Komponenty: Input + Button (lub Input Group shadcn); ikony zgodne z DS. Bez zmian kontraktu API/BFF.
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
@@ -64,7 +72,7 @@ F-13. Shell/nav obejmuje linki do `/home`, `/employers`, `/projects`, `/summary`
 ### Wolno
 
 - Persystować preferencję dark mode w `localStorage` (lub równoważne).
-- Używać wspólnych komponentów shadcn w `components/ui` (w tym Dialog do create katalogu).
+- Używać wspólnych komponentów shadcn w `components/ui` (w tym Dialog do create katalogu oraz Sonner / `Toaster` w layout).
 - Stopniowo przenosić panele ze stanu wyjściowego do `features/*`.
 - Traktować `docs/mockups/` jako podpowiedź historyczną przy implementacji DS — bez wymogu 1:1 z plikami mockupów.
 - Pozostawić UI rejestracji i Google login nieaktywne w non-production (spójnie z F-9 / F-14 / decyzją production-only).
@@ -79,6 +87,7 @@ F-13. Shell/nav obejmuje linki do `/home`, `/employers`, `/projects`, `/summary`
 - Wymagać unit testów komponentów jako bramki v1 (`docs/testy.md`).
 - Wdrażać fioletowego gradientu AI ani drugiego accentu konkurującego z terracotta v1.
 - Trzymać formularz create employers/projects jako inline na stronie zamiast w modalu (F-8).
+- Wracać do message pod inputem jako kanonu create katalogu ani ephemeralnego feedbacku sukcesu/błędu po F-8 / F-15.
 - Traktować disabled submit rejestracji jako kanon produktu w production (F-9).
 - Ustawiać sesję / cookies po samym sukcesie rejestracji — wymagane osobne logowanie.
 - Uznawać polling za kanon feedu dnia na `/home`.
@@ -88,7 +97,7 @@ F-13. Shell/nav obejmuje linki do `/home`, `/employers`, `/projects`, `/summary`
 
 ### Zatwierdzony stack (obszar)
 
-- Next.js (App Router), React, Tailwind, shadcn/ui, iconify/react, Zod.
+- Next.js (App Router), React, Tailwind, shadcn/ui (w tym Sonner), iconify/react, Zod.
 - Fonty: Sora, Source Sans 3 via `next/font`.
 - Palette / layout: tabela tokenów i DS w `docs/frontend_ux.md` (mockupy = wzór startowy, nie SoT).
 - SSE (EventSource) dla feedu dnia.
@@ -102,9 +111,11 @@ F-13. Shell/nav obejmuje linki do `/home`, `/employers`, `/projects`, `/summary`
 - [ ] Toggle dark mode przełącza tokeny na `html` / root (w tym primary terracotta light/dark).
 - [ ] BFF nie zawiera logiki max-1-sesji ani enqueue Sheets.
 - [ ] Tokeny primary / tła są zgodne z tabelą w `docs/frontend_ux.md`, nie z domyślnym szablonem shadcn „purple”.
-- [ ] Na `/employers` i `/projects`: **Dodaj** otwiera/zamyka modal; create tylko w Dialog; **Zapisz**; sukces z message + pauzą 0,5–0,7 s + close + refresh; błąd bez close; ×/overlay zamyka bez create i resetuje formularz.
+- [ ] Na `/employers` i `/projects`: **Dodaj** otwiera/zamyka modal; create tylko w Dialog; **Zapisz**; sukces: toast + pauza 0,5–0,7 s + close + refresh; błąd: toast, modal otwarty; ×/overlay zamyka bez create i resetuje formularz.
+- [ ] Typowe sukcesy/błędy paneli (auth, tracking, katalog, summary, export, sheets) idą przez toast Sonner; loading/empty pozostają lokalne.
 - [ ] W production formularz rejestracji (e-mail, hasło, powtórzone hasło) jest aktywny; komunikuje politykę hasła (12–32 + klasy); po sukcesie UI na `/` bez sesji.
-- [ ] Submit register z hasłem poniżej polityki nie udaje sukcesu (feedback / odrzucenie).
+- [ ] Submit register z hasłem poniżej polityki nie udaje sukcesu (toast / odrzucenie); hint polityki pozostaje inline.
+- [ ] Na `/` trzy pola haseł (login, register, powtórz hasło) mają działający toggle show/hide; domyślnie ukryte.
 - [ ] Login UI bez nowych reguł złożoności hasła.
 - [ ] W non-production rejestracja nieaktywna / niedostępna; brak CTA Google login.
 - [ ] W production na `/` widoczne CTA „Zaloguj z Google” oraz formularz login/register (fallback).
@@ -115,3 +126,4 @@ F-13. Shell/nav obejmuje linki do `/home`, `/employers`, `/projects`, `/summary`
 - Visual regression / Storybook jako wymóg v1.
 - Edycja plików w `docs/mockups/` jako warunek zmiany układu.
 - Formaty eksportu inne niż `.xlsx`; polling / WebSocket jako kanon feedu `/home`.
+- Alert Dialog jako zamiennik toastów; drugi system powiadomień poza Sonner.

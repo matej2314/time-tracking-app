@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
@@ -52,9 +53,20 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             edgeX,
           )}
         >
-          <div className="font-(family-name:--font-display) text-base font-bold tracking-tight">
-            TT
-          </div>
+          <Image
+            src="/tracking-logo.png"
+            alt="Tracking App Logo"
+            width={32}
+            height={32}
+            className="size-8 dark:hidden"
+          />
+          <Image
+            src="/tracking-logo-light.png"
+            alt="Tracking App Logo"
+            width={32}
+            height={32}
+            className="hidden size-8 dark:block"
+          />
           <div className="ml-auto flex items-center gap-2 md:hidden">
             <ThemeToggle className="h-11 px-3" />
             <Button

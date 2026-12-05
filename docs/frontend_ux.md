@@ -1,5 +1,5 @@
 ---
-wersja: 8
+wersja: 9
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-05
 ---
@@ -25,20 +25,19 @@ Warstwa UI i doświadczenie użytkownika. Granice BFF: `dokumentacja_komunikacji
 ## Zachowania UX
 
 - **Licznik segmentowy:** przy pause/resume reset od ~0 (bieżący segment); nie pokazuje sumy sesji jako głównego timera.
-- **Druga aktywna sesja:** API 403 → czytelny komunikat w UI (envelope / `code`).
+- **Ephemeralny feedback (sukces/błąd):** kanon to **toast Sonner** (shadcn) — auth (login/register), tracking (w tym 403 drugiej sesji), CRUD katalogu, summary, export, sheets. Nie trzymać tych komunikatów jako stałego tekstu pod inputem / w panelu. Loading, empty list i etykiety pól zostają lokalnie w widoku.
+- **Druga aktywna sesja:** API 403 → toast z envelope / `code` (nie stały blok pod timerem jako kanon).
 - **`/home` — feed dnia:** pod selectem Projekt lista interwałów **całej** bieżącej doby lokalnej (**wszystkie** projekty); kolejność **najnowszy zakończony na górze**; aktualizacja przez **SSE** (bez pollingu jako kanonu); nowa doba lokalna = pusta lista. Select Projekt nadal steruje startem trackingu — nie filtruje feedu dnia.
 - **Podsumowanie:** dane z `GET /intervals` (BFF → API); filtry (projekt, pracodawca, typ, zakres dat) + `page` / `pageSize` z wyborem rozmiaru strony w UI. Operacje **edycja** i **delete** na sesji Tracking (`startedAt` / `stoppedAt`; bez zmiany projektu sesji). Feed `/home` **nie** zastępuje pełnego podsumowania.
 - **`/export`:** wybór filtrów (`projectId` / `employerId` / zakres dat) + ręczne wygenerowanie pliku **`.xlsx`** on-demand.
 - **`/sheets`:** lista arkuszy ze statusem; delete: `active` = odpięcie + usunięcie Spreadsheet + metadane (projekt/trackingi zostają); `archived` = tylko Spreadsheet + metadane, bez weryfikacji projektu.
-- **Create katalogu (`/employers`, `/projects`):** nad listą button **Dodaj** (toggle otwórz/zamknij modal). Formularz create wyłącznie w modalu (Dialog shadcn); submit **Zapisz**. Sukces: message pod inputem → pauza 0,5–0,7 s → auto-zamknięcie modala → refresh listy/stanu widoku. Błąd: message pod inputem, modal zostaje otwarty. Zamknięcie bez create: **×** oraz klik w overlay; przy zamknięciu reset stanu formularza.
+- **Create katalogu (`/employers`, `/projects`):** nad listą button **Dodaj** (toggle otwórz/zamknij modal). Formularz create wyłącznie w modalu (Dialog shadcn); submit **Zapisz**. Sukces: **toast** → pauza 0,5–0,7 s → auto-zamknięcie modala → refresh listy/stanu widoku. Błąd: toast, modal zostaje otwarty. Zamknięcie bez create: **×** oraz klik w overlay; przy zamknięciu reset stanu formularza.
+  - **Zmiana względem:** wcześniejszy rytm „message pod inputem” przy sukcesie/błędzie create. Obowiązuje toast Sonner + ta sama pauza przed close.
 - **BFF:** Zod + proxy; bez reguł domenowych trackingu / syncu Sheets.
 - Docelowa organizacja kodu: `features/<obszar>/` (komponenty, hooki, `*.types.ts`); `components/` na UI wspólne.
 - **Auth w produkcie v1:** login e-mail+hasło (seed w non-production). **Production:** na `/` CTA **„Zaloguj z Google”** (pierwszorzędna opcja) **obok** formularza login e-mail+hasło oraz rejestracji — Google **nie** jest jedynym sposobem logowania. **Rejestracja w production:** formularz e-mail + hasło + powtórzone hasło; **bez limitu** jednego konta; BFF odrzuca mismatch przed API; po sukcesie powrót na `/` i wymóg osobnego logowania (bez sesji po register; login hasłem albo Google). **Non-production:** bez Google login UI; UI rejestracji nieaktywne / niedostępne (dev: seed / login hasłem jak dziś).
-- **Hasło przy register (production):** UI komunikuje i egzekwuje wymagania z `auth_security.md` — długość **12–32**, ≥1 cyfra `0-9`, ≥1 wielka litera `A-Z`, ≥1 znak z listy ``!@#$%^&*()_+-=[]{}|;:,.<>?`` (bez wymogu małej litery). Przy niezgodności: czytelny feedback; submit nie udaje sukcesu. Login UI (hasło): **bez** nowych reguł złożoności (tylko weryfikacja jak dziś).
-
-## Stack UI
-
-Next.js App Router, **shadcn/ui**, **Tailwind**, **iconify/react**, Zod w BFF/formularzach.
+- **Hasło przy register (production):** UI komunikuje i egzekwuje wymagania z `auth_security.md` — długość **12–32**, ≥1 cyfra `0-9`, ≥1 wielka litera `A-Z`, ≥1 znak z listy ``!@#$%^&*()_+-=[]{}|;:,.<>?`` (bez wymogu małej litery). Hint polityki hasła przy register zostaje **statyczny inline**. Naruszenie polityki / mismatch / błąd API → toast (nie zastępuje hintu). Submit nie udaje sukcesu przy niezgodności. Login UI (hasło): **bez** nowych reguł złożoności (tylko weryfikacja jak dziś).
+- **Widoczność hasła (login / register):** pola **hasło (login)**, **hasło (register)** i **powtórz hasło** mają przełącznik show/hide (`password` ↔ `text`) — kontrolka w polu (Input + Button lub Input Group shadcn; ikony iconify / lucide spójne z DS). Domyślnie ukryte. Bez zmian API/BFF.
 
 ## Źródło prawdy układu
 
@@ -90,13 +89,13 @@ Bez domyślnego stacku systemowego jako jedynej typografii produktu.
 
 ### Komponenty
 
-- Preferuj **shadcn** (Button, Input, Table, Select, Dialog, …) ostylowane tokenami DS — nie równoległy zestaw „gołych” kontrolek.
+- Preferuj **shadcn** (Button, Input, Table, Select, Dialog, **Sonner** / `Toaster` w shellu lub root layout, …) ostylowane tokenami DS — nie równoległy zestaw „gołych” kontrolek. Ephemeralne success/error/info → toast Sonner (`success` / `error`, ew. `info`).
 - Karty tylko gdy niosą interakcję / grupę form; unikaj zbędnego card-wrap na całej stronie. Blok timera na `/home` to dopuszczalny surface, nie zbędny card-wrap całej strony.
 - Ikony: iconify; jeden styl grubości w shellu.
 
 ### Stany
 
-- Loading / empty / error na listach i trackingu — jawne, nie cichy blank.
+- Loading / empty na listach i trackingu — lokalnie w widoku, jawne, nie cichy blank. Ephemeralny sukces/błąd akcji → toast (patrz Zachowania UX), nie stały tekst pod inputem jako kanon.
 - Focus widoczny (ring z tokenów); kontrast WCAG w zakresie rozsądnym dla app tool (szczególnie dark).
 
 ## Poza v1

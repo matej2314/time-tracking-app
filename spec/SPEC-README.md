@@ -1,5 +1,5 @@
 ---
-wersja: 8
+wersja: 9
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-05
 ---
@@ -32,7 +32,7 @@ Lifecycle Sheets (`active`/`archived`, mutacje wierszy, delete tylko z `/sheets`
 | `SPEC-TESTY.md` | `testy.md` | Jest, integracja, Playwright E2E |
 | `SPEC-BEZPIECZENSTWO.md` | `auth_security.md` | Cookie JWT, Google login production, API key Bearer, OAuth Sheets / `googleRefreshToken` w DB, register production bez limitu |
 | `SPEC-SHEETS.md` | `sheets_integracja.md` | Port (append/update/delete wiersza), joby, credentials per właściciel (Connect **lub** Google login), szablon z ukrytym `Tracking.id`, statusy, delete spreadsheet tylko z `/sheets` |
-| `SPEC-FRONTEND.md` | `frontend_ux.md` (mockupy: wzór startowy / podpowiedź) | Trasy (w tym `/export`, `/sheets`), feed SSE na `/home`, mutacje `/summary`, DS (terracotta), dark mode, BFF, create katalogu w modalu, rejestracja + CTA Google login (production) |
+| `SPEC-FRONTEND.md` | `frontend_ux.md` (mockupy: wzór startowy / podpowiedź) | Trasy (w tym `/export`, `/sheets`), feed SSE na `/home`, mutacje `/summary`, DS (terracotta), dark mode, BFF, create katalogu w modalu + toast Sonner, show/hide hasła, rejestracja + CTA Google login (production) |
 
 ## Docs bez osobnego SPEC
 

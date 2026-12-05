@@ -779,6 +779,50 @@
 
 ---
 
+## Faza 14.5 — Toast UI + widoczność hasła (frontend)
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Refaktor UX feedbacku względem **Faza 4 / 6 / 7 / 14 (`WYKONANY`)** — wyłącznie frontend: ephemeralne komunikaty sukcesu/błędu → **toast Sonner** (shadcn); przełącznik show/hide na polach haseł auth (login + register + powtórz hasło). **Bez** zmian API / BFF / persistence. Ta faza **nie** przepisuje historii Fazy 4 / 6 / 7 / 14. Kontrakt: zaktualizowane `docs/frontend_ux.md`, `SPEC-FRONTEND.md` (F-8, F-15, F-16).
+
+**DoD (faza):**
+
+- Ephemeralny feedback (auth, tracking, katalog, summary, export, sheets) idzie przez toast Sonner; loading/empty i hint polityki hasła zostają lokalnie.
+- Create katalogu: toast → pauza 0,5–0,7 s → close → refresh; błąd: toast, modal otwarty (bez message pod inputem jako kanonu).
+- Trzy pola haseł na `/` mają działający toggle widoczności; brak regresji treści polityki hasła / flow register.
+
+### Krok 14.5.1 — Sonner / `Toaster` + kanon wywołań toast
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Dodać Sonner (shadcn) / `Toaster` w shellu lub root layout; zamienić ephemeralne komunikaty sukcesu/błędu w panelach i formularzach na toast zamiast stałego tekstu pod inputem / w panelu. Odniesienie: Faza 4 / 6 (`WYKONANY`) — refaktor kanału feedbacku UI, nie przepisanie historii.
+
+**DoD (krok):**
+
+- `Toaster` zamontowany; typowe sukcesy/błędy paneli idą przez toast; loading/empty bez zmian semantycznych.
+
+### Krok 14.5.2 — Create katalogu: toast + rytm pauzy (F-8)
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Dialog create employers/projects: sukces → toast → pauza 0,5–0,7 s → close → refresh; błąd → toast, modal otwarty. Bez message pod inputem. Odniesienie: Faza 6 (`WYKONANY`) — zmiana kanału feedbacku względem starego F-8.
+
+**DoD (krok):**
+
+- Obserwowalne: sukces create z toastem i pauzą przed close; błąd z toastem bez close; ×/overlay bez zmian.
+
+### Krok 14.5.3 — Auth: przełącznik widoczności hasła
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Na `/` pola hasło (login), hasło (register) i powtórz hasło: toggle `password` ↔ `text` (Input + Button lub Input Group; ikony DS). Hint polityki hasła nadal inline; naruszenia → toast. Odniesienie: Faza 7 / 14 (`WYKONANY`) — UX pola hasła, bez zmiany kontraktu API/BFF.
+
+**DoD (krok):**
+
+- Trzy pola z działającym show/hide; domyślnie ukryte; polityka hasła / register bez regresji treści.
+
+---
+
 ## Faza 15 — Google login UI + sesja + conditional Sheets
 
 **Status:** `NIE_ROZPOCZĘTY`
