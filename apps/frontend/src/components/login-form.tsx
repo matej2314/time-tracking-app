@@ -18,8 +18,8 @@ export function LoginForm({
 }: LoginFormProps): ReactElement {
   const router = useRouter();
   const [tab, setTab] = useState<AuthTab>("login");
-  const [login, setLogin] = useState("demo");
-  const [password, setPassword] = useState("demo1234");
+  const [login, setLogin] = useState();
+  const [password, setPassword] = useState();
   const [regEmail, setRegEmail] = useState("");
   const [regPassword, setRegPassword] = useState("");
   const [regPasswordConfirm, setRegPasswordConfirm] = useState("");

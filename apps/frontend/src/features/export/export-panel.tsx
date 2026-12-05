@@ -98,9 +98,6 @@ export function ExportPanel({
       <h1 className="font-heading text-3xl font-semibold tracking-tight">
         Export
       </h1>
-      <p className="mt-1 text-muted-foreground">
-        Ręczny eksport intervali do `.xlsx` (filtry łączone; nie Sheets).
-      </p>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:max-md:grid-cols-2 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
         <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
