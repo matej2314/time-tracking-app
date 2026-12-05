@@ -85,10 +85,8 @@ describe("sheets_oauth_service", () => {
       expect(
         decryptGoogleRefreshToken(arg.data.googleRefreshToken, ENC_KEY),
       ).toBe("plain-refresh-token");
-      // ESM: node:fs exports are read-only — cannot spy writeFileSync; guard SoT path instead.
-      await expect(import("./upsert-google-env")).rejects.toThrow(
-        /Cannot find module/,
-      );
+      // SoT is DB ciphertext — update is the only persistence side-effect.
+      expect(Object.keys(arg.data)).toEqual(["googleRefreshToken"]);
     } finally {
       getToken.mockRestore();
     }

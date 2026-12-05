@@ -1,4 +1,9 @@
-import { signSheetsOAuthState, verifySheetsOAuthState } from "./oauth-state";
+import { createHmac } from "node:crypto";
+import {
+  SHEETS_OAUTH_STATE_MAX_AGE_MS,
+  signSheetsOAuthState,
+  verifySheetsOAuthState,
+} from "./oauth-state";
 
 describe("oauth_state", () => {
   const prevSecret = process.env.JWT_SECRET;
@@ -27,5 +32,20 @@ describe("oauth_state", () => {
     expect(() => verifySheetsOAuthState(`${body}.tampered-sig`)).toThrow(
       /signature|format/,
     );
+  });
+
+  it("rejects expired state", () => {
+    const body = Buffer.from(
+      JSON.stringify({
+        n: "deadbeef",
+        u: "user-a",
+        t: Date.now() - SHEETS_OAUTH_STATE_MAX_AGE_MS - 1,
+      }),
+      "utf8",
+    ).toString("base64url");
+    const sig = createHmac("sha256", process.env.JWT_SECRET as string)
+      .update(body)
+      .digest("base64url");
+    expect(() => verifySheetsOAuthState(`${body}.${sig}`)).toThrow(/expired/);
   });
 });

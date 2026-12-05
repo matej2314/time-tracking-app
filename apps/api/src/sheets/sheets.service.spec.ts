@@ -19,6 +19,7 @@ function createHarness() {
   const deleteJobs: Array<{
     sheetId: string;
     spreadsheetId: string;
+    userId: string;
     projectId?: string;
   }> = [];
   const projectFindCalls: unknown[] = [];
@@ -90,6 +91,7 @@ function createHarness() {
       async (input: {
         sheetId: string;
         spreadsheetId: string;
+        userId: string;
         projectId?: string;
       }) => {
         deleteJobs.push(input);
@@ -190,6 +192,7 @@ describe("sheets_delete_active_detaches_and_enqueues", () => {
       {
         sheetId,
         spreadsheetId: "ss-active-del",
+        userId: "user-1",
         projectId,
       },
     ]);
@@ -221,6 +224,7 @@ describe("sheets_delete_archived_skips_project_lookup", () => {
       {
         sheetId,
         spreadsheetId: "ss-archived-del",
+        userId: "user-1",
       },
     ]);
     expect(prisma.project.findUnique).not.toHaveBeenCalled();

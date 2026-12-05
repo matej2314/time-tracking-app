@@ -5,6 +5,7 @@ import {
   type SheetsPort,
 } from "@time-tracking/shared";
 import { PrismaClient } from "@time-tracking/db";
+import { resolveOwnerSheetsAuth } from "./resolve-owner-refresh-token";
 import { SHEETS_PORT } from "./sheets.tokens";
 
 @Injectable()
@@ -39,13 +40,18 @@ export class CreateSpreadsheetHandler {
       return;
     }
 
+    const auth = await resolveOwnerSheetsAuth(this.prisma, project.userId);
+
     this.logger.log(
       `Calling sheets.createSpreadsheet projectId=${project.id} name=${project.name}`,
     );
-    const created = await this.sheets.createSpreadsheet({
-      projectId: asProjectId(project.id),
-      projectName: project.name,
-    });
+    const created = await this.sheets.createSpreadsheet(
+      {
+        projectId: asProjectId(project.id),
+        projectName: project.name,
+      },
+      auth,
+    );
 
     await this.prisma.sheet.upsert({
       where: { projectId: project.id },

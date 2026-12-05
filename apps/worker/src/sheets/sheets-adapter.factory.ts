@@ -9,11 +9,9 @@ export function createSheetsAdapter(): SheetsPort {
   const mode = (process.env.SHEETS_ADAPTER ?? "mock").toLowerCase();
   if (mode === "google") {
     logger.log("Using GoogleSheetsAdapter");
-    if (!process.env.GOOGLE_REFRESH_TOKEN) {
-      logger.warn(
-        "GOOGLE_REFRESH_TOKEN not set at boot — Google API calls will fail until .env.google is filled via OAuth",
-      );
-    }
+    logger.log(
+      "GoogleSheetsAdapter ready — refresh tokens resolved per job owner from DB",
+    );
     return new GoogleSheetsAdapter();
   }
   if (mode !== "mock") {

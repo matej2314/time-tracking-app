@@ -521,6 +521,7 @@ describe("API integration", () => {
       {
         sheetId: sheet.id,
         spreadsheetId: sheet.spreadsheetId,
+        userId: SEED.userId,
         projectId: created.id,
       },
     ]);
@@ -558,6 +559,7 @@ describe("API integration", () => {
       {
         sheetId: sheet.id,
         spreadsheetId: sheet.spreadsheetId,
+        userId: SEED.userId,
       },
     ]);
   });

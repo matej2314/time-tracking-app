@@ -27,13 +27,24 @@ export type DeleteSpreadsheetInput = {
   projectId?: ProjectId;
 };
 
+export type SheetsGoogleAuth = {
+  refreshToken: string;
+};
+
 /** Port for Sheets adapters — Google implementation comes after PoC. */
 export interface SheetsPort {
-  appendSessionRow(input: AppendSessionRowInput): Promise<void>;
+  appendSessionRow(
+    input: AppendSessionRowInput,
+    auth?: SheetsGoogleAuth,
+  ): Promise<void>;
   createSpreadsheet(
     input: CreateSpreadsheetInput,
+    auth?: SheetsGoogleAuth,
   ): Promise<CreateSpreadsheetResult>;
-  deleteSpreadsheet(input: DeleteSpreadsheetInput): Promise<void>;
+  deleteSpreadsheet(
+    input: DeleteSpreadsheetInput,
+    auth?: SheetsGoogleAuth,
+  ): Promise<void>;
 }
 
 export const SHEETS_SYNC_QUEUE = "sheets.sync-row" as const;
@@ -58,5 +69,6 @@ export type SheetsCreateJobPayload = {
 export type SheetsDeleteJobPayload = {
   sheetId: string;
   spreadsheetId: string;
+  userId: string;
   projectId?: string;
 };

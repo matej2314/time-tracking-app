@@ -7,6 +7,7 @@ import {
   type SheetsSyncJobPayload,
 } from "@time-tracking/shared";
 import { PrismaClient } from "@time-tracking/db";
+import { resolveOwnerSheetsAuth } from "../sheets/resolve-owner-refresh-token";
 import { SHEETS_PORT } from "../sheets/sheets.tokens";
 
 @Injectable()
@@ -34,7 +35,9 @@ export class SyncRowHandler {
     }
 
     if (tracking.isSynced) {
-      this.logger.log(`Tracking ${tracking.id} already synced — idempotent skip`);
+      this.logger.log(
+        `Tracking ${tracking.id} already synced — idempotent skip`,
+      );
       return;
     }
 
@@ -47,23 +50,28 @@ export class SyncRowHandler {
       throw new Error(`Project ${tracking.projectId} has no sheet`);
     }
 
-    await this.sheets.appendSessionRow({
-      trackingId: asTrackingId(tracking.id),
-      projectId: asProjectId(tracking.projectId),
-      spreadsheetId: sheet.spreadsheetId,
-      projectName: tracking.project.name,
-      employerName: tracking.project.employer.name,
-      startedAt: tracking.startedAt.toISOString(),
-      stoppedAt: tracking.stoppedAt.toISOString(),
-      workDurationMs: sessionWorkDurationMs(
-        tracking.intervals.map((i) => ({
-          type: i.type,
-          startedAt: i.startedAt,
-          endedAt: i.endedAt,
-        })),
-        tracking.stoppedAt,
-      ),
-    });
+    const auth = await resolveOwnerSheetsAuth(this.prisma, tracking.userId);
+
+    await this.sheets.appendSessionRow(
+      {
+        trackingId: asTrackingId(tracking.id),
+        projectId: asProjectId(tracking.projectId),
+        spreadsheetId: sheet.spreadsheetId,
+        projectName: tracking.project.name,
+        employerName: tracking.project.employer.name,
+        startedAt: tracking.startedAt.toISOString(),
+        stoppedAt: tracking.stoppedAt.toISOString(),
+        workDurationMs: sessionWorkDurationMs(
+          tracking.intervals.map((i) => ({
+            type: i.type,
+            startedAt: i.startedAt,
+            endedAt: i.endedAt,
+          })),
+          tracking.stoppedAt,
+        ),
+      },
+      auth,
+    );
 
     const now = new Date();
     await this.prisma.$transaction([

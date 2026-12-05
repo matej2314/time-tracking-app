@@ -10,6 +10,7 @@ import {
 import type { Request, Response } from "express";
 import { AuthGuard, type AuthedRequest } from "../../auth/auth.guard";
 import { SHEETS_OAUTH_STATE_COOKIE } from "./sheets-oauth.constants";
+import { SHEETS_OAUTH_STATE_MAX_AGE_MS } from "./oauth-state";
 import { SheetsOauthService } from "./sheets-oauth.service";
 
 @Controller("integrations/sheets")
@@ -29,7 +30,7 @@ export class SheetsOauthController {
       sameSite: "lax",
       path: "/",
       secure: process.env.COOKIE_SECURE === "true",
-      maxAge: 10 * 60 * 1000,
+      maxAge: SHEETS_OAUTH_STATE_MAX_AGE_MS,
     });
     res.redirect(302, authUrl);
   }

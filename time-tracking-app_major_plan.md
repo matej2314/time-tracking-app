@@ -693,7 +693,7 @@
 
 ## Faza 13 — Credentials Sheets: `User.googleRefreshToken` zamiast `.env.google`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Podmiana SoT refresh tokena Sheets względem **Faza 3** (OAuth / credentials / worker Google — kroki `WYKONANY`): kolumna `User.googleRefreshToken` (szyfrowana at-rest); porzucenie `.env.google` jako SoT; brak migracji — wymagany ponowny OAuth. App secrets OAuth nadal w `.env`. Ta faza **nie** przepisuje historii Fazy 3. Kontrakt: `docs/auth_security.md`, `docs/data_flow.md`, `docs/sheets_integracja.md`, `SPEC-BEZPIECZENSTWO.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md`.
 
@@ -705,7 +705,7 @@
 
 ### Krok 13.1 — Persistence: kolumna `googleRefreshToken`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Migracja / model User: nullable `googleRefreshToken` (ciphertext); klucz szyfrowania w env. Odniesienie: Faza 1 / persistence (`WYKONANY`) oraz Faza 3 (`WYKONANY`) — rozszerzenie modelu, nie przepisanie historii.
 
@@ -715,7 +715,7 @@
 
 ### Krok 13.2 — OAuth callback → zapis na User
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Callback `/integrations/sheets/*` zapisuje zaszyfrowany refresh token na rekordzie użytkownika sesji UI; bez upsertu `.env.google`. Odniesienie: Faza 3 / Krok 3.1 (`WYKONANY`).
 
@@ -725,7 +725,7 @@
 
 ### Krok 13.3 — Worker: resolve właściciela + odczyt tokena
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Handlery jobów Sheets ładują właściciela zasobu → deszyfracja jego `googleRefreshToken` → `setCredentials`; zakaz fallbacku do env / innego usera. App client secrets nadal z `.env`. Odniesienie: Faza 3 / Kroki 3.2–3.4 (`WYKONANY`).
 

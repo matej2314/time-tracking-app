@@ -4,6 +4,7 @@ import type {
   CreateSpreadsheetInput,
   CreateSpreadsheetResult,
   DeleteSpreadsheetInput,
+  SheetsGoogleAuth,
   SheetsPort,
 } from "@time-tracking/shared";
 
@@ -15,7 +16,10 @@ export class MockSheetsAdapter implements SheetsPort {
   readonly deleted: DeleteSpreadsheetInput[] = [];
   failCreateTimes = 0;
 
-  async appendSessionRow(input: AppendSessionRowInput): Promise<void> {
+  async appendSessionRow(
+    input: AppendSessionRowInput,
+    _auth?: SheetsGoogleAuth,
+  ): Promise<void> {
     this.appended.push(input);
     this.logger.log(
       `MockSheets append tracking=${input.trackingId} sheet=${input.spreadsheetId} durationMs=${input.workDurationMs}`,
@@ -24,6 +28,7 @@ export class MockSheetsAdapter implements SheetsPort {
 
   async createSpreadsheet(
     input: CreateSpreadsheetInput,
+    _auth?: SheetsGoogleAuth,
   ): Promise<CreateSpreadsheetResult> {
     if (this.failCreateTimes > 0) {
       this.failCreateTimes -= 1;
@@ -41,7 +46,10 @@ export class MockSheetsAdapter implements SheetsPort {
     return result;
   }
 
-  async deleteSpreadsheet(input: DeleteSpreadsheetInput): Promise<void> {
+  async deleteSpreadsheet(
+    input: DeleteSpreadsheetInput,
+    _auth?: SheetsGoogleAuth,
+  ): Promise<void> {
     this.deleted.push(input);
     this.logger.log(
       `MockSheets delete project=${input.projectId ?? "n/a"} sheet=${input.spreadsheetId}`,

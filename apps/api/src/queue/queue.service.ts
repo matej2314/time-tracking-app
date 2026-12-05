@@ -86,11 +86,13 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
   async enqueueSheetsDelete(input: {
     sheetId: string;
     spreadsheetId: string;
+    userId: string;
     projectId?: string;
   }): Promise<string | null> {
     const payload: SheetsDeleteJobPayload = {
       sheetId: input.sheetId,
       spreadsheetId: input.spreadsheetId,
+      userId: input.userId,
       ...(input.projectId !== undefined ? { projectId: input.projectId } : {}),
     };
     const jobId = await this.send(SHEETS_DELETE_QUEUE, payload);

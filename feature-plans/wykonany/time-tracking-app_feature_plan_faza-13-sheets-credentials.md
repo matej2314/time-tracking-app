@@ -636,7 +636,7 @@ Mapowanie: major 13.3.
 
 ### KROK 1 — `SheetsPort` / adapter: credential per wywołanie
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Adapter Google używa wyłącznie przekazanego refresh tokena właściciela; zero fallbacku env/plik (`SPEC-SHEETS` F-2, F-9).
 
@@ -781,7 +781,7 @@ GOOGLE_TOKEN_ENCRYPTION_KEY?: string;
 
 ### KROK 2 — Handlery: resolve właściciela + deszyfracja
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Job używa wyłącznie tokena właściciela zasobu; brak credentiala = błąd operacji (`SPEC-SHEETS` F-9, major 13.3).
 
@@ -926,7 +926,7 @@ const flags = {
 
 ### KROK 3 — Cleanup `readGoogleRefreshToken` + regresja
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Usunąć dead code odczytu `.env.google`; grepy czyste (`SPEC-SHEETS` F-9).
 
