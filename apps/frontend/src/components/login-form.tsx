@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import { meetsRegisterPasswordPolicy } from "@time-tracking/shared";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +26,9 @@ export function LoginForm({
   const [regEmail, setRegEmail] = useState("");
   const [regPassword, setRegPassword] = useState("");
   const [regPasswordConfirm, setRegPasswordConfirm] = useState("");
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showRegPassword, setShowRegPassword] = useState(false);
+  const [showRegPasswordConfirm, setShowRegPasswordConfirm] = useState(false);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: FormEvent): Promise<void> {
@@ -150,16 +154,35 @@ export function LoginForm({
           </div>
           <div className="flex flex-col gap-[0.35rem]">
             <Label htmlFor="password">Hasło</Label>
-            <Input
-              id="password"
-              data-testid="login-password"
-              type="password"
-              className="h-11 rounded-xl px-3 md:h-10"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              required
-            />
+            <div className="relative">
+              <Input
+                id="password"
+                data-testid="login-password"
+                type={showLoginPassword ? "text" : "password"}
+                className="h-11 rounded-xl px-3 pr-11 md:h-10"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                required
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="absolute top-1/2 right-1.5 h-8 w-8 -translate-y-1/2"
+                aria-label={
+                  showLoginPassword ? "Ukryj hasło" : "Pokaż hasło"
+                }
+                aria-pressed={showLoginPassword}
+                onClick={() => setShowLoginPassword((v) => !v)}
+              >
+                {showLoginPassword ? (
+                  <EyeOffIcon className="size-4" />
+                ) : (
+                  <EyeIcon className="size-4" />
+                )}
+              </Button>
+            </div>
           </div>
           <Button
             type="submit"
@@ -188,17 +211,39 @@ export function LoginForm({
           </div>
           <div className="flex flex-col gap-[0.35rem]">
             <Label htmlFor="reg-password">Hasło</Label>
-            <Input
-              id="reg-password"
-              data-testid="register-password"
-              type="password"
-              className="h-11 rounded-xl px-3 md:h-10"
-              value={regPassword}
-              onChange={(e) => setRegPassword(e.target.value)}
-              autoComplete="new-password"
-              required
-              disabled={!registrationEnabled}
-            />
+            <div className="relative">
+              <Input
+                id="reg-password"
+                data-testid="register-password"
+                type={showRegPassword ? "text" : "password"}
+                className="h-11 rounded-xl px-3 pr-11 md:h-10"
+                value={regPassword}
+                onChange={(e) => setRegPassword(e.target.value)}
+                autoComplete="new-password"
+                required
+                disabled={!registrationEnabled}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="absolute top-1/2 right-1.5 h-8 w-8 -translate-y-1/2"
+                aria-label={
+                  showRegPassword
+                    ? "Ukryj hasło rejestracji"
+                    : "Pokaż hasło rejestracji"
+                }
+                aria-pressed={showRegPassword}
+                disabled={!registrationEnabled}
+                onClick={() => setShowRegPassword((v) => !v)}
+              >
+                {showRegPassword ? (
+                  <EyeOffIcon className="size-4" />
+                ) : (
+                  <EyeIcon className="size-4" />
+                )}
+              </Button>
+            </div>
             {registrationEnabled ? (
               <p className="text-[0.85rem] text-muted-foreground">
                 {`12–32 znaków; cyfra; wielka litera A–Z; znak z !@#$%^&*()_+-=[]{}|;:,.<>?`}
@@ -207,17 +252,39 @@ export function LoginForm({
           </div>
           <div className="flex flex-col gap-[0.35rem]">
             <Label htmlFor="reg-password2">Powtórz hasło</Label>
-            <Input
-              id="reg-password2"
-              data-testid="register-password-confirm"
-              type="password"
-              className="h-11 rounded-xl px-3 md:h-10"
-              value={regPasswordConfirm}
-              onChange={(e) => setRegPasswordConfirm(e.target.value)}
-              autoComplete="new-password"
-              required
-              disabled={!registrationEnabled}
-            />
+            <div className="relative">
+              <Input
+                id="reg-password2"
+                data-testid="register-password-confirm"
+                type={showRegPasswordConfirm ? "text" : "password"}
+                className="h-11 rounded-xl px-3 pr-11 md:h-10"
+                value={regPasswordConfirm}
+                onChange={(e) => setRegPasswordConfirm(e.target.value)}
+                autoComplete="new-password"
+                required
+                disabled={!registrationEnabled}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="absolute top-1/2 right-1.5 h-8 w-8 -translate-y-1/2"
+                aria-label={
+                  showRegPasswordConfirm
+                    ? "Ukryj powtórzone hasło"
+                    : "Pokaż powtórzone hasło"
+                }
+                aria-pressed={showRegPasswordConfirm}
+                disabled={!registrationEnabled}
+                onClick={() => setShowRegPasswordConfirm((v) => !v)}
+              >
+                {showRegPasswordConfirm ? (
+                  <EyeOffIcon className="size-4" />
+                ) : (
+                  <EyeIcon className="size-4" />
+                )}
+              </Button>
+            </div>
           </div>
           <Button
             type="submit"

@@ -313,7 +313,7 @@ Mapowanie: major 14.5.2 / `SPEC-FRONTEND` F-8.
 
 ### KROK 1 — Dialog create employers/projects bez message pod inputem
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Sukces: toast → pauza 600 ms → close → refresh; błąd: toast, modal otwarty; ×/overlay bez zmian.
 
@@ -397,7 +397,7 @@ Mapowanie: major 14.5.3 / `SPEC-FRONTEND` F-16.
 
 ### KROK 1 — Toggle show/hide na trzech polach hasła
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Pola hasło (login), hasło (register), powtórz hasło — `password` ↔ `text`; domyślnie ukryte; Input + Button + ikony lucide (DS); bez zmian API/BFF; hint polityki inline; naruszenia już toast (FAZA 1).
 

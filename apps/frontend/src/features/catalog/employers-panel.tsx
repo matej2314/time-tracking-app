@@ -22,10 +22,6 @@ import type { CatalogEmployer } from "@/features/catalog/catalog.types";
 
 const SUCCESS_CLOSE_MS = 600;
 
-type FormFeedback =
-  | { readonly kind: "error"; readonly text: string }
-  | { readonly kind: "success"; readonly text: string };
-
 function errorMessage(body: unknown, status: number): string {
   if (
     body != null &&
@@ -46,14 +42,12 @@ export function EmployersPanel({
   const router = useRouter();
   const [employers, setEmployers] = useState(initialEmployers);
   const [name, setName] = useState("");
-  const [feedback, setFeedback] = useState<FormFeedback | null>(null);
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const closeGenerationRef = useRef(0);
 
   function resetForm(): void {
     setName("");
-    setFeedback(null);
   }
 
   function handleOpenChange(next: boolean): void {
@@ -74,7 +68,6 @@ export function EmployersPanel({
 
   async function createEmployer(e: FormEvent): Promise<void> {
     e.preventDefault();
-    setFeedback(null);
     setSubmitting(true);
     const closeGen = closeGenerationRef.current;
     try {
@@ -87,13 +80,12 @@ export function EmployersPanel({
         return;
       }
       if (!res.ok) {
-        setFeedback({
-          kind: "error",
-          text: errorMessage(await res.json().catch(() => null), res.status),
-        });
+        toast.error(
+          errorMessage(await res.json().catch(() => null), res.status),
+        );
         return;
       }
-      setFeedback({ kind: "success", text: "Dodano pracodawcę." });
+      toast.success("Dodano pracodawcę.");
       await new Promise<void>((resolve) => {
         window.setTimeout(resolve, SUCCESS_CLOSE_MS);
       });
@@ -179,17 +171,6 @@ export function EmployersPanel({
                 required
                 disabled={submitting}
               />
-              {feedback ? (
-                <p
-                  className={
-                    feedback.kind === "error"
-                      ? "text-[0.9rem] text-destructive"
-                      : "text-[0.9rem] text-muted-foreground"
-                  }
-                >
-                  {feedback.text}
-                </p>
-              ) : null}
             </div>
             <DialogFooter>
               <Button

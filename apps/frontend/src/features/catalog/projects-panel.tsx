@@ -33,10 +33,6 @@ import type {
 
 const SUCCESS_CLOSE_MS = 600;
 
-type FormFeedback =
-  | { readonly kind: "error"; readonly text: string }
-  | { readonly kind: "success"; readonly text: string };
-
 function errorMessage(body: unknown, status: number): string {
   if (
     body != null &&
@@ -64,7 +60,6 @@ export function ProjectsPanel({
     initialEmployers[0]?.id ?? "",
   );
   const [stack, setStack] = useState("");
-  const [feedback, setFeedback] = useState<FormFeedback | null>(null);
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const closeGenerationRef = useRef(0);
@@ -86,7 +81,6 @@ export function ProjectsPanel({
   function resetForm(): void {
     setName("");
     setStack("");
-    setFeedback(null);
     setEmployerId(employers[0]?.id ?? "");
   }
 
@@ -118,7 +112,6 @@ export function ProjectsPanel({
 
   async function createProject(e: FormEvent): Promise<void> {
     e.preventDefault();
-    setFeedback(null);
     setSubmitting(true);
     const closeGen = closeGenerationRef.current;
     try {
@@ -135,13 +128,12 @@ export function ProjectsPanel({
         return;
       }
       if (!res.ok) {
-        setFeedback({
-          kind: "error",
-          text: errorMessage(await res.json().catch(() => null), res.status),
-        });
+        toast.error(
+          errorMessage(await res.json().catch(() => null), res.status),
+        );
         return;
       }
-      setFeedback({ kind: "success", text: "Dodano projekt." });
+      toast.success("Dodano projekt.");
       await new Promise<void>((resolve) => {
         window.setTimeout(resolve, SUCCESS_CLOSE_MS);
       });
@@ -276,17 +268,6 @@ export function ProjectsPanel({
                 onChange={(ev) => setStack(ev.target.value)}
                 disabled={submitting}
               />
-              {feedback ? (
-                <p
-                  className={
-                    feedback.kind === "error"
-                      ? "text-[0.9rem] text-destructive"
-                      : "text-[0.9rem] text-muted-foreground"
-                  }
-                >
-                  {feedback.text}
-                </p>
-              ) : null}
             </div>
             <DialogFooter>
               <Button
