@@ -13,17 +13,23 @@ const SHEETS_OAUTH_STATE_COOKIE = "tt_sheets_oauth_state";
 
 type CookieJar = Awaited<ReturnType<typeof cookies>>;
 
+/** Relative Location only — absolute request.url can be http://0.0.0.0 when Next binds all interfaces. */
+function redirectRelative(location: string): NextResponse {
+  return new NextResponse(null, {
+    status: 302,
+    headers: { Location: location },
+  });
+}
+
 async function redirectHome(
-  origin: string,
   jar: CookieJar,
   cookieHeader: string,
   sheetsOauth?: SheetsOauthQueryCode,
 ): Promise<Response> {
-  const target = new URL("/home", origin);
-  if (sheetsOauth) {
-    target.searchParams.set("sheets_oauth", sheetsOauth);
-  }
-  const response = NextResponse.redirect(target, 302);
+  const location = sheetsOauth
+    ? `/home?sheets_oauth=${encodeURIComponent(sheetsOauth)}`
+    : "/home";
+  const response = redirectRelative(location);
   response.cookies.delete({
     name: SHEETS_OAUTH_STATE_COOKIE,
     path: "/",
@@ -52,7 +58,6 @@ export async function GET(request: Request): Promise<Response> {
   const googleError = incoming.searchParams.get("error");
   if (googleError) {
     return redirectHome(
-      incoming.origin,
       jar,
       cookieHeader,
       sheetsOauthQueryFromGoogleError(googleError),
@@ -66,11 +71,10 @@ export async function GET(request: Request): Promise<Response> {
 
   if (result.status >= 200 && result.status < 300) {
     // Silent success (incl. R1 already_linked) — toast later.
-    return redirectHome(incoming.origin, jar, cookieHeader);
+    return redirectHome(jar, cookieHeader);
   }
 
   return redirectHome(
-    incoming.origin,
     jar,
     cookieHeader,
     sheetsOauthQueryFromNestBody(result.status, result.body),

@@ -14,6 +14,14 @@ function safeNextPath(raw: string | null): string {
   return raw;
 }
 
+/** Relative Location — avoids bind-host 0.0.0.0 from request.url in Docker. */
+function redirectRelative(location: string): NextResponse {
+  return new NextResponse(null, {
+    status: 302,
+    headers: { Location: location },
+  });
+}
+
 /** Re-issue tt_access/tt_refresh then redirect — for RSC layouts that cannot Set-Cookie. */
 export async function GET(request: Request): Promise<Response> {
   const incoming = new URL(request.url);
@@ -21,7 +29,7 @@ export async function GET(request: Request): Promise<Response> {
   const jar = await cookies();
 
   if (!jar.has("tt_refresh")) {
-    return NextResponse.redirect(new URL("/", incoming.origin), 302);
+    return redirectRelative("/");
   }
 
   const result = await proxyToApi("/auth/refresh", {
@@ -30,10 +38,10 @@ export async function GET(request: Request): Promise<Response> {
   });
 
   if (result.status < 200 || result.status >= 300) {
-    return NextResponse.redirect(new URL("/", incoming.origin), 302);
+    return redirectRelative("/");
   }
 
-  const response = NextResponse.redirect(new URL(next, incoming.origin), 302);
+  const response = redirectRelative(next);
   for (const cookie of result.setCookie) {
     response.headers.append("set-cookie", cookie);
   }
