@@ -15,7 +15,6 @@ apps/worker/coverage
 .env
 .env.*
 !.env.example
-!.env.google.example
 client_secret*.json
 
 sprint/

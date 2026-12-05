@@ -8,7 +8,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { AuthGuard } from "../../auth/auth.guard";
+import { AuthGuard, type AuthedRequest } from "../../auth/auth.guard";
 import { SHEETS_OAUTH_STATE_COOKIE } from "./sheets-oauth.constants";
 import { SheetsOauthService } from "./sheets-oauth.service";
 
@@ -18,8 +18,12 @@ export class SheetsOauthController {
 
   @Get("start")
   @UseGuards(AuthGuard)
-  start(@Res() res: Response): void {
-    const { authUrl, state } = this.oauth.createStart();
+  start(@Req() req: AuthedRequest, @Res() res: Response): void {
+    const user = req.user;
+    if (!user) {
+      throw new UnauthorizedException("Authentication required");
+    }
+    const { authUrl, state } = this.oauth.createStart(user.id);
     res.cookie(SHEETS_OAUTH_STATE_COOKIE, state, {
       httpOnly: true,
       sameSite: "lax",

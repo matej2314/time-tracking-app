@@ -52,13 +52,13 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
+      GOOGLE_TOKEN_ENCRYPTION_KEY: ${GOOGLE_TOKEN_ENCRYPTION_KEY:-}
       SHEETS_ADAPTER: ${SHEETS_ADAPTER:-mock}
     volumes:
       - ./apps/api/src:/app/apps/api/src
       - ./packages/shared/src:/app/packages/shared/src
       - ./packages/db/src:/app/packages/db/src
       - ./packages/db/prisma:/app/packages/db/prisma
-      - ./.env.google:/app/.env.google
     ports:
       - "3001:3001"
     depends_on:
@@ -76,13 +76,13 @@ services:
       PORT: "3002"
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      GOOGLE_TOKEN_ENCRYPTION_KEY: ${GOOGLE_TOKEN_ENCRYPTION_KEY:-}
       SHEETS_ADAPTER: ${SHEETS_ADAPTER}
     volumes:
       - ./apps/worker/src:/app/apps/worker/src
       - ./packages/shared/src:/app/packages/shared/src
       - ./packages/db/src:/app/packages/db/src
       - ./packages/db/prisma:/app/packages/db/prisma
-      - ./.env.google:/app/.env.google
     ports:
       - "3002:3002"
     depends_on:

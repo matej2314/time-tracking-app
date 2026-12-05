@@ -5,15 +5,21 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { OAuth2Client } from "google-auth-library";
-import { randomBytes } from "node:crypto";
+import { Prisma } from "@prisma/client";
+import {
+  ENV_GOOGLE_TOKEN_ENCRYPTION_KEY,
+  encryptGoogleRefreshToken,
+} from "@time-tracking/shared/crypto";
+import { PrismaService } from "../../prisma/prisma.service";
 import {
   ENV_GOOGLE_CLIENT_ID,
   ENV_GOOGLE_CLIENT_SECRET,
   ENV_GOOGLE_REDIRECT_URI,
-  ENV_GOOGLE_REFRESH_TOKEN,
   GOOGLE_SHEETS_SCOPES,
 } from "./sheets-oauth.constants";
-import { upsertGoogleRefreshToken } from "./upsert-google-env";
+import { signSheetsOAuthState, verifySheetsOAuthState } from "./oauth-state";
+
+const ENCRYPTION_KEY_BYTES = 32;
 
 export type SheetsOauthStart = {
   authUrl: string;
@@ -24,9 +30,12 @@ export type SheetsOauthStart = {
 export class SheetsOauthService {
   private readonly logger = new Logger(SheetsOauthService.name);
 
-  createStart(): SheetsOauthStart {
+  constructor(private readonly prisma: PrismaService) {}
+
+  createStart(userId: string): SheetsOauthStart {
+    this.requireEncryptionKey();
     const client = this.requireOAuthClient();
-    const state = randomBytes(24).toString("hex");
+    const state = signSheetsOAuthState(userId);
     const authUrl = client.generateAuthUrl({
       access_type: "offline",
       prompt: "consent",
@@ -48,6 +57,14 @@ export class SheetsOauthService {
       throw new UnauthorizedException("Missing OAuth code");
     }
 
+    let userId: string;
+    try {
+      userId = verifySheetsOAuthState(state).u;
+    } catch {
+      throw new UnauthorizedException("Invalid OAuth state");
+    }
+
+    this.requireEncryptionKey();
     const client = this.requireOAuthClient();
     const { tokens } = await client.getToken(code);
     const refresh = tokens.refresh_token;
@@ -57,13 +74,38 @@ export class SheetsOauthService {
       );
     }
 
-    const envPath = upsertGoogleRefreshToken(refresh);
-    // Worker re-reads `.env.google` on each Google call, so no restart.
-    process.env[ENV_GOOGLE_REFRESH_TOKEN] = refresh;
+    const ciphertext = encryptGoogleRefreshToken(refresh);
 
-    this.logger.log(
-      `Sheets OAuth linked; refresh token upserted to ${envPath}`,
-    );
+    try {
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { googleRefreshToken: ciphertext },
+      });
+    } catch (err) {
+      if (
+        err instanceof Prisma.PrismaClientKnownRequestError &&
+        err.code === "P2025"
+      ) {
+        throw new UnauthorizedException("Invalid OAuth state");
+      }
+      throw err;
+    }
+
+    this.logger.log(`Sheets OAuth linked for userId=${userId}`);
+  }
+
+  private requireEncryptionKey(): void {
+    const rawKey = process.env[ENV_GOOGLE_TOKEN_ENCRYPTION_KEY];
+    if (!rawKey) {
+      throw new ServiceUnavailableException(
+        "Sheets OAuth is not configured (GOOGLE_TOKEN_ENCRYPTION_KEY)",
+      );
+    }
+    if (Buffer.from(rawKey, "base64").length !== ENCRYPTION_KEY_BYTES) {
+      throw new ServiceUnavailableException(
+        "Sheets OAuth is not configured (GOOGLE_TOKEN_ENCRYPTION_KEY)",
+      );
+    }
   }
 
   private requireOAuthClient(): OAuth2Client {

@@ -320,7 +320,7 @@ Mapowanie: major 13.2.
 
 ### KROK 1 — Podpisany state + zapis ciphertext na User
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Po udanym OAuth zaszyfrowany refresh trafia do `User.googleRefreshToken` właściciela z state; bez upsertu pliku (`docs/data_flow.md` §7, major 13.2).
 
@@ -574,7 +574,7 @@ Callback bez zmian w sygnaturze HTTP — nadal czyści cookie state po `complete
 
 ### KROK 2 — Usunięcie SoT `.env.google` (api + infra)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** `.env.google` nie jest SoT runtime; brak upsertu i zbędnego entrypointu/volume (`SPEC-BEZPIECZENSTWO` F-4, major 13.2 DoD).
 

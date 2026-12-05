@@ -26,10 +26,10 @@ module.exports = {
   transformIgnorePatterns: [],
   moduleNameMapper: {
     "^(\\.{1,2}/.*)\\.js$": "$1",
-    "^@nestjs/terminus$":
-      "<rootDir>/test/integration/stubs/terminus.stub.ts",
-    "^@time-tracking/shared$":
-      "<rootDir>/../../packages/shared/src/index.ts",
+    "^@nestjs/terminus$": "<rootDir>/test/integration/stubs/terminus.stub.ts",
+    "^@time-tracking/shared$": "<rootDir>/../../packages/shared/src/index.ts",
+    "^@time-tracking/shared/crypto$":
+      "<rootDir>/../../packages/shared/src/crypto/index.ts",
     "^@time-tracking/db$": "<rootDir>/../../packages/db/src/index.ts",
   },
 };

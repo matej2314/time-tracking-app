@@ -45,10 +45,9 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI}
+      GOOGLE_TOKEN_ENCRYPTION_KEY: ${GOOGLE_TOKEN_ENCRYPTION_KEY}
       SHEETS_ADAPTER: ${SHEETS_ADAPTER}
       NODE_ENV: production
-    volumes:
-      - sheets_oauth:/app/oauth
     networks:
       - main_network
     ports:
@@ -67,9 +66,8 @@ services:
       PORT: "3002"
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      GOOGLE_TOKEN_ENCRYPTION_KEY: ${GOOGLE_TOKEN_ENCRYPTION_KEY}
       SHEETS_ADAPTER: ${SHEETS_ADAPTER}
-    volumes:
-      - sheets_oauth:/app/oauth
     networks:
       - main_network
     ports:
@@ -95,7 +93,6 @@ services:
 
 volumes:
   pgdata:
-  sheets_oauth:
 
 networks:
   main_network:

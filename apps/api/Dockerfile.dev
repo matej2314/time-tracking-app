@@ -11,12 +11,9 @@ COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
 COPY packages/db packages/db
 COPY apps/api apps/api
-COPY scripts/ensure-env-google.sh /usr/local/bin/ensure-env-google.sh
-RUN chmod +x /usr/local/bin/ensure-env-google.sh
 ENV DATABASE_URL=postgresql://postgres:postgres@localhost:5432/time_tracking
 RUN pnpm --filter @time-tracking/shared build \
   && pnpm --filter @time-tracking/db prisma:generate \
   && pnpm --filter @time-tracking/db build
 EXPOSE 3001
-ENTRYPOINT ["ensure-env-google.sh"]
 CMD ["bash", "-lc", "pnpm --filter @time-tracking/shared dev & pnpm --filter @time-tracking/db dev & exec pnpm --filter @time-tracking/api dev"]
