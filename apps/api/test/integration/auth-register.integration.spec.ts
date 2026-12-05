@@ -223,4 +223,21 @@ describe("auth register", () => {
     });
     expect(res.status).toBe(404);
   });
+
+  it("integration_login_seed_weak_password_still_succeeds", async () => {
+    process.env.NODE_ENV = "development";
+    // SEED.password === "demo1234" — fails register policy, must still login
+    await wipeUsersSubtree();
+    await restoreSeedUser();
+
+    const res = await fetch(`${baseUrl}/auth/login`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ login: SEED.login, password: SEED.password }),
+    });
+    expect(res.status).toBe(200);
+    const jar = cookieJarFromResponse(res);
+    expect(hasCookie(jar, ACCESS_COOKIE)).toBe(true);
+    expect(hasCookie(jar, REFRESH_COOKIE)).toBe(true);
+  });
 });

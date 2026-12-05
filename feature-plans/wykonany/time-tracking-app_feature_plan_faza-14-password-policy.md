@@ -439,7 +439,7 @@ Mapowanie: major 14.3.
 
 ### KROK 1 — Potwierdzenie LoginDto / BFF login + regresja słabego hasła
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** `POST /auth/login` i login UI **bez** reguł F-8; istniejące konta (seed) logują się jak dziś (`SPEC-BEZPIECZENSTWO` F-8 / „Nie wolno” na login, major 14.3).
 

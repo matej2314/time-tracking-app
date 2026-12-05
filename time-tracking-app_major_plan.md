@@ -737,7 +737,7 @@
 
 ## Faza 14 — Polityka hasła przy rejestracji
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Rozszerzenie kontraktu hasła względem **Faza 7 / Kroki 7.1–7.3 (`WYKONANY`)** oraz **Faza 12 (`WYKONANY`)**: przy `POST /auth/register` egzekucja polityki złożoności (długość **12–32**; ≥1 cyfra `0-9`; ≥1 `A-Z`; ≥1 znak z listy ``!@#$%^&*()_+-=[]{}|;:,.<>?``; ASCII; bez wymogu małej litery). API = SoT; BFF/UI spójne. `POST /auth/login` **bez** rewalidacji złożoności; istniejące konta bez forced reset. Ta faza **nie** przepisuje historii Fazy 7 / 12. Kontrakt: `docs/auth_security.md`, `docs/frontend_ux.md`, `docs/dokumentacja_komunikacji.md`, `SPEC-BEZPIECZENSTWO.md` F-8, `SPEC-FRONTEND.md` F-9, `SPEC-KOMUNIKACJA.md`.
 
@@ -749,7 +749,7 @@
 
 ### Krok 14.1 — API: walidacja hasła na `POST /auth/register`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** DTO / walidacja na register wg `SPEC-BEZPIECZENSTWO.md` F-8; naruszenie → envelope walidacji przed `PasswordHasher` / DB. Odniesienie: Faza 7 / Krok 7.1 oraz Faza 12 / Krok 12.1 (`WYKONANY`) — rozszerzenie kontraktu, nie przepisanie historii.
 
@@ -759,7 +759,7 @@
 
 ### Krok 14.2 — BFF/UI: lustrzana walidacja / komunikaty na formularzu register
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Formularz register (production) hint + walidacja / feedback zgodne z polityką; BFF może lustrzać (jak mismatch). Odniesienie: Faza 7 / Krok 7.3 oraz Faza 12 / Krok 12.3 (`WYKONANY`).
 
@@ -769,7 +769,7 @@
 
 ### Krok 14.3 — Login: brak walidacji złożoności + regresja
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Potwierdzenie, że `POST /auth/login` i login UI **nie** dostały reguł F-8; ścieżka login (seed / istniejące konta) bez regresji. Odniesienie: Faza 7 (`WYKONANY`) — login nietknięty poza świadomym wyłączeniem.
 
