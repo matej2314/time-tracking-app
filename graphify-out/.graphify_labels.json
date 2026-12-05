@@ -29,7 +29,7 @@
   "27": "Time Tracking App — feature plan: Faza 13 credentials Sheets",
   "28": "db/src/index.ts",
   "29": "api/nest-cli.json",
-  "30": "react",
+  "30": "projects-panel.tsx",
   "31": "worker/nest-cli.json",
   "32": "summary-panel.tsx",
   "33": "user-isolation.integration.spec.ts",
@@ -87,7 +87,7 @@
   "85": "ProjectsService",
   "86": "AuthUser",
   "87": "tracking/page.tsx",
-  "88": "callback/route.ts",
+  "88": "react",
   "89": "Time Tracking App — feature plan: Faza 9 mutacje Tracking + sync wierszy + `/summary`",
   "90": "devDependencies",
   "91": "Time Tracking App — feature plan: Faza 12 multi-user",
@@ -138,7 +138,7 @@
   "136": "Faza 14 — Polityka hasła przy rejestracji",
   "137": "Faza 11 — Eksport `.xlsx` (`/export`)",
   "138": "TrackingService",
-  "139": "sheets/page.tsx",
+  "139": "sonner",
   "140": "UpdateProjectDto",
   "141": "api/src/config/root-env-paths.ts",
   "142": "api.integration.spec.ts",
@@ -149,8 +149,6 @@
   "147": "DayFeedController",
   "148": "CreateEmployerDto",
   "149": "ExportQueryDto",
-  "150": "refresh-redirect/route.ts",
   "151": "dropdown-menu.tsx",
-  "152": "button.tsx",
-  "153": "day-feed/route.ts"
+  "152": "button.tsx"
 }

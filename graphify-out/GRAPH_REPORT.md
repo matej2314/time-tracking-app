@@ -1,17 +1,17 @@
 # Graph Report - time-tracking-app  (2026-12-05)
 
 ## Corpus Check
-- 268 files · ~136,363 words
+- 268 files · ~136,466 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 23 file(s) not represented in the graph (top: (none) 9, .dev 3, .ttf 3)
 
 ## Summary
-- 2136 nodes · 3135 edges · 154 communities (141 shown, 10 thin omitted)
+- 2137 nodes · 3141 edges · 152 communities (139 shown, 10 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 46 edges (avg confidence: 0.81)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `394b76ef`
+- Built from commit: `81315a31`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -46,7 +46,7 @@
 - Time Tracking App — feature plan: Faza 13 credentials Sheets
 - db/src/index.ts
 - api/nest-cli.json
-- react
+- projects-panel.tsx
 - worker/nest-cli.json
 - summary-panel.tsx
 - user-isolation.integration.spec.ts
@@ -102,7 +102,7 @@
 - FAZA 1 — Rdzeń API produktu (auth, tracking, CRUD, odczyty)
 - ProjectsService
 - AuthUser
-- callback/route.ts
+- react
 - Time Tracking App — feature plan: Faza 9 mutacje Tracking + sync wierszy + `/summary`
 - devDependencies
 - Time Tracking App — feature plan: Faza 12 multi-user
@@ -153,7 +153,7 @@
 - Faza 14 — Polityka hasła przy rejestracji
 - Faza 11 — Eksport `.xlsx` (`/export`)
 - TrackingService
-- sheets/page.tsx
+- sonner
 - UpdateProjectDto
 - api/src/config/root-env-paths.ts
 - api.integration.spec.ts
@@ -164,9 +164,7 @@
 - DayFeedController
 - CreateEmployerDto
 - ExportQueryDto
-- refresh-redirect/route.ts
 - button.tsx
-- day-feed/route.ts
 
 ## God Nodes (most connected - your core abstractions)
 1. `cookieHeaderFrom()` - 51 edges
@@ -183,19 +181,19 @@
 ## Surprising Connections (you probably didn't know these)
 - `onRegisterSubmit()` --calls--> `meetsRegisterPasswordPolicy()`  [EXTRACTED]
   apps/frontend/src/components/login-form.tsx → packages/shared/src/password/register-password-policy.ts
+- `POST()` --calls--> `proxyToApi()`  [EXTRACTED]
+  apps/frontend/src/app/api/auth/register/route.ts → apps/frontend/src/lib/api.ts
 - `LoginForm()` --calls--> `meetsRegisterPasswordPolicy()`  [EXTRACTED]
   apps/frontend/src/components/login-form.tsx → packages/shared/src/password/register-password-policy.ts
 - `TrackingPanel()` --calls--> `currentSegmentDurationMs()`  [EXTRACTED]
   apps/frontend/src/features/tracking/tracking-panel.tsx → packages/shared/src/session/index.ts
 - `createHarness()` --calls--> `EmployersService`  [EXTRACTED]
   apps/api/src/employers/employers.service.spec.ts → apps/api/src/employers/employers.service.ts
-- `createHarness()` --calls--> `ProjectsService`  [EXTRACTED]
-  apps/api/src/projects/projects.service.spec.ts → apps/api/src/projects/projects.service.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (154 total, 10 thin omitted)
+## Communities (152 total, 10 thin omitted)
 
 ### Community 0 - "Design system (v1)"
 Cohesion: 0.17
@@ -215,7 +213,7 @@ Nodes (44): description, devDependencies, eslint, @eslint/js, globals, @types/no
 
 ### Community 4 - "shared/src/index.ts"
 Cohesion: 0.06
-Nodes (56): HomePage(), LoginForm(), onRegisterSubmit(), formatDuration(), segmentLabel(), sessionWithDateIntervals(), TrackingPanel(), call() (+48 more)
+Nodes (55): POST(), RegisterBody, LoginForm(), onRegisterSubmit(), formatDuration(), segmentLabel(), sessionWithDateIntervals(), TrackingPanel() (+47 more)
 
 ### Community 5 - "api/package.json"
 Cohesion: 0.06
@@ -230,8 +228,8 @@ Cohesion: 0.40
 Nodes (4): PRISMA, PrismaModule, Global, Module
 
 ### Community 8 - "cookieHeaderFrom"
-Cohesion: 0.09
-Nodes (41): LoginBody, POST(), POST(), POST(), POST(), RegisterBody, DELETE(), PATCH() (+33 more)
+Cohesion: 0.06
+Nodes (68): LoginBody, POST(), POST(), GET(), redirectRelative(), REFRESH_BOUNCE_COOKIE, safeNextPath(), POST() (+60 more)
 
 ### Community 9 - "components.json"
 Cohesion: 0.09
@@ -317,17 +315,17 @@ Nodes (3): globalForPrisma, prisma, SEED
 Cohesion: 0.33
 Nodes (5): collection, compilerOptions, deleteOutDir, $schema, sourceRoot
 
-### Community 30 - "react"
-Cohesion: 0.09
-Nodes (26): AuthTab, LoginFormProps, Dialog(), DialogContent(), DialogFooter(), DialogHeader(), DialogTitle(), Input() (+18 more)
+### Community 30 - "projects-panel.tsx"
+Cohesion: 0.12
+Nodes (13): Dialog(), DialogContent(), DialogFooter(), DialogHeader(), DialogTitle(), SelectContent(), SelectItem(), SelectTrigger() (+5 more)
 
 ### Community 31 - "worker/nest-cli.json"
 Cohesion: 0.33
 Nodes (5): collection, compilerOptions, deleteOutDir, $schema, sourceRoot
 
 ### Community 32 - "summary-panel.tsx"
-Cohesion: 0.12
-Nodes (19): asIntervals(), EMPTY_INTERVALS, SummaryPage(), Table(), TableBody(), TableCell(), TableHead(), TableHeader() (+11 more)
+Cohesion: 0.14
+Nodes (16): Table(), TableBody(), TableCell(), TableHead(), TableHeader(), TableRow(), buildQuery(), errorMessage() (+8 more)
 
 ### Community 33 - "user-isolation.integration.spec.ts"
 Cohesion: 0.11
@@ -521,9 +519,9 @@ Nodes (6): ProjectsService, createHarness(), ProjectRow, SheetRow, toView(), Inj
 Cohesion: 0.37
 Nodes (5): AuthedRequest, AuthGuard, demoUser, Injectable, AuthUser
 
-### Community 88 - "callback/route.ts"
-Cohesion: 0.27
-Nodes (10): CookieJar, GET(), redirectHome(), redirectRelative(), GET(), proxyOAuthGetToApi(), NEST_TO_QUERY, SheetsOauthQueryCode (+2 more)
+### Community 88 - "react"
+Cohesion: 0.21
+Nodes (11): AuthTab, LoginFormProps, Input(), Label(), buildQuery(), downloadFileName(), errorMessage(), ExportPanel() (+3 more)
 
 ### Community 89 - "Time Tracking App — feature plan: Faza 9 mutacje Tracking + sync wierszy + `/summary`"
 Cohesion: 0.11
@@ -713,9 +711,9 @@ Nodes (3): Faza 11 — Eksport `.xlsx` (`/export`), Krok 11.1 — Endpoint ekspo
 Cohesion: 0.20
 Nodes (7): createHarness(), IntervalRow, projectId, TrackingRow, userId, TrackingService, Injectable
 
-### Community 139 - "sheets/page.tsx"
-Cohesion: 0.43
-Nodes (5): errorMessage(), SheetsPanel(), deleteSheet(), CatalogSheet, SheetStatus
+### Community 139 - "sonner"
+Cohesion: 0.32
+Nodes (6): errorMessage(), SheetsPanel(), deleteSheet(), CatalogSheet, SheetStatus, sonner
 
 ### Community 140 - "UpdateProjectDto"
 Cohesion: 0.22
@@ -749,17 +747,9 @@ Nodes (5): CreateEmployerDto, IsNotEmpty, IsString, MaxLength, MinLength
 Cohesion: 0.40
 Nodes (4): ExportQueryDto, IsISO8601, IsOptional, IsUUID
 
-### Community 150 - "refresh-redirect/route.ts"
-Cohesion: 0.60
-Nodes (4): GET(), redirectRelative(), REFRESH_BOUNCE_COOKIE, safeNextPath()
-
 ### Community 152 - "button.tsx"
 Cohesion: 0.24
 Nodes (5): AppShell(), NAV, Button(), buttonVariants, cn
-
-### Community 153 - "day-feed/route.ts"
-Cohesion: 0.28
-Nodes (7): dynamic, GET(), runtime, ExportQuery, GET(), apiBaseUrl(), proxyBinaryToApi()
 
 ## Knowledge Gaps
 - **978 isolated node(s):** `$schema`, `collection`, `sourceRoot`, `deleteOutDir`, `name` (+973 more)
@@ -769,7 +759,7 @@ Nodes (7): dynamic, GET(), runtime, ExportQuery, GET(), apiBaseUrl(), proxyBinar
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `summary-panel.tsx`, `shared/src/index.ts`, `app/layout.tsx`, `cookieHeaderFrom`, `sheets/page.tsx`, `frontend/package.json`, `use-day-feed.ts`, `dropdown-menu.tsx`, `button.tsx`?**
+- **Why does `react` connect `react` to `summary-panel.tsx`, `shared/src/index.ts`, `app/layout.tsx`, `cookieHeaderFrom`, `sonner`, `frontend/package.json`, `use-day-feed.ts`, `dropdown-menu.tsx`, `button.tsx`, `projects-panel.tsx`?**
   _High betweenness centrality (0.014) - this node is a cross-community bridge._
 - **Why does `AuthUser` connect `AuthUser` to `AuthService`, `SheetsController`, `CurrentUser`, `TrackingController`, `EmployersService`, `auth.service.ts`, `AuthController`, `intervals.service.ts`, `DayFeedController`, `ExportService`?**
   _High betweenness centrality (0.012) - this node is a cross-community bridge._
@@ -782,4 +772,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `scripts` be split into smaller, more focused modules?**
   _Cohesion score 0.04541062801932367 - nodes in this community are weakly interconnected._
 - **Should `shared/src/index.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.06034801925212884 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0593607305936073 - nodes in this community are weakly interconnected._

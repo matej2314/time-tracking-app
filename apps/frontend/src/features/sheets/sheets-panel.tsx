@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { CONFIRM_TOASTER_ID } from "@/components/ui/sonner";
 import type { CatalogSheet } from "@/features/sheets/sheets.types";
 
 function errorMessage(body: unknown, status: number): string {
@@ -30,20 +31,34 @@ export function SheetsPanel({
     setSheets(initialSheets);
   }, [initialSheets]);
 
-  async function deleteSheet(
-    id: string,
-    spreadsheetId: string,
-  ): Promise<void> {
-    if (!window.confirm(`Usunąć arkusz „${spreadsheetId}”?`)) return;
-    const res = await fetch(`/api/sheets/${id}`, { method: "DELETE" });
-    if (!res.ok && res.status !== 204) {
-      toast.error(
-        errorMessage(await res.json().catch(() => null), res.status),
-      );
-      return;
-    }
-    setSheets((prev) => prev.filter((s) => s.id !== id));
-    router.refresh();
+  function deleteSheet(id: string, spreadsheetId: string): void {
+    toast(`Usunąć arkusz „${spreadsheetId}”?`, {
+      id: "confirm-delete-sheet",
+      toasterId: CONFIRM_TOASTER_ID,
+      duration: Infinity,
+      action: {
+        label: "Usuń",
+        onClick: () => {
+          void (async () => {
+            const res = await fetch(`/api/sheets/${id}`, {
+              method: "DELETE",
+            });
+            if (!res.ok && res.status !== 204) {
+              toast.error(
+                errorMessage(await res.json().catch(() => null), res.status),
+              );
+              return;
+            }
+            setSheets((prev) => prev.filter((s) => s.id !== id));
+            router.refresh();
+          })();
+        },
+      },
+      cancel: {
+        label: "Anuluj",
+        onClick: () => undefined,
+      },
+    });
   }
 
   return (

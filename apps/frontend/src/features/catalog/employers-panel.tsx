@@ -9,6 +9,7 @@ import {
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { CONFIRM_TOASTER_ID } from "@/components/ui/sonner";
 import {
   Dialog,
   DialogContent,
@@ -100,16 +101,33 @@ export function EmployersPanel({
     }
   }
 
-  async function deleteEmployer(id: string, employerName: string): Promise<void> {
-    if (!window.confirm(`Usunąć pracodawcę „${employerName}”?`)) return;
-    const res = await fetch(`/api/employers/${id}`, { method: "DELETE" });
-    if (!res.ok && res.status !== 204) {
-      toast.error(
-        errorMessage(await res.json().catch(() => null), res.status),
-      );
-      return;
-    }
-    await refresh();
+  function deleteEmployer(id: string, employerName: string): void {
+    toast(`Usunąć pracodawcę „${employerName}”?`, {
+      id: "confirm-delete-employer",
+      toasterId: CONFIRM_TOASTER_ID,
+      duration: Infinity,
+      action: {
+        label: "Usuń",
+        onClick: () => {
+          void (async () => {
+            const res = await fetch(`/api/employers/${id}`, {
+              method: "DELETE",
+            });
+            if (!res.ok && res.status !== 204) {
+              toast.error(
+                errorMessage(await res.json().catch(() => null), res.status),
+              );
+              return;
+            }
+            await refresh();
+          })();
+        },
+      },
+      cancel: {
+        label: "Anuluj",
+        onClick: () => undefined,
+      },
+    });
   }
 
   return (

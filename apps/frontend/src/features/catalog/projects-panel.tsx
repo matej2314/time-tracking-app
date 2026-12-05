@@ -10,6 +10,7 @@ import {
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { CONFIRM_TOASTER_ID } from "@/components/ui/sonner";
 import {
   Dialog,
   DialogContent,
@@ -148,16 +149,33 @@ export function ProjectsPanel({
     }
   }
 
-  async function deleteProject(id: string, projectName: string): Promise<void> {
-    if (!window.confirm(`Usunąć projekt „${projectName}”?`)) return;
-    const res = await fetch(`/api/projects/${id}`, { method: "DELETE" });
-    if (!res.ok && res.status !== 204) {
-      toast.error(
-        errorMessage(await res.json().catch(() => null), res.status),
-      );
-      return;
-    }
-    await refresh();
+  function deleteProject(id: string, projectName: string): void {
+    toast(`Usunąć projekt „${projectName}”?`, {
+      id: "confirm-delete-project",
+      toasterId: CONFIRM_TOASTER_ID,
+      duration: Infinity,
+      action: {
+        label: "Usuń",
+        onClick: () => {
+          void (async () => {
+            const res = await fetch(`/api/projects/${id}`, {
+              method: "DELETE",
+            });
+            if (!res.ok && res.status !== 204) {
+              toast.error(
+                errorMessage(await res.json().catch(() => null), res.status),
+              );
+              return;
+            }
+            await refresh();
+          })();
+        },
+      },
+      cancel: {
+        label: "Anuluj",
+        onClick: () => undefined,
+      },
+    });
   }
 
   return (

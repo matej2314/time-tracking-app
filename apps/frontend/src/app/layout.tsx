@@ -1,6 +1,6 @@
 import localFont from "next/font/local";
 import { cookies } from "next/headers";
-import { Toaster } from "@/components/ui/sonner";
+import { CONFIRM_TOASTER_ID, Toaster } from "@/components/ui/sonner";
 import { THEME_COOKIE, themeFromCookie } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import type { Viewport } from "next";
@@ -59,6 +59,11 @@ export default async function RootLayout({
       <body>
         {children}
         <Toaster />
+        <Toaster
+          id={CONFIRM_TOASTER_ID}
+          className="toaster group toaster-confirm"
+          position="top-center"
+        />
       </body>
     </html>
   );

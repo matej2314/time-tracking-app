@@ -10,6 +10,9 @@ import {
 } from "lucide-react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
+/** Osobny host na potwierdzenia (środek viewportu); zwykłe toasty bez `toasterId`. */
+export const CONFIRM_TOASTER_ID = "confirm";
+
 function readDomTheme(): NonNullable<ToasterProps["theme"]> {
   return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }

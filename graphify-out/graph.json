@@ -465,7 +465,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 139,
-      "community_name": "sheets/page.tsx",
+      "community_name": "sonner",
       "file_type": "code",
       "norm_label": "catalogsheet",
       "source_file": "apps/frontend/src/features/sheets/sheets.types.ts",
@@ -478,7 +478,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 139,
-      "community_name": "sheets/page.tsx",
+      "community_name": "sonner",
       "file_type": "code",
       "norm_label": "sheetstatus",
       "source_file": "apps/frontend/src/features/sheets/sheets.types.ts",
@@ -574,71 +574,6 @@
       "norm_label": "exportquerydto",
       "source_file": "apps/api/src/export/dto/export-query.dto.ts",
       "source_location": "L3"
-    },
-    {
-      "id": "apps_frontend_src_components_login_form_authtab",
-      "label": "AuthTab",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "authtab",
-      "source_file": "apps/frontend/src/components/login-form.tsx",
-      "source_location": "L13"
-    },
-    {
-      "id": "apps_frontend_src_components_login_form_loginformprops",
-      "label": "LoginFormProps",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "loginformprops",
-      "source_file": "apps/frontend/src/components/login-form.tsx",
-      "source_location": "L15"
-    },
-    {
-      "id": "apps_frontend_src_features_catalog_catalog_types_catalogemployer",
-      "label": "CatalogEmployer",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "catalogemployer",
-      "source_file": "apps/frontend/src/features/catalog/catalog.types.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_features_catalog_catalog_types_catalogproject",
-      "label": "CatalogProject",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "catalogproject",
-      "source_file": "apps/frontend/src/features/catalog/catalog.types.ts",
-      "source_location": "L6"
-    },
-    {
-      "id": "apps_frontend_src_features_export_export_panel_filters",
-      "label": "Filters",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "filters",
-      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
-      "source_location": "L13"
     },
     {
       "id": "apps_frontend_src_features_summary_summary_panel_filters",
@@ -1564,6 +1499,19 @@
       "source_location": "L11"
     },
     {
+      "id": "apps_frontend_src_app_api_integrations_sheets_callback_route_cookiejar",
+      "label": "CookieJar",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "cookiejar",
+      "source_file": "apps/frontend/src/app/api/integrations/sheets/callback/route.ts",
+      "source_location": "L14"
+    },
+    {
       "id": "apps_frontend_src_app_api_projects_id_route_routecontext",
       "label": "RouteContext",
       "_callable": true,
@@ -1587,6 +1535,32 @@
       "file_type": "code",
       "norm_label": "routecontext",
       "source_file": "apps/frontend/src/app/api/sheets/[sheetId]/route.ts",
+      "source_location": "L6"
+    },
+    {
+      "id": "apps_frontend_src_features_catalog_catalog_types_catalogemployer",
+      "label": "CatalogEmployer",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "catalogemployer",
+      "source_file": "apps/frontend/src/features/catalog/catalog.types.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_features_catalog_catalog_types_catalogproject",
+      "label": "CatalogProject",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "catalogproject",
+      "source_file": "apps/frontend/src/features/catalog/catalog.types.ts",
       "source_location": "L6"
     },
     {
@@ -1627,6 +1601,19 @@
       "norm_label": "proxyresult",
       "source_file": "apps/frontend/src/lib/api.ts",
       "source_location": "L7"
+    },
+    {
+      "id": "apps_frontend_src_lib_sheets_oauth_sheetsoauthquerycode",
+      "label": "SheetsOauthQueryCode",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "sheetsoauthquerycode",
+      "source_file": "apps/frontend/src/lib/sheets-oauth.ts",
+      "source_location": "L2"
     },
     {
       "id": "apps_worker_src_metrics_metrics_controller_metricscontroller",
@@ -1772,30 +1759,43 @@
       "source_location": "L3"
     },
     {
-      "id": "apps_frontend_src_app_api_integrations_sheets_callback_route_cookiejar",
-      "label": "CookieJar",
+      "id": "apps_frontend_src_components_login_form_authtab",
+      "label": "AuthTab",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 88,
-      "community_name": "callback/route.ts",
+      "community_name": "react",
       "file_type": "code",
-      "norm_label": "cookiejar",
-      "source_file": "apps/frontend/src/app/api/integrations/sheets/callback/route.ts",
-      "source_location": "L14"
+      "norm_label": "authtab",
+      "source_file": "apps/frontend/src/components/login-form.tsx",
+      "source_location": "L13"
     },
     {
-      "id": "apps_frontend_src_lib_sheets_oauth_sheetsoauthquerycode",
-      "label": "SheetsOauthQueryCode",
+      "id": "apps_frontend_src_components_login_form_loginformprops",
+      "label": "LoginFormProps",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 88,
-      "community_name": "callback/route.ts",
+      "community_name": "react",
       "file_type": "code",
-      "norm_label": "sheetsoauthquerycode",
-      "source_file": "apps/frontend/src/lib/sheets-oauth.ts",
-      "source_location": "L2"
+      "norm_label": "loginformprops",
+      "source_file": "apps/frontend/src/components/login-form.tsx",
+      "source_location": "L15"
+    },
+    {
+      "id": "apps_frontend_src_features_export_export_panel_filters",
+      "label": "Filters",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 88,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "filters",
+      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
+      "source_location": "L13"
     },
     {
       "id": "apps_api_src_queue_queue_module_queuemodule",
@@ -1898,7 +1898,7 @@
       "file_type": "code",
       "norm_label": "errormessage()",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L36"
+      "source_location": "L37"
     },
     {
       "id": "apps_frontend_src_features_catalog_projects_panel_projectspanel",
@@ -1910,7 +1910,7 @@
       "file_type": "code",
       "norm_label": "projectspanel()",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L48"
+      "source_location": "L49"
     },
     {
       "id": "apps_frontend_src_features_catalog_projects_panel_projectspanel_createproject",
@@ -1922,7 +1922,7 @@
       "file_type": "code",
       "norm_label": "createproject()",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L113"
+      "source_location": "L114"
     },
     {
       "id": "apps_frontend_src_features_catalog_projects_panel_projectspanel_deleteproject",
@@ -1934,7 +1934,7 @@
       "file_type": "code",
       "norm_label": "deleteproject()",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L151"
+      "source_location": "L152"
     },
     {
       "id": "apps_frontend_src_features_catalog_projects_panel_projectspanel_handleopenchange",
@@ -1946,7 +1946,7 @@
       "file_type": "code",
       "norm_label": "handleopenchange()",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L87"
+      "source_location": "L88"
     },
     {
       "id": "apps_frontend_src_features_catalog_projects_panel_projectspanel_refresh",
@@ -1958,7 +1958,7 @@
       "file_type": "code",
       "norm_label": "refresh()",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L95"
+      "source_location": "L96"
     },
     {
       "id": "apps_frontend_src_features_catalog_projects_panel_projectspanel_resetform",
@@ -1970,7 +1970,7 @@
       "file_type": "code",
       "norm_label": "resetform()",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L81"
+      "source_location": "L82"
     },
     {
       "id": "apps_api_src_tracking_tracking_controller_trackingcontroller_active",
@@ -3274,7 +3274,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 139,
-      "community_name": "sheets/page.tsx",
+      "community_name": "sonner",
       "file_type": "code",
       "norm_label": "errormessage()",
       "source_file": "apps/frontend/src/features/sheets/sheets-panel.tsx",
@@ -3286,7 +3286,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 139,
-      "community_name": "sheets/page.tsx",
+      "community_name": "sonner",
       "file_type": "code",
       "norm_label": "sheetspanel()",
       "source_file": "apps/frontend/src/features/sheets/sheets-panel.tsx",
@@ -3298,7 +3298,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 139,
-      "community_name": "sheets/page.tsx",
+      "community_name": "sonner",
       "file_type": "code",
       "norm_label": "deletesheet()",
       "source_file": "apps/frontend/src/features/sheets/sheets-panel.tsx",
@@ -3459,42 +3459,6 @@
       "norm_label": ".stream()",
       "source_file": "apps/api/src/day-feed/day-feed.hub.ts",
       "source_location": "L18"
-    },
-    {
-      "id": "apps_frontend_src_app_api_auth_refresh_redirect_route_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 150,
-      "community_name": "refresh-redirect/route.ts",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "apps/frontend/src/app/api/auth/refresh-redirect/route.ts",
-      "source_location": "L26"
-    },
-    {
-      "id": "apps_frontend_src_app_api_auth_refresh_redirect_route_redirectrelative",
-      "label": "redirectRelative()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 150,
-      "community_name": "refresh-redirect/route.ts",
-      "file_type": "code",
-      "norm_label": "redirectrelative()",
-      "source_file": "apps/frontend/src/app/api/auth/refresh-redirect/route.ts",
-      "source_location": "L18"
-    },
-    {
-      "id": "apps_frontend_src_app_api_auth_refresh_redirect_route_safenextpath",
-      "label": "safeNextPath()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 150,
-      "community_name": "refresh-redirect/route.ts",
-      "file_type": "code",
-      "norm_label": "safenextpath()",
-      "source_file": "apps/frontend/src/app/api/auth/refresh-redirect/route.ts",
-      "source_location": "L10"
     },
     {
       "id": "apps_frontend_src_components_ui_dropdown_menu_dropdownmenu",
@@ -3737,54 +3701,6 @@
       "source_location": "L6"
     },
     {
-      "id": "apps_frontend_src_app_api_events_day_feed_route_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 153,
-      "community_name": "day-feed/route.ts",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "apps/frontend/src/app/api/events/day-feed/route.ts",
-      "source_location": "L8"
-    },
-    {
-      "id": "apps_frontend_src_app_api_export_route_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 153,
-      "community_name": "day-feed/route.ts",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "apps/frontend/src/app/api/export/route.ts",
-      "source_location": "L17"
-    },
-    {
-      "id": "apps_frontend_src_lib_api_apibaseurl",
-      "label": "apiBaseUrl()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 153,
-      "community_name": "day-feed/route.ts",
-      "file_type": "code",
-      "norm_label": "apibaseurl()",
-      "source_file": "apps/frontend/src/lib/api.ts",
-      "source_location": "L3"
-    },
-    {
-      "id": "apps_frontend_src_lib_api_proxybinarytoapi",
-      "label": "proxyBinaryToApi()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 153,
-      "community_name": "day-feed/route.ts",
-      "file_type": "code",
-      "norm_label": "proxybinarytoapi()",
-      "source_file": "apps/frontend/src/lib/api.ts",
-      "source_location": "L100"
-    },
-    {
       "id": "packages_db_prisma_seed_main",
       "label": "main()",
       "_callable": true,
@@ -3809,24 +3725,12 @@
       "source_location": "L15"
     },
     {
-      "id": "apps_frontend_src_app_page_page",
-      "label": "Page()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "page()",
-      "source_file": "apps/frontend/src/app/page.tsx",
-      "source_location": "L4"
-    },
-    {
       "id": "apps_frontend_src_components_ui_dialog_dialog",
       "label": "Dialog()",
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "dialog()",
       "source_file": "apps/frontend/src/components/ui/dialog.tsx",
@@ -3838,7 +3742,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "dialogclose()",
       "source_file": "apps/frontend/src/components/ui/dialog.tsx",
@@ -3850,7 +3754,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "dialogcontent()",
       "source_file": "apps/frontend/src/components/ui/dialog.tsx",
@@ -3862,7 +3766,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "dialogdescription()",
       "source_file": "apps/frontend/src/components/ui/dialog.tsx",
@@ -3874,7 +3778,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "dialogfooter()",
       "source_file": "apps/frontend/src/components/ui/dialog.tsx",
@@ -3886,7 +3790,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "dialogheader()",
       "source_file": "apps/frontend/src/components/ui/dialog.tsx",
@@ -3898,7 +3802,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "dialogoverlay()",
       "source_file": "apps/frontend/src/components/ui/dialog.tsx",
@@ -3910,7 +3814,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "dialogportal()",
       "source_file": "apps/frontend/src/components/ui/dialog.tsx",
@@ -3922,7 +3826,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "dialogtitle()",
       "source_file": "apps/frontend/src/components/ui/dialog.tsx",
@@ -3934,35 +3838,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "dialogtrigger()",
       "source_file": "apps/frontend/src/components/ui/dialog.tsx",
       "source_location": "L14"
-    },
-    {
-      "id": "apps_frontend_src_components_ui_input_input",
-      "label": "Input()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "input()",
-      "source_file": "apps/frontend/src/components/ui/input.tsx",
-      "source_location": "L5"
-    },
-    {
-      "id": "apps_frontend_src_components_ui_label_label",
-      "label": "Label()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "label()",
-      "source_file": "apps/frontend/src/components/ui/label.tsx",
-      "source_location": "L6"
     },
     {
       "id": "apps_frontend_src_components_ui_select_selectcontent",
@@ -3970,7 +3850,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "selectcontent()",
       "source_file": "apps/frontend/src/components/ui/select.tsx",
@@ -3982,7 +3862,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "selectgroup()",
       "source_file": "apps/frontend/src/components/ui/select.tsx",
@@ -3994,7 +3874,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "selectitem()",
       "source_file": "apps/frontend/src/components/ui/select.tsx",
@@ -4006,7 +3886,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "selectlabel()",
       "source_file": "apps/frontend/src/components/ui/select.tsx",
@@ -4018,7 +3898,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "selectscrolldownbutton()",
       "source_file": "apps/frontend/src/components/ui/select.tsx",
@@ -4030,7 +3910,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "selectscrollupbutton()",
       "source_file": "apps/frontend/src/components/ui/select.tsx",
@@ -4042,7 +3922,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "selectseparator()",
       "source_file": "apps/frontend/src/components/ui/select.tsx",
@@ -4054,7 +3934,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "selecttrigger()",
       "source_file": "apps/frontend/src/components/ui/select.tsx",
@@ -4066,7 +3946,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "selectvalue()",
       "source_file": "apps/frontend/src/components/ui/select.tsx",
@@ -4078,11 +3958,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "readdomtheme()",
       "source_file": "apps/frontend/src/components/ui/sonner.tsx",
-      "source_location": "L13"
+      "source_location": "L16"
     },
     {
       "id": "apps_frontend_src_components_ui_sonner_toaster",
@@ -4090,95 +3970,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "toaster()",
       "source_file": "apps/frontend/src/components/ui/sonner.tsx",
-      "source_location": "L17"
-    },
-    {
-      "id": "apps_frontend_src_features_export_export_panel_buildquery",
-      "label": "buildQuery()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "buildquery()",
-      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
-      "source_location": "L32"
-    },
-    {
-      "id": "apps_frontend_src_features_export_export_panel_downloadfilename",
-      "label": "downloadFileName()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "downloadfilename()",
-      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
-      "source_location": "L41"
-    },
-    {
-      "id": "apps_frontend_src_features_export_export_panel_errormessage",
-      "label": "errorMessage()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "errormessage()",
-      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
       "source_location": "L20"
-    },
-    {
-      "id": "apps_frontend_src_features_export_export_panel_exportpanel",
-      "label": "ExportPanel()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "exportpanel()",
-      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
-      "source_location": "L54"
-    },
-    {
-      "id": "apps_frontend_src_features_export_export_panel_exportpanel_download",
-      "label": "download()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "download()",
-      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
-      "source_location": "L71"
-    },
-    {
-      "id": "apps_frontend_src_app_app_summary_page_asintervals",
-      "label": "asIntervals()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 32,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "asintervals()",
-      "source_file": "apps/frontend/src/app/(app)/summary/page.tsx",
-      "source_location": "L23"
-    },
-    {
-      "id": "apps_frontend_src_app_app_summary_page_summarypage",
-      "label": "SummaryPage()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 32,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "summarypage()",
-      "source_file": "apps/frontend/src/app/(app)/summary/page.tsx",
-      "source_location": "L35"
     },
     {
       "id": "apps_frontend_src_components_ui_table_table",
@@ -4526,7 +4322,7 @@
       "file_type": "code",
       "norm_label": "employerspanel()",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L37"
+      "source_location": "L38"
     },
     {
       "id": "apps_frontend_src_features_catalog_employers_panel_employerspanel_createemployer",
@@ -4538,7 +4334,7 @@
       "file_type": "code",
       "norm_label": "createemployer()",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L69"
+      "source_location": "L70"
     },
     {
       "id": "apps_frontend_src_features_catalog_employers_panel_employerspanel_deleteemployer",
@@ -4550,7 +4346,7 @@
       "file_type": "code",
       "norm_label": "deleteemployer()",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L103"
+      "source_location": "L104"
     },
     {
       "id": "apps_frontend_src_features_catalog_employers_panel_employerspanel_handleopenchange",
@@ -4562,7 +4358,7 @@
       "file_type": "code",
       "norm_label": "handleopenchange()",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L53"
+      "source_location": "L54"
     },
     {
       "id": "apps_frontend_src_features_catalog_employers_panel_employerspanel_refresh",
@@ -4574,7 +4370,7 @@
       "file_type": "code",
       "norm_label": "refresh()",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L61"
+      "source_location": "L62"
     },
     {
       "id": "apps_frontend_src_features_catalog_employers_panel_employerspanel_resetform",
@@ -4586,7 +4382,7 @@
       "file_type": "code",
       "norm_label": "resetform()",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L49"
+      "source_location": "L50"
     },
     {
       "id": "apps_frontend_src_features_catalog_employers_panel_errormessage",
@@ -4598,7 +4394,7 @@
       "file_type": "code",
       "norm_label": "errormessage()",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L25"
+      "source_location": "L26"
     },
     {
       "id": "apps_api_src_metrics_http_metrics_interceptor_httpmetricsinterceptor_constructor",
@@ -4697,16 +4493,16 @@
       "source_location": "L28"
     },
     {
-      "id": "apps_frontend_src_app_app_home_page_homepage",
-      "label": "HomePage()",
+      "id": "apps_frontend_src_app_api_auth_register_route_post",
+      "label": "POST()",
       "_callable": true,
       "_origin": "ast",
       "community": 4,
       "community_name": "shared/src/index.ts",
       "file_type": "code",
-      "norm_label": "homepage()",
-      "source_file": "apps/frontend/src/app/(app)/home/page.tsx",
-      "source_location": "L12"
+      "norm_label": "post()",
+      "source_file": "apps/frontend/src/app/api/auth/register/route.ts",
+      "source_location": "L20"
     },
     {
       "id": "apps_frontend_src_components_login_form_loginform",
@@ -4803,30 +4599,6 @@
       "norm_label": "call()",
       "source_file": "apps/frontend/src/features/tracking/tracking-panel.tsx",
       "source_location": "L103"
-    },
-    {
-      "id": "apps_frontend_src_features_tracking_tracking_parse_projectsfrombody",
-      "label": "projectsFromBody()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "shared/src/index.ts",
-      "file_type": "code",
-      "norm_label": "projectsfrombody()",
-      "source_file": "apps/frontend/src/features/tracking/tracking-parse.ts",
-      "source_location": "L4"
-    },
-    {
-      "id": "apps_frontend_src_features_tracking_tracking_parse_sessionfromactive",
-      "label": "sessionFromActive()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "shared/src/index.ts",
-      "file_type": "code",
-      "norm_label": "sessionfromactive()",
-      "source_file": "apps/frontend/src/features/tracking/tracking-parse.ts",
-      "source_location": "L26"
     },
     {
       "id": "apps_frontend_src_features_tracking_tracking_parse_sessionfrombody",
@@ -5609,6 +5381,42 @@
       "source_location": "L6"
     },
     {
+      "id": "apps_frontend_src_app_api_auth_refresh_redirect_route_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "apps/frontend/src/app/api/auth/refresh-redirect/route.ts",
+      "source_location": "L26"
+    },
+    {
+      "id": "apps_frontend_src_app_api_auth_refresh_redirect_route_redirectrelative",
+      "label": "redirectRelative()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "redirectrelative()",
+      "source_file": "apps/frontend/src/app/api/auth/refresh-redirect/route.ts",
+      "source_location": "L18"
+    },
+    {
+      "id": "apps_frontend_src_app_api_auth_refresh_redirect_route_safenextpath",
+      "label": "safeNextPath()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "safenextpath()",
+      "source_file": "apps/frontend/src/app/api/auth/refresh-redirect/route.ts",
+      "source_location": "L10"
+    },
+    {
       "id": "apps_frontend_src_app_api_auth_refresh_route_post",
       "label": "POST()",
       "_callable": true,
@@ -5619,18 +5427,6 @@
       "norm_label": "post()",
       "source_file": "apps/frontend/src/app/api/auth/refresh/route.ts",
       "source_location": "L6"
-    },
-    {
-      "id": "apps_frontend_src_app_api_auth_register_route_post",
-      "label": "POST()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "cookieHeaderFrom",
-      "file_type": "code",
-      "norm_label": "post()",
-      "source_file": "apps/frontend/src/app/api/auth/register/route.ts",
-      "source_location": "L20"
     },
     {
       "id": "apps_frontend_src_app_api_employers_id_route_delete",
@@ -5679,6 +5475,78 @@
       "norm_label": "post()",
       "source_file": "apps/frontend/src/app/api/employers/route.ts",
       "source_location": "L19"
+    },
+    {
+      "id": "apps_frontend_src_app_api_events_day_feed_route_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "apps/frontend/src/app/api/events/day-feed/route.ts",
+      "source_location": "L8"
+    },
+    {
+      "id": "apps_frontend_src_app_api_export_route_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "apps/frontend/src/app/api/export/route.ts",
+      "source_location": "L17"
+    },
+    {
+      "id": "apps_frontend_src_app_api_integrations_sheets_callback_route_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "apps/frontend/src/app/api/integrations/sheets/callback/route.ts",
+      "source_location": "L53"
+    },
+    {
+      "id": "apps_frontend_src_app_api_integrations_sheets_callback_route_redirecthome",
+      "label": "redirectHome()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "redirecthome()",
+      "source_file": "apps/frontend/src/app/api/integrations/sheets/callback/route.ts",
+      "source_location": "L24"
+    },
+    {
+      "id": "apps_frontend_src_app_api_integrations_sheets_callback_route_redirectrelative",
+      "label": "redirectRelative()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "redirectrelative()",
+      "source_file": "apps/frontend/src/app/api/integrations/sheets/callback/route.ts",
+      "source_location": "L17"
+    },
+    {
+      "id": "apps_frontend_src_app_api_integrations_sheets_start_route_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "apps/frontend/src/app/api/integrations/sheets/start/route.ts",
+      "source_location": "L6"
     },
     {
       "id": "apps_frontend_src_app_api_intervals_route_get",
@@ -5813,6 +5681,18 @@
       "source_location": "L12"
     },
     {
+      "id": "apps_frontend_src_app_app_home_page_homepage",
+      "label": "HomePage()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "homepage()",
+      "source_file": "apps/frontend/src/app/(app)/home/page.tsx",
+      "source_location": "L12"
+    },
+    {
       "id": "apps_frontend_src_app_app_layout_applayout",
       "label": "AppLayout()",
       "_callable": true,
@@ -5849,6 +5729,90 @@
       "source_location": "L9"
     },
     {
+      "id": "apps_frontend_src_app_app_summary_page_asintervals",
+      "label": "asIntervals()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "asintervals()",
+      "source_file": "apps/frontend/src/app/(app)/summary/page.tsx",
+      "source_location": "L23"
+    },
+    {
+      "id": "apps_frontend_src_app_app_summary_page_summarypage",
+      "label": "SummaryPage()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "summarypage()",
+      "source_file": "apps/frontend/src/app/(app)/summary/page.tsx",
+      "source_location": "L35"
+    },
+    {
+      "id": "apps_frontend_src_features_tracking_tracking_parse_projectsfrombody",
+      "label": "projectsFromBody()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "projectsfrombody()",
+      "source_file": "apps/frontend/src/features/tracking/tracking-parse.ts",
+      "source_location": "L4"
+    },
+    {
+      "id": "apps_frontend_src_features_tracking_tracking_parse_sessionfromactive",
+      "label": "sessionFromActive()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "sessionfromactive()",
+      "source_file": "apps/frontend/src/features/tracking/tracking-parse.ts",
+      "source_location": "L26"
+    },
+    {
+      "id": "apps_frontend_src_lib_api_apibaseurl",
+      "label": "apiBaseUrl()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "apibaseurl()",
+      "source_file": "apps/frontend/src/lib/api.ts",
+      "source_location": "L3"
+    },
+    {
+      "id": "apps_frontend_src_lib_api_proxybinarytoapi",
+      "label": "proxyBinaryToApi()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "proxybinarytoapi()",
+      "source_file": "apps/frontend/src/lib/api.ts",
+      "source_location": "L100"
+    },
+    {
+      "id": "apps_frontend_src_lib_api_proxyoauthgettoapi",
+      "label": "proxyOAuthGetToApi()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "proxyoauthgettoapi()",
+      "source_file": "apps/frontend/src/lib/api.ts",
+      "source_location": "L58"
+    },
+    {
       "id": "apps_frontend_src_lib_api_proxytoapi",
       "label": "proxyToApi()",
       "_callable": true,
@@ -5871,6 +5835,30 @@
       "norm_label": "cookieheaderfrom()",
       "source_file": "apps/frontend/src/lib/cookies.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_lib_sheets_oauth_sheetsoauthqueryfromgoogleerror",
+      "label": "sheetsOauthQueryFromGoogleError()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "sheetsoauthqueryfromgoogleerror()",
+      "source_file": "apps/frontend/src/lib/sheets-oauth.ts",
+      "source_location": "L18"
+    },
+    {
+      "id": "apps_frontend_src_lib_sheets_oauth_sheetsoauthqueryfromnestbody",
+      "label": "sheetsOauthQueryFromNestBody()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "sheetsoauthqueryfromnestbody()",
+      "source_file": "apps/frontend/src/lib/sheets-oauth.ts",
+      "source_location": "L24"
     },
     {
       "id": "apps_worker_src_metrics_metrics_controller_metricscontroller_constructor",
@@ -6209,88 +6197,100 @@
       "source_location": "L3"
     },
     {
-      "id": "apps_frontend_src_app_api_integrations_sheets_callback_route_get",
-      "label": "GET()",
+      "id": "apps_frontend_src_app_page_page",
+      "label": "Page()",
       "_callable": true,
       "_origin": "ast",
       "community": 88,
-      "community_name": "callback/route.ts",
+      "community_name": "react",
       "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "apps/frontend/src/app/api/integrations/sheets/callback/route.ts",
-      "source_location": "L53"
+      "norm_label": "page()",
+      "source_file": "apps/frontend/src/app/page.tsx",
+      "source_location": "L4"
     },
     {
-      "id": "apps_frontend_src_app_api_integrations_sheets_callback_route_redirecthome",
-      "label": "redirectHome()",
+      "id": "apps_frontend_src_components_ui_input_input",
+      "label": "Input()",
       "_callable": true,
       "_origin": "ast",
       "community": 88,
-      "community_name": "callback/route.ts",
+      "community_name": "react",
       "file_type": "code",
-      "norm_label": "redirecthome()",
-      "source_file": "apps/frontend/src/app/api/integrations/sheets/callback/route.ts",
-      "source_location": "L24"
+      "norm_label": "input()",
+      "source_file": "apps/frontend/src/components/ui/input.tsx",
+      "source_location": "L5"
     },
     {
-      "id": "apps_frontend_src_app_api_integrations_sheets_callback_route_redirectrelative",
-      "label": "redirectRelative()",
+      "id": "apps_frontend_src_components_ui_label_label",
+      "label": "Label()",
       "_callable": true,
       "_origin": "ast",
       "community": 88,
-      "community_name": "callback/route.ts",
+      "community_name": "react",
       "file_type": "code",
-      "norm_label": "redirectrelative()",
-      "source_file": "apps/frontend/src/app/api/integrations/sheets/callback/route.ts",
-      "source_location": "L17"
-    },
-    {
-      "id": "apps_frontend_src_app_api_integrations_sheets_start_route_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 88,
-      "community_name": "callback/route.ts",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "apps/frontend/src/app/api/integrations/sheets/start/route.ts",
+      "norm_label": "label()",
+      "source_file": "apps/frontend/src/components/ui/label.tsx",
       "source_location": "L6"
     },
     {
-      "id": "apps_frontend_src_lib_api_proxyoauthgettoapi",
-      "label": "proxyOAuthGetToApi()",
+      "id": "apps_frontend_src_features_export_export_panel_buildquery",
+      "label": "buildQuery()",
       "_callable": true,
       "_origin": "ast",
       "community": 88,
-      "community_name": "callback/route.ts",
+      "community_name": "react",
       "file_type": "code",
-      "norm_label": "proxyoauthgettoapi()",
-      "source_file": "apps/frontend/src/lib/api.ts",
-      "source_location": "L58"
+      "norm_label": "buildquery()",
+      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
+      "source_location": "L32"
     },
     {
-      "id": "apps_frontend_src_lib_sheets_oauth_sheetsoauthqueryfromgoogleerror",
-      "label": "sheetsOauthQueryFromGoogleError()",
+      "id": "apps_frontend_src_features_export_export_panel_downloadfilename",
+      "label": "downloadFileName()",
       "_callable": true,
       "_origin": "ast",
       "community": 88,
-      "community_name": "callback/route.ts",
+      "community_name": "react",
       "file_type": "code",
-      "norm_label": "sheetsoauthqueryfromgoogleerror()",
-      "source_file": "apps/frontend/src/lib/sheets-oauth.ts",
-      "source_location": "L18"
+      "norm_label": "downloadfilename()",
+      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
+      "source_location": "L41"
     },
     {
-      "id": "apps_frontend_src_lib_sheets_oauth_sheetsoauthqueryfromnestbody",
-      "label": "sheetsOauthQueryFromNestBody()",
+      "id": "apps_frontend_src_features_export_export_panel_errormessage",
+      "label": "errorMessage()",
       "_callable": true,
       "_origin": "ast",
       "community": 88,
-      "community_name": "callback/route.ts",
+      "community_name": "react",
       "file_type": "code",
-      "norm_label": "sheetsoauthqueryfromnestbody()",
-      "source_file": "apps/frontend/src/lib/sheets-oauth.ts",
-      "source_location": "L24"
+      "norm_label": "errormessage()",
+      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
+      "source_location": "L20"
+    },
+    {
+      "id": "apps_frontend_src_features_export_export_panel_exportpanel",
+      "label": "ExportPanel()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 88,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "exportpanel()",
+      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
+      "source_location": "L54"
+    },
+    {
+      "id": "apps_frontend_src_features_export_export_panel_exportpanel_download",
+      "label": "download()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 88,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "download()",
+      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
+      "source_location": "L71"
     },
     {
       "id": "apps_api_src_queue_queue_service_queueservice_constructor",
@@ -10040,22 +10040,11 @@
       "source_location": ""
     },
     {
-      "id": "apps_frontend_src_app_app_sheets_page",
-      "label": "sheets/page.tsx",
-      "_origin": "ast",
-      "community": 139,
-      "community_name": "sheets/page.tsx",
-      "file_type": "code",
-      "norm_label": "sheets/page.tsx",
-      "source_file": "apps/frontend/src/app/(app)/sheets/page.tsx",
-      "source_location": "L1"
-    },
-    {
       "id": "apps_frontend_src_features_sheets_sheets_panel",
       "label": "sheets-panel.tsx",
       "_origin": "ast",
       "community": 139,
-      "community_name": "sheets/page.tsx",
+      "community_name": "sonner",
       "file_type": "code",
       "norm_label": "sheets-panel.tsx",
       "source_file": "apps/frontend/src/features/sheets/sheets-panel.tsx",
@@ -10066,11 +10055,22 @@
       "label": "sheets.types.ts",
       "_origin": "ast",
       "community": 139,
-      "community_name": "sheets/page.tsx",
+      "community_name": "sonner",
       "file_type": "code",
       "norm_label": "sheets.types.ts",
       "source_file": "apps/frontend/src/features/sheets/sheets.types.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "ref_sonner",
+      "label": "sonner",
+      "_origin": "ast",
+      "community": 139,
+      "community_name": "sonner",
+      "file_type": "concept",
+      "norm_label": "sonner",
+      "source_file": "apps/frontend/package.json",
+      "source_location": "L23"
     },
     {
       "id": "apps_frontend_package",
@@ -10864,28 +10864,6 @@
       "source_location": "L3"
     },
     {
-      "id": "apps_frontend_src_app_api_auth_refresh_redirect_route",
-      "label": "refresh-redirect/route.ts",
-      "_origin": "ast",
-      "community": 150,
-      "community_name": "refresh-redirect/route.ts",
-      "file_type": "code",
-      "norm_label": "refresh-redirect/route.ts",
-      "source_file": "apps/frontend/src/app/api/auth/refresh-redirect/route.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_api_auth_refresh_redirect_route_refresh_bounce_cookie",
-      "label": "REFRESH_BOUNCE_COOKIE",
-      "_origin": "ast",
-      "community": 150,
-      "community_name": "refresh-redirect/route.ts",
-      "file_type": "code",
-      "norm_label": "refresh_bounce_cookie",
-      "source_file": "apps/frontend/src/app/api/auth/refresh-redirect/route.ts",
-      "source_location": "L7"
-    },
-    {
       "id": "apps_frontend_src_components_ui_dropdown_menu",
       "label": "dropdown-menu.tsx",
       "_origin": "ast",
@@ -10972,61 +10950,6 @@
       "norm_label": "cn",
       "source_file": "apps/frontend/package.json",
       "source_location": "L17"
-    },
-    {
-      "id": "apps_frontend_src_app_api_events_day_feed_route",
-      "label": "day-feed/route.ts",
-      "_origin": "ast",
-      "community": 153,
-      "community_name": "day-feed/route.ts",
-      "file_type": "code",
-      "norm_label": "day-feed/route.ts",
-      "source_file": "apps/frontend/src/app/api/events/day-feed/route.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_api_events_day_feed_route_dynamic",
-      "label": "dynamic",
-      "_origin": "ast",
-      "community": 153,
-      "community_name": "day-feed/route.ts",
-      "file_type": "code",
-      "norm_label": "dynamic",
-      "source_file": "apps/frontend/src/app/api/events/day-feed/route.ts",
-      "source_location": "L5"
-    },
-    {
-      "id": "apps_frontend_src_app_api_events_day_feed_route_runtime",
-      "label": "runtime",
-      "_origin": "ast",
-      "community": 153,
-      "community_name": "day-feed/route.ts",
-      "file_type": "code",
-      "norm_label": "runtime",
-      "source_file": "apps/frontend/src/app/api/events/day-feed/route.ts",
-      "source_location": "L6"
-    },
-    {
-      "id": "apps_frontend_src_app_api_export_route",
-      "label": "export/route.ts",
-      "_origin": "ast",
-      "community": 153,
-      "community_name": "day-feed/route.ts",
-      "file_type": "code",
-      "norm_label": "export/route.ts",
-      "source_file": "apps/frontend/src/app/api/export/route.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_api_export_route_exportquery",
-      "label": "ExportQuery",
-      "_origin": "ast",
-      "community": 153,
-      "community_name": "day-feed/route.ts",
-      "file_type": "code",
-      "norm_label": "exportquery",
-      "source_file": "apps/frontend/src/app/api/export/route.ts",
-      "source_location": "L7"
     },
     {
       "id": "apps_worker_package_dependencies",
@@ -14334,80 +14257,14 @@
       "source_location": "L34"
     },
     {
-      "id": "apps_frontend_src_app_app_export_page",
-      "label": "export/page.tsx",
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "export/page.tsx",
-      "source_file": "apps/frontend/src/app/(app)/export/page.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_app_projects_page",
-      "label": "projects/page.tsx",
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "projects/page.tsx",
-      "source_file": "apps/frontend/src/app/(app)/projects/page.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_page",
-      "label": "app/page.tsx",
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "app/page.tsx",
-      "source_file": "apps/frontend/src/app/page.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_components_login_form",
-      "label": "login-form.tsx",
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "login-form.tsx",
-      "source_file": "apps/frontend/src/components/login-form.tsx",
-      "source_location": "L1"
-    },
-    {
       "id": "apps_frontend_src_components_ui_dialog",
       "label": "dialog.tsx",
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "dialog.tsx",
       "source_file": "apps/frontend/src/components/ui/dialog.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_components_ui_input",
-      "label": "input.tsx",
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "input.tsx",
-      "source_file": "apps/frontend/src/components/ui/input.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_components_ui_label",
-      "label": "label.tsx",
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "label.tsx",
-      "source_file": "apps/frontend/src/components/ui/label.tsx",
       "source_location": "L1"
     },
     {
@@ -14415,7 +14272,7 @@
       "label": "select.tsx",
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "select.tsx",
       "source_file": "apps/frontend/src/components/ui/select.tsx",
@@ -14426,29 +14283,29 @@
       "label": "sonner.tsx",
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "sonner.tsx",
       "source_file": "apps/frontend/src/components/ui/sonner.tsx",
       "source_location": "L1"
     },
     {
-      "id": "apps_frontend_src_features_catalog_catalog_types",
-      "label": "catalog.types.ts",
+      "id": "apps_frontend_src_components_ui_sonner_confirm_toaster_id",
+      "label": "CONFIRM_TOASTER_ID",
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
-      "norm_label": "catalog.types.ts",
-      "source_file": "apps/frontend/src/features/catalog/catalog.types.ts",
-      "source_location": "L1"
+      "norm_label": "confirm_toaster_id",
+      "source_file": "apps/frontend/src/components/ui/sonner.tsx",
+      "source_location": "L14"
     },
     {
       "id": "apps_frontend_src_features_catalog_employers_panel",
       "label": "employers-panel.tsx",
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "employers-panel.tsx",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
@@ -14459,21 +14316,10 @@
       "label": "projects-panel.tsx",
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "code",
       "norm_label": "projects-panel.tsx",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_features_export_export_panel",
-      "label": "export-panel.tsx",
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "export-panel.tsx",
-      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
       "source_location": "L1"
     },
     {
@@ -14481,33 +14327,11 @@
       "label": "lucide-react",
       "_origin": "ast",
       "community": 30,
-      "community_name": "react",
+      "community_name": "projects-panel.tsx",
       "file_type": "concept",
       "norm_label": "lucide-react",
       "source_file": "apps/frontend/package.json",
       "source_location": "L18"
-    },
-    {
-      "id": "ref_react",
-      "label": "react",
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "concept",
-      "norm_label": "react",
-      "source_file": "apps/frontend/package.json",
-      "source_location": "L20"
-    },
-    {
-      "id": "ref_sonner",
-      "label": "sonner",
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "react",
-      "file_type": "concept",
-      "norm_label": "sonner",
-      "source_file": "apps/frontend/package.json",
-      "source_location": "L23"
     },
     {
       "id": "apps_worker_nest_cli",
@@ -14574,28 +14398,6 @@
       "norm_label": "sourceroot",
       "source_file": "apps/worker/nest-cli.json",
       "source_location": "L4"
-    },
-    {
-      "id": "apps_frontend_src_app_app_summary_page",
-      "label": "summary/page.tsx",
-      "_origin": "ast",
-      "community": 32,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "summary/page.tsx",
-      "source_file": "apps/frontend/src/app/(app)/summary/page.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_app_summary_page_empty_intervals",
-      "label": "EMPTY_INTERVALS",
-      "_origin": "ast",
-      "community": 32,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "empty_intervals",
-      "source_file": "apps/frontend/src/app/(app)/summary/page.tsx",
-      "source_location": "L13"
     },
     {
       "id": "apps_frontend_src_components_ui_table",
@@ -15027,15 +14829,26 @@
       "source_location": ""
     },
     {
-      "id": "apps_frontend_src_app_app_home_page",
-      "label": "home/page.tsx",
+      "id": "apps_frontend_src_app_api_auth_register_route",
+      "label": "register/route.ts",
       "_origin": "ast",
       "community": 4,
       "community_name": "shared/src/index.ts",
       "file_type": "code",
-      "norm_label": "home/page.tsx",
-      "source_file": "apps/frontend/src/app/(app)/home/page.tsx",
+      "norm_label": "register/route.ts",
+      "source_file": "apps/frontend/src/app/api/auth/register/route.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_auth_register_route_registerbody",
+      "label": "RegisterBody",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "shared/src/index.ts",
+      "file_type": "code",
+      "norm_label": "registerbody",
+      "source_file": "apps/frontend/src/app/api/auth/register/route.ts",
+      "source_location": "L6"
     },
     {
       "id": "apps_frontend_src_features_tracking_tracking_panel",
@@ -22115,6 +21928,28 @@
       "source_location": "L1"
     },
     {
+      "id": "apps_frontend_src_app_api_auth_refresh_redirect_route",
+      "label": "refresh-redirect/route.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "refresh-redirect/route.ts",
+      "source_file": "apps/frontend/src/app/api/auth/refresh-redirect/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_auth_refresh_redirect_route_refresh_bounce_cookie",
+      "label": "REFRESH_BOUNCE_COOKIE",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "refresh_bounce_cookie",
+      "source_file": "apps/frontend/src/app/api/auth/refresh-redirect/route.ts",
+      "source_location": "L7"
+    },
+    {
       "id": "apps_frontend_src_app_api_auth_refresh_route",
       "label": "refresh/route.ts",
       "_origin": "ast",
@@ -22124,28 +21959,6 @@
       "norm_label": "refresh/route.ts",
       "source_file": "apps/frontend/src/app/api/auth/refresh/route.ts",
       "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_api_auth_register_route",
-      "label": "register/route.ts",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "cookieHeaderFrom",
-      "file_type": "code",
-      "norm_label": "register/route.ts",
-      "source_file": "apps/frontend/src/app/api/auth/register/route.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_api_auth_register_route_registerbody",
-      "label": "RegisterBody",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "cookieHeaderFrom",
-      "file_type": "code",
-      "norm_label": "registerbody",
-      "source_file": "apps/frontend/src/app/api/auth/register/route.ts",
-      "source_location": "L6"
     },
     {
       "id": "apps_frontend_src_app_api_employers_id_route",
@@ -22190,6 +22003,83 @@
       "norm_label": "createemployerbody",
       "source_file": "apps/frontend/src/app/api/employers/route.ts",
       "source_location": "L7"
+    },
+    {
+      "id": "apps_frontend_src_app_api_events_day_feed_route",
+      "label": "day-feed/route.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "day-feed/route.ts",
+      "source_file": "apps/frontend/src/app/api/events/day-feed/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_events_day_feed_route_dynamic",
+      "label": "dynamic",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "dynamic",
+      "source_file": "apps/frontend/src/app/api/events/day-feed/route.ts",
+      "source_location": "L5"
+    },
+    {
+      "id": "apps_frontend_src_app_api_events_day_feed_route_runtime",
+      "label": "runtime",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "runtime",
+      "source_file": "apps/frontend/src/app/api/events/day-feed/route.ts",
+      "source_location": "L6"
+    },
+    {
+      "id": "apps_frontend_src_app_api_export_route",
+      "label": "export/route.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "export/route.ts",
+      "source_file": "apps/frontend/src/app/api/export/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_export_route_exportquery",
+      "label": "ExportQuery",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "exportquery",
+      "source_file": "apps/frontend/src/app/api/export/route.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "apps_frontend_src_app_api_integrations_sheets_callback_route",
+      "label": "callback/route.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "callback/route.ts",
+      "source_file": "apps/frontend/src/app/api/integrations/sheets/callback/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_integrations_sheets_start_route",
+      "label": "start/route.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "start/route.ts",
+      "source_file": "apps/frontend/src/app/api/integrations/sheets/start/route.ts",
+      "source_location": "L1"
     },
     {
       "id": "apps_frontend_src_app_api_intervals_route",
@@ -22346,6 +22236,28 @@
       "source_location": "L1"
     },
     {
+      "id": "apps_frontend_src_app_app_export_page",
+      "label": "export/page.tsx",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "export/page.tsx",
+      "source_file": "apps/frontend/src/app/(app)/export/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_app_home_page",
+      "label": "home/page.tsx",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "home/page.tsx",
+      "source_file": "apps/frontend/src/app/(app)/home/page.tsx",
+      "source_location": "L1"
+    },
+    {
       "id": "apps_frontend_src_app_app_layout",
       "label": "(app)/layout.tsx",
       "_origin": "ast",
@@ -22354,6 +22266,61 @@
       "file_type": "code",
       "norm_label": "(app)/layout.tsx",
       "source_file": "apps/frontend/src/app/(app)/layout.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_app_projects_page",
+      "label": "projects/page.tsx",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "projects/page.tsx",
+      "source_file": "apps/frontend/src/app/(app)/projects/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_app_sheets_page",
+      "label": "sheets/page.tsx",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "sheets/page.tsx",
+      "source_file": "apps/frontend/src/app/(app)/sheets/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_app_summary_page",
+      "label": "summary/page.tsx",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "summary/page.tsx",
+      "source_file": "apps/frontend/src/app/(app)/summary/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_app_summary_page_empty_intervals",
+      "label": "EMPTY_INTERVALS",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "empty_intervals",
+      "source_file": "apps/frontend/src/app/(app)/summary/page.tsx",
+      "source_location": "L13"
+    },
+    {
+      "id": "apps_frontend_src_features_catalog_catalog_types",
+      "label": "catalog.types.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "catalog.types.ts",
+      "source_file": "apps/frontend/src/features/catalog/catalog.types.ts",
       "source_location": "L1"
     },
     {
@@ -22377,6 +22344,28 @@
       "norm_label": "cookies.ts",
       "source_file": "apps/frontend/src/lib/cookies.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_lib_sheets_oauth",
+      "label": "sheets-oauth.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "sheets-oauth.ts",
+      "source_file": "apps/frontend/src/lib/sheets-oauth.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_lib_sheets_oauth_nest_to_query",
+      "label": "NEST_TO_QUERY",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "nest_to_query",
+      "source_file": "apps/frontend/src/lib/sheets-oauth.ts",
+      "source_location": "L10"
     },
     {
       "id": "ref_zod",
@@ -23269,48 +23258,70 @@
       "source_location": "L1"
     },
     {
-      "id": "apps_frontend_src_app_api_integrations_sheets_callback_route",
-      "label": "callback/route.ts",
+      "id": "apps_frontend_src_app_page",
+      "label": "app/page.tsx",
       "_origin": "ast",
       "community": 88,
-      "community_name": "callback/route.ts",
+      "community_name": "react",
       "file_type": "code",
-      "norm_label": "callback/route.ts",
-      "source_file": "apps/frontend/src/app/api/integrations/sheets/callback/route.ts",
+      "norm_label": "app/page.tsx",
+      "source_file": "apps/frontend/src/app/page.tsx",
       "source_location": "L1"
     },
     {
-      "id": "apps_frontend_src_app_api_integrations_sheets_start_route",
-      "label": "start/route.ts",
+      "id": "apps_frontend_src_components_login_form",
+      "label": "login-form.tsx",
       "_origin": "ast",
       "community": 88,
-      "community_name": "callback/route.ts",
+      "community_name": "react",
       "file_type": "code",
-      "norm_label": "start/route.ts",
-      "source_file": "apps/frontend/src/app/api/integrations/sheets/start/route.ts",
+      "norm_label": "login-form.tsx",
+      "source_file": "apps/frontend/src/components/login-form.tsx",
       "source_location": "L1"
     },
     {
-      "id": "apps_frontend_src_lib_sheets_oauth",
-      "label": "sheets-oauth.ts",
+      "id": "apps_frontend_src_components_ui_input",
+      "label": "input.tsx",
       "_origin": "ast",
       "community": 88,
-      "community_name": "callback/route.ts",
+      "community_name": "react",
       "file_type": "code",
-      "norm_label": "sheets-oauth.ts",
-      "source_file": "apps/frontend/src/lib/sheets-oauth.ts",
+      "norm_label": "input.tsx",
+      "source_file": "apps/frontend/src/components/ui/input.tsx",
       "source_location": "L1"
     },
     {
-      "id": "apps_frontend_src_lib_sheets_oauth_nest_to_query",
-      "label": "NEST_TO_QUERY",
+      "id": "apps_frontend_src_components_ui_label",
+      "label": "label.tsx",
       "_origin": "ast",
       "community": 88,
-      "community_name": "callback/route.ts",
+      "community_name": "react",
       "file_type": "code",
-      "norm_label": "nest_to_query",
-      "source_file": "apps/frontend/src/lib/sheets-oauth.ts",
-      "source_location": "L10"
+      "norm_label": "label.tsx",
+      "source_file": "apps/frontend/src/components/ui/label.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_features_export_export_panel",
+      "label": "export-panel.tsx",
+      "_origin": "ast",
+      "community": 88,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "export-panel.tsx",
+      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "ref_react",
+      "label": "react",
+      "_origin": "ast",
+      "community": 88,
+      "community_name": "react",
+      "file_type": "concept",
+      "norm_label": "react",
+      "source_file": "apps/frontend/package.json",
+      "source_location": "L20"
     },
     {
       "id": "feature_plans_odlozone_time_tracking_app_feature_plan_faza_9_tracking_mutations_summary",
@@ -24145,7 +24156,7 @@
       "source_location": "L668"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility",
       "label": "time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "_origin": "ast",
       "community": 92,
@@ -24153,11 +24164,11 @@
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L1"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_auth_login_form_tsx",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_auth_login_form_tsx",
       "label": "Auth \u2014 `login-form.tsx`",
       "_origin": "ast",
       "community": 92,
@@ -24165,11 +24176,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "auth \u2014 `login-form.tsx`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L169"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_checklist_jako\u015bci_planu",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_checklist_jako\u015bci_planu",
       "label": "Checklist jako\u015bci planu",
       "_origin": "ast",
       "community": 92,
@@ -24177,11 +24188,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "checklist jakosci planu",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L535"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_day_feed",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_day_feed",
       "label": "Day feed",
       "_origin": "ast",
       "community": 92,
@@ -24189,11 +24200,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "day feed",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L250"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_1_sonner_toaster_kanon_toast\u00f3w",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_1_sonner_toaster_kanon_toast\u00f3w",
       "label": "FAZA 1 \u2014 Sonner / Toaster + kanon toast\u00f3w",
       "_origin": "ast",
       "community": 92,
@@ -24201,11 +24212,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "faza 1 \u2014 sonner / toaster + kanon toastow",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L36"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_2_create_katalogu_toast_pauza",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_2_create_katalogu_toast_pauza",
       "label": "FAZA 2 \u2014 Create katalogu: toast + pauza",
       "_origin": "ast",
       "community": 92,
@@ -24213,11 +24224,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "faza 2 \u2014 create katalogu: toast + pauza",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L310"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_3_widoczno\u015b\u0107_has\u0142a",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_3_widoczno\u015b\u0107_has\u0142a",
       "label": "FAZA 3 \u2014 Widoczno\u015b\u0107 has\u0142a",
       "_origin": "ast",
       "community": 92,
@@ -24225,11 +24236,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "faza 3 \u2014 widocznosc has\u0142a",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L394"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_katalog_tylko_delete_listerror",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_katalog_tylko_delete_listerror",
       "label": "Katalog \u2014 tylko delete / `listError`",
       "_origin": "ast",
       "community": 92,
@@ -24237,11 +24248,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "katalog \u2014 tylko delete / `listerror`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L232"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_1_dependencja_sonner_ui_sonner_monta\u017c_w_root_layout",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_1_dependencja_sonner_ui_sonner_monta\u017c_w_root_layout",
       "label": "KROK 1 \u2014 Dependencja `sonner` + `ui/sonner` + monta\u017c w root layout",
       "_origin": "ast",
       "community": 92,
@@ -24249,11 +24260,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 1 \u2014 dependencja `sonner` + `ui/sonner` + montaz w root layout",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L40"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_1_dialog_create_employers_projects_bez_message_pod_inputem",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_1_dialog_create_employers_projects_bez_message_pod_inputem",
       "label": "KROK 1 \u2014 Dialog create employers/projects bez message pod inputem",
       "_origin": "ast",
       "community": 92,
@@ -24261,11 +24272,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 1 \u2014 dialog create employers/projects bez message pod inputem",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L314"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_1_toggle_show_hide_na_trzech_polach_has\u0142a",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_1_toggle_show_hide_na_trzech_polach_has\u0142a",
       "label": "KROK 1 \u2014 Toggle show/hide na trzech polach has\u0142a",
       "_origin": "ast",
       "community": 92,
@@ -24273,11 +24284,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 1 \u2014 toggle show/hide na trzech polach has\u0142a",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L398"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_2_migracja_ephemeralnego_feedbacku_paneli_i_auth",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_2_migracja_ephemeralnego_feedbacku_paneli_i_auth",
       "label": "KROK 2 \u2014 Migracja ephemeralnego feedbacku paneli i auth",
       "_origin": "ast",
       "community": 92,
@@ -24285,11 +24296,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 2 \u2014 migracja ephemeralnego feedbacku paneli i auth",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L149"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_meta",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_meta",
       "label": "Meta",
       "_origin": "ast",
       "community": 92,
@@ -24297,11 +24308,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "meta",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L12"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_propozycja_commit_message",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_propozycja_commit_message",
       "label": "Propozycja commit message",
       "_origin": "ast",
       "community": 92,
@@ -24309,11 +24320,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "propozycja commit message",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L299"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_propozycja_commit_message_383",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_propozycja_commit_message_383",
       "label": "Propozycja commit message",
       "_origin": "ast",
       "community": 92,
@@ -24321,11 +24332,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "propozycja commit message",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L383"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_propozycja_commit_message_485",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_propozycja_commit_message_485",
       "label": "Propozycja commit message",
       "_origin": "ast",
       "community": 92,
@@ -24333,11 +24344,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "propozycja commit message",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L485"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_summary_export_sheets",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_summary_export_sheets",
       "label": "Summary / export / sheets",
       "_origin": "ast",
       "community": 92,
@@ -24345,11 +24356,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "summary / export / sheets",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L210"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
       "label": "Time Tracking App \u2014 feature plan: Faza 14.5 toast + widoczno\u015b\u0107 has\u0142a",
       "_origin": "ast",
       "community": 92,
@@ -24357,11 +24368,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "time tracking app \u2014 feature plan: faza 14.5 toast + widocznosc has\u0142a",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L1"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_tracking_tracking_panel_tsx",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_tracking_tracking_panel_tsx",
       "label": "Tracking \u2014 `tracking-panel.tsx`",
       "_origin": "ast",
       "community": 92,
@@ -24369,11 +24380,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "tracking \u2014 `tracking-panel.tsx`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L192"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_weryfikacja_wycinka",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_weryfikacja_wycinka",
       "label": "Weryfikacja wycinka",
       "_origin": "ast",
       "community": 92,
@@ -24381,11 +24392,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "weryfikacja wycinka",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L496"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_za\u0142o\u017cenia",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_za\u0142o\u017cenia",
       "label": "Za\u0142o\u017cenia",
       "_origin": "ast",
       "community": 92,
@@ -24393,11 +24404,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "za\u0142ozenia",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L23"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_\u015blad_do_major_po_implementacji_poza_t\u0105_sesj\u0105",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_\u015blad_do_major_po_implementacji_poza_t\u0105_sesj\u0105",
       "label": "\u015alad do major (po implementacji \u2014 poza t\u0105 sesj\u0105)",
       "_origin": "ast",
       "community": 92,
@@ -24405,7 +24416,7 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "slad do major (po implementacji \u2014 poza ta sesja)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
       "source_location": "L520"
     },
     {
@@ -26789,7 +26800,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/components/ui/sonner.tsx",
-      "source_location": "L22",
+      "source_location": "L25",
       "weight": 1.0
     },
     {
@@ -26801,7 +26812,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L84",
+      "source_location": "L85",
       "weight": 1.0
     },
     {
@@ -26813,7 +26824,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L93",
+      "source_location": "L94",
       "weight": 1.0
     },
     {
@@ -26825,7 +26836,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L96",
+      "source_location": "L97",
       "weight": 1.0
     },
     {
@@ -26837,7 +26848,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L108",
+      "source_location": "L118",
       "weight": 1.0
     },
     {
@@ -26849,7 +26860,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L112",
+      "source_location": "L122",
       "weight": 1.0
     },
     {
@@ -26861,7 +26872,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L57",
+      "source_location": "L58",
       "weight": 1.0
     },
     {
@@ -26873,7 +26884,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L65",
+      "source_location": "L66",
       "weight": 1.0
     },
     {
@@ -26885,7 +26896,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L132",
+      "source_location": "L133",
       "weight": 1.0
     },
     {
@@ -26897,7 +26908,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L141",
+      "source_location": "L142",
       "weight": 1.0
     },
     {
@@ -26909,7 +26920,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L144",
+      "source_location": "L145",
       "weight": 1.0
     },
     {
@@ -26921,7 +26932,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L156",
+      "source_location": "L166",
       "weight": 1.0
     },
     {
@@ -26933,7 +26944,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L160",
+      "source_location": "L170",
       "weight": 1.0
     },
     {
@@ -26945,7 +26956,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L91",
+      "source_location": "L92",
       "weight": 1.0
     },
     {
@@ -26957,7 +26968,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L109",
+      "source_location": "L110",
       "weight": 1.0
     },
     {
@@ -27641,7 +27652,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L103",
+      "source_location": "L104",
       "weight": 1.0
     },
     {
@@ -27653,7 +27664,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L53",
+      "source_location": "L54",
       "weight": 1.0
     },
     {
@@ -27665,7 +27676,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L69",
+      "source_location": "L70",
       "weight": 1.0
     },
     {
@@ -27677,7 +27688,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L113",
+      "source_location": "L114",
       "weight": 1.0
     },
     {
@@ -27689,7 +27700,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L151",
+      "source_location": "L152",
       "weight": 1.0
     },
     {
@@ -27701,7 +27712,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L87",
+      "source_location": "L88",
       "weight": 1.0
     },
     {
@@ -34238,6 +34249,18 @@
     },
     {
       "source": "apps_frontend_src_app_layout",
+      "target": "apps_frontend_src_components_ui_sonner_confirm_toaster_id",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "apps/frontend/src/app/layout.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_frontend_src_app_layout",
       "target": "apps_frontend_src_components_ui_sonner_toaster",
       "relation": "imports",
       "_origin": "ast",
@@ -34454,7 +34477,7 @@
     },
     {
       "source": "apps_frontend_src_features_catalog_employers_panel",
-      "target": "apps_frontend_src_components_ui_dialog_dialog",
+      "target": "apps_frontend_src_components_ui_sonner_confirm_toaster_id",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -34462,6 +34485,18 @@
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
       "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_frontend_src_features_catalog_employers_panel",
+      "target": "apps_frontend_src_components_ui_dialog_dialog",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
+      "source_location": "L13",
       "weight": 1.0
     },
     {
@@ -34473,7 +34508,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0
     },
     {
@@ -34485,7 +34520,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0
     },
     {
@@ -34497,7 +34532,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0
     },
     {
@@ -34509,7 +34544,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0
     },
     {
@@ -34521,7 +34556,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0
     },
     {
@@ -34533,7 +34568,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L20",
+      "source_location": "L21",
       "weight": 1.0
     },
     {
@@ -34545,7 +34580,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L21",
+      "source_location": "L22",
       "weight": 1.0
     },
     {
@@ -34562,7 +34597,7 @@
     },
     {
       "source": "apps_frontend_src_features_catalog_projects_panel",
-      "target": "apps_frontend_src_components_ui_dialog_dialog",
+      "target": "apps_frontend_src_components_ui_sonner_confirm_toaster_id",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -34570,6 +34605,18 @@
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
       "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_frontend_src_features_catalog_projects_panel",
+      "target": "apps_frontend_src_components_ui_dialog_dialog",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -34581,7 +34628,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -34593,7 +34640,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -34605,7 +34652,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -34617,7 +34664,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -34629,7 +34676,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L20",
+      "source_location": "L21",
       "weight": 1.0
     },
     {
@@ -34641,7 +34688,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L21",
+      "source_location": "L22",
       "weight": 1.0
     },
     {
@@ -34653,7 +34700,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 1.0
     },
     {
@@ -34665,7 +34712,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 1.0
     },
     {
@@ -34677,7 +34724,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 1.0
     },
     {
@@ -34689,7 +34736,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 1.0
     },
     {
@@ -34701,7 +34748,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -34713,7 +34760,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -40210,7 +40257,7 @@
     },
     {
       "source": "apps_frontend_src_features_catalog_employers_panel",
-      "target": "apps_frontend_src_components_ui_dialog",
+      "target": "apps_frontend_src_components_ui_sonner",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -40222,19 +40269,19 @@
     },
     {
       "source": "apps_frontend_src_features_catalog_employers_panel",
-      "target": "apps_frontend_src_components_ui_input",
+      "target": "apps_frontend_src_components_ui_dialog",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L19",
+      "source_location": "L13",
       "weight": 1.0
     },
     {
       "source": "apps_frontend_src_features_catalog_employers_panel",
-      "target": "apps_frontend_src_components_ui_label",
+      "target": "apps_frontend_src_components_ui_input",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -40246,7 +40293,7 @@
     },
     {
       "source": "apps_frontend_src_features_catalog_employers_panel",
-      "target": "apps_frontend_src_features_catalog_catalog_types",
+      "target": "apps_frontend_src_components_ui_label",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -40254,6 +40301,18 @@
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
       "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_frontend_src_features_catalog_employers_panel",
+      "target": "apps_frontend_src_features_catalog_catalog_types",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
+      "source_location": "L22",
       "type_only": true,
       "weight": 1.0
     },
@@ -40295,7 +40354,7 @@
     },
     {
       "source": "apps_frontend_src_features_catalog_projects_panel",
-      "target": "apps_frontend_src_components_ui_dialog",
+      "target": "apps_frontend_src_components_ui_sonner",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -40307,19 +40366,19 @@
     },
     {
       "source": "apps_frontend_src_features_catalog_projects_panel",
-      "target": "apps_frontend_src_components_ui_input",
+      "target": "apps_frontend_src_components_ui_dialog",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L20",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
       "source": "apps_frontend_src_features_catalog_projects_panel",
-      "target": "apps_frontend_src_components_ui_label",
+      "target": "apps_frontend_src_components_ui_input",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -40331,7 +40390,7 @@
     },
     {
       "source": "apps_frontend_src_features_catalog_projects_panel",
-      "target": "apps_frontend_src_components_ui_select",
+      "target": "apps_frontend_src_components_ui_label",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -40343,15 +40402,14 @@
     },
     {
       "source": "apps_frontend_src_features_catalog_projects_panel",
-      "target": "apps_frontend_src_features_catalog_catalog_types",
+      "target": "apps_frontend_src_components_ui_select",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L29",
-      "type_only": true,
+      "source_location": "L23",
       "weight": 1.0
     },
     {
@@ -40364,6 +40422,19 @@
       "context": "import",
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
       "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_frontend_src_features_catalog_projects_panel",
+      "target": "apps_frontend_src_features_catalog_catalog_types",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
+      "source_location": "L30",
+      "type_only": true,
       "weight": 1.0
     },
     {
@@ -47182,13 +47253,24 @@
     },
     {
       "source": "apps_frontend_src_components_ui_sonner",
+      "target": "apps_frontend_src_components_ui_sonner_confirm_toaster_id",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/frontend/src/components/ui/sonner.tsx",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "apps_frontend_src_components_ui_sonner",
       "target": "apps_frontend_src_components_ui_sonner_readdomtheme",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/components/ui/sonner.tsx",
-      "source_location": "L13",
+      "source_location": "L16",
       "weight": 1.0
     },
     {
@@ -47199,7 +47281,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/components/ui/sonner.tsx",
-      "source_location": "L17",
+      "source_location": "L20",
       "weight": 1.0
     },
     {
@@ -47320,7 +47402,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L25",
+      "source_location": "L26",
       "weight": 1.0
     },
     {
@@ -47331,7 +47413,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L37",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -47342,7 +47424,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L49",
+      "source_location": "L50",
       "weight": 1.0
     },
     {
@@ -47353,7 +47435,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/features/catalog/employers-panel.tsx",
-      "source_location": "L61",
+      "source_location": "L62",
       "weight": 1.0
     },
     {
@@ -47364,7 +47446,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L36",
+      "source_location": "L37",
       "weight": 1.0
     },
     {
@@ -47375,7 +47457,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L48",
+      "source_location": "L49",
       "weight": 1.0
     },
     {
@@ -47386,7 +47468,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L81",
+      "source_location": "L82",
       "weight": 1.0
     },
     {
@@ -47397,7 +47479,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/features/catalog/projects-panel.tsx",
-      "source_location": "L95",
+      "source_location": "L96",
       "weight": 1.0
     },
     {
@@ -50998,237 +51080,6 @@
       "weight": 1.0
     },
     {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L1",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_1_sonner_toaster_kanon_toast\u00f3w",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_2_migracja_ephemeralnego_feedbacku_paneli_i_auth",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L149",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_1_sonner_toaster_kanon_toast\u00f3w",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_1_dependencja_sonner_ui_sonner_monta\u017c_w_root_layout",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L40",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_2_create_katalogu_toast_pauza",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_1_dialog_create_employers_projects_bez_message_pod_inputem",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L314",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_3_widoczno\u015b\u0107_has\u0142a",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_1_toggle_show_hide_na_trzech_polach_has\u0142a",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L398",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_1_dialog_create_employers_projects_bez_message_pod_inputem",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_propozycja_commit_message_383",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L383",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_1_toggle_show_hide_na_trzech_polach_has\u0142a",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_propozycja_commit_message_485",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L485",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_2_migracja_ephemeralnego_feedbacku_paneli_i_auth",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_auth_login_form_tsx",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L169",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_2_migracja_ephemeralnego_feedbacku_paneli_i_auth",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_tracking_tracking_panel_tsx",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L192",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_2_migracja_ephemeralnego_feedbacku_paneli_i_auth",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_summary_export_sheets",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L210",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_2_migracja_ephemeralnego_feedbacku_paneli_i_auth",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_katalog_tylko_delete_listerror",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L232",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_2_migracja_ephemeralnego_feedbacku_paneli_i_auth",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_day_feed",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L250",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_2_migracja_ephemeralnego_feedbacku_paneli_i_auth",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_propozycja_commit_message",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L299",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_meta",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L12",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_za\u0142o\u017cenia",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L23",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_2_create_katalogu_toast_pauza",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L310",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_1_sonner_toaster_kanon_toast\u00f3w",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L36",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_3_widoczno\u015b\u0107_has\u0142a",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L394",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_weryfikacja_wycinka",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L496",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_\u015blad_do_major_po_implementacji_poza_t\u0105_sesj\u0105",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L520",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_checklist_jako\u015bci_planu",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
-      "source_location": "L535",
-      "weight": 1.0
-    },
-    {
       "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_10_day_feed_sse",
       "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_10_day_feed_sse_time_tracking_app_feature_plan_faza_10_feed_dnia_sse_na_home",
       "relation": "contains",
@@ -52568,6 +52419,237 @@
       "confidence_score": 1.0,
       "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-13-sheets-credentials.md",
       "source_location": "L971",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_1_sonner_toaster_kanon_toast\u00f3w",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_2_migracja_ephemeralnego_feedbacku_paneli_i_auth",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L149",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_1_sonner_toaster_kanon_toast\u00f3w",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_1_dependencja_sonner_ui_sonner_monta\u017c_w_root_layout",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_2_create_katalogu_toast_pauza",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_1_dialog_create_employers_projects_bez_message_pod_inputem",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L314",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_3_widoczno\u015b\u0107_has\u0142a",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_1_toggle_show_hide_na_trzech_polach_has\u0142a",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L398",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_1_dialog_create_employers_projects_bez_message_pod_inputem",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_propozycja_commit_message_383",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L383",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_1_toggle_show_hide_na_trzech_polach_has\u0142a",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_propozycja_commit_message_485",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L485",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_2_migracja_ephemeralnego_feedbacku_paneli_i_auth",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_auth_login_form_tsx",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L169",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_2_migracja_ephemeralnego_feedbacku_paneli_i_auth",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_tracking_tracking_panel_tsx",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L192",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_2_migracja_ephemeralnego_feedbacku_paneli_i_auth",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_summary_export_sheets",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L210",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_2_migracja_ephemeralnego_feedbacku_paneli_i_auth",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_katalog_tylko_delete_listerror",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L232",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_2_migracja_ephemeralnego_feedbacku_paneli_i_auth",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_day_feed",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L250",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_krok_2_migracja_ephemeralnego_feedbacku_paneli_i_auth",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_propozycja_commit_message",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L299",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_meta",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_za\u0142o\u017cenia",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_2_create_katalogu_toast_pauza",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L310",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_1_sonner_toaster_kanon_toast\u00f3w",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L36",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_faza_3_widoczno\u015b\u0107_has\u0142a",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L394",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_weryfikacja_wycinka",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L496",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_\u015blad_do_major_po_implementacji_poza_t\u0105_sesj\u0105",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L520",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_time_tracking_app_feature_plan_faza_14_5_toast_widoczno\u015b\u0107_has\u0142a",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_14_5_toast_password_visibility_checklist_jako\u015bci_planu",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md",
+      "source_location": "L535",
       "weight": 1.0
     },
     {
@@ -61111,5 +61193,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "394b76ef14aa74862a2ede748e68888f2d971efa"
+  "built_at_commit": "81315a312eb258b2b46df93a11eb2e412ed4ef08"
 }
