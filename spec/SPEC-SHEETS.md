@@ -1,7 +1,7 @@
 ---
-wersja: 3
+wersja: 4
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-03
+data_modyfikacji: 2026-12-05
 ---
 
 # SPEC — Integracja Sheets
@@ -35,6 +35,10 @@ F-7. Niepowodzenie Sheets nie cofa `stoppedAt` ani mutacji Tracking w DB; `isSyn
 F-8. Metadane Sheet mają status **`active`** | **`archived`**. Delete projektu → Sheet `archived` (orphan), Spreadsheet Google zostaje. Delete z `/sheets`: `active` = odpięcie od projektu + usunięcie Spreadsheet + usunięcie metadanych (projekt/trackingi zostają); `archived` = usunięcie Spreadsheet + metadanych **bez** weryfikacji projektu w DB.
 
 F-9. Brak credentiala właściciela (`googleRefreshToken` null / brak deszyfracji) = błąd **tej** operacji; **zakaz** fallbacku do tokena innego usera albo legacy `.env.google`.
+
+F-10. Zapis / odnowienie `User.googleRefreshToken` może pochodzić z: (a) callbacku Connect Sheets `/integrations/sheets/*` (konta hasłowe / uzupełnienie credentiali), **albo** (b) callbacku Google login `/auth/google/callback` (production; ten sam SoT kolumny). Connect Sheets pozostaje wymagany dla kont hasłowych bez credentiala. Google-login path **nie** jest jedynym, ani wykluczającym, zapisem tokena.
+
+**Zmiana względem:** założenie, że wyłącznie `/integrations/sheets/*` zapisuje refresh token. Obowiązuje dwa źródła zapisu wg `docs/sheets_integracja.md`.
 
 ## Norma implementacji
 
@@ -80,6 +84,7 @@ F-9. Brak credentiala właściciela (`googleRefreshToken` null / brak deszyfracj
 - [ ] Job Google przy braku `googleRefreshToken` właściciela kończy się błędem konfiguracji / braku credentiali — bez fallbacku globalnego.
 - [ ] Review zależności: brak `googleapis` w frontend / BFF jako ścieżka runtime UI.
 - [ ] Brak wykresów w kodzie szablonu create v1.
+- [ ] Po Google login (production) albo Connect Sheets wartość SoT leży w `User.googleRefreshToken` (ciphertext).
 
 ## Poza zakresem
 

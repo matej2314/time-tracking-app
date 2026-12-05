@@ -1,12 +1,12 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { google } from "googleapis";
-import { readGoogleRefreshToken } from "../config/read-google-refresh-token";
 import { sessionRowValues, SHEET_HEADER_ROW } from "./sheet-display";
 import type {
   AppendSessionRowInput,
   CreateSpreadsheetInput,
   CreateSpreadsheetResult,
   DeleteSpreadsheetInput,
+  SheetsGoogleAuth,
   SheetsPort,
 } from "@time-tracking/shared";
 
@@ -14,8 +14,11 @@ import type {
 export class GoogleSheetsAdapter implements SheetsPort {
   private readonly logger = new Logger(GoogleSheetsAdapter.name);
 
-  async appendSessionRow(input: AppendSessionRowInput): Promise<void> {
-    const sheets = this.sheetsClient();
+  async appendSessionRow(
+    input: AppendSessionRowInput,
+    auth?: SheetsGoogleAuth,
+  ): Promise<void> {
+    const sheets = this.sheetsClient(auth);
     this.logger.log(
       `Google append request tracking=${input.trackingId} spreadsheetId=${input.spreadsheetId}`,
     );
@@ -34,8 +37,9 @@ export class GoogleSheetsAdapter implements SheetsPort {
 
   async createSpreadsheet(
     input: CreateSpreadsheetInput,
+    auth?: SheetsGoogleAuth,
   ): Promise<CreateSpreadsheetResult> {
-    const sheets = this.sheetsClient();
+    const sheets = this.sheetsClient(auth);
     this.logger.log(
       `Google createSpreadsheet request project=${input.projectId} title=${input.projectName}`,
     );
@@ -66,8 +70,11 @@ export class GoogleSheetsAdapter implements SheetsPort {
     return { spreadsheetId, spreadsheetUrl };
   }
 
-  async deleteSpreadsheet(input: DeleteSpreadsheetInput): Promise<void> {
-    const drive = this.driveClient();
+  async deleteSpreadsheet(
+    input: DeleteSpreadsheetInput,
+    auth?: SheetsGoogleAuth,
+  ): Promise<void> {
+    const drive = this.driveClient(auth);
     this.logger.log(
       `Google deleteSpreadsheet request project=${input.projectId ?? "n/a"} spreadsheetId=${input.spreadsheetId}`,
     );
@@ -89,16 +96,15 @@ export class GoogleSheetsAdapter implements SheetsPort {
   }
 
   /** Use googleapis' OAuth2 — matches sheets/drive auth typings (v166). */
-  private oauthClient() {
+  private oauthClient(auth: SheetsGoogleAuth | undefined) {
     const clientId = process.env.GOOGLE_CLIENT_ID;
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-    const refreshToken =
-      readGoogleRefreshToken() ?? process.env.GOOGLE_REFRESH_TOKEN;
+    const refreshToken = auth?.refreshToken;
     if (!clientId || !clientSecret || !refreshToken) {
       const missing = [
         !clientId ? "GOOGLE_CLIENT_ID" : null,
         !clientSecret ? "GOOGLE_CLIENT_SECRET" : null,
-        !refreshToken ? "GOOGLE_REFRESH_TOKEN" : null,
+        !refreshToken ? "owner googleRefreshToken" : null,
       ].filter(Boolean);
       throw new Error(
         `SHEETS_ADAPTER=google missing credentials: ${missing.join(", ")}`,
@@ -109,12 +115,12 @@ export class GoogleSheetsAdapter implements SheetsPort {
     return client;
   }
 
-  private sheetsClient() {
-    return google.sheets({ version: "v4", auth: this.oauthClient() });
+  private sheetsClient(auth?: SheetsGoogleAuth) {
+    return google.sheets({ version: "v4", auth: this.oauthClient(auth) });
   }
 
-  private driveClient() {
-    return google.drive({ version: "v3", auth: this.oauthClient() });
+  private driveClient(auth?: SheetsGoogleAuth) {
+    return google.drive({ version: "v3", auth: this.oauthClient(auth) });
   }
 }
 

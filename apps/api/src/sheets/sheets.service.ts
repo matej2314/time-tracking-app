@@ -54,6 +54,7 @@ export class SheetsService {
     await this.queue.enqueueSheetsDelete({
       sheetId: sheet.id,
       spreadsheetId: sheet.spreadsheetId,
+      userId: sheet.userId,
       ...(projectId !== undefined ? { projectId } : {}),
     });
   }

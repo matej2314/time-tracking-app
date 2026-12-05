@@ -158,11 +158,16 @@ describe("auth_register", () => {
   });
 
   function prismaForRegister(opts: {
-    count: number;
     created?: { id: string; login: string; passwordHash: string };
+    onCreate?: (args: {
+      data: { login: string; passwordHash: string };
+    }) => Promise<never> | never;
   }) {
     const create = jest.fn(
       async (args: { data: { login: string; passwordHash: string } }) => {
+        if (opts.onCreate) {
+          await opts.onCreate(args);
+        }
         if (!opts.created) {
           throw new Error("create not expected");
         }
@@ -170,49 +175,32 @@ describe("auth_register", () => {
       },
     );
     return {
-      create,
-      $transaction: jest.fn(
-        async (
-          fn: (tx: unknown) => Promise<unknown>,
-          _options?: { isolationLevel?: string },
-        ) => {
-          const tx = {
-            user: {
-              count: jest.fn(async () => opts.count),
-              create,
-            },
-          };
-          return fn(tx);
-        },
-      ),
+      user: { create },
     };
   }
 
-  it("creates first user in production with hashed password", async () => {
+  it("creates user in production with hashed password", async () => {
     process.env.NODE_ENV = "production";
     const created = {
       id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
       login: "owner@example.com",
       passwordHash: "hash",
     };
-    const prisma = prismaForRegister({ count: 0, created });
+    const prisma = prismaForRegister({ created });
     const service = new AuthService(prisma as never);
     const user = await service.register("owner@example.com", "secret12");
     expect(user).toEqual({
       id: created.id,
       login: "owner@example.com",
     });
-    expect(prisma.$transaction).toHaveBeenCalledWith(expect.any(Function), {
-      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-    });
-    expect(prisma.create).toHaveBeenCalledWith({
+    expect(prisma.user.create).toHaveBeenCalledWith({
       data: {
         login: "owner@example.com",
         passwordHash: expect.any(String),
       },
     });
     const storedHash = (
-      prisma.create.mock.calls[0] as [
+      prisma.user.create.mock.calls[0] as [
         { data: { login: string; passwordHash: string } },
       ]
     )[0].data.passwordHash;
@@ -220,26 +208,31 @@ describe("auth_register", () => {
     expect(storedHash.length).toBeGreaterThan(0);
   });
 
-  it("rejects second user with ConflictException", async () => {
+  it("allows another user when accounts already exist", async () => {
     process.env.NODE_ENV = "production";
-    const prisma = prismaForRegister({ count: 1 });
+    const created = {
+      id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      login: "second@example.com",
+      passwordHash: "hash",
+    };
+    const prisma = prismaForRegister({ created });
     const service = new AuthService(prisma as never);
-    await expect(
-      service.register("other@example.com", "secret12"),
-    ).rejects.toBeInstanceOf(ConflictException);
-    expect(prisma.create).not.toHaveBeenCalled();
+    const user = await service.register("second@example.com", "secret12");
+    expect(user.login).toBe("second@example.com");
+    expect(prisma.user.create).toHaveBeenCalled();
   });
 
-  it("maps serialization failure to ConflictException", async () => {
+  it("maps unique login conflict to ConflictException", async () => {
     process.env.NODE_ENV = "production";
-    const prisma = {
-      $transaction: jest.fn(async () => {
-        throw new Prisma.PrismaClientKnownRequestError("write conflict", {
-          code: "P2034",
+    const prisma = prismaForRegister({
+      onCreate: () => {
+        throw new Prisma.PrismaClientKnownRequestError("unique", {
+          code: "P2002",
           clientVersion: "test",
+          meta: { target: ["login"] },
         });
-      }),
-    };
+      },
+    });
     const service = new AuthService(prisma as never);
     await expect(
       service.register("owner@example.com", "secret12"),
@@ -248,7 +241,7 @@ describe("auth_register", () => {
 
   it("is unavailable outside production", async () => {
     process.env.NODE_ENV = "development";
-    const prisma = prismaForRegister({ count: 0 });
+    const prisma = prismaForRegister({});
     const service = new AuthService(prisma as never);
     await expect(
       service.register("owner@example.com", "secret12"),

@@ -4,6 +4,8 @@ import { SyncSweeper } from "./sync-sweeper";
 import { MockSheetsAdapter } from "../sheets/mock-sheets.adapter";
 import { SyncRowHandler } from "./sync-row.handler";
 
+const USER_ID = "11111111-1111-4111-8111-111111111111";
+
 describe("sweeper_invokes_handler_for_unsynced_stopped", () => {
   it("calls handler for stopped unsynced tracking", async () => {
     const trackingId = "55555555-5555-4555-8555-555555555555";
@@ -18,6 +20,7 @@ describe("sweeper_invokes_handler_for_unsynced_stopped", () => {
         findMany: jest.fn(async () => [{ id: trackingId }]),
         findUnique: jest.fn(async () => ({
           id: trackingId,
+          userId: USER_ID,
           projectId,
           startedAt,
           stoppedAt,
@@ -79,6 +82,7 @@ describe("sweeper_continues_after_one_row_failure", () => {
           if (where.id === failId) {
             return {
               id: failId,
+              userId: USER_ID,
               projectId,
               startedAt,
               stoppedAt,
@@ -93,6 +97,7 @@ describe("sweeper_continues_after_one_row_failure", () => {
           }
           return {
             id: okId,
+            userId: USER_ID,
             projectId,
             startedAt,
             stoppedAt,
@@ -160,6 +165,7 @@ describe("sweeper_skips_already_synced", () => {
         findMany: jest.fn(async () => [{ id: trackingId }]),
         findUnique: jest.fn(async () => ({
           id: trackingId,
+          userId: USER_ID,
           projectId,
           startedAt,
           stoppedAt,

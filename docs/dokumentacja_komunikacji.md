@@ -1,7 +1,7 @@
 ---
-wersja: 6
+wersja: 8
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-03
+data_modyfikacji: 2026-12-05
 ---
 
 # Dokumentacja komunikacji — Time Tracking App
@@ -53,12 +53,14 @@ Wszystkie błędy HTTP API w jednym kształcie:
 
 | Metoda | Ścieżka | Auth | Opis |
 |--------|---------|------|------|
-| `POST` | `/auth/register` | nie | body: e-mail + hasło; **bez** cookies; tylko `NODE_ENV=production`; konflikt (409) wyłącznie przy kolizji unikalnego e-mail/login (**bez** limitu liczby kont) |
-| `POST` | `/auth/login` | nie | body: login + hasło → ustawia cookies |
+| `POST` | `/auth/register` | nie | body: e-mail + hasło; **bez** cookies; tylko `NODE_ENV=production`; hasło podlega polityce złożoności z `auth_security.md` (12–32 + klasy) — naruszenie → błąd walidacji (envelope); konflikt (409) wyłącznie przy kolizji unikalnego e-mail/login (**bez** limitu liczby kont) |
+| `POST` | `/auth/login` | nie | body: login + hasło → ustawia cookies (bez rewalidacji złożoności hasła) |
+| `GET` | `/auth/google` | nie | start Google OAuth login; **tylko** `NODE_ENV=production`; poza production niedostępny |
+| `GET` | `/auth/google/callback` | nie | callback Google login; sukces → cookies `tt_access` / `tt_refresh` (jak po loginie hasłem); upsert/find `User` po e-mailu; przy Google path także zapis refresh tokena Sheets do `User.googleRefreshToken` |
 | `POST` | `/auth/refresh` | refresh cookie | nowe cookies |
 | `POST` | `/auth/logout` | sesja | czyści cookies |
 
-`POST /auth/register` poza production jest niedostępny. OAuth Google **Sheets** nie należy do `/auth/*` (patrz integracje).
+`POST /auth/register` i Google login poza production są niedostępne. OAuth Google **Sheets** dla kont hasłowych nadal pod `/integrations/sheets/*` (nie mylić z `/auth/google*`).
 
 Chronione zasoby (tracking, employers, projects, intervals, sheets, export, day-feed, start OAuth Sheets) działają w kontekście **zalogowanego** `userId` — bez wglądu w dane innych użytkowników na tej samej instancji.
 
@@ -152,7 +154,7 @@ Szczegóły ścieżek start/callback doprecyzowuje implementacja przy zachowaniu
 
 - Lokalizacja: `apps/frontend/src/app/api/**`.
 - Rola: przekazać cookie / odpowiedź z Nest; **podstawowa walidacja Zod** wejścia.
-- Przy rejestracji: BFF sprawdza zgodność hasło / powtórzone hasło przed proxy; API dostaje tylko e-mail + hasło (bez pola confirm).
+- Przy rejestracji: BFF sprawdza zgodność hasło / powtórzone hasło przed proxy; może lustrzać politykę złożoności hasła z `auth_security.md` (jak mismatch); API = SoT odrzucenia. API dostaje tylko e-mail + hasło (bez pola confirm).
 - **Nie** implementuje reguł trackingu, max 1 sesji ani syncu Sheets.
 - Ścieżki lustrzane względem API (auth, tracking, employers, projects, intervals, sheets, export, …). SSE: proxy lub bezpośrednie podłączenie UI do API zgodnie z ograniczeniami EventSource / cookie — bez reguł domenowych w BFF.
 

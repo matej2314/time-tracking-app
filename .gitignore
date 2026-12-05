@@ -9,7 +9,6 @@ coverage/
 .env
 .env.*
 !.env.example
-!.env.google.example
 aux-plans/
 
 # Playwright

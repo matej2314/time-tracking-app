@@ -67,27 +67,14 @@ export class AuthService {
     const passwordHash = await this.hasher.hash(password);
 
     try {
-      const user = await this.prisma.$transaction(
-        async (tx) => {
-          const existing = await tx.user.count();
-          if (existing > 0) {
-            throw new ConflictException("User already registered");
-          }
-          return tx.user.create({
-            data: { login: email, passwordHash },
-          });
-        },
-        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-      );
-
+      const user = await this.prisma.user.create({
+        data: { login: email, passwordHash },
+      });
       return { id: asUserId(user.id), login: user.login };
     } catch (err) {
-      if (err instanceof ConflictException) {
-        throw err;
-      }
       if (
         err instanceof Prisma.PrismaClientKnownRequestError &&
-        (err.code === "P2034" || err.code === "P2002")
+        err.code === "P2002"
       ) {
         throw new ConflictException("User already registered");
       }

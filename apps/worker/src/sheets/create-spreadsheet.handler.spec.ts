@@ -1,9 +1,44 @@
 import { jest } from "@jest/globals";
+import {
+  encryptGoogleRefreshToken,
+  ENV_GOOGLE_TOKEN_ENCRYPTION_KEY,
+} from "@time-tracking/shared/crypto";
 import { CreateSpreadsheetHandler } from "./create-spreadsheet.handler";
 import { MockSheetsAdapter } from "./mock-sheets.adapter";
 
+const ENC_KEY = Buffer.alloc(32, 9).toString("base64");
+const OWNER_TOKEN = "owner-refresh";
+const OWNER_CIPHER = encryptGoogleRefreshToken(OWNER_TOKEN, ENC_KEY);
+
+function userWithToken() {
+  return {
+    findUnique: jest.fn(async () => ({
+      googleRefreshToken: OWNER_CIPHER,
+    })),
+  };
+}
+
+function withGoogleAdapterEnv(run: () => Promise<void>): Promise<void> {
+  const previousKey = process.env[ENV_GOOGLE_TOKEN_ENCRYPTION_KEY];
+  const previousAdapter = process.env.SHEETS_ADAPTER;
+  process.env.SHEETS_ADAPTER = "google";
+  process.env[ENV_GOOGLE_TOKEN_ENCRYPTION_KEY] = ENC_KEY;
+  return run().finally(() => {
+    if (previousAdapter === undefined) {
+      delete process.env.SHEETS_ADAPTER;
+    } else {
+      process.env.SHEETS_ADAPTER = previousAdapter;
+    }
+    if (previousKey === undefined) {
+      delete process.env[ENV_GOOGLE_TOKEN_ENCRYPTION_KEY];
+    } else {
+      process.env[ENV_GOOGLE_TOKEN_ENCRYPTION_KEY] = previousKey;
+    }
+  });
+}
+
 describe("worker_create_spreadsheet_persists_sheet_via_mock", () => {
-  it("persists sheet from mock result", async () => {
+  it("persists sheet from mock result without owner token", async () => {
     const projectId = "33333333-3333-4333-8333-333333333333";
     const userId = "11111111-1111-4111-8111-111111111111";
     let sheet: {
@@ -22,6 +57,9 @@ describe("worker_create_spreadsheet_persists_sheet_via_mock", () => {
           name: "Demo",
           sheet: null,
         })),
+      },
+      user: {
+        findUnique: jest.fn(async () => ({ googleRefreshToken: null })),
       },
       sheet: {
         upsert: jest.fn(
@@ -48,10 +86,88 @@ describe("worker_create_spreadsheet_persists_sheet_via_mock", () => {
     await handler.handle({ projectId });
 
     expect(mock.created).toHaveLength(1);
+    expect(prisma.user.findUnique).not.toHaveBeenCalled();
     expect(sheet?.status).toBe("active");
     expect(sheet?.userId).toBe(userId);
     expect(sheet?.spreadsheetId).toBe(`mock-sheet-${projectId}`);
     expect(sheet?.spreadsheetUrl).toContain(sheet?.spreadsheetId ?? "");
+  });
+
+  it("passes owner auth to adapter when SHEETS_ADAPTER=google", async () => {
+    await withGoogleAdapterEnv(async () => {
+      const projectId = "33333333-3333-4333-8333-333333333333";
+      const userId = "11111111-1111-4111-8111-111111111111";
+      const createSpreadsheet = jest.fn(async () => ({
+        spreadsheetId: "x",
+        spreadsheetUrl: "https://example.invalid/x",
+      }));
+      const prisma = {
+        project: {
+          findUnique: jest.fn(async () => ({
+            id: projectId,
+            userId,
+            name: "Demo",
+            sheet: null,
+          })),
+        },
+        user: userWithToken(),
+        sheet: {
+          upsert: jest.fn(async ({ create }: { create: unknown }) => create),
+        },
+      };
+      const handler = new CreateSpreadsheetHandler(
+        prisma as never,
+        {
+          createSpreadsheet,
+          appendSessionRow: jest.fn(),
+          deleteSpreadsheet: jest.fn(),
+        } as never,
+      );
+
+      await handler.handle({ projectId });
+      expect(createSpreadsheet).toHaveBeenCalledWith(
+        expect.objectContaining({ projectName: "Demo" }),
+        { refreshToken: OWNER_TOKEN },
+      );
+    });
+  });
+
+  it("throws when google adapter and owner has no googleRefreshToken", async () => {
+    await withGoogleAdapterEnv(async () => {
+      const projectId = "33333333-3333-4333-8333-333333333333";
+      const userId = "11111111-1111-4111-8111-111111111111";
+      const createSpreadsheet = jest.fn(async () => ({
+        spreadsheetId: "x",
+        spreadsheetUrl: "https://example.invalid/x",
+      }));
+      const prisma = {
+        project: {
+          findUnique: jest.fn(async () => ({
+            id: projectId,
+            userId,
+            name: "Demo",
+            sheet: null,
+          })),
+        },
+        user: {
+          findUnique: jest.fn(async () => ({ googleRefreshToken: null })),
+        },
+        sheet: { upsert: jest.fn() },
+      };
+      const handler = new CreateSpreadsheetHandler(
+        prisma as never,
+        {
+          createSpreadsheet,
+          appendSessionRow: jest.fn(),
+          deleteSpreadsheet: jest.fn(),
+        } as never,
+      );
+
+      await expect(handler.handle({ projectId })).rejects.toThrow(
+        /Sheets credentials missing/,
+      );
+      expect(createSpreadsheet).not.toHaveBeenCalled();
+    });
   });
 });
 

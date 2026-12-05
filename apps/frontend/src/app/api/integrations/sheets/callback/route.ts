@@ -1,18 +1,78 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { proxyOAuthGetToApi } from "@/lib/api";
+import { proxyOAuthGetToApi, proxyToApi } from "@/lib/api";
 import { cookieHeaderFrom } from "@/lib/cookies";
+import {
+  sheetsOauthQueryFromGoogleError,
+  sheetsOauthQueryFromNestBody,
+  type SheetsOauthQueryCode,
+} from "@/lib/sheets-oauth";
+
+/** Mirrors apps/api SHEETS_OAUTH_STATE_COOKIE — clear via Next, not Nest Set-Cookie. */
+const SHEETS_OAUTH_STATE_COOKIE = "tt_sheets_oauth_state";
+
+type CookieJar = Awaited<ReturnType<typeof cookies>>;
+
+async function redirectHome(
+  origin: string,
+  jar: CookieJar,
+  cookieHeader: string,
+  sheetsOauth?: SheetsOauthQueryCode,
+): Promise<Response> {
+  const target = new URL("/home", origin);
+  if (sheetsOauth) {
+    target.searchParams.set("sheets_oauth", sheetsOauth);
+  }
+  const response = NextResponse.redirect(target, 302);
+  response.cookies.delete({
+    name: SHEETS_OAUTH_STATE_COOKIE,
+    path: "/",
+  });
+
+  if (jar.has("tt_refresh")) {
+    const refreshed = await proxyToApi("/auth/refresh", {
+      method: "POST",
+      cookieHeader,
+    });
+    if (refreshed.status >= 200 && refreshed.status < 300) {
+      for (const cookie of refreshed.setCookie) {
+        response.headers.append("set-cookie", cookie);
+      }
+    }
+  }
+
+  return response;
+}
 
 export async function GET(request: Request): Promise<Response> {
   const incoming = new URL(request.url);
   const jar = await cookies();
+  const cookieHeader = cookieHeaderFrom(jar);
+
+  const googleError = incoming.searchParams.get("error");
+  if (googleError) {
+    return redirectHome(
+      incoming.origin,
+      jar,
+      cookieHeader,
+      sheetsOauthQueryFromGoogleError(googleError),
+    );
+  }
+
   const result = await proxyOAuthGetToApi(
     `/integrations/sheets/callback${incoming.search}`,
-    cookieHeaderFrom(jar),
+    cookieHeader,
   );
-  const response = NextResponse.json(result.body, { status: result.status });
-  for (const cookie of result.setCookie) {
-    response.headers.append("set-cookie", cookie);
+
+  if (result.status >= 200 && result.status < 300) {
+    // Silent success (incl. R1 already_linked) — toast later.
+    return redirectHome(incoming.origin, jar, cookieHeader);
   }
-  return response;
+
+  return redirectHome(
+    incoming.origin,
+    jar,
+    cookieHeader,
+    sheetsOauthQueryFromNestBody(result.status, result.body),
+  );
 }

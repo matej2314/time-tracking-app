@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import { ConflictException } from "@nestjs/common";
+import { ConflictException, NotFoundException } from "@nestjs/common";
 import { EmployersService } from "./employers.service";
 
 type EmployerRow = {
@@ -99,5 +99,20 @@ describe("employer_delete_with_projects_returns_409", () => {
       ConflictException,
     );
     expect(employers).toHaveLength(1);
+  });
+});
+
+describe("employer_isolation_per_userId", () => {
+  it("list and get do not expose another users employer", async () => {
+    const { service } = createHarness();
+    const owned = await service.create("user-1", "Acme");
+    await service.create("user-2", "Other Co");
+
+    const listFor1 = await service.list("user-1");
+    expect(listFor1.map((e) => e.id)).toEqual([owned.id]);
+
+    await expect(service.get("user-2", owned.id)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 });

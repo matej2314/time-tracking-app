@@ -20,6 +20,7 @@ describe("memory_queue_create_and_delete_jobs", () => {
     await queue.enqueueSheetsDelete({
       sheetId: "sheet-row-1",
       spreadsheetId: "ss-1",
+      userId: "user-1",
       projectId: "proj-1",
     });
     expect(queue.drainMemoryCreateJobs()).toEqual([{ projectId: "proj-1" }]);
@@ -27,6 +28,7 @@ describe("memory_queue_create_and_delete_jobs", () => {
       {
         sheetId: "sheet-row-1",
         spreadsheetId: "ss-1",
+        userId: "user-1",
         projectId: "proj-1",
       },
     ]);

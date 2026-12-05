@@ -3,7 +3,7 @@ import { validateWorkerEnv } from "./env.validation";
 describe("validateWorkerEnv", () => {
   const base = { DATABASE_URL: "postgresql://u:p@localhost:5432/db" };
 
-  it("allows SHEETS_ADAPTER=google without GOOGLE_REFRESH_TOKEN", () => {
+  it("allows SHEETS_ADAPTER=google without GOOGLE_TOKEN_ENCRYPTION_KEY at boot", () => {
     expect(() =>
       validateWorkerEnv({
         ...base,

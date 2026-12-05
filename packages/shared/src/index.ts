@@ -41,6 +41,7 @@ export type {
   DeleteSpreadsheetInput,
   SheetsCreateJobPayload,
   SheetsDeleteJobPayload,
+  SheetsGoogleAuth,
   SheetsPort,
   SheetsSyncJobPayload,
 } from "./sheets";

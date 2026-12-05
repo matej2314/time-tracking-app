@@ -1,7 +1,7 @@
 ---
-wersja: 7
+wersja: 8
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-04
+data_modyfikacji: 2026-12-05
 ---
 
 # SPEC — spis
@@ -16,7 +16,9 @@ Normy implementacji uszczegóławiające `docs/`. Wejście do dokumentacji: `../
 
 Rejestracja w production (**bez limitu** liczby kont, bez sesji po register) oraz izolacja zasobów per `userId` — normy w `SPEC-BEZPIECZENSTWO.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`.
 
-SoT refresh tokena Sheets: `User.googleRefreshToken` (zaszyfrowany) — normy w `SPEC-BEZPIECZENSTWO.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md`.
+Google login UI w **production** (cookies `tt_*`, auto-create User, conditional Sheets) + fallback login/register hasłem — normy w `SPEC-BEZPIECZENSTWO.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`; persistence kont bez hasła — `SPEC-PERSISTENCE.md`.
+
+SoT refresh tokena Sheets: `User.googleRefreshToken` (zaszyfrowany; zapis z Connect Sheets **lub** Google login path) — normy w `SPEC-BEZPIECZENSTWO.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md`.
 
 Lifecycle Sheets (`active`/`archived`, mutacje wierszy, delete tylko z `/sheets`), feed dnia SSE, eksport `.xlsx` oraz mutacje Tracking z `/summary` — normy w `SPEC-SHEETS.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-PERSISTENCE.md`, `SPEC-FRONTEND.md`.
 
@@ -28,9 +30,9 @@ Lifecycle Sheets (`active`/`archived`, mutacje wierszy, delete tylko z `/sheets`
 | `SPEC-PERSISTENCE.md` | `architektura.md`, `sheets_integracja.md`, `auth_security.md` | PostgreSQL / Prisma / właściciel schematu; `User.googleRefreshToken`; izolacja per `userId`; status Sheet `active`/`archived`; archive przy delete projektu |
 | `SPEC-KOMUNIKACJA.md` | `dokumentacja_komunikacji.md`, `data_flow.md` | HTTP/BFF/kolejka, mutacje Tracking, sheets list/delete, export xlsx, SSE feed dnia, orkiestracja stop/sync/update/delete wiersza, paginacja `/intervals`, register multi-user, izolacja chronionych zasobów |
 | `SPEC-TESTY.md` | `testy.md` | Jest, integracja, Playwright E2E |
-| `SPEC-BEZPIECZENSTWO.md` | `auth_security.md` | Cookie JWT, API key Bearer, OAuth Sheets / `googleRefreshToken` w DB, register production bez limitu |
-| `SPEC-SHEETS.md` | `sheets_integracja.md` | Port (append/update/delete wiersza), joby, credentials per właściciel, szablon z ukrytym `Tracking.id`, statusy, delete spreadsheet tylko z `/sheets` |
-| `SPEC-FRONTEND.md` | `frontend_ux.md` (mockupy: wzór startowy / podpowiedź) | Trasy (w tym `/export`, `/sheets`), feed SSE na `/home`, mutacje `/summary`, DS (terracotta), dark mode, BFF, create katalogu w modalu, rejestracja production (kolejne konta) |
+| `SPEC-BEZPIECZENSTWO.md` | `auth_security.md` | Cookie JWT, Google login production, API key Bearer, OAuth Sheets / `googleRefreshToken` w DB, register production bez limitu |
+| `SPEC-SHEETS.md` | `sheets_integracja.md` | Port (append/update/delete wiersza), joby, credentials per właściciel (Connect **lub** Google login), szablon z ukrytym `Tracking.id`, statusy, delete spreadsheet tylko z `/sheets` |
+| `SPEC-FRONTEND.md` | `frontend_ux.md` (mockupy: wzór startowy / podpowiedź) | Trasy (w tym `/export`, `/sheets`), feed SSE na `/home`, mutacje `/summary`, DS (terracotta), dark mode, BFF, create katalogu w modalu, rejestracja + CTA Google login (production) |
 
 ## Docs bez osobnego SPEC
 

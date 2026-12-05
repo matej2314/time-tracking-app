@@ -1,6 +1,5 @@
 import { jest } from "@jest/globals";
 import { asProjectId, asTrackingId } from "@time-tracking/shared";
-import { readGoogleRefreshToken } from "../config/read-google-refresh-token";
 import { SHEET_HEADER_ROW } from "./sheet-display";
 
 const appendMock = jest.fn(async () => ({ data: {} }));
@@ -41,6 +40,8 @@ jest.unstable_mockModule("googleapis", () => ({
   },
 }));
 
+const ownerAuth = { refreshToken: "refresh" };
+
 describe("google_sheets_adapter", () => {
   beforeEach(() => {
     appendMock.mockClear();
@@ -49,22 +50,23 @@ describe("google_sheets_adapter", () => {
     deleteMock.mockClear();
     process.env.GOOGLE_CLIENT_ID = "client";
     process.env.GOOGLE_CLIENT_SECRET = "secret";
-    process.env.GOOGLE_REFRESH_TOKEN = "refresh";
+    delete process.env.GOOGLE_REFRESH_TOKEN;
     lastRefreshToken = undefined;
   });
 
-  it("createSpreadsheet writes header row via values.update", async () => {
+  it("createSpreadsheet uses per-call auth refresh token", async () => {
     const { GoogleSheetsAdapter } = await import("./google-sheets.adapter");
     const adapter = new GoogleSheetsAdapter();
-    const result = await adapter.createSpreadsheet({
-      projectId: asProjectId("33333333-3333-4333-8333-333333333333"),
-      projectName: "Demo",
-    });
+    const result = await adapter.createSpreadsheet(
+      {
+        projectId: asProjectId("33333333-3333-4333-8333-333333333333"),
+        projectName: "Demo",
+      },
+      ownerAuth,
+    );
 
     expect(result.spreadsheetId).toBe("sheet-created");
-    expect(lastRefreshToken).toBe(
-      readGoogleRefreshToken() ?? process.env.GOOGLE_REFRESH_TOKEN,
-    );
+    expect(lastRefreshToken).toBe("refresh");
     expect(createMock).toHaveBeenCalled();
     expect(updateMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -75,21 +77,36 @@ describe("google_sheets_adapter", () => {
     );
   });
 
+  it("throws when owner refresh token is missing", async () => {
+    const { GoogleSheetsAdapter } = await import("./google-sheets.adapter");
+    const adapter = new GoogleSheetsAdapter();
+    await expect(
+      adapter.createSpreadsheet({
+        projectId: asProjectId("33333333-3333-4333-8333-333333333333"),
+        projectName: "Demo",
+      }),
+    ).rejects.toThrow(/owner googleRefreshToken/);
+  });
+
   it("appendSessionRow sends presentation columns not raw duration ms", async () => {
     const { GoogleSheetsAdapter } = await import("./google-sheets.adapter");
     const adapter = new GoogleSheetsAdapter();
-    await adapter.appendSessionRow({
-      trackingId: asTrackingId("55555555-5555-4555-8555-555555555555"),
-      projectId: asProjectId("33333333-3333-4333-8333-333333333333"),
-      spreadsheetId: "sheet-1",
-      projectName: "Demo",
-      employerName: "Acme",
-      startedAt: "2026-01-01T10:00:00.000Z",
-      stoppedAt: "2026-01-01T11:00:00.000Z",
-      workDurationMs: 3_600_000,
-    });
+    await adapter.appendSessionRow(
+      {
+        trackingId: asTrackingId("55555555-5555-4555-8555-555555555555"),
+        projectId: asProjectId("33333333-3333-4333-8333-333333333333"),
+        spreadsheetId: "sheet-1",
+        projectName: "Demo",
+        employerName: "Acme",
+        startedAt: "2026-01-01T10:00:00.000Z",
+        stoppedAt: "2026-01-01T11:00:00.000Z",
+        workDurationMs: 3_600_000,
+      },
+      ownerAuth,
+    );
 
     expect(appendMock).toHaveBeenCalled();
+    expect(lastRefreshToken).toBe("refresh");
     const call = appendMock.mock.calls[0]?.[0] as {
       requestBody: { values: string[][] };
     };
@@ -104,10 +121,14 @@ describe("google_sheets_adapter", () => {
   it("deleteSpreadsheet calls drive.files.delete", async () => {
     const { GoogleSheetsAdapter } = await import("./google-sheets.adapter");
     const adapter = new GoogleSheetsAdapter();
-    await adapter.deleteSpreadsheet({
-      projectId: asProjectId("33333333-3333-4333-8333-333333333333"),
-      spreadsheetId: "sheet-1",
-    });
+    await adapter.deleteSpreadsheet(
+      {
+        projectId: asProjectId("33333333-3333-4333-8333-333333333333"),
+        spreadsheetId: "sheet-1",
+      },
+      ownerAuth,
+    );
+    expect(lastRefreshToken).toBe("refresh");
     expect(deleteMock).toHaveBeenCalledWith({ fileId: "sheet-1" });
   });
 
@@ -118,7 +139,7 @@ describe("google_sheets_adapter", () => {
     const { GoogleSheetsAdapter } = await import("./google-sheets.adapter");
     const adapter = new GoogleSheetsAdapter();
     await expect(
-      adapter.deleteSpreadsheet({ spreadsheetId: "already-gone" }),
+      adapter.deleteSpreadsheet({ spreadsheetId: "already-gone" }, ownerAuth),
     ).resolves.toBeUndefined();
   });
 });

@@ -1,7 +1,7 @@
 ---
-wersja: 6
+wersja: 8
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-03
+data_modyfikacji: 2026-12-05
 ---
 
 # SPEC — Frontend / UX
@@ -32,9 +32,15 @@ F-7. Docelowo kod UI obszarowy w `features/<obszar>/` zgodnie z `architektura_ka
 
 F-8. Create na `/employers` i `/projects`: nad listą button **Dodaj** (toggle modala); formularz create wyłącznie w Dialog (shadcn); submit **Zapisz**. Sukces: message pod inputem → pauza 0,5–0,7 s → zamknięcie modala → refresh stanu widoku. Błąd: message pod inputem, modal otwarty. Zamknięcie bez create: **×** oraz klik w overlay; reset formularza przy zamknięciu.
 
-F-9. Formularz rejestracji (e-mail, hasło, powtórzone hasło) **aktywny w production**; po sukcesie UI na `/` bez sesji (wymóg osobnego logowania). W non-production rejestracja nieaktywna / niedostępna.
+F-9. Formularz rejestracji (e-mail, hasło, powtórzone hasło) **aktywny w production**; po sukcesie UI na `/` bez sesji (wymóg osobnego logowania — hasłem lub Google). W non-production rejestracja nieaktywna / niedostępna. UI register **komunikuje i egzekwuje** politykę hasła z `docs/auth_security.md` / `SPEC-BEZPIECZENSTWO.md` F-8 (12–32, cyfra, `A-Z`, specjalny z listy); submit niespełniający polityki nie udaje sukcesu. Formularz login: **bez** nowych reguł złożoności.
 
 Zmiana względem: wcześniejsze „Wolno: zakładka rejestracji wyłącznie wizualnie…” oraz „Poza zakresem: … działająca rejestracja”. Obowiązuje aktywny flow register w production wg `docs/frontend_ux.md`.
+
+Zmiana względem: F-9 bez reguł złożoności hasła w UI. Obowiązuje hint / walidacja polityki wyłącznie na register; login UX bez tej normy.
+
+F-14. Na `/` w **production**: CTA **„Zaloguj z Google”** obok formularza login e-mail+hasło (i register). Google jest pierwszorzędną opcją, **nie** jedyną. W **non-production** UI **bez** Google login.
+
+**Zmiana względem:** „Poza zakresem: Google login UI” oraz zakaz traktowania Google jako loginu w v1. Obowiązuje CTA Google w production wg `docs/frontend_ux.md`.
 
 F-10. `/home` pokazuje pod selectem Projekt **feed interwałów bieżącej doby lokalnej** (wszystkie projekty), kolejność newest-first, transport **SSE**; nowa doba = pusta lista. Polling **nie** jest kanonem tego feedu. Select Projekt steruje startem trackingu — nie filtruje feedu dnia.
 
@@ -61,7 +67,7 @@ F-13. Shell/nav obejmuje linki do `/home`, `/employers`, `/projects`, `/summary`
 - Używać wspólnych komponentów shadcn w `components/ui` (w tym Dialog do create katalogu).
 - Stopniowo przenosić panele ze stanu wyjściowego do `features/*`.
 - Traktować `docs/mockups/` jako podpowiedź historyczną przy implementacji DS — bez wymogu 1:1 z plikami mockupów.
-- Pozostawić UI rejestracji nieaktywne w non-production (spójnie z F-9 / decyzją production-only).
+- Pozostawić UI rejestracji i Google login nieaktywne w non-production (spójnie z F-9 / F-14 / decyzją production-only).
 
 ### Nie wolno
 
@@ -77,6 +83,8 @@ F-13. Shell/nav obejmuje linki do `/home`, `/employers`, `/projects`, `/summary`
 - Ustawiać sesję / cookies po samym sukcesie rejestracji — wymagane osobne logowanie.
 - Uznawać polling za kanon feedu dnia na `/home`.
 - Oferować eksport w formatach innych niż `.xlsx` jako część v1.
+- Traktować Google login jako jedyny sposób logowania w production (F-14 wymaga fallbacku formularza).
+- Pokazywać CTA Google login w non-production.
 
 ### Zatwierdzony stack (obszar)
 
@@ -95,12 +103,15 @@ F-13. Shell/nav obejmuje linki do `/home`, `/employers`, `/projects`, `/summary`
 - [ ] BFF nie zawiera logiki max-1-sesji ani enqueue Sheets.
 - [ ] Tokeny primary / tła są zgodne z tabelą w `docs/frontend_ux.md`, nie z domyślnym szablonem shadcn „purple”.
 - [ ] Na `/employers` i `/projects`: **Dodaj** otwiera/zamyka modal; create tylko w Dialog; **Zapisz**; sukces z message + pauzą 0,5–0,7 s + close + refresh; błąd bez close; ×/overlay zamyka bez create i resetuje formularz.
-- [ ] W production formularz rejestracji (e-mail, hasło, powtórzone hasło) jest aktywny; po sukcesie UI na `/` bez sesji.
-- [ ] W non-production rejestracja nieaktywna / niedostępna.
+- [ ] W production formularz rejestracji (e-mail, hasło, powtórzone hasło) jest aktywny; komunikuje politykę hasła (12–32 + klasy); po sukcesie UI na `/` bez sesji.
+- [ ] Submit register z hasłem poniżej polityki nie udaje sukcesu (feedback / odrzucenie).
+- [ ] Login UI bez nowych reguł złożoności hasła.
+- [ ] W non-production rejestracja nieaktywna / niedostępna; brak CTA Google login.
+- [ ] W production na `/` widoczne CTA „Zaloguj z Google” oraz formularz login/register (fallback).
 
 ## Poza zakresem
 
-- i18n, Google login UI, osobny brand book, RBAC.
+- i18n, osobny brand book, RBAC.
 - Visual regression / Storybook jako wymóg v1.
 - Edycja plików w `docs/mockups/` jako warunek zmiany układu.
 - Formaty eksportu inne niż `.xlsx`; polling / WebSocket jako kanon feedu `/home`.

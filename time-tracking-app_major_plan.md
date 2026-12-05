@@ -4,7 +4,7 @@
 
 **Cel planu:** domknięcie **pierwszej kompletnej wersji** produktu od działającego stanu wyjściowego monorepo (auth, tracking, CRUD, mock Sheets) — nie „demo od zera”.
 
-**Poza planem v1** (zgodnie z `docs/dokumentacja_koncepcyjna.md`): Dashboard Grafana; logowanie Google w UI; deploy przez Jenkins na VPS; implementacja serwera/modułu MCP (osobne repo); multi-tenancy SaaS / RBAC; Google Sheets jako źródło prawdy.
+**Poza planem v1** (zgodnie z `docs/dokumentacja_koncepcyjna.md`): Dashboard Grafana; deploy przez Jenkins na VPS; implementacja serwera/modułu MCP (osobne repo); multi-tenancy SaaS / RBAC; Google Sheets jako źródło prawdy.
 
 **Statusy (fazy / kroki):** `NIE_ROZPOCZĘTY` | `W_TRAKCIE` | `WYKONANY` | `ODŁOŻONA` / `ODŁOŻONY`  
 **Milestone:** domyślnie bez statusu; po spełnieniu DoD → wyłącznie `OSIĄGNIĘTY`
@@ -649,7 +649,7 @@
 
 ## Faza 12 — Multi-user: rejestracja bez limitu + izolacja per `userId`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Odwołanie limitu jednego konta względem **Faza 7 / Kroki 7.1–7.3 (`WYKONANY`)**: rejestracja wielu kont w production; listy i mutacje API/UI izolowane per `userId`. Ta faza **nie** przepisuje historii Fazy 7. Kontrakt: `docs/dokumentacja_koncepcyjna.md`, `docs/auth_security.md`, `docs/dokumentacja_komunikacji.md`, `docs/frontend_ux.md`, `SPEC-BEZPIECZENSTWO.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`.
 
@@ -661,7 +661,7 @@
 
 ### Krok 12.1 — API register bez limitu 1
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** `POST /auth/register` bez max 1; gate `NODE_ENV=production` i brak cookies po sukcesie bez zmian względem intencji Fazy 7. Odniesienie: Faza 7 / Krok 7.1 (`WYKONANY`).
 
@@ -671,7 +671,7 @@
 
 ### Krok 12.2 — Izolacja list i mutacji per `userId`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Odczyty i mutacje employers / projects / tracking / intervals / sheets / export / day-feed scoped do właściciela sesji (lub równoważnego subject). Odniesienie: Faza 2 / Faza 7 (`WYKONANY`) — rozszerzenie kontraktu izolacji, bez przepisywania historii.
 
@@ -681,7 +681,7 @@
 
 ### Krok 12.3 — UI bez „tylko pierwsze konto”
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Formularz register w production pozostaje aktywny dla kolejnych osób; copy/UX bez założenia limitu 1. Odniesienie: Faza 7 / Krok 7.3 (`WYKONANY`).
 
@@ -693,7 +693,7 @@
 
 ## Faza 13 — Credentials Sheets: `User.googleRefreshToken` zamiast `.env.google`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Podmiana SoT refresh tokena Sheets względem **Faza 3** (OAuth / credentials / worker Google — kroki `WYKONANY`): kolumna `User.googleRefreshToken` (szyfrowana at-rest); porzucenie `.env.google` jako SoT; brak migracji — wymagany ponowny OAuth. App secrets OAuth nadal w `.env`. Ta faza **nie** przepisuje historii Fazy 3. Kontrakt: `docs/auth_security.md`, `docs/data_flow.md`, `docs/sheets_integracja.md`, `SPEC-BEZPIECZENSTWO.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md`.
 
@@ -705,7 +705,7 @@
 
 ### Krok 13.1 — Persistence: kolumna `googleRefreshToken`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Migracja / model User: nullable `googleRefreshToken` (ciphertext); klucz szyfrowania w env. Odniesienie: Faza 1 / persistence (`WYKONANY`) oraz Faza 3 (`WYKONANY`) — rozszerzenie modelu, nie przepisanie historii.
 
@@ -715,7 +715,7 @@
 
 ### Krok 13.2 — OAuth callback → zapis na User
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Callback `/integrations/sheets/*` zapisuje zaszyfrowany refresh token na rekordzie użytkownika sesji UI; bez upsertu `.env.google`. Odniesienie: Faza 3 / Krok 3.1 (`WYKONANY`).
 
@@ -725,13 +725,122 @@
 
 ### Krok 13.3 — Worker: resolve właściciela + odczyt tokena
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Handlery jobów Sheets ładują właściciela zasobu → deszyfracja jego `googleRefreshToken` → `setCredentials`; zakaz fallbacku do env / innego usera. App client secrets nadal z `.env`. Odniesienie: Faza 3 / Kroki 3.2–3.4 (`WYKONANY`).
 
 **DoD (krok):**
 
 - Job bez tokena właściciela kończy się błędem konfiguracji; z tokenem — Google jak dotychczasowy port, innym źródłem credentiala.
+
+---
+
+## Faza 14 — Polityka hasła przy rejestracji
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Rozszerzenie kontraktu hasła względem **Faza 7 / Kroki 7.1–7.3 (`WYKONANY`)** oraz **Faza 12 (`WYKONANY`)**: przy `POST /auth/register` egzekucja polityki złożoności (długość **12–32**; ≥1 cyfra `0-9`; ≥1 `A-Z`; ≥1 znak z listy ``!@#$%^&*()_+-=[]{}|;:,.<>?``; ASCII; bez wymogu małej litery). API = SoT; BFF/UI spójne. `POST /auth/login` **bez** rewalidacji złożoności; istniejące konta bez forced reset. Ta faza **nie** przepisuje historii Fazy 7 / 12. Kontrakt: `docs/auth_security.md`, `docs/frontend_ux.md`, `docs/dokumentacja_komunikacji.md`, `SPEC-BEZPIECZENSTWO.md` F-8, `SPEC-FRONTEND.md` F-9, `SPEC-KOMUNIKACJA.md`.
+
+**DoD (faza):**
+
+- Register z hasłem poniżej polityki → odrzucenie walidacji przed hashem/zapisem; 409 nadal tylko kolizja e-mail/login.
+- UI/BFF register w production komunikują / lustrzają reguły; login bez nowych reguł złożoności.
+- Istniejące konta ze słabszym hasłem nadal logują się jak dziś.
+
+### Krok 14.1 — API: walidacja hasła na `POST /auth/register`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** DTO / walidacja na register wg `SPEC-BEZPIECZENSTWO.md` F-8; naruszenie → envelope walidacji przed `PasswordHasher` / DB. Odniesienie: Faza 7 / Krok 7.1 oraz Faza 12 / Krok 12.1 (`WYKONANY`) — rozszerzenie kontraktu, nie przepisanie historii.
+
+**DoD (krok):**
+
+- Obserwowalne: hasło poniżej polityki → błąd walidacji; hasło zgodne + unikalny e-mail → sukces jak dziś (bez cookies); gate production bez zmian.
+
+### Krok 14.2 — BFF/UI: lustrzana walidacja / komunikaty na formularzu register
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Formularz register (production) hint + walidacja / feedback zgodne z polityką; BFF może lustrzać (jak mismatch). Odniesienie: Faza 7 / Krok 7.3 oraz Faza 12 / Krok 12.3 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Submit niespełniający polityki nie udaje sukcesu; non-production UI register nadal nieaktywne.
+
+### Krok 14.3 — Login: brak walidacji złożoności + regresja
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Potwierdzenie, że `POST /auth/login` i login UI **nie** dostały reguł F-8; ścieżka login (seed / istniejące konta) bez regresji. Odniesienie: Faza 7 (`WYKONANY`) — login nietknięty poza świadomym wyłączeniem.
+
+**DoD (krok):**
+
+- Login ze słabszym hasłem istniejącego konta działa; DTO login bez reguł złożoności register.
+
+---
+
+## Faza 15 — Google login UI + sesja + conditional Sheets
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Rozszerzenie auth UI względem **Faza 2** (auth cookies — `WYKONANY`), **Faza 7** (register — `WYKONANY`) oraz **Faza 12–13** (multi-user / `User.googleRefreshToken` — istniejące w majorze): w **production** Google OAuth login (`GET /auth/google`, `GET /auth/google/callback`) → cookies `tt_access` / `tt_refresh`; auto-create / find `User` po e-mailu (`passwordHash` nullable); przy Google path jeden consent identity + Sheets → zapis `User.googleRefreshToken`. Konta hasłowe bez zmian (login/register + Connect Sheets `/integrations/sheets/*`). Non-production: bez Google login (seed / login hasłem). Ta faza **nie** przepisuje historii Fazy 2 / 7 / 12 / 13. Kontrakt: `docs/auth_security.md`, `docs/dokumentacja_komunikacji.md`, `docs/data_flow.md`, `docs/frontend_ux.md`, `docs/sheets_integracja.md`, `SPEC-BEZPIECZENSTWO.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-SHEETS.md`, `SPEC-PERSISTENCE.md`.
+
+**DoD (faza):**
+
+- W production start/callback Google login ustawiają te same cookies `tt_*` co `POST /auth/login`; poza production ścieżki niedostępne.
+- Pierwszy Google login z nowym e-mailem tworzy `User` (`passwordHash` może być `null`); istniejący e-mail → logowanie do tego konta (bez drugiego rekordu).
+- Po Google login path w `User.googleRefreshToken` jest zaszyfrowany refresh token (scope Sheets w tym samym consent); konta hasłowe nadal używają `/integrations/sheets/*`.
+- UI `/` w production: CTA „Zaloguj z Google” + fallback formularz login/register; non-production bez CTA Google i bez regresji seed/login.
+
+### Krok 15.1 — Endpointy `/auth/google*` (production-only) + cookies
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** `GET /auth/google` (start) + `GET /auth/google/callback`; sukces → `tt_access` / `tt_refresh` jak po loginie hasłem; gate wyłącznie `NODE_ENV=production`. Env: `GOOGLE_LOGIN_REDIRECT_URI` (obok istniejących app secrets). Odniesienie: Faza 2 (`WYKONANY`) — rozszerzenie powierzchni auth, nie przepisanie historii.
+
+**DoD (krok):**
+
+- Production: udany callback ustawia cookies sesji UI; non-production: ścieżki niedostępne / bez regresji login hasłem.
+
+### Krok 15.2 — Persistence: `passwordHash` nullable + upsert/find po e-mailu
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Model/User: konta Google-only z `passwordHash = null`; Google login z e-mailem w DB loguje istniejące konto (bez drugiego rekordu); register na zajęty e-mail nadal 409. Odniesienie: Faza 12 / Faza 13 (`WYKONANY`) oraz Faza 7 (`WYKONANY`) — rozszerzenie modelu, nie przepisanie historii.
+
+**DoD (krok):**
+
+- Obserwowalne: nowy e-mail Google → nowy User bez hasła; ten sam e-mail → sesja istniejącego User; unikalność e-mail zachowana.
+
+### Krok 15.3 — Conditional Sheets: consent przy Google login vs Connect Sheets
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Przy Google login (production) scope identity + Sheets → zapis ciphertext do `User.googleRefreshToken` (ten sam SoT co Faza 13). `/integrations/sheets/*` bez regresji dla kont hasłowych. Cookies `tt_*` ≠ token Sheets. Odniesienie: Faza 13 (`WYKONANY`) — drugie źródło zapisu tokena, nie zmiana SoT.
+
+**DoD (krok):**
+
+- Po Google login path credential w DB; konto hasłowe bez Google login nadal łączy Sheets przez Connect; brak mieszania tokena z cookies.
+
+### Krok 15.4 — UI `/` production: CTA Google + fallback formularz
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Na `/` w production CTA „Zaloguj z Google” obok login e-mail+hasło i register; Google nie jest jedyną opcją. Odniesienie: Faza 7 / Faza 12 (`WYKONANY`) — rozszerzenie ekranu auth, nie przepisanie historii.
+
+**DoD (krok):**
+
+- Production: widoczne CTA Google + formularze; non-production: bez CTA Google.
+
+### Krok 15.5 — Non-production: brak regresji seed / login hasłem
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Dev/test bez Google login UI i bez zmian ścieżki seed / `POST /auth/login`. Odniesienie: Faza 2 / Faza 7 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Seed i login hasłem w non-production działają jak przed Fazą 15; brak wymogu Google.
 
 ---
 
@@ -743,7 +852,7 @@
 | Granice / katalogi / brand / obs / compose | `architektura.md`, `architektura_katalogi_pliki.md`, `brand_types.md`, `observability.md`, `deployment.md` | `SPEC-GRANICE.md` |
 | Persistence | `architektura.md`, koncepcja, `sheets_integracja.md` | `SPEC-PERSISTENCE.md` |
 | I/O / przepływy | `dokumentacja_komunikacji.md`, `data_flow.md` | `SPEC-KOMUNIKACJA.md` |
-| Auth | `auth_security.md` | `SPEC-BEZPIECZENSTWO.md` |
+| Auth (login/hasło, Google login production, Sheets credentials) | `auth_security.md` | `SPEC-BEZPIECZENSTWO.md` |
 | Sheets | `sheets_integracja.md`, `data_flow.md` | `SPEC-SHEETS.md` |
 | Frontend | `frontend_ux.md` | `SPEC-FRONTEND.md` |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

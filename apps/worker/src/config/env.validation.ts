@@ -38,7 +38,7 @@ class WorkerEnv {
 
   @IsOptional()
   @IsString()
-  GOOGLE_REFRESH_TOKEN?: string;
+  GOOGLE_TOKEN_ENCRYPTION_KEY?: string;
 }
 
 export function validateWorkerEnv(config: Record<string, unknown>): WorkerEnv {
@@ -53,7 +53,7 @@ export function validateWorkerEnv(config: Record<string, unknown>): WorkerEnv {
   }
   const adapter = (parsed.SHEETS_ADAPTER ?? "mock").toLowerCase();
   if (adapter === "google") {
-    // GOOGLE_REFRESH_TOKEN comes from OAuth into `.env.google` after boot — checked at call time.
+    // GOOGLE_TOKEN_ENCRYPTION_KEY checked at decrypt call-time, not required for mock.
     if (!parsed.GOOGLE_CLIENT_ID || !parsed.GOOGLE_CLIENT_SECRET) {
       throw new Error(
         "Invalid worker env: SHEETS_ADAPTER=google requires GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET",

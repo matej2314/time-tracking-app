@@ -122,14 +122,20 @@ export class BossService implements OnModuleInit, OnModuleDestroy {
     const flags = {
       GOOGLE_CLIENT_ID: Boolean(process.env.GOOGLE_CLIENT_ID),
       GOOGLE_CLIENT_SECRET: Boolean(process.env.GOOGLE_CLIENT_SECRET),
-      GOOGLE_REFRESH_TOKEN: Boolean(process.env.GOOGLE_REFRESH_TOKEN),
+      GOOGLE_TOKEN_ENCRYPTION_KEY: Boolean(
+        process.env.GOOGLE_TOKEN_ENCRYPTION_KEY,
+      ),
     };
     this.logger.log(
       `SHEETS_ADAPTER=google credential presence: ${JSON.stringify(flags)}`,
     );
-    if (!flags.GOOGLE_REFRESH_TOKEN) {
+    if (
+      !flags.GOOGLE_CLIENT_ID ||
+      !flags.GOOGLE_CLIENT_SECRET ||
+      !flags.GOOGLE_TOKEN_ENCRYPTION_KEY
+    ) {
       this.logger.warn(
-        "GOOGLE_REFRESH_TOKEN missing (empty .env.google?) — create/sync/delete Google jobs will fail until OAuth callback writes it",
+        "SHEETS_ADAPTER=google missing CLIENT_ID/SECRET or GOOGLE_TOKEN_ENCRYPTION_KEY — Google jobs will fail until env is complete",
       );
     }
   }

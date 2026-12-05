@@ -1,3 +1,4 @@
+import * as barrel from "./index";
 import {
   SHEETS_SYNC_QUEUE,
   currentSegmentDurationMs,
@@ -9,5 +10,10 @@ describe("shared_package_exports_resolvable", () => {
     expect(SHEETS_SYNC_QUEUE).toBe("sheets.sync-row");
     expect(typeof sessionWorkDurationMs).toBe("function");
     expect(typeof currentSegmentDurationMs).toBe("function");
+  });
+
+  it("keeps crypto off the main barrel", () => {
+    expect("encryptGoogleRefreshToken" in barrel).toBe(false);
+    expect("decryptGoogleRefreshToken" in barrel).toBe(false);
   });
 });

@@ -1,7 +1,7 @@
 ---
-wersja: 6
+wersja: 7
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-04
+data_modyfikacji: 2026-12-05
 ---
 
 # Dokumentacja koncepcyjna — Time Tracking App
@@ -25,7 +25,7 @@ Stan wyjściowy repozytorium to działający monorepo (api, worker, frontend, Po
 | **Użytkownik konta (na wspólnej instancji)** | Start/pauza/wznowienie/stop pracy nad własnymi projektami; zarządzanie własnymi projektami i pracodawcami; podgląd historii intervali i podsumowań; feed dnia na `/home`; eksport `.xlsx`; zarządzanie arkuszami — w izolacji od innych kont. |
 | **Warstwa UI (Next.js + BFF)** | Cienki klient HTTP do API: walidacja wejścia, proxy, licznik segmentowy, widoki zarządzania, podsumowania, eksportu i arkuszy; odbiór SSE feedu dnia. |
 | **Przyszły klient MCP (osobne repozytorium)** | Te same operacje trackingu i CRUD oraz odczyt kontekstu z bazy — przez API z unikalnym kluczem w nagłówku. |
-| **Integracja Google Sheets** | Automatyczny arkusz przy projekcie; wiersz z wynikiem sesji po stop; aktualizacja/usuwanie wiersza po mutacji sesji; właścicielem arkuszy jest zalogowany użytkownik (OAuth Sheets ≠ login UI; credential per konto). |
+| **Integracja Google Sheets** | Automatyczny arkusz przy projekcie; wiersz z wynikiem sesji po stop; aktualizacja/usuwanie wiersza po mutacji sesji; właścicielem arkuszy jest zalogowany użytkownik; credential per konto (`User.googleRefreshToken`) — przy Google login (production) z tego samego consentu, przy koncie hasłowym przez osobne „Połącz Sheets”. |
 
 **Zmiana względem:** wcześniejsza norma „instancja jednoużytkownikowa / max **1** konto”. Obowiązuje: **wielu niezależnych użytkowników** na jednej instancji VPS; dane domenowe i credential Sheets izolowane per konto (`userId`). Brak multi-tenancy SaaS (osobne tenanty / billing). W **production** kolejne konta powstają przez rejestrację e-mail + hasło **bez limitu** liczby użytkowników; w **dev** bootstrap bez zmian (seed).
 
@@ -33,7 +33,7 @@ Stan wyjściowy repozytorium to działający monorepo (api, worker, frontend, Po
 
 ### Rdzeń domenowy
 
-- Auth UI: login + hasło, sesja JWT w cookie projektowym, refresh token; w production — rejestracja e-mail + hasło **bez limitu** liczby kont (bez sesji po register).
+- Auth UI: login e-mail + hasło **oraz** (w production) Google OAuth login → sesja JWT w cookie projektowym (`tt_access` / `tt_refresh`); w production — rejestracja e-mail + hasło **bez limitu** liczby kont (bez sesji po register). Login hasłem i register pozostają pełnoprawnym fallbackiem.
 - Tracking: `start` / `stop` / `pause` / `resume`; maksymalnie jedna aktywna sesja **per użytkownik** (kolejny start → 403 + komunikat w UI).
 - Czas pracy sesji = suma intervali pracy; czasy w DB w ISO-8601 UTC; UI i arkusze — formatowanie prezentacyjne.
 - Encje i relacje: użytkownik, pracodawca, projekt, arkusz (sheet), tracking, tracking interval.
@@ -47,7 +47,7 @@ Stan wyjściowy repozytorium to działający monorepo (api, worker, frontend, Po
 
 ### Integracje i jakość w zakresie
 
-- **Prawdziwy Google Sheets + OAuth Sheets** — port/adapter; synchronizacja po stop obejmuje wyłącznie segmenty / wynik pracy (nie pauzy jako osobne wiersze rozliczeniowe, o ile kontrakt syncu tego nie wymaga inaczej w detalach technicznych); po edycji/usunięciu sesji — update/delete wiersza po ukrytym `Tracking.id`.
+- **Prawdziwy Google Sheets + OAuth Sheets** — port/adapter; synchronizacja po stop obejmuje wyłącznie segmenty / wynik pracy (nie pauzy jako osobne wiersze rozliczeniowe, o ile kontrakt syncu tego nie wymaga inaczej w detalach technicznych); po edycji/usunięciu sesji — update/delete wiersza po ukrytym `Tracking.id`. Credential: konta Google-login (production) — scope Sheets przy loginie; konta hasłowe — istniejący Connect Sheets (`/integrations/sheets/*`).
 - **API gotowe pod MCP** — kontrakt HTTP używalny przez zewnętrzny klient z kluczem w nagłówku; implementacja modułu MCP **nie** jest częścią tego repozytorium.
 - **Testy E2E** jako element poprzeczki jakości produktu.
 - Utrzymanie monorepo (pnpm workspaces, bez turbo): procesy **api**, **worker**, **frontend**; wspólne typy/logika w `packages/` bez Zod i class-validator.
@@ -67,7 +67,6 @@ Bez osobnych „feature’ów produktowych”, ale jako oczekiwany stan kodu:
 | Temat | Status |
 |-------|--------|
 | Dashboard Grafana | Później (pino + `/metrics` pozostają w zakresie observability bazowej) |
-| Logowanie Google w UI | Później |
 | Deploy tej aplikacji przez istniejący pipeline Jenkins na VPS | Później (pipeline istnieje; dopięcie poza pierwszą kompletną wersją w tym dokumencie) |
 | Implementacja serwera / modułu MCP | Osobne repozytorium |
 | Multi-tenancy SaaS (osobne tenanty / billing); RBAC | Poza produktem (multi-user na jednej instancji — w zakresie) |
@@ -81,7 +80,7 @@ Bez osobnych „feature’ów produktowych”, ale jako oczekiwany stan kodu:
 2. **Trzy procesy aplikacyjne** — api (HTTP + komendy trackingu i CRUD + SSE + export), worker (async: create arkusza, sync/update/delete wierszy, delete spreadsheet ze ścieżki `/sheets`, retry), frontend (BFF → api; bez reguł biznesowych poza podstawową walidacją).
 3. **Tracking w tle** — lifecycle sesji nie zależy od otwartego UI.
 4. **Jeden timer w UI** — przy pauzie reset i odliczanie pauzy; przy resume reset i odliczanie **bieżącego segmentu pracy**, nie sumy sesji (suma zostaje regułą domenową / DB / sync).
-5. **OAuth Sheets ≠ auth UI** — osobny mechanizm; właścicielem arkuszy jest użytkownik aplikacji.
+5. **Credential Sheets vs sesja UI** — cookies `tt_*` nigdy nie niosą tokena Sheets; konta hasłowe łączą Sheets osobnym OAuth (`/integrations/sheets/*`); konta Google-login (production) dostają credential w tym samym consentcie co login. Właścicielem arkuszy jest użytkownik aplikacji.
 6. **Fail-soft na efekcie ubocznym Sheets** — niepowodzenie syncu / update / delete wiersza nie unieważnia zatrzymanej ani zmutowanej sesji w DB; dostarczenie jest asynchroniczne (kolejka + odzyskiwanie gdzie dotyczy).
 
 ## Słownik skrótowy

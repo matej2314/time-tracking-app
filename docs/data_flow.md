@@ -1,7 +1,7 @@
 ---
-wersja: 5
+wersja: 6
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-03
+data_modyfikacji: 2026-12-05
 ---
 
 # Przepływy danych — Time Tracking App
@@ -19,7 +19,7 @@ UI ──BFF──► API ──enqueue──► Worker ──SheetsPort──�
 
 ---
 
-## 1. Login UI
+## 1. Login UI (e-mail + hasło)
 
 ```mermaid
 sequenceDiagram
@@ -34,9 +34,32 @@ sequenceDiagram
   BFF-->>UI: cookies w odpowiedzi
 ```
 
-Sesja auth = stan runtime zalogowania. Refresh / logout idą tą samą ścieżką BFF → API.
+Sesja auth = stan runtime zalogowania. Refresh / logout idą tą samą ścieżką BFF → API. Login hasłem **nie** ustawia credentiali Sheets.
 
 **MCP:** bez tego flow — `Authorization: Bearer` prosto na API (te same zasoby chronione).
+
+---
+
+## 1b. Google login UI (tylko production)
+
+```mermaid
+sequenceDiagram
+  participant UI
+  participant API
+  participant DB
+  participant Google
+  UI->>API: GET /auth/google (start)
+  API->>Google: redirect OAuth (identity + Sheets)
+  Google-->>API: GET /auth/google/callback (kod)
+  API->>DB: find/upsert User po e-mailu; zapis User.googleRefreshToken
+  API-->>UI: Set-Cookie tt_access, tt_refresh
+```
+
+- Pierwszy login z nieznanym e-mailem → auto-create `User` (`passwordHash` może być `null`).
+- E-mail już w DB → logowanie do **istniejącego** konta (bez drugiego rekordu).
+- Sukces → **te same** cookies `tt_*` co po `POST /auth/login`.
+- Przy Google path: jeden consent identity + Sheets → ciphertext w `User.googleRefreshToken` (bez osobnego „Połącz Sheets” do pierwszego credentiala).
+- Poza production ścieżki niedostępne (dev/test: seed / login hasłem).
 
 ---
 
@@ -191,7 +214,9 @@ Filtry łączone: `projectId` / `employerId` / zakres dat. Tylko format **`.xlsx
 
 ---
 
-## 7. OAuth Sheets (skrót)
+## 7. OAuth Sheets — Connect Sheets (skrót)
+
+Dotyczy **kont e-mail+hasło** (oraz uzupełnienia / odnowienia credentiali tam, gdzie Google-login path nie obowiązuje lub nie dostarczył tokena). Konta zalogowane Google w production dostają pierwszy credential w flow **1b** — bez wymogu osobnego „Połącz Sheets”.
 
 ```mermaid
 sequenceDiagram
@@ -206,7 +231,7 @@ sequenceDiagram
   API-->>UI: powiązanie konta arkuszy OK
 ```
 
-Osobny mechanizm od auth UI (hasło + JWT). Właściciel arkuszy = użytkownik aplikacji.
+Osobny mechanizm od loginu hasłem; **nie** zastępuje Google login UI. Właściciel arkuszy = użytkownik aplikacji.
 
 **Zmiana względem:** wcześniejszy SoT plikowy (upsert `.env.google` / tokeny w `.env`). Obowiązuje: SoT = kolumna **`User.googleRefreshToken`** (ciphertext); app secrets OAuth nadal w `.env`. Przy jobach Sheets worker resolve właściciela zasobu (`userId`) → odczyt / deszyfracja jego tokena → Google; **bez** fallbacku do globalnego env ani cudzego tokena. Brak wartości = błąd konfiguracji / brak credentiali dla tej operacji.
 

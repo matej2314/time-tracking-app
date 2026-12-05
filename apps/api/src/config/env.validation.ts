@@ -43,6 +43,10 @@ class ApiEnv {
   @IsOptional()
   @IsString()
   GOOGLE_REDIRECT_URI?: string;
+
+  @IsOptional()
+  @IsString()
+  GOOGLE_TOKEN_ENCRYPTION_KEY?: string;
 }
 
 export function validateApiEnv(config: Record<string, unknown>): ApiEnv {

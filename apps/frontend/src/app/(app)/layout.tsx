@@ -19,6 +19,10 @@ export default async function AppLayout({
   const cookieHeader = cookieHeaderFrom(jar);
   const probe = await proxyToApi("/employers", { cookieHeader });
   if (probe.status === 401) {
+    // Access may be expired while refresh still valid — bounce to re-issue cookies.
+    if (jar.has("tt_refresh") && !jar.has("tt_refresh_bounce")) {
+      redirect("/api/auth/refresh-redirect?next=%2Fhome");
+    }
     redirect("/");
   }
 

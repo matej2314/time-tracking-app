@@ -1,7 +1,7 @@
 ---
-wersja: 4
+wersja: 6
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-04
+data_modyfikacji: 2026-12-05
 ---
 
 # Auth i bezpieczeństwo — Time Tracking App
@@ -12,22 +12,29 @@ Mechanizmy uwierzytelniania i granice sekretów. Kontrakt ścieżek: `dokumentac
 
 | Mechanizm | Do czego | Wejście |
 |-----------|----------|---------|
-| **Auth UI** | Sesja przeglądarki (BFF → API) | login + hasło → cookies JWT |
+| **Auth UI** | Sesja przeglądarki (BFF → API) | login + hasło **albo** Google OAuth login (production) → cookies JWT |
 | **API key (MCP / machine)** | Ten sam kontrakt zasobów API bez cookies | `Authorization: Bearer <API_KEY>` z env |
-| **OAuth Google Sheets** | Dostęp workera/api do arkuszy użytkownika | flow `/integrations/sheets/*`; refresh token użytkownika w **`User.googleRefreshToken`** (zaszyfrowany) |
+| **OAuth Google Sheets** | Dostęp workera/api do arkuszy użytkownika | konta hasłowe: flow `/integrations/sheets/*`; konta Google-login: ten sam consent przy `/auth/google*` → refresh token w **`User.googleRefreshToken`** (zaszyfrowany) |
 
-Nie mylić: OAuth Sheets **nie** loguje do UI; API key **nie** zastępuje cookies UI.
+Nie mylić: OAuth Sheets dla kont hasłowych **nie** loguje do UI; Google login **jest** loginem UI (production) i przy tym samym consent może też zapisać credential Sheets; API key **nie** zastępuje cookies UI.
 
 ## Auth UI
 
-- Hash haseł: `PasswordHasher` (`@nestjs/authentication`) — hasło hashowane przed zapisem do DB (także przy rejestracji).
+- Hash haseł: `PasswordHasher` (`@nestjs/authentication`) — hasło hashowane przed zapisem do DB (także przy rejestracji). Konta utworzone wyłącznie przez Google login mogą mieć `passwordHash = null`.
 - JWT: access TTL **15m**, refresh TTL **7d**; claim `typ`: `access` | `refresh`.
 - Cookies httpOnly: `tt_access`, `tt_refresh`, path `/`.
 - Atrybuty (jak w kodzie): `sameSite: "lax"`; `secure` gdy `COOKIE_SECURE=true`.
 - Endpointy sesji: `POST /auth/login`, `/auth/refresh`, `/auth/logout`.
-- **Rejestracja (production):** `POST /auth/register` — body: e-mail + hasło; konto od razu aktywne (bez potwierdzenia e-mail); **bez limitu** liczby użytkowników (kolejne rejestracje tworzą kolejne konta; konflikt tylko przy kolizji unikalnego e-mail/login). Endpoint aktywny **tylko** przy `NODE_ENV=production`; poza production niedostępny (dev bez zmian — seed / login jak dziś). Sukces rejestracji **nie** ustawia cookies; użytkownik loguje się osobno przez `POST /auth/login`.
+- **Google login (tylko production):** `GET /auth/google` (start) + `GET /auth/google/callback`. Sukces → **te same** cookies `tt_access` / `tt_refresh` co po `POST /auth/login`. Pierwszy Google login z nieznanym e-mailem → auto-tworzenie `User` (e-mail z Google; `passwordHash` może być `null`). Kolizja e-mail (konto już w DB) → **logowanie do istniejącego** konta (bez drugiego rekordu). Poza `NODE_ENV=production` ścieżki Google login są **niedostępne** (dev/test: seed / login hasłem bez zmian).
+- **Rejestracja (production):** `POST /auth/register` — body: e-mail + hasło; konto od razu aktywne (bez potwierdzenia e-mail); **bez limitu** liczby użytkowników (kolejne rejestracje tworzą kolejne konta; konflikt tylko przy kolizji unikalnego e-mail/login). Endpoint aktywny **tylko** przy `NODE_ENV=production`; poza production niedostępny (dev bez zmian — seed / login jak dziś). Sukces rejestracji **nie** ustawia cookies; użytkownik loguje się osobno przez `POST /auth/login` albo Google login.
+- **Polityka hasła (tylko register):** hasło musi mieć długość **12–32** znaków oraz ≥1 cyfrę `0-9`, ≥1 wielką literę `A-Z` i ≥1 znak specjalny z listy ``!@#$%^&*()_+-=[]{}|;:,.<>?``. Alfabet liter/cyfr: tylko ASCII; klasy nie zastępują się nawzajem; znaki spoza listy specjalnych nie liczą się jako „specjalny”. **Bez** wymogu małej litery. API = SoT odrzucenia (przed hashem/zapisem); BFF może lustrzać te same reguły (jak mismatch haseł). Istniejące konta: bez wymuszonej zmiany hasła.
+- **`POST /auth/login`:** weryfikacja hasła jak dziś (hash / match) — **bez** rewalidacji złożoności; słabsze hasła istniejących kont nadal logują się. Login e-mail+hasło i register pozostają **pełnoprawnym fallbackiem** obok Google.
 
 **Zmiana względem:** wcześniejsza norma „max **1** użytkownik / kolejna rejestracja → konflikt limitu”. Obowiązuje: otwarta rejestracja wielu kont w production.
+
+**Zmiana względem:** brak reguł złożoności hasła przy register. Obowiązuje: polityka 12–32 + klasy wyłącznie przy `POST /auth/register`; login bez tej walidacji.
+
+**Zmiana względem:** „Google login UI poza v1”. Obowiązuje: Google OAuth login UI w **production** (cookies `tt_*`); niedostępny poza production.
 
 ## Bearer (MCP / API)
 
@@ -38,16 +45,18 @@ Nie mylić: OAuth Sheets **nie** loguje do UI; API key **nie** zastępuje cookie
 
 ## OAuth Sheets
 
-- Prefiks: `/integrations/sheets/...` (start + callback).
-- **Zmiana względem:** „tokeny Google w `.env` / `.env.google` (instancja jednoużytkownikowa)”. Obowiązuje: refresh token użytkownika w kolumnie **`User.googleRefreshToken`** (ciphertext at-rest; klucz szyfrowania w env, np. `GOOGLE_TOKEN_ENCRYPTION_KEY`); app client secrets (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI`) nadal w `.env` (wspólne dla instancji). `.env.google` **nie** jest SoT runtime.
-- Nie logować wartości tokenów; nie wkładać ich do cookies sesji UI.
+- Prefiks dla kont e-mail+hasło (oraz uzupełnienia credentiali poza Google-login path): `/integrations/sheets/...` (start + callback).
+- **Konta Google-login (production):** przy udanym Google login **jeden** consent (identity + scope Sheets) → zapis zaszyfrowanego refresh tokena do `User.googleRefreshToken` (ten sam model co multi-user / Faza 13). Osobne „Połącz Sheets” **nie** jest wymagane do pierwszego credentiala po takim loginie.
+- **Konta hasłowe:** OAuth Sheets bez zmian — `/integrations/sheets/*`; login hasłem **nie** dostaje scope Sheets.
+- **Zmiana względem:** „tokeny Google w `.env` / `.env.google` (instancja jednoużytkownikowa)”. Obowiązuje: refresh token użytkownika w kolumnie **`User.googleRefreshToken`** (ciphertext at-rest; klucz szyfrowania w env, np. `GOOGLE_TOKEN_ENCRYPTION_KEY`); app client secrets (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`) nadal w `.env` (wspólne dla instancji). Redirect URI: Sheets → `GOOGLE_REDIRECT_URI` (pod `/integrations/sheets/…`); Google login → `GOOGLE_LOGIN_REDIRECT_URI` (pod `/auth/google/callback`). `.env.google` **nie** jest SoT runtime.
+- Nie logować wartości tokenów; nie wkładać ich do cookies sesji UI (`tt_*` ≠ token Sheets).
 
 ## Publiczne i sekrety
 
 - Bez auth: `GET /health`, `GET /metrics` (api; worker metrics = scrape ops).
-- W env m.in.: `JWT_SECRET`, API key MCP, klucz szyfrowania tokenów Sheets, app secrets Google OAuth, hasła DB — **nie** w obrazie Docker ani w git; kontekst builda filtruje m.in. `.env*` / `client_secret*.json` (`.dockerignore`, `deployment.md`).
+- W env m.in.: `JWT_SECRET`, API key MCP, klucz szyfrowania tokenów Sheets, app secrets Google OAuth (w tym osobny redirect login), hasła DB — **nie** w obrazie Docker ani w git; kontekst builda filtruje m.in. `.env*` / `client_secret*.json` (`.dockerignore`, `deployment.md`).
 - Logi: bez haseł, refresh/access tokenów, API key, tokenów Google (`observability.md`).
 
 ## Poza v1
 
-Google login UI, MFA, RBAC, multi-tenancy SaaS, rate limit logowania, Sentry.
+MFA, RBAC, multi-tenancy SaaS, rate limit logowania, Sentry.
