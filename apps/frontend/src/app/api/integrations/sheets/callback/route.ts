@@ -2,32 +2,28 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { proxyOAuthGetToApi, proxyToApi } from "@/lib/api";
 import { cookieHeaderFrom } from "@/lib/cookies";
+import {
+  sheetsOauthQueryFromGoogleError,
+  sheetsOauthQueryFromNestBody,
+  type SheetsOauthQueryCode,
+} from "@/lib/sheets-oauth";
 
 /** Mirrors apps/api SHEETS_OAUTH_STATE_COOKIE — clear via Next, not Nest Set-Cookie. */
 const SHEETS_OAUTH_STATE_COOKIE = "tt_sheets_oauth_state";
 
-export async function GET(request: Request): Promise<Response> {
-  const incoming = new URL(request.url);
-  const jar = await cookies();
-  const cookieHeader = cookieHeaderFrom(jar);
-  const result = await proxyOAuthGetToApi(
-    `/integrations/sheets/callback${incoming.search}`,
-    cookieHeader,
-  );
+type CookieJar = Awaited<ReturnType<typeof cookies>>;
 
-  if (result.status < 200 || result.status >= 300) {
-    const response = NextResponse.json(result.body, { status: result.status });
-    for (const cookie of result.setCookie) {
-      response.headers.append("set-cookie", cookie);
-    }
-    return response;
+async function redirectHome(
+  origin: string,
+  jar: CookieJar,
+  cookieHeader: string,
+  sheetsOauth?: SheetsOauthQueryCode,
+): Promise<Response> {
+  const target = new URL("/home", origin);
+  if (sheetsOauth) {
+    target.searchParams.set("sheets_oauth", sheetsOauth);
   }
-
-  const response = NextResponse.redirect(
-    new URL("/home", incoming.origin),
-    302,
-  );
-  // Do not forward Nest clearCookie Set-Cookie — can drop UI session on 302.
+  const response = NextResponse.redirect(target, 302);
   response.cookies.delete({
     name: SHEETS_OAUTH_STATE_COOKIE,
     path: "/",
@@ -46,4 +42,37 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   return response;
+}
+
+export async function GET(request: Request): Promise<Response> {
+  const incoming = new URL(request.url);
+  const jar = await cookies();
+  const cookieHeader = cookieHeaderFrom(jar);
+
+  const googleError = incoming.searchParams.get("error");
+  if (googleError) {
+    return redirectHome(
+      incoming.origin,
+      jar,
+      cookieHeader,
+      sheetsOauthQueryFromGoogleError(googleError),
+    );
+  }
+
+  const result = await proxyOAuthGetToApi(
+    `/integrations/sheets/callback${incoming.search}`,
+    cookieHeader,
+  );
+
+  if (result.status >= 200 && result.status < 300) {
+    // Silent success (incl. R1 already_linked) — toast later.
+    return redirectHome(incoming.origin, jar, cookieHeader);
+  }
+
+  return redirectHome(
+    incoming.origin,
+    jar,
+    cookieHeader,
+    sheetsOauthQueryFromNestBody(result.status, result.body),
+  );
 }

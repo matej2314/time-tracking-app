@@ -16,6 +16,7 @@ import {
   ENV_GOOGLE_CLIENT_SECRET,
   ENV_GOOGLE_REDIRECT_URI,
   GOOGLE_SHEETS_SCOPES,
+  SHEETS_OAUTH_CODE,
 } from "./sheets-oauth.constants";
 import { signSheetsOAuthState, verifySheetsOAuthState } from "./oauth-state";
 
@@ -25,6 +26,10 @@ export type SheetsOauthStart = {
   authUrl: string;
   state: string;
 };
+
+export type SheetsOauthCompleteResult =
+  | { outcome: "linked" }
+  | { outcome: "already_linked" };
 
 @Injectable()
 export class SheetsOauthService {
@@ -49,29 +54,56 @@ export class SheetsOauthService {
     code: string,
     state: string,
     expectedState: string | undefined,
-  ): Promise<void> {
+  ): Promise<SheetsOauthCompleteResult> {
     if (!expectedState || state !== expectedState) {
-      throw new UnauthorizedException("Invalid OAuth state");
+      throw new UnauthorizedException({
+        statusCode: 401,
+        message: "Invalid OAuth state",
+        code: SHEETS_OAUTH_CODE.INVALID_STATE,
+      });
     }
     if (!code) {
-      throw new UnauthorizedException("Missing OAuth code");
+      throw new UnauthorizedException({
+        statusCode: 401,
+        message: "Missing OAuth code",
+        code: SHEETS_OAUTH_CODE.INVALID_STATE,
+      });
     }
 
     let userId: string;
     try {
       userId = verifySheetsOAuthState(state).u;
     } catch {
-      throw new UnauthorizedException("Invalid OAuth state");
+      throw new UnauthorizedException({
+        statusCode: 401,
+        message: "Invalid OAuth state",
+        code: SHEETS_OAUTH_CODE.INVALID_STATE,
+      });
     }
 
     this.requireEncryptionKey();
     const client = this.requireOAuthClient();
     const { tokens } = await client.getToken(code);
     const refresh = tokens.refresh_token;
+
+    // R1: Google often omits refresh_token on re-consent when already granted.
     if (!refresh) {
-      throw new ServiceUnavailableException(
-        "Google did not return a refresh_token; revoke app access and retry with prompt=consent",
-      );
+      const existing = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { googleRefreshToken: true },
+      });
+      if (existing?.googleRefreshToken) {
+        this.logger.log(
+          `Sheets OAuth re-auth without new refresh_token; keeping existing for userId=${userId}`,
+        );
+        return { outcome: "already_linked" };
+      }
+      throw new ServiceUnavailableException({
+        statusCode: 503,
+        message:
+          "Google did not return a refresh_token; revoke app access and retry with prompt=consent",
+        code: SHEETS_OAUTH_CODE.NO_REFRESH_TOKEN,
+      });
     }
 
     const ciphertext = encryptGoogleRefreshToken(refresh);
@@ -86,25 +118,34 @@ export class SheetsOauthService {
         err instanceof Prisma.PrismaClientKnownRequestError &&
         err.code === "P2025"
       ) {
-        throw new UnauthorizedException("Invalid OAuth state");
+        throw new UnauthorizedException({
+          statusCode: 401,
+          message: "Invalid OAuth state",
+          code: SHEETS_OAUTH_CODE.INVALID_STATE,
+        });
       }
       throw err;
     }
 
     this.logger.log(`Sheets OAuth linked for userId=${userId}`);
+    return { outcome: "linked" };
   }
 
   private requireEncryptionKey(): void {
     const rawKey = process.env[ENV_GOOGLE_TOKEN_ENCRYPTION_KEY];
     if (!rawKey) {
-      throw new ServiceUnavailableException(
-        "Sheets OAuth is not configured (GOOGLE_TOKEN_ENCRYPTION_KEY)",
-      );
+      throw new ServiceUnavailableException({
+        statusCode: 503,
+        message: "Sheets OAuth is not configured (GOOGLE_TOKEN_ENCRYPTION_KEY)",
+        code: SHEETS_OAUTH_CODE.CONFIG,
+      });
     }
     if (Buffer.from(rawKey, "base64").length !== ENCRYPTION_KEY_BYTES) {
-      throw new ServiceUnavailableException(
-        "Sheets OAuth is not configured (GOOGLE_TOKEN_ENCRYPTION_KEY)",
-      );
+      throw new ServiceUnavailableException({
+        statusCode: 503,
+        message: "Sheets OAuth is not configured (GOOGLE_TOKEN_ENCRYPTION_KEY)",
+        code: SHEETS_OAUTH_CODE.CONFIG,
+      });
     }
   }
 
@@ -113,9 +154,12 @@ export class SheetsOauthService {
     const clientSecret = process.env[ENV_GOOGLE_CLIENT_SECRET];
     const redirectUri = process.env[ENV_GOOGLE_REDIRECT_URI];
     if (!clientId || !clientSecret || !redirectUri) {
-      throw new ServiceUnavailableException(
-        "Sheets OAuth is not configured (GOOGLE_CLIENT_ID / SECRET / REDIRECT_URI)",
-      );
+      throw new ServiceUnavailableException({
+        statusCode: 503,
+        message:
+          "Sheets OAuth is not configured (GOOGLE_CLIENT_ID / SECRET / REDIRECT_URI)",
+        code: SHEETS_OAUTH_CODE.CONFIG,
+      });
     }
     return new OAuth2Client(clientId, clientSecret, redirectUri);
   }

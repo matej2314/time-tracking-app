@@ -942,15 +942,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/integrations/sheets/sheets-oauth.constants.ts": {
-    "mtime": 1796467695.5301883,
-    "seen": 1796468194.5088253,
-    "ast_hash": "382452cd288e75264c7b4aa72bd4d7ad",
+    "mtime": 1796473797.1866877,
+    "seen": 1796473831.4737635,
+    "ast_hash": "97b9427874bcea5cc21a4d0fe5d7e1e8",
     "semantic_hash": ""
   },
   "apps/api/src/integrations/sheets/sheets-oauth.controller.ts": {
-    "mtime": 1796470517.775453,
-    "seen": 1796470685.1923397,
-    "ast_hash": "2d26809b6073b33a2ffc69d74949c84a",
+    "mtime": 1796473804.0616348,
+    "seen": 1796473831.4737659,
+    "ast_hash": "d3fff8d83d0858212c6fa224c8ffa47f",
     "semantic_hash": ""
   },
   "apps/api/src/integrations/sheets/sheets-oauth.module.ts": {
@@ -960,21 +960,21 @@
     "semantic_hash": ""
   },
   "apps/api/src/integrations/sheets/sheets-oauth.service.spec.ts": {
-    "mtime": 1796470517.7724,
-    "seen": 1796470685.1923661,
-    "ast_hash": "e93f874aaa6ed255ac31c3af8017107e",
+    "mtime": 1796473813.2695637,
+    "seen": 1796473831.4738178,
+    "ast_hash": "1136792f99ebec6d48ef1a227d8c5740",
     "semantic_hash": ""
   },
   "apps/api/src/integrations/sheets/sheets-oauth.service.ts": {
-    "mtime": 1796468486.784601,
-    "seen": 1796468863.8797293,
-    "ast_hash": "cf0cc2255dda5d33d84b43671f9720ab",
+    "mtime": 1796473801.819652,
+    "seen": 1796473831.4738197,
+    "ast_hash": "63ef269a1e363718f5dee164ba24e1c3",
     "semantic_hash": ""
   },
   "apps/frontend/src/app/api/integrations/sheets/callback/route.ts": {
-    "mtime": 1796472229.2148333,
-    "seen": 1796472246.4575336,
-    "ast_hash": "83774eaee33e08b8e5449a7573207dbb",
+    "mtime": 1796473807.9966042,
+    "seen": 1796473831.4754536,
+    "ast_hash": "2b1daa90ff5eb9b65fb746fb3e1b8302",
     "semantic_hash": ""
   },
   "apps/frontend/src/app/api/integrations/sheets/start/route.ts": {
@@ -1092,8 +1092,8 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/app/(app)/layout.tsx": {
-    "mtime": 1796472237.4327693,
-    "seen": 1796472246.4572017,
+    "mtime": 1796472256.2226202,
+    "seen": 1796473831.475133,
     "ast_hash": "4a10245a93761d8bbfffc1083c36a413",
     "semantic_hash": ""
   },
@@ -1590,9 +1590,15 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/app/api/auth/refresh-redirect/route.ts": {
-    "mtime": 1796472236.583776,
-    "seen": 1796472246.4573557,
+    "mtime": 1796472256.2400184,
+    "seen": 1796473831.4752777,
     "ast_hash": "0bca97283db6ad0c4232f77cc03797b1",
+    "semantic_hash": ""
+  },
+  "apps/frontend/src/lib/sheets-oauth.ts": {
+    "mtime": 1796473810.033916,
+    "seen": 1796473831.476503,
+    "ast_hash": "19c74a94ee2c490ee666644256bb63d2",
     "semantic_hash": ""
   }
 }

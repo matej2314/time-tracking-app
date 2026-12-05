@@ -130,6 +130,57 @@ describe("sheets_oauth_service", () => {
 
     getToken.mockRestore();
   });
+
+  it("completeCallback R1 keeps existing token when Google omits refresh_token", async () => {
+    const findUnique = jest
+      .fn()
+      .mockResolvedValue({ googleRefreshToken: "existing-ciphertext" });
+    const update = jest.fn();
+    const service = new SheetsOauthService({
+      user: { findUnique, update },
+    } as never);
+    const state = signSheetsOAuthState(USER_ID);
+    const getToken = jest
+      .spyOn(OAuth2Client.prototype, "getToken")
+      .mockResolvedValue({
+        tokens: {},
+        res: null,
+      } as never);
+
+    try {
+      const result = await service.completeCallback("auth-code", state, state);
+      expect(result).toEqual({ outcome: "already_linked" });
+      expect(findUnique).toHaveBeenCalledWith({
+        where: { id: USER_ID },
+        select: { googleRefreshToken: true },
+      });
+      expect(update).not.toHaveBeenCalled();
+    } finally {
+      getToken.mockRestore();
+    }
+  });
+
+  it("completeCallback rejects missing refresh_token when user has none stored", async () => {
+    const findUnique = jest
+      .fn()
+      .mockResolvedValue({ googleRefreshToken: null });
+    const service = new SheetsOauthService({
+      user: { findUnique, update: jest.fn() },
+    } as never);
+    const state = signSheetsOAuthState(USER_ID);
+    const getToken = jest
+      .spyOn(OAuth2Client.prototype, "getToken")
+      .mockResolvedValue({
+        tokens: {},
+        res: null,
+      } as never);
+
+    await expect(
+      service.completeCallback("auth-code", state, state),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+    getToken.mockRestore();
+  });
 });
 
 function restoreEnv(key: string, value: string | undefined): void {

@@ -9,7 +9,10 @@ import {
 } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { AuthGuard, type AuthedRequest } from "../../auth/auth.guard";
-import { SHEETS_OAUTH_STATE_COOKIE } from "./sheets-oauth.constants";
+import {
+  SHEETS_OAUTH_CODE,
+  SHEETS_OAUTH_STATE_COOKIE,
+} from "./sheets-oauth.constants";
 import { SHEETS_OAUTH_STATE_MAX_AGE_MS } from "./oauth-state";
 import { SheetsOauthService } from "./sheets-oauth.service";
 
@@ -39,17 +42,39 @@ export class SheetsOauthController {
   async callback(
     @Query("code") code: string | undefined,
     @Query("state") state: string | undefined,
+    @Query("error") oauthError: string | undefined,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<{ ok: true }> {
+  ): Promise<{ ok: true; code: string }> {
+    if (oauthError) {
+      throw new UnauthorizedException({
+        statusCode: 401,
+        message: oauthError,
+        code:
+          oauthError === "access_denied"
+            ? SHEETS_OAUTH_CODE.DENIED
+            : SHEETS_OAUTH_CODE.GOOGLE_ERROR,
+      });
+    }
+
     const expected = req.cookies?.[SHEETS_OAUTH_STATE_COOKIE] as
       | string
       | undefined;
     if (!code || !state) {
-      throw new UnauthorizedException("Missing OAuth code or state");
+      throw new UnauthorizedException({
+        statusCode: 401,
+        message: "Missing OAuth code or state",
+        code: SHEETS_OAUTH_CODE.INVALID_STATE,
+      });
     }
-    await this.oauth.completeCallback(code, state, expected);
+    const result = await this.oauth.completeCallback(code, state, expected);
     res.clearCookie(SHEETS_OAUTH_STATE_COOKIE, { path: "/" });
-    return { ok: true };
+    return {
+      ok: true,
+      code:
+        result.outcome === "already_linked"
+          ? SHEETS_OAUTH_CODE.ALREADY_LINKED
+          : SHEETS_OAUTH_CODE.LINKED,
+    };
   }
 }
