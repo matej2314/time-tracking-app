@@ -22,8 +22,7 @@ import {
 function jwtSecret(): string {
   const secret = process.env.JWT_SECRET;
   if (!secret || secret.length < 32) {
-    // PoC default — override in compose / .env
-    return "dev-only-jwt-secret-min-32-chars!!";
+    throw new Error("JWT_SECRET is not set or is less than 32 characters");
   }
   return secret;
 }
@@ -169,7 +168,7 @@ export class AuthService {
     return { id: asUserId(user.id), login: user.login };
   }
 
-  /** Exposed for seed / tests. */
+  
   hashPassword(password: string): Promise<string> {
     return this.hasher.hash(password);
   }

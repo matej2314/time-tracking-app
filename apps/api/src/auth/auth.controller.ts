@@ -13,6 +13,7 @@ import { RegisterDto } from "./dto/register.dto";
 import { REFRESH_COOKIE } from "./auth.constants";
 import { AuthGuard } from "./auth.guard";
 import { CurrentUser } from "./current-user.decorator";
+import { Throttle } from "@nestjs/throttler";
 import type { AuthUser } from "./auth-user";
 import type { Request, Response } from "express";
 
@@ -20,6 +21,7 @@ import type { Request, Response } from "express";
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post("register")
   @HttpCode(201)
   async register(@Body() body: RegisterDto): Promise<{ user: AuthUser }> {
@@ -27,6 +29,7 @@ export class AuthController {
     return { user };
   }
 
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post("login")
   @HttpCode(200)
   async login(

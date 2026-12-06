@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
+import { ThrottlerModule } from "@nestjs/throttler";
 import { AuthModule } from "./auth/auth.module";
 import { validateApiEnv } from "./config/env.validation";
 import { rootEnvFilePaths } from "./config/root-env-paths";
@@ -23,6 +24,7 @@ import { TrackingModule } from "./tracking/tracking.module";
       envFilePath: rootEnvFilePaths(),
       validate: validateApiEnv,
     }),
+    ThrottlerModule.forRoot(),
     PrismaModule,
     QueueModule,
     AuthModule,

@@ -15,6 +15,7 @@ aux-plans/
 apps/frontend/test-results/
 apps/frontend/playwright-report/
 apps/frontend/blob-report/
+tracking-app-fix-recomendations.md
 
 next-env.d.ts
 post-poc.md
