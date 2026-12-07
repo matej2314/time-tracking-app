@@ -17,11 +17,11 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/home", label: "Home" },
-  { href: "/employers", label: "Employers" },
-  { href: "/projects", label: "Projects" },
-  { href: "/sheets", label: "Sheets" },
-  { href: "/summary", label: "Summary" },
-  { href: "/export", label: "Export" },
+  { href: "/employers", label: "Pracodawcy" },
+  { href: "/projects", label: "Projekty" },
+  { href: "/sheets", label: "Arkusze" },
+  { href: "/summary", label: "Podsumowanie" },
+  { href: "/export", label: "Eksport" },
 ] as const;
 
 const edgeX =
