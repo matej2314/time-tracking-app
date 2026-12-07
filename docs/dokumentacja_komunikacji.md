@@ -1,7 +1,7 @@
 ---
-wersja: 8
+wersja: 9
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-05
+data_modyfikacji: 2026-12-07
 ---
 
 # Dokumentacja komunikacji — Time Tracking App
@@ -59,8 +59,11 @@ Wszystkie błędy HTTP API w jednym kształcie:
 | `GET` | `/auth/google/callback` | nie | callback Google login; sukces → cookies `tt_access` / `tt_refresh` (jak po loginie hasłem); upsert/find `User` po e-mailu; przy Google path także zapis refresh tokena Sheets do `User.googleRefreshToken` |
 | `POST` | `/auth/refresh` | refresh cookie | nowe cookies |
 | `POST` | `/auth/logout` | sesja | czyści cookies |
+| `GET` | `/auth/me` | sesja (cookie) **lub** Bearer | bieżący użytkownik: `{ user: { id, login } }`; bez haseł / tokenów; do etykiety menu użytkownika w shellu i innych odczytów tożsamości UI |
 
 `POST /auth/register` i Google login poza production są niedostępne. OAuth Google **Sheets** dla kont hasłowych nadal pod `/integrations/sheets/*` (nie mylić z `/auth/google*`).
+
+**Zmiana względem:** brak odczytu bieżącego użytkownika po sesji. Obowiązuje `GET /auth/me` (cookie lub Bearer) → `{ user: { id, login } }`.
 
 Chronione zasoby (tracking, employers, projects, intervals, sheets, export, day-feed, start OAuth Sheets) działają w kontekście **zalogowanego** `userId` — bez wglądu w dane innych użytkowników na tej samej instancji.
 

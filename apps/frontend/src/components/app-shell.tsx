@@ -1,11 +1,18 @@
 "use client";
 
+import { Icon } from "@iconify/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -20,10 +27,17 @@ const NAV = [
 const edgeX =
   "pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]";
 
-export function AppShell({ children }: { children: ReactNode }): ReactElement {
+export function AppShell({
+  children,
+  userLogin,
+}: {
+  children: ReactNode;
+  userLogin: string;
+}): ReactElement {
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const onHome = pathname === "/home";
 
   useEffect(() => {
     setMenuOpen(false);
@@ -44,6 +58,69 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
     router.refresh();
   }
 
+  const logo = (
+    <>
+      <Image
+        src="/tracking-logo.png"
+        alt="Tracking App Logo"
+        width={32}
+        height={32}
+        className="size-8 dark:hidden"
+      />
+      <Image
+        src="/tracking-logo-light.png"
+        alt="Tracking App Logo"
+        width={32}
+        height={32}
+        className="hidden size-8 dark:block"
+      />
+    </>
+  );
+
+  function UserMenu(): ReactElement {
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          data-testid="user-menu-trigger"
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "inline-flex h-11 items-center gap-2 px-3 md:h-7",
+          )}
+        >
+          <Icon
+            icon="mdi:account-circle-outline"
+            className="size-4"
+            aria-hidden
+          />
+          <span className="max-w-40 truncate text-sm">{userLogin}</span>
+          <Icon
+            icon="mdi:chevron-down"
+            className="size-4 transition-transform duration-150 [[data-popup-open]_&]:rotate-180"
+            aria-hidden
+          />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-48">
+          <DropdownMenuItem disabled data-testid="user-menu-api-keys">
+            Klucze API
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            data-testid="user-menu-sheets"
+            render={<a href="/api/integrations/sheets/start" />}
+          >
+            Połącz z Sheets
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            data-testid="user-menu-logout"
+            variant="destructive"
+            onClick={() => void logout()}
+          >
+            Wyloguj
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
+
   return (
     <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
       <header className="border-b border-border bg-card pt-[env(safe-area-inset-top)]">
@@ -53,22 +130,23 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
             edgeX,
           )}
         >
-          <Image
-            src="/tracking-logo.png"
-            alt="Tracking App Logo"
-            width={32}
-            height={32}
-            className="size-8 dark:hidden"
-          />
-          <Image
-            src="/tracking-logo-light.png"
-            alt="Tracking App Logo"
-            width={32}
-            height={32}
-            className="hidden size-8 dark:block"
-          />
+          {onHome ? (
+            <span data-testid="shell-logo" className="inline-flex items-center">
+              {logo}
+            </span>
+          ) : (
+            <Link
+              href="/home"
+              data-testid="shell-logo"
+              className="inline-flex items-center"
+              aria-label="Home"
+            >
+              {logo}
+            </Link>
+          )}
           <div className="ml-auto flex items-center gap-2 md:hidden">
             <ThemeToggle className="h-11 px-3" />
+            <UserMenu />
             <Button
               type="button"
               variant="outline"
@@ -104,34 +182,9 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
               </Link>
             ))}
           </nav>
-          <div
-            className={cn(
-              "basis-full flex-col gap-2",
-              menuOpen ? "flex" : "hidden",
-              "md:ml-auto md:flex md:basis-auto md:flex-row md:items-center md:gap-[0.45rem]",
-            )}
-          >
-            <div className="hidden md:block">
-              <ThemeToggle />
-            </div>
-            <a
-              href="/api/integrations/sheets/start"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                "h-11 w-full justify-center md:h-7 md:w-auto",
-              )}
-            >
-              Połącz Sheets
-            </a>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-11 w-full md:h-7 md:w-auto"
-              onClick={() => void logout()}
-            >
-              Wyloguj
-            </Button>
+          <div className="hidden md:ml-auto md:flex md:items-center md:gap-[0.45rem]">
+            <ThemeToggle />
+            <UserMenu />
           </div>
         </div>
       </header>

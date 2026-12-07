@@ -1,7 +1,7 @@
 ---
-wersja: 9
+wersja: 11
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-05
+data_modyfikacji: 2026-12-07
 ---
 
 # Frontend / UX — Time Tracking App
@@ -20,7 +20,7 @@ Warstwa UI i doświadczenie użytkownika. Granice BFF: `dokumentacja_komunikacji
 | `/export` | Ręczne generowanie eksportu `.xlsx` (filtry łączone) |
 | `/sheets` | Lista arkuszy ze statusem `active`/`archived` + delete |
 
-**Zmiana względem:** wcześniejszy zestaw czterech tras po zalogowaniu bez `/export` i `/sheets`. Obowiązuje: shell z nawigacją między `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + **toggle dark mode**.
+**Zmiana względem:** wcześniejszy zestaw czterech tras po zalogowaniu bez `/export` i `/sheets`. Obowiązuje: shell z nawigacją między `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + **toggle dark mode** + **menu użytkownika** (logo / dropdown — patrz Design system).
 
 ## Zachowania UX
 
@@ -51,7 +51,9 @@ Zmiana względem: wcześniejszy zapis „po akceptacji layoutu obowiązuje waria
 
 Kierunek: **ciepły tool** — ciepłe szarości / off-white + **jeden accent terracotta**; bez marketingowego hero. Gęstość: **comfortable** (tabele i formy z luźniejszym rytmem niż compact).
 
-Układ v1: **slim top bar** (brand + nav + theme/logout); na `/home` **timer-first** (duży licznik segmentu nad akcjami i wyborem projektu; feed dnia pod selectem).
+Układ v1: **slim top bar** (brand/logo + nav + toggle motywu + **menu użytkownika**); na `/home` **timer-first** (duży licznik segmentu nad akcjami i wyborem projektu; feed dnia pod selectem).
+
+**Zmiana względem:** wcześniejszy zapis „brand + nav + theme/logout” z osobnymi buttonami Wyloguj / Połącz z Sheets w top barze. Obowiązuje: logo + menu użytkownika (dropdown); toggle motywu poza menu.
 
 ### Typografia
 
@@ -85,7 +87,12 @@ Bez domyślnego stacku systemowego jako jedynej typografii produktu.
 ### Spacing i layout
 
 - Skala Tailwind / tokenów spacing spójna z comfortable (więcej oddechu w tabeli `/summary` i formularzach CRUD).
-- Shell: slim top bar z linkami tras (sześć widoków po zalogowaniu) + toggle motywu; treść w jednym głównym kontenerze szerokości czytelnej dla tabel (~960px).
+- Shell: slim top bar z linkami tras (sześć widoków po zalogowaniu) + toggle motywu + menu użytkownika; treść w jednym głównym kontenerze szerokości czytelnej dla tabel (~960px).
+- **Logo (brand):** widoczne na widokach app po zalogowaniu. Poza `/home` → nawigacja do `/home`. Na `/home` logo widoczne, **bez** nawigacji (nie link do innej trasy).
+- **Menu użytkownika:** trigger = ikona użytkownika (iconify) + login/e-mail zalogowanego (z **`GET /auth/me`** przez BFF) + animowana strzałka (stan otwarty/zamknięty). Dropdown, kolejność pozycji: **Klucze API**, **Połącz z Sheets**, **Wyloguj**.
+  - **Klucze API:** pozycja widoczna, **nieaktywna** (disabled); bez działającego modala zarządzania kluczami w tej iteracji.
+  - **Połącz z Sheets** / **Wyloguj:** semantyka bez zmian względem obecnego produktu — tylko lokalizacja w dropdown.
+  - Toggle motywu pozostaje **poza** menu użytkownika (w shellu jak wcześniej).
 
 ### Komponenty
 

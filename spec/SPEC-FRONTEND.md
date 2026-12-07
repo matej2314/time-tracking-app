@@ -1,7 +1,7 @@
 ---
-wersja: 9
+wersja: 11
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-05
+data_modyfikacji: 2026-12-07
 ---
 
 # SPEC — Frontend / UX
@@ -50,7 +50,9 @@ F-11. `/export`: UI filtrów łączonych (`projectId` / `employerId` / zakres da
 
 F-12. `/sheets`: lista ze statusem `active`/`archived`; delete zgodny z semantyką docs (`active` vs `archived`).
 
-F-13. Shell/nav obejmuje linki do `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + toggle motywu.
+F-13. Shell/nav obejmuje linki do `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + toggle motywu + **menu użytkownika** (F-17 / F-18).
+
+**Zmiana względem:** F-13 z samym „nav + toggle motywu” bez menu użytkownika. Obowiązuje top bar z logo i dropdownem zamiast osobnych buttonów Wyloguj / Połącz z Sheets.
 
 F-15. Ephemeralne komunikaty sukcesu/błędu w UI (auth login/register, tracking w tym 403, katalog, summary, export, sheets) idą przez **Sonner** (shadcn; `Toaster` w shellu / root layout). Loading / empty list / etykiety pól oraz statyczny hint polityki hasła pozostają lokalnie w widoku — nie są toastami.
 
@@ -58,12 +60,20 @@ F-15. Ephemeralne komunikaty sukcesu/błędu w UI (auth login/register, tracking
 
 F-16. Na `/` pola **hasło (login)**, **hasło (register)** i **powtórz hasło** mają przełącznik widoczności (`password` ↔ `text`); domyślnie ukryte. Komponenty: Input + Button (lub Input Group shadcn); ikony zgodne z DS. Bez zmian kontraktu API/BFF.
 
+F-17. Logo w shellu app (po zalogowaniu): poza `/home` → nawigacja do `/home`; na `/home` logo widoczne **bez** nawigacji (nie link do innej trasy).
+
+F-18. Menu użytkownika w slim top barze: trigger = ikona użytkownika (iconify) + login/e-mail zalogowanego (z **`GET /auth/me`** przez BFF / layout) + animowana strzałka (otwarty/zamknięty). Dropdown w kolejności: **Klucze API** (widoczna, **disabled** — bez otwierania modala i bez aktywnego flow zarządzania kluczami w tej iteracji), **Połącz z Sheets**, **Wyloguj**. Semantyka Sheets / logout bez zmian względem obecnego produktu — tylko lokalizacja w dropdown. Toggle motywu pozostaje **poza** menu (F-5).
+
+**Zmiana względem:** wcześniejszy opis shella z theme/logout i osobnymi buttonami Wyloguj / Połącz z Sheets w top barze. Obowiązuje menu użytkownika wg `docs/frontend_ux.md`.
+
+**Zmiana względem:** F-18 bez wskazania źródła loginu. Obowiązuje odczyt z `GET /auth/me` (`SPEC-KOMUNIKACJA.md`).
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
 
 - Hooki do stanu i wywołań BFF; typy w `*.types.ts`.
-- Shell: slim top bar z nav do sześciu widoków aplikacji + toggle motywu (DS v1).
+- Shell: slim top bar z nav do sześciu widoków + toggle motywu + menu użytkownika (logo F-17, dropdown F-18; DS v1).
 - Komunikat błędu aktywnej sesji mapowany z envelope API (403).
 - Układ i tokeny kolorów **zgodne** z DS w `docs/frontend_ux.md` — nie równoległy zestaw barw „na oko”.
 - Create katalogu: Dialog z `components/ui`; bez inline create na stronie.
@@ -94,6 +104,8 @@ F-16. Na `/` pola **hasło (login)**, **hasło (register)** i **powtórz hasło*
 - Oferować eksport w formatach innych niż `.xlsx` jako część v1.
 - Traktować Google login jako jedyny sposób logowania w production (F-14 wymaga fallbacku formularza).
 - Pokazywać CTA Google login w non-production.
+- Trzymać osobne buttony **Wyloguj** i **Połącz z Sheets** w top barze jako kanon (zamiast pozycji w menu użytkownika — F-18).
+- Traktować pozycję **Klucze API** jako aktywny flow / otwieranie modala w tej iteracji (F-18: disabled placeholder).
 
 ### Zatwierdzony stack (obszar)
 
@@ -119,6 +131,8 @@ F-16. Na `/` pola **hasło (login)**, **hasło (register)** i **powtórz hasło*
 - [ ] Login UI bez nowych reguł złożoności hasła.
 - [ ] W non-production rejestracja nieaktywna / niedostępna; brak CTA Google login.
 - [ ] W production na `/` widoczne CTA „Zaloguj z Google” oraz formularz login/register (fallback).
+- [ ] Logo: poza `/home` prowadzi do `/home`; na `/home` widoczne bez nawigacji.
+- [ ] Top bar bez osobnych buttonów Wyloguj / Połącz z Sheets; menu użytkownika z kolejnością Klucze API (disabled), Połącz z Sheets, Wyloguj; toggle motywu poza menu.
 
 ## Poza zakresem
 
@@ -127,3 +141,4 @@ F-16. Na `/` pola **hasło (login)**, **hasło (register)** i **powtórz hasło*
 - Edycja plików w `docs/mockups/` jako warunek zmiany układu.
 - Formaty eksportu inne niż `.xlsx`; polling / WebSocket jako kanon feedu `/home`.
 - Alert Dialog jako zamiennik toastów; drugi system powiadomień poza Sonner.
+- Modal / zarządzanie kluczami API jako aktywny flow w tej iteracji (pozycja Klucze API = disabled).

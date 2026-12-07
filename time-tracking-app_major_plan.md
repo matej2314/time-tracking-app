@@ -888,6 +888,61 @@
 
 ---
 
+## Faza 16 — Shell: klikalne logo + menu użytkownika
+
+**Status:** `WYKONANY`
+
+**Opis:** Rozszerzenie UX shella względem **Faza 4** (shell / top bar — `WYKONANY`): klikalne logo (reguła `/home` vs poza) oraz dropdown **menu użytkownika** zamiast osobnych buttonów Wyloguj / Połącz z Sheets w top barze; pozycja **Klucze API** obecna, ale **disabled** (bez modala i bez kontraktu zarządzania kluczami). Toggle motywu pozostaje poza menu. Semantyka Connect Sheets / logout bez zmian. Aby etykieta triggera miała login/e-mail: **`GET /auth/me`** w API (+ cienki BFF) → `{ user: { id, login } }`. Ta faza **nie** przepisuje historii Fazy 4 / 14.5 / 15. Kontrakt: `docs/frontend_ux.md`, `docs/dokumentacja_komunikacji.md`, `docs/auth_security.md`, `SPEC-FRONTEND.md` (F-13, F-17, F-18), `SPEC-KOMUNIKACJA.md`, `SPEC-BEZPIECZENSTWO.md`.
+
+**DoD (faza):**
+
+- `GET /auth/me` (sesja cookie lub Bearer) zwraca `{ user: { id, login } }` bez sekretów; BFF proxy pod UI.
+- Logo poza `/home` prowadzi do `/home`; na `/home` widoczne bez nawigacji.
+- Top bar bez osobnych buttonów Wyloguj / Połącz z Sheets; dropdown z kolejnością: Klucze API (disabled), Połącz z Sheets, Wyloguj; trigger pokazuje login z `/auth/me`.
+- Połącz z Sheets i Wyloguj działają jak wcześniej; toggle motywu poza menu.
+
+### Krok 16.1 — API + BFF: `GET /auth/me`
+
+**Status:** `WYKONANY`
+
+**Opis:** Endpoint Nest `GET /auth/me` (AuthGuard: cookie lub Bearer) → `{ user: { id, login } }` bez haseł/tokenów; lustrzany route BFF dla layoutu / shella. Odniesienie: Faza 2 (`WYKONANY`) — rozszerzenie powierzchni auth odczytem tożsamości, nie przepisanie historii login/logout.
+
+**DoD (krok):**
+
+- Obserwowalne: ważna sesja → `id` + `login`; bez sesji → 401 + envelope; BFF proxy działa dla UI.
+
+### Krok 16.2 — Logo na widokach app (reguła `/home`)
+
+**Status:** `WYKONANY`
+
+**Opis:** Logo brand w slim top barze na widokach zalogowanych: poza `/home` → nawigacja do `/home`; na `/home` widoczne bez nawigacji. Odniesienie: Faza 4 / Krok 4.1 (`WYKONANY`) — rozszerzenie UX brandu w shellu, nie przepisanie historii.
+
+**DoD (krok):**
+
+- Obserwowalne: klik logo poza `/home` → `/home`; na `/home` logo bez nawigacji.
+
+### Krok 16.3 — Trigger + dropdown menu użytkownika
+
+**Status:** `WYKONANY`
+
+**Opis:** Trigger = ikona użytkownika (iconify) + login/e-mail z `/auth/me` + animowana strzałka (otwarty/zamknięty); dropdown z trzema pozycjami. Odniesienie: Faza 4 (`WYKONANY`) — nowy kontener kontrolek użytkownika w top barze.
+
+**DoD (krok):**
+
+- Trigger i dropdown widoczne z loginem; kolejność pozycji: Klucze API, Połącz z Sheets, Wyloguj.
+
+### Krok 16.4 — Przeniesienie Sheets / Wyloguj; Klucze API disabled
+
+**Status:** `WYKONANY`
+
+**Opis:** Usunąć osobne buttony Wyloguj i Połącz z Sheets z top bara; te same akcje w dropdownie bez zmiany semantyki. Pozycja Klucze API widoczna i **disabled** (bez modala). Toggle motywu poza menu. Odniesienie: Faza 4 (`WYKONANY`) — lokalizacja kontrolek, nie zmiana kontraktu auth/Sheets.
+
+**DoD (krok):**
+
+- Top bar bez osobnych buttonów Wyloguj/Sheets; Klucze API nieaktywne; Sheets/logout jak wcześniej; theme poza menu.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -896,7 +951,7 @@
 | Granice / katalogi / brand / obs / compose | `architektura.md`, `architektura_katalogi_pliki.md`, `brand_types.md`, `observability.md`, `deployment.md` | `SPEC-GRANICE.md` |
 | Persistence | `architektura.md`, koncepcja, `sheets_integracja.md` | `SPEC-PERSISTENCE.md` |
 | I/O / przepływy | `dokumentacja_komunikacji.md`, `data_flow.md` | `SPEC-KOMUNIKACJA.md` |
-| Auth (login/hasło, Google login production, Sheets credentials) | `auth_security.md` | `SPEC-BEZPIECZENSTWO.md` |
+| Auth (login/hasło, Google login production, `GET /auth/me`, Sheets credentials) | `auth_security.md` | `SPEC-BEZPIECZENSTWO.md` |
 | Sheets | `sheets_integracja.md`, `data_flow.md` | `SPEC-SHEETS.md` |
 | Frontend | `frontend_ux.md` | `SPEC-FRONTEND.md` |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

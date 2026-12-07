@@ -5,6 +5,14 @@ import { AppShell } from "@/components/app-shell";
 import { proxyToApi } from "@/lib/api";
 import { cookieHeaderFrom } from "@/lib/cookies";
 
+function loginFromMeBody(body: unknown): string | null {
+  if (!body || typeof body !== "object") return null;
+  const user = (body as { user?: unknown }).user;
+  if (!user || typeof user !== "object") return null;
+  const login = (user as { login?: unknown }).login;
+  return typeof login === "string" && login.length > 0 ? login : null;
+}
+
 export default async function AppLayout({
   children,
 }: {
@@ -17,14 +25,18 @@ export default async function AppLayout({
   }
 
   const cookieHeader = cookieHeaderFrom(jar);
-  const probe = await proxyToApi("/employers", { cookieHeader });
-  if (probe.status === 401) {
-    // Access may be expired while refresh still valid — bounce to re-issue cookies.
+  const me = await proxyToApi("/auth/me", { cookieHeader });
+  if (me.status === 401) {
     if (jar.has("tt_refresh") && !jar.has("tt_refresh_bounce")) {
       redirect("/api/auth/refresh-redirect?next=%2Fhome");
     }
     redirect("/");
   }
 
-  return <AppShell>{children}</AppShell>;
+  const userLogin = loginFromMeBody(me.body);
+  if (!userLogin) {
+    redirect("/");
+  }
+
+  return <AppShell userLogin={userLogin}>{children}</AppShell>;
 }

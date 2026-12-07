@@ -160,6 +160,26 @@ describe("API integration", () => {
     expect(after.status).toBe(401);
   });
 
+  it("integration_auth_me_returns_user_with_session", async () => {
+    const cookie = await login();
+    const res = await fetch(`${baseUrl}/auth/me`, {
+      headers: { cookie },
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { user: { id: string; login: string } };
+    expect(body.user.login).toBe(SEED.login);
+    expect(typeof body.user.id).toBe("string");
+    expect(body.user.id.length).toBeGreaterThan(0);
+  });
+
+  it("integration_auth_me_rejects_without_session", async () => {
+    const res = await fetch(`${baseUrl}/auth/me`);
+    expect(res.status).toBe(401);
+    const body = (await res.json()) as { statusCode: number; message: string };
+    expect(body.statusCode).toBe(401);
+    expect(typeof body.message).toBe("string");
+  });
+
   it("integration_bearer_api_key_allows_protected_resource", async () => {
     const res = await fetch(`${baseUrl}/tracking/active`, {
       headers: {

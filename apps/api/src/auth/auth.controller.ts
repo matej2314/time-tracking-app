@@ -73,6 +73,12 @@ export class AuthController {
     this.auth.logout(res);
   }
 
+  @Get("me")
+  @UseGuards(AuthGuard)
+  me(@CurrentUser() user: AuthUser): { user: AuthUser } {
+    return { user };
+  }
+
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Get("google")
   startGoogle(@Res() res: Response): void {

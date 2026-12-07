@@ -1,7 +1,7 @@
 ---
-wersja: 6
+wersja: 7
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-05
+data_modyfikacji: 2026-12-07
 ---
 
 # Auth i bezpieczeństwo — Time Tracking App
@@ -24,8 +24,10 @@ Nie mylić: OAuth Sheets dla kont hasłowych **nie** loguje do UI; Google login 
 - JWT: access TTL **15m**, refresh TTL **7d**; claim `typ`: `access` | `refresh`.
 - Cookies httpOnly: `tt_access`, `tt_refresh`, path `/`.
 - Atrybuty (jak w kodzie): `sameSite: "lax"`; `secure` gdy `COOKIE_SECURE=true`.
-- Endpointy sesji: `POST /auth/login`, `/auth/refresh`, `/auth/logout`.
+- Endpointy sesji: `POST /auth/login`, `/auth/refresh`, `/auth/logout`; odczyt tożsamości: **`GET /auth/me`** (wymaga ważnej sesji cookie **lub** Bearer) → `{ user: { id, login } }` — bez haseł i tokenów; używane m.in. przez shell (etykieta menu użytkownika).
 - **Google login (tylko production):** `GET /auth/google` (start) + `GET /auth/google/callback`. Sukces → **te same** cookies `tt_access` / `tt_refresh` co po `POST /auth/login`. Pierwszy Google login z nieznanym e-mailem → auto-tworzenie `User` (e-mail z Google; `passwordHash` może być `null`). Kolizja e-mail (konto już w DB) → **logowanie do istniejącego** konta (bez drugiego rekordu). Poza `NODE_ENV=production` ścieżki Google login są **niedostępne** (dev/test: seed / login hasłem bez zmian).
+
+**Zmiana względem:** brak jawnego endpointu odczytu bieżącego użytkownika. Obowiązuje `GET /auth/me` przy ważnej sesji / Bearer.
 - **Rejestracja (production):** `POST /auth/register` — body: e-mail + hasło; konto od razu aktywne (bez potwierdzenia e-mail); **bez limitu** liczby użytkowników (kolejne rejestracje tworzą kolejne konta; konflikt tylko przy kolizji unikalnego e-mail/login). Endpoint aktywny **tylko** przy `NODE_ENV=production`; poza production niedostępny (dev bez zmian — seed / login jak dziś). Sukces rejestracji **nie** ustawia cookies; użytkownik loguje się osobno przez `POST /auth/login` albo Google login.
 - **Polityka hasła (tylko register):** hasło musi mieć długość **12–32** znaków oraz ≥1 cyfrę `0-9`, ≥1 wielką literę `A-Z` i ≥1 znak specjalny z listy ``!@#$%^&*()_+-=[]{}|;:,.<>?``. Alfabet liter/cyfr: tylko ASCII; klasy nie zastępują się nawzajem; znaki spoza listy specjalnych nie liczą się jako „specjalny”. **Bez** wymogu małej litery. API = SoT odrzucenia (przed hashem/zapisem); BFF może lustrzać te same reguły (jak mismatch haseł). Istniejące konta: bez wymuszonej zmiany hasła.
 - **`POST /auth/login`:** weryfikacja hasła jak dziś (hash / match) — **bez** rewalidacji złożoności; słabsze hasła istniejących kont nadal logują się. Login e-mail+hasło i register pozostają **pełnoprawnym fallbackiem** obok Google.

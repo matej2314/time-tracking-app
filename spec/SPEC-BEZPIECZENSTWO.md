@@ -1,7 +1,7 @@
 ---
-wersja: 6
+wersja: 7
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-05
+data_modyfikacji: 2026-12-07
 ---
 
 # SPEC — Bezpieczeństwo i auth
@@ -12,7 +12,9 @@ Norma implementacji auth i sekretów wg `docs/auth_security.md`. Nie redefiniuje
 
 ## Wymagania
 
-F-1. Auth UI: login/hasło + `PasswordHasher` **oraz** (w production) Google OAuth login; sesja przez cookies JWT `tt_access` / `tt_refresh` (httpOnly, path `/`, `sameSite: lax`, `secure` sterowane `COOKIE_SECURE`). Sukces Google login ustawia **te same** cookies co `POST /auth/login`.
+F-1. Auth UI: login/hasło + `PasswordHasher` **oraz** (w production) Google OAuth login; sesja przez cookies JWT `tt_access` / `tt_refresh` (httpOnly, path `/`, `sameSite: lax`, `secure` sterowane `COOKIE_SECURE`). Sukces Google login ustawia **te same** cookies co `POST /auth/login`. Odczyt bieżącej tożsamości: `GET /auth/me` (sesja cookie lub Bearer) → `{ user: { id, login } }` — bez haseł i tokenów w odpowiedzi.
+
+**Zmiana względem:** F-1 bez jawnego odczytu `/auth/me`. Obowiązuje endpoint tożsamości wg `docs/auth_security.md` / `SPEC-KOMUNIKACJA.md`.
 
 F-2. TTL JWT: access **15m**, refresh **7d** (lub równoważne maxAge cookie spójne z TTL).
 
@@ -94,6 +96,7 @@ F-9. Google OAuth login UI: aktywny **tylko** przy `NODE_ENV=production` (`GET /
 - [ ] Login ze starym/słabszym hasłem istniejącego konta → bez wymogu spełnienia F-8 przy samym loginie.
 - [ ] Po OAuth Sheets (Connect) lub Google login path refresh token trafia do `User.googleRefreshToken` (zaszyfrowany), nie do `.env.google` jako SoT.
 - [ ] Pierwszy Google login tworzy User; ponowny z tym samym e-mailem loguje istniejące konto.
+- [ ] `GET /auth/me` przy ważnej sesji zwraca `id` + `login`; bez sekretów w body; bez sesji → 401.
 
 ## Poza zakresem
 
