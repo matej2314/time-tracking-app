@@ -36,8 +36,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/auth/auth.controller.ts": {
-    "mtime": 1796642889.3056042,
-    "seen": 1796642939.3768775,
+    "mtime": 1796643196.7321153,
+    "seen": 1796643673.2569687,
     "ast_hash": "b6c5a67a6c21530332ba818ba58bb879",
     "semantic_hash": ""
   },
@@ -594,8 +594,8 @@
     "semantic_hash": ""
   },
   "apps/api/test/integration/api.integration.spec.ts": {
-    "mtime": 1796642906.1741185,
-    "seen": 1796642939.3786657,
+    "mtime": 1796643196.7232919,
+    "seen": 1796643673.2588,
     "ast_hash": "943b25c1e5c8efe7038715b3c4f0c80f",
     "semantic_hash": ""
   },
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "time-tracking-app_major_plan.md": {
-    "mtime": 1796642530.7298234,
-    "seen": 1796642939.3831136,
-    "ast_hash": "390cdf7622394ffda776bf66a5452db1",
+    "mtime": 1796643436.697951,
+    "seen": 1796643673.2632492,
+    "ast_hash": "881264bc229c50e842f46f60bec06fd0",
     "semantic_hash": ""
   },
   "apps/api/test/integration/setup-env.cjs": {
@@ -1092,8 +1092,8 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/app/(app)/layout.tsx": {
-    "mtime": 1796642892.6362898,
-    "seen": 1796642939.379113,
+    "mtime": 1796643196.6311195,
+    "seen": 1796643673.2592921,
     "ast_hash": "af34ab1148dfc81ad10b6725971e1c7f",
     "semantic_hash": ""
   },
@@ -1110,9 +1110,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/app-shell.tsx": {
-    "mtime": 1796642922.6549544,
-    "seen": 1796642939.379883,
-    "ast_hash": "28bb63013d58fd051ae0c3c5b3b4ce84",
+    "mtime": 1796643670.603284,
+    "seen": 1796643673.2600524,
+    "ast_hash": "5b8d2d3c311f0313b6f358da649523e7",
     "semantic_hash": ""
   },
   "apps/frontend/src/components/theme-toggle.tsx": {
@@ -1698,8 +1698,8 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/app/api/auth/me/route.ts": {
-    "mtime": 1796642890.285922,
-    "seen": 1796642939.3793268,
+    "mtime": 1796643196.7391946,
+    "seen": 1796643673.2595036,
     "ast_hash": "41c48ed23c2c825376336a20bf15d857",
     "semantic_hash": ""
   },
@@ -1709,16 +1709,16 @@
     "ast_hash": "becad07e92308c51d25ed16d455386f3",
     "semantic_hash": ""
   },
-  "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md": {
-    "mtime": 1796642884.0757332,
-    "seen": 1796642939.3827431,
-    "ast_hash": "3992d07555b5004786c252196843dc39",
-    "semantic_hash": ""
-  },
   "feature-plans/wykonany/time-tracking-app_feature_plan_faza-15-google-login.md": {
     "mtime": 1796638566.1884303,
     "seen": 1796642939.3828855,
     "ast_hash": "362fe908eb2faa464857c738f971615b",
+    "semantic_hash": ""
+  },
+  "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md": {
+    "mtime": 1796643412.033241,
+    "seen": 1796643673.2629542,
+    "ast_hash": "62d4ff5426d1d87dabb7507ce8e6b169",
     "semantic_hash": ""
   }
 }

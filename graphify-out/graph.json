@@ -9381,7 +9381,7 @@
       "source_location": "L726"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu",
       "label": "time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "_origin": "ast",
       "community": 118,
@@ -9389,11 +9389,11 @@
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L1"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_biblioteki",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_biblioteki",
       "label": "Biblioteki",
       "_origin": "ast",
       "community": 118,
@@ -9401,11 +9401,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "biblioteki",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L242"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_biblioteki_357",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_biblioteki_357",
       "label": "Biblioteki",
       "_origin": "ast",
       "community": 118,
@@ -9413,11 +9413,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "biblioteki",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L357"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_biblioteki_api",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_biblioteki_api",
       "label": "Biblioteki / API",
       "_origin": "ast",
       "community": 118,
@@ -9425,11 +9425,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "biblioteki / api",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L146"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_checklist_jako\u015bci_sesja_create_feature",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_checklist_jako\u015bci_sesja_create_feature",
       "label": "Checklist jako\u015bci (sesja create-feature)",
       "_origin": "ast",
       "community": 118,
@@ -9437,11 +9437,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "checklist jakosci (sesja create-feature)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L414"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_dod_kroku",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_dod_kroku",
       "label": "DoD kroku",
       "_origin": "ast",
       "community": 118,
@@ -9449,11 +9449,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "dod kroku",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L178"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_dod_kroku_250",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_dod_kroku_250",
       "label": "DoD kroku",
       "_origin": "ast",
       "community": 118,
@@ -9461,11 +9461,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "dod kroku",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L250"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_dod_kroku_368",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_dod_kroku_368",
       "label": "DoD kroku",
       "_origin": "ast",
       "community": 118,
@@ -9473,11 +9473,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "dod kroku",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L368"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_faza_1_shell_logo_menu_u\u017cytkownika_auth_me",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_faza_1_shell_logo_menu_u\u017cytkownika_auth_me",
       "label": "FAZA 1 \u2014 Shell: logo + menu u\u017cytkownika (+ `/auth/me`)",
       "_origin": "ast",
       "community": 118,
@@ -9485,11 +9485,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "faza 1 \u2014 shell: logo + menu uzytkownika (+ `/auth/me`)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L32"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_implementacja_nest",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_implementacja_nest",
       "label": "Implementacja \u2014 Nest",
       "_origin": "ast",
       "community": 118,
@@ -9497,11 +9497,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "implementacja \u2014 nest",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L47"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_1_api_bff_get_auth_me_login_w_layoutcie",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_1_api_bff_get_auth_me_login_w_layoutcie",
       "label": "KROK 1 \u2014 API + BFF: `GET /auth/me` \u2192 login w layoutcie",
       "_origin": "ast",
       "community": 118,
@@ -9509,11 +9509,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 1 \u2014 api + bff: `get /auth/me` \u2192 login w layoutcie",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L34"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_2_logo_regu\u0142a_home_vs_poza",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_2_logo_regu\u0142a_home_vs_poza",
       "label": "KROK 2 \u2014 Logo: regu\u0142a `/home` vs poza",
       "_origin": "ast",
       "community": 118,
@@ -9521,11 +9521,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 2 \u2014 logo: regu\u0142a `/home` vs poza",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L186"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_3_menu_u\u017cytkownika_przeniesienie_sheets_wyloguj",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_3_menu_u\u017cytkownika_przeniesienie_sheets_wyloguj",
       "label": "KROK 3 \u2014 Menu u\u017cytkownika + przeniesienie Sheets / Wyloguj",
       "_origin": "ast",
       "community": 118,
@@ -9533,11 +9533,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 3 \u2014 menu uzytkownika + przeniesienie sheets / wyloguj",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L257"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_meta",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_meta",
       "label": "Meta",
       "_origin": "ast",
       "community": 118,
@@ -9545,11 +9545,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "meta",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L11"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_nowy_plik_bff",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_nowy_plik_bff",
       "label": "Nowy plik \u2014 BFF",
       "_origin": "ast",
       "community": 118,
@@ -9557,11 +9557,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "nowy plik \u2014 bff",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L61"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_propozycja_commit_message",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_propozycja_commit_message",
       "label": "Propozycja commit message",
       "_origin": "ast",
       "community": 118,
@@ -9569,11 +9569,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "propozycja commit message",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L376"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_refaktor_app_layout_tsx",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_refaktor_app_layout_tsx",
       "label": "Refaktor \u2014 `(app)/layout.tsx`",
       "_origin": "ast",
       "community": 118,
@@ -9581,11 +9581,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 `(app)/layout.tsx`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L81"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_refaktor_kontener_kontrolek_w_top_barze",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_refaktor_kontener_kontrolek_w_top_barze",
       "label": "Refaktor \u2014 kontener kontrolek w top barze",
       "_origin": "ast",
       "community": 118,
@@ -9593,11 +9593,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 kontener kontrolek w top barze",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L267"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_refaktor_logo_w_appshell",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_refaktor_logo_w_appshell",
       "label": "Refaktor \u2014 logo w `AppShell`",
       "_origin": "ast",
       "community": 118,
@@ -9605,11 +9605,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 logo w `appshell`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L196"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_testy",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_testy",
       "label": "Testy",
       "_origin": "ast",
       "community": 118,
@@ -9617,11 +9617,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "testy",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L152"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_testy_246",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_testy_246",
       "label": "Testy",
       "_origin": "ast",
       "community": 118,
@@ -9629,11 +9629,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "testy",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L246"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_testy_363",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_testy_363",
       "label": "Testy",
       "_origin": "ast",
       "community": 118,
@@ -9641,11 +9641,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "testy",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L363"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_time_tracking_app_feature_plan_faza_16_shell_logo_menu_u\u017cytkownika",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_time_tracking_app_feature_plan_faza_16_shell_logo_menu_u\u017cytkownika",
       "label": "Time Tracking App \u2014 feature plan: Faza 16 Shell logo + menu u\u017cytkownika",
       "_origin": "ast",
       "community": 118,
@@ -9653,11 +9653,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "time tracking app \u2014 feature plan: faza 16 shell logo + menu uzytkownika",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L1"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_weryfikacja_wycinka",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_weryfikacja_wycinka",
       "label": "Weryfikacja wycinka",
       "_origin": "ast",
       "community": 118,
@@ -9665,11 +9665,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "weryfikacja wycinka",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L386"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_za\u0142o\u017cenia_stack_odwo\u0142ania_nie_przepisywanie_spec",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_za\u0142o\u017cenia_stack_odwo\u0142ania_nie_przepisywanie_spec",
       "label": "Za\u0142o\u017cenia (stack \u2014 odwo\u0142ania, nie przepisywanie SPEC)",
       "_origin": "ast",
       "community": 118,
@@ -9677,11 +9677,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "za\u0142ozenia (stack \u2014 odwo\u0142ania, nie przepisywanie spec)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L22"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_\u015blad_do_major_po_implementacji_informacyjnie",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_\u015blad_do_major_po_implementacji_informacyjnie",
       "label": "\u015alad do major (po implementacji \u2014 informacyjnie)",
       "_origin": "ast",
       "community": 118,
@@ -9689,7 +9689,7 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "slad do major (po implementacji \u2014 informacyjnie)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
       "source_location": "L400"
     },
     {
@@ -54331,281 +54331,6 @@
       "weight": 1.0
     },
     {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_time_tracking_app_feature_plan_faza_16_shell_logo_menu_u\u017cytkownika",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L1",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_faza_1_shell_logo_menu_u\u017cytkownika_auth_me",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_2_logo_regu\u0142a_home_vs_poza",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L186",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_faza_1_shell_logo_menu_u\u017cytkownika_auth_me",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_3_menu_u\u017cytkownika_przeniesienie_sheets_wyloguj",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L257",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_faza_1_shell_logo_menu_u\u017cytkownika_auth_me",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_1_api_bff_get_auth_me_login_w_layoutcie",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L34",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_1_api_bff_get_auth_me_login_w_layoutcie",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_biblioteki_api",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L146",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_1_api_bff_get_auth_me_login_w_layoutcie",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_testy",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L152",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_1_api_bff_get_auth_me_login_w_layoutcie",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_dod_kroku",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L178",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_1_api_bff_get_auth_me_login_w_layoutcie",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_implementacja_nest",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L47",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_1_api_bff_get_auth_me_login_w_layoutcie",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_nowy_plik_bff",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L61",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_1_api_bff_get_auth_me_login_w_layoutcie",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_refaktor_app_layout_tsx",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L81",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_2_logo_regu\u0142a_home_vs_poza",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_refaktor_logo_w_appshell",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L196",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_2_logo_regu\u0142a_home_vs_poza",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_biblioteki",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L242",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_2_logo_regu\u0142a_home_vs_poza",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_testy_246",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L246",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_2_logo_regu\u0142a_home_vs_poza",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_dod_kroku_250",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L250",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_3_menu_u\u017cytkownika_przeniesienie_sheets_wyloguj",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_refaktor_kontener_kontrolek_w_top_barze",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L267",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_3_menu_u\u017cytkownika_przeniesienie_sheets_wyloguj",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_biblioteki_357",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L357",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_3_menu_u\u017cytkownika_przeniesienie_sheets_wyloguj",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_testy_363",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L363",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_3_menu_u\u017cytkownika_przeniesienie_sheets_wyloguj",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_dod_kroku_368",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L368",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_3_menu_u\u017cytkownika_przeniesienie_sheets_wyloguj",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_propozycja_commit_message",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L376",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_time_tracking_app_feature_plan_faza_16_shell_logo_menu_u\u017cytkownika",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_meta",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L11",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_time_tracking_app_feature_plan_faza_16_shell_logo_menu_u\u017cytkownika",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_za\u0142o\u017cenia_stack_odwo\u0142ania_nie_przepisywanie_spec",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L22",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_time_tracking_app_feature_plan_faza_16_shell_logo_menu_u\u017cytkownika",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_faza_1_shell_logo_menu_u\u017cytkownika_auth_me",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L32",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_time_tracking_app_feature_plan_faza_16_shell_logo_menu_u\u017cytkownika",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_weryfikacja_wycinka",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L386",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_time_tracking_app_feature_plan_faza_16_shell_logo_menu_u\u017cytkownika",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_\u015blad_do_major_po_implementacji_informacyjnie",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L400",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_time_tracking_app_feature_plan_faza_16_shell_logo_menu_u\u017cytkownika",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_checklist_jako\u015bci_sesja_create_feature",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
-      "source_location": "L414",
-      "weight": 1.0
-    },
-    {
       "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_10_day_feed_sse",
       "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_10_day_feed_sse_time_tracking_app_feature_plan_faza_10_feed_dnia_sse_na_home",
       "relation": "contains",
@@ -56913,6 +56638,281 @@
       "confidence_score": 1.0,
       "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-15-google-login.md",
       "source_location": "L879",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_time_tracking_app_feature_plan_faza_16_shell_logo_menu_u\u017cytkownika",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_faza_1_shell_logo_menu_u\u017cytkownika_auth_me",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_2_logo_regu\u0142a_home_vs_poza",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L186",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_faza_1_shell_logo_menu_u\u017cytkownika_auth_me",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_3_menu_u\u017cytkownika_przeniesienie_sheets_wyloguj",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L257",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_faza_1_shell_logo_menu_u\u017cytkownika_auth_me",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_1_api_bff_get_auth_me_login_w_layoutcie",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L34",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_1_api_bff_get_auth_me_login_w_layoutcie",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_biblioteki_api",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L146",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_1_api_bff_get_auth_me_login_w_layoutcie",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_testy",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L152",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_1_api_bff_get_auth_me_login_w_layoutcie",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_dod_kroku",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L178",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_1_api_bff_get_auth_me_login_w_layoutcie",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_implementacja_nest",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L47",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_1_api_bff_get_auth_me_login_w_layoutcie",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_nowy_plik_bff",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L61",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_1_api_bff_get_auth_me_login_w_layoutcie",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_refaktor_app_layout_tsx",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L81",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_2_logo_regu\u0142a_home_vs_poza",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_refaktor_logo_w_appshell",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L196",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_2_logo_regu\u0142a_home_vs_poza",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_biblioteki",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L242",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_2_logo_regu\u0142a_home_vs_poza",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_testy_246",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L246",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_2_logo_regu\u0142a_home_vs_poza",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_dod_kroku_250",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L250",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_3_menu_u\u017cytkownika_przeniesienie_sheets_wyloguj",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_refaktor_kontener_kontrolek_w_top_barze",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L267",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_3_menu_u\u017cytkownika_przeniesienie_sheets_wyloguj",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_biblioteki_357",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L357",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_3_menu_u\u017cytkownika_przeniesienie_sheets_wyloguj",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_testy_363",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L363",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_3_menu_u\u017cytkownika_przeniesienie_sheets_wyloguj",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_dod_kroku_368",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L368",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_krok_3_menu_u\u017cytkownika_przeniesienie_sheets_wyloguj",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_propozycja_commit_message",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L376",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_time_tracking_app_feature_plan_faza_16_shell_logo_menu_u\u017cytkownika",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_meta",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_time_tracking_app_feature_plan_faza_16_shell_logo_menu_u\u017cytkownika",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_za\u0142o\u017cenia_stack_odwo\u0142ania_nie_przepisywanie_spec",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_time_tracking_app_feature_plan_faza_16_shell_logo_menu_u\u017cytkownika",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_faza_1_shell_logo_menu_u\u017cytkownika_auth_me",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L32",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_time_tracking_app_feature_plan_faza_16_shell_logo_menu_u\u017cytkownika",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_weryfikacja_wycinka",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L386",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_time_tracking_app_feature_plan_faza_16_shell_logo_menu_u\u017cytkownika",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_\u015blad_do_major_po_implementacji_informacyjnie",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L400",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_time_tracking_app_feature_plan_faza_16_shell_logo_menu_u\u017cytkownika",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_16_shell_logo_user_menu_checklist_jako\u015bci_sesja_create_feature",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-16-shell-logo-user-menu.md",
+      "source_location": "L414",
       "weight": 1.0
     },
     {
@@ -65349,5 +65349,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "c154f1df3369fb6050661c83e23264c61459cb37"
+  "built_at_commit": "9350caf0baef8c2e69c3205ea8c60f08ee296055"
 }

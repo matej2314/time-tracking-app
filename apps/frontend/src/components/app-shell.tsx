@@ -95,7 +95,7 @@ export function AppShell({
           <span className="max-w-40 truncate text-sm">{userLogin}</span>
           <Icon
             icon="mdi:chevron-down"
-            className="size-4 transition-transform duration-150 [[data-popup-open]_&]:rotate-180"
+            className="size-4 transition-transform duration-150 in-data-popup-open:rotate-180"
             aria-hidden
           />
         </DropdownMenuTrigger>
@@ -173,7 +173,8 @@ export function AppShell({
                 href={item.href}
                 data-testid={`nav-${item.href.slice(1)}`}
                 className={cn(
-                  "inline-flex min-h-11 items-center text-muted-foreground md:min-h-0",
+                  "inline-flex min-h-11 items-center text-muted-foreground transition-[color,opacity] duration-150 md:min-h-0",
+                  "hover:text-foreground active:opacity-70",
                   pathname === item.href && "font-semibold text-foreground",
                 )}
                 onClick={() => setMenuOpen(false)}
