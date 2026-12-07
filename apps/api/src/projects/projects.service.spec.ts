@@ -6,6 +6,7 @@ type SheetRow = {
   id: string;
   status: "active" | "archived";
   projectId: string | null;
+  projectName: string | null;
   spreadsheetId: string;
 };
 
@@ -206,12 +207,17 @@ function createHarness() {
           data,
         }: {
           where: { id: string };
-          data: { status: "archived"; projectId: null };
+          data: {
+            status: "archived";
+            projectId: null;
+            projectName: string;
+          };
         }) => {
           const row = sheets.find((s) => s.id === where.id);
           if (!row) throw new Error("missing sheet");
           row.status = data.status;
           row.projectId = data.projectId;
+          row.projectName = data.projectName;
           const project = projects.find((p) => p.sheet?.id === row.id);
           if (project) {
             project.sheet = row;
@@ -341,6 +347,7 @@ describe("project_delete_archives_sheet_without_delete_job", () => {
       id: "44444444-4444-4444-8444-444444444444",
       status: "active",
       projectId: created.id,
+      projectName: "App",
       spreadsheetId: "mock-sheet-1",
     };
     sheets.push(sheet);
@@ -353,6 +360,7 @@ describe("project_delete_archives_sheet_without_delete_job", () => {
     expect(sheets).toHaveLength(1);
     expect(sheets[0]?.status).toBe("archived");
     expect(sheets[0]?.projectId).toBeNull();
+    expect(sheets[0]?.projectName).toBe("App");
   });
 });
 
@@ -369,6 +377,7 @@ describe("project_delete_with_active_tracking_returns_409", () => {
       id: "44444444-4444-4444-8444-444444444445",
       status: "active",
       projectId: created.id,
+      projectName: "App",
       spreadsheetId: "mock-sheet-1",
     };
     activeByProject.set(created.id, true);

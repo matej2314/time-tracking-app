@@ -521,7 +521,7 @@
       "file_type": "code",
       "norm_label": "employerrow",
       "source_file": "apps/api/src/projects/projects.service.spec.ts",
-      "source_location": "L12"
+      "source_location": "L13"
     },
     {
       "id": "apps_api_src_projects_projects_service_spec_projectrow",
@@ -534,7 +534,7 @@
       "file_type": "code",
       "norm_label": "projectrow",
       "source_file": "apps/api/src/projects/projects.service.spec.ts",
-      "source_location": "L19"
+      "source_location": "L20"
     },
     {
       "id": "apps_api_src_projects_projects_service_spec_sheetrow",
@@ -3562,7 +3562,7 @@
       "file_type": "code",
       "norm_label": ".ensuresystemself()",
       "source_file": "apps/api/src/projects/projects.service.ts",
-      "source_location": "L170"
+      "source_location": "L174"
     },
     {
       "id": "apps_api_src_projects_projects_service_projectsservice_findowned",
@@ -3574,7 +3574,7 @@
       "file_type": "code",
       "norm_label": ".findowned()",
       "source_file": "apps/api/src/projects/projects.service.ts",
-      "source_location": "L199"
+      "source_location": "L203"
     },
     {
       "id": "apps_api_src_projects_projects_service_projectsservice_get",
@@ -3634,7 +3634,7 @@
       "file_type": "code",
       "norm_label": "toview()",
       "source_file": "apps/api/src/projects/projects.service.ts",
-      "source_location": "L210"
+      "source_location": "L214"
     },
     {
       "id": "apps_api_src_queue_queue_service_queueservice_constructor",
@@ -3874,7 +3874,7 @@
       "file_type": "code",
       "norm_label": "createharness()",
       "source_file": "apps/api/src/projects/projects.service.spec.ts",
-      "source_location": "L37"
+      "source_location": "L38"
     },
     {
       "id": "apps_api_src_projects_projects_service_spec_employerview",
@@ -3886,7 +3886,7 @@
       "file_type": "code",
       "norm_label": "employerview()",
       "source_file": "apps/api/src/projects/projects.service.spec.ts",
-      "source_location": "L29"
+      "source_location": "L30"
     },
     {
       "id": "apps_frontend_src_app_app_summary_page_asintervals",
@@ -15988,7 +15988,7 @@
       "source_location": "L1"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self",
       "label": "time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "_origin": "ast",
       "community": 33,
@@ -15996,11 +15996,11 @@
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L1"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_checklist_jako\u015bci_sesja_create_feature",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_checklist_jako\u015bci_sesja_create_feature",
       "label": "Checklist jako\u015bci (sesja create-feature)",
       "_origin": "ast",
       "community": 33,
@@ -16008,11 +16008,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "checklist jakosci (sesja create-feature)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L735"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_etykiety_w_innych_widokach",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_etykiety_w_innych_widokach",
       "label": "Etykiety w innych widokach",
       "_origin": "ast",
       "community": 33,
@@ -16020,11 +16020,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "etykiety w innych widokach",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L630"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_faza_1_create_projektu_opcjonalny_pracodawca_systemowy_self",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_faza_1_create_projektu_opcjonalny_pracodawca_systemowy_self",
       "label": "FAZA 1 \u2014 Create projektu: opcjonalny pracodawca + systemowy `self`",
       "_origin": "ast",
       "community": 33,
@@ -16032,11 +16032,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "faza 1 \u2014 create projektu: opcjonalny pracodawca + systemowy `self`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L39"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_1_persistence_nullable_employerid_issystem",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_1_persistence_nullable_employerid_issystem",
       "label": "KROK 1 \u2014 Persistence: nullable `employerId` + `isSystem`",
       "_origin": "ast",
       "community": 33,
@@ -16044,11 +16044,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 1 \u2014 persistence: nullable `employerid` + `issystem`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L41"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
       "label": "KROK 2 \u2014 Shared etykieta + API/BFF create + CRUD employers bez systemowego `self`",
       "_origin": "ast",
       "community": 33,
@@ -16056,11 +16056,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 2 \u2014 shared etykieta + api/bff create + crud employers bez systemowego `self`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L133"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_3_ui_create_switch_bez_pracodawcy_etykiety",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_3_ui_create_switch_bez_pracodawcy_etykiety",
       "label": "KROK 3 \u2014 UI create: switch, \u201ebez pracodawcy\u201d, etykiety",
       "_origin": "ast",
       "community": 33,
@@ -16068,11 +16068,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 3 \u2014 ui create: switch, \u201ebez pracodawcy\u201d, etykiety",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L489"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_4_sheets_prezentacja_nazwy_pracodawcy",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_4_sheets_prezentacja_nazwy_pracodawcy",
       "label": "KROK 4 \u2014 Sheets: prezentacja nazwy pracodawcy",
       "_origin": "ast",
       "community": 33,
@@ -16080,11 +16080,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 4 \u2014 sheets: prezentacja nazwy pracodawcy",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L651"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_meta",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_meta",
       "label": "Meta",
       "_origin": "ast",
       "community": 33,
@@ -16092,11 +16092,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "meta",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L11"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_nowy_plik_migracja",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_nowy_plik_migracja",
       "label": "Nowy plik \u2014 migracja",
       "_origin": "ast",
       "community": 33,
@@ -16104,11 +16104,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "nowy plik \u2014 migracja",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L104"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_nowy_plik_shared",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_nowy_plik_shared",
       "label": "Nowy plik \u2014 shared",
       "_origin": "ast",
       "community": 33,
@@ -16116,11 +16116,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "nowy plik \u2014 shared",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L150"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_nowy_plik_switch",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_nowy_plik_switch",
       "label": "Nowy plik \u2014 Switch",
       "_origin": "ast",
       "community": 33,
@@ -16128,11 +16128,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "nowy plik \u2014 switch",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L503"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_propozycja_commit_message",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_propozycja_commit_message",
       "label": "Propozycja commit message",
       "_origin": "ast",
       "community": 33,
@@ -16140,11 +16140,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "propozycja commit message",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L695"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_bff_create",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_bff_create",
       "label": "Refaktor \u2014 BFF create",
       "_origin": "ast",
       "community": 33,
@@ -16152,11 +16152,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 bff create",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L417"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_controller_create",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_controller_create",
       "label": "Refaktor \u2014 controller create",
       "_origin": "ast",
       "community": 33,
@@ -16164,11 +16164,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 controller create",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L222"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_dto_create",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_dto_create",
       "label": "Refaktor \u2014 DTO create",
       "_origin": "ast",
       "community": 33,
@@ -16176,11 +16176,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 dto create",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L186"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_employersservice",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_employersservice",
       "label": "Refaktor \u2014 `EmployersService`",
       "_origin": "ast",
       "community": 33,
@@ -16188,11 +16188,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 `employersservice`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L409"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_odczyty_z_employer_nullable_etykieta",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_odczyty_z_employer_nullable_etykieta",
       "label": "Refaktor \u2014 odczyty z employer (nullable + etykieta)",
       "_origin": "ast",
       "community": 33,
@@ -16200,11 +16200,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 odczyty z employer (nullable + etykieta)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L446"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_projectspanel_istotne_fragmenty",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_projectspanel_istotne_fragmenty",
       "label": "Refaktor \u2014 `ProjectsPanel` (istotne fragmenty)",
       "_origin": "ast",
       "community": 33,
@@ -16212,11 +16212,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 `projectspanel` (istotne fragmenty)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L561"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_projectsservice_rdze\u0144",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_projectsservice_rdze\u0144",
       "label": "Refaktor \u2014 `ProjectsService` (rdze\u0144)",
       "_origin": "ast",
       "community": 33,
@@ -16224,11 +16224,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 `projectsservice` (rdzen)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L253"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_schema",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_schema",
       "label": "Refaktor \u2014 schema",
       "_origin": "ast",
       "community": 33,
@@ -16236,11 +16236,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 schema",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L52"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_sync_row",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_sync_row",
       "label": "Refaktor \u2014 sync-row",
       "_origin": "ast",
       "community": 33,
@@ -16248,11 +16248,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 sync-row",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L662"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_typy_katalogu",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_typy_katalogu",
       "label": "Refaktor \u2014 typy katalogu",
       "_origin": "ast",
       "community": 33,
@@ -16260,11 +16260,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 typy katalogu",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L543"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_testy",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_testy",
       "label": "Testy",
       "_origin": "ast",
       "community": 33,
@@ -16272,11 +16272,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "testy",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L470"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_testy_680",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_testy_680",
       "label": "Testy",
       "_origin": "ast",
       "community": 33,
@@ -16284,11 +16284,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "testy",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L680"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_testy_e2e",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_testy_e2e",
       "label": "Testy E2E",
       "_origin": "ast",
       "community": 33,
@@ -16296,11 +16296,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "testy e2e",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L634"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_time_tracking_app_feature_plan_faza_18_opcjonalny_pracodawca_self",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_time_tracking_app_feature_plan_faza_18_opcjonalny_pracodawca_self",
       "label": "Time Tracking App \u2014 feature plan: Faza 18 opcjonalny pracodawca + `self`",
       "_origin": "ast",
       "community": 33,
@@ -16308,11 +16308,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "time tracking app \u2014 feature plan: faza 18 opcjonalny pracodawca + `self`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L1"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_weryfikacja_wycinka",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_weryfikacja_wycinka",
       "label": "Weryfikacja wycinka",
       "_origin": "ast",
       "community": 33,
@@ -16320,11 +16320,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "weryfikacja wycinka",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L705"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_za\u0142o\u017cenia_stack_odwo\u0142ania_nie_przepisywanie_spec",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_za\u0142o\u017cenia_stack_odwo\u0142ania_nie_przepisywanie_spec",
       "label": "Za\u0142o\u017cenia (stack \u2014 odwo\u0142ania, nie przepisywanie SPEC)",
       "_origin": "ast",
       "community": 33,
@@ -16332,11 +16332,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "za\u0142ozenia (stack \u2014 odwo\u0142ania, nie przepisywanie spec)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L27"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_\u015blad_do_major_po_implementacji_informacyjnie",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_\u015blad_do_major_po_implementacji_informacyjnie",
       "label": "\u015alad do major (po implementacji \u2014 informacyjnie)",
       "_origin": "ast",
       "community": 33,
@@ -16344,7 +16344,7 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "slad do major (po implementacji \u2014 informacyjnie)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
       "source_location": "L724"
     },
     {
@@ -27737,7 +27737,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/api/src/employers/employers.service.spec.ts",
-      "source_location": "L98",
+      "source_location": "L94",
       "weight": 1.0
     },
     {
@@ -27977,7 +27977,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/api/src/projects/projects.service.spec.ts",
-      "source_location": "L115",
+      "source_location": "L116",
       "weight": 1.0
     },
     {
@@ -27989,7 +27989,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/api/src/projects/projects.service.spec.ts",
-      "source_location": "L247",
+      "source_location": "L253",
       "weight": 1.0
     },
     {
@@ -28037,7 +28037,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/api/src/sheets/sheets.service.spec.ts",
-      "source_location": "L103",
+      "source_location": "L107",
       "weight": 1.0
     },
     {
@@ -48731,7 +48731,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/projects/projects.service.ts",
-      "source_location": "L210",
+      "source_location": "L214",
       "weight": 1.0
     },
     {
@@ -48753,7 +48753,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/projects/projects.service.spec.ts",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0
     },
     {
@@ -48764,7 +48764,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/projects/projects.service.spec.ts",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0
     },
     {
@@ -48775,7 +48775,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/projects/projects.service.spec.ts",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -48786,7 +48786,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/projects/projects.service.spec.ts",
-      "source_location": "L37",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -55368,325 +55368,6 @@
       "weight": 1.0
     },
     {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_time_tracking_app_feature_plan_faza_18_opcjonalny_pracodawca_self",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L1",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_faza_1_create_projektu_opcjonalny_pracodawca_systemowy_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L133",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_faza_1_create_projektu_opcjonalny_pracodawca_systemowy_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_1_persistence_nullable_employerid_issystem",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L41",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_faza_1_create_projektu_opcjonalny_pracodawca_systemowy_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_3_ui_create_switch_bez_pracodawcy_etykiety",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L489",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_faza_1_create_projektu_opcjonalny_pracodawca_systemowy_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_4_sheets_prezentacja_nazwy_pracodawcy",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L651",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_1_persistence_nullable_employerid_issystem",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_nowy_plik_migracja",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L104",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_1_persistence_nullable_employerid_issystem",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_schema",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L52",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_nowy_plik_shared",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L150",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_dto_create",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L186",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_controller_create",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L222",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_projectsservice_rdze\u0144",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L253",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_employersservice",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L409",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_bff_create",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L417",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_odczyty_z_employer_nullable_etykieta",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L446",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_testy",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L470",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_3_ui_create_switch_bez_pracodawcy_etykiety",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_nowy_plik_switch",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L503",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_3_ui_create_switch_bez_pracodawcy_etykiety",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_typy_katalogu",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L543",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_3_ui_create_switch_bez_pracodawcy_etykiety",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_projectspanel_istotne_fragmenty",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L561",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_3_ui_create_switch_bez_pracodawcy_etykiety",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_etykiety_w_innych_widokach",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L630",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_3_ui_create_switch_bez_pracodawcy_etykiety",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_testy_e2e",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L634",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_4_sheets_prezentacja_nazwy_pracodawcy",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_sync_row",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L662",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_4_sheets_prezentacja_nazwy_pracodawcy",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_testy_680",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L680",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_4_sheets_prezentacja_nazwy_pracodawcy",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_propozycja_commit_message",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L695",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_time_tracking_app_feature_plan_faza_18_opcjonalny_pracodawca_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_meta",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L11",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_time_tracking_app_feature_plan_faza_18_opcjonalny_pracodawca_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_za\u0142o\u017cenia_stack_odwo\u0142ania_nie_przepisywanie_spec",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L27",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_time_tracking_app_feature_plan_faza_18_opcjonalny_pracodawca_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_faza_1_create_projektu_opcjonalny_pracodawca_systemowy_self",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L39",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_time_tracking_app_feature_plan_faza_18_opcjonalny_pracodawca_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_weryfikacja_wycinka",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L705",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_time_tracking_app_feature_plan_faza_18_opcjonalny_pracodawca_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_\u015blad_do_major_po_implementacji_informacyjnie",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L724",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_time_tracking_app_feature_plan_faza_18_opcjonalny_pracodawca_self",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_checklist_jako\u015bci_sesja_create_feature",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
-      "source_location": "L735",
-      "weight": 1.0
-    },
-    {
       "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_10_day_feed_sse",
       "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_10_day_feed_sse_time_tracking_app_feature_plan_faza_10_feed_dnia_sse_na_home",
       "relation": "contains",
@@ -58445,6 +58126,325 @@
       "confidence_score": 1.0,
       "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-17-project-github-url.md",
       "source_location": "L365",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_time_tracking_app_feature_plan_faza_18_opcjonalny_pracodawca_self",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_faza_1_create_projektu_opcjonalny_pracodawca_systemowy_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L133",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_faza_1_create_projektu_opcjonalny_pracodawca_systemowy_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_1_persistence_nullable_employerid_issystem",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L41",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_faza_1_create_projektu_opcjonalny_pracodawca_systemowy_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_3_ui_create_switch_bez_pracodawcy_etykiety",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L489",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_faza_1_create_projektu_opcjonalny_pracodawca_systemowy_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_4_sheets_prezentacja_nazwy_pracodawcy",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L651",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_1_persistence_nullable_employerid_issystem",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_nowy_plik_migracja",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L104",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_1_persistence_nullable_employerid_issystem",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_schema",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L52",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_nowy_plik_shared",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L150",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_dto_create",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L186",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_controller_create",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L222",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_projectsservice_rdze\u0144",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L253",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_employersservice",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L409",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_bff_create",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L417",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_odczyty_z_employer_nullable_etykieta",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L446",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_2_shared_etykieta_api_bff_create_crud_employers_bez_systemowego_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_testy",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L470",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_3_ui_create_switch_bez_pracodawcy_etykiety",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_nowy_plik_switch",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L503",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_3_ui_create_switch_bez_pracodawcy_etykiety",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_typy_katalogu",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L543",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_3_ui_create_switch_bez_pracodawcy_etykiety",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_projectspanel_istotne_fragmenty",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L561",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_3_ui_create_switch_bez_pracodawcy_etykiety",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_etykiety_w_innych_widokach",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L630",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_3_ui_create_switch_bez_pracodawcy_etykiety",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_testy_e2e",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L634",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_4_sheets_prezentacja_nazwy_pracodawcy",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_refaktor_sync_row",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L662",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_4_sheets_prezentacja_nazwy_pracodawcy",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_testy_680",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L680",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_krok_4_sheets_prezentacja_nazwy_pracodawcy",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_propozycja_commit_message",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L695",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_time_tracking_app_feature_plan_faza_18_opcjonalny_pracodawca_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_meta",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_time_tracking_app_feature_plan_faza_18_opcjonalny_pracodawca_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_za\u0142o\u017cenia_stack_odwo\u0142ania_nie_przepisywanie_spec",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_time_tracking_app_feature_plan_faza_18_opcjonalny_pracodawca_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_faza_1_create_projektu_opcjonalny_pracodawca_systemowy_self",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L39",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_time_tracking_app_feature_plan_faza_18_opcjonalny_pracodawca_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_weryfikacja_wycinka",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L705",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_time_tracking_app_feature_plan_faza_18_opcjonalny_pracodawca_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_\u015blad_do_major_po_implementacji_informacyjnie",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L724",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_time_tracking_app_feature_plan_faza_18_opcjonalny_pracodawca_self",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_18_project_optional_employer_self_checklist_jako\u015bci_sesja_create_feature",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-18-project-optional-employer-self.md",
+      "source_location": "L735",
       "weight": 1.0
     },
     {
@@ -65593,7 +65593,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/projects/projects.service.ts",
-      "source_location": "L170",
+      "source_location": "L174",
       "weight": 1.0
     },
     {
@@ -65604,7 +65604,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/projects/projects.service.ts",
-      "source_location": "L199",
+      "source_location": "L203",
       "weight": 1.0
     },
     {
@@ -67044,5 +67044,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "b81a571ca86bd0b9bb4c839956069141f1738d38"
+  "built_at_commit": "2800e7ca444f06c2ac9ab1df428a8ffa55a565ef"
 }

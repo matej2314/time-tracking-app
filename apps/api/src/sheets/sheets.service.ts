@@ -67,7 +67,7 @@ function toView(row: SheetListRow): SheetView {
     spreadsheetId: row.spreadsheetId,
     spreadsheetUrl: row.spreadsheetUrl,
     projectId: row.projectId,
-    projectName: row.project?.name ?? null,
+    projectName: row.project?.name ?? row.projectName ?? null,
     syncedAt: row.syncedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
   };

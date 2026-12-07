@@ -157,7 +157,11 @@ export class ProjectsService {
       if (project.sheet) {
         await tx.sheet.update({
           where: { id: project.sheet.id },
-          data: { status: "archived", projectId: null },
+          data: {
+            status: "archived",
+            projectId: null,
+            projectName: project.name,
+          },
         });
         this.logger.log(
           `Project remove id=${project.id} — sheet archived id=${project.sheet.id} spreadsheetId=${project.sheet.spreadsheetId}`,

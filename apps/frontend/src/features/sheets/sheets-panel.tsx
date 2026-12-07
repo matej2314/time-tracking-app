@@ -31,8 +31,8 @@ export function SheetsPanel({
     setSheets(initialSheets);
   }, [initialSheets]);
 
-  function deleteSheet(id: string, spreadsheetId: string): void {
-    toast(`Usunąć arkusz „${spreadsheetId}”?`, {
+  function deleteSheet(id: string, projectName: string): void {
+    toast(`Czy na pewno chcesz usunąć arkusz dla projektu ${projectName}?`, {
       id: "confirm-delete-sheet",
       toasterId: CONFIRM_TOASTER_ID,
       duration: Infinity,
@@ -95,7 +95,12 @@ export function SheetsPanel({
               size="sm"
               className="h-11 shrink-0 md:h-7"
               data-testid={`sheet-delete-${sheet.id}`}
-              onClick={() => void deleteSheet(sheet.id, sheet.spreadsheetId)}
+              onClick={() =>
+                void deleteSheet(
+                  sheet.id,
+                  sheet.projectName ?? "Projekt usunięty",
+                )
+              }
             >
               Usuń
             </Button>

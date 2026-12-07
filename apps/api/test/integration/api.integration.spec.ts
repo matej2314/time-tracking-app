@@ -636,12 +636,13 @@ describe("API integration", () => {
   it("integration_project_delete_archives_sheet_without_delete_job", async () => {
     const cookie = await login();
     const queue = app.get(QueueService);
+    const projectName = `tmp-sheet-${Date.now()}`;
 
     const createRes = await fetch(`${baseUrl}/projects`, {
       method: "POST",
       headers: { "content-type": "application/json", cookie },
       body: JSON.stringify({
-        name: `tmp-sheet-${Date.now()}`,
+        name: projectName,
         employerId: SEED.employerId,
       }),
     });
@@ -671,6 +672,7 @@ describe("API integration", () => {
     const archived = await prisma.sheet.findUnique({ where: { id: sheet.id } });
     expect(archived?.status).toBe("archived");
     expect(archived?.projectId).toBeNull();
+    expect(archived?.projectName).toBe(projectName);
   });
 
   it("integration_login_short_password_returns_400_envelope", async () => {

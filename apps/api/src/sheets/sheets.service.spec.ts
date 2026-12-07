@@ -55,7 +55,11 @@ function createHarness() {
             })
             .map((s) => ({
               ...s,
-              project: s.projectName ? { name: s.projectName } : null,
+              // active: name from live project; archived: orphan — only denormalized projectName
+              project:
+                s.status === "active" && s.projectName
+                  ? { name: s.projectName }
+                  : null,
             }));
         },
       ),
@@ -117,7 +121,7 @@ describe("sheets_list_returns_active_and_archived_for_owner", () => {
         spreadsheetId: "ss-archived",
         spreadsheetUrl: "https://example.test/archived",
         projectId: null,
-        projectName: null,
+        projectName: "Former App",
         syncedAt: null,
         createdAt: t1,
       },
@@ -163,7 +167,7 @@ describe("sheets_list_returns_active_and_archived_for_owner", () => {
     });
     expect(listed[1]).toMatchObject({
       status: "archived",
-      projectName: null,
+      projectName: "Former App",
     });
   });
 });

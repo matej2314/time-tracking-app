@@ -64,6 +64,7 @@ model Sheet {
   user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   projectId      String?     @unique @db.Uuid
   project        Project?    @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  projectName    String?
   spreadsheetId  String
   spreadsheetUrl String
   syncedAt       DateTime?
