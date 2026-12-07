@@ -1,5 +1,5 @@
 ---
-wersja: 11
+wersja: 12
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-07
 ---
@@ -30,9 +30,11 @@ Zmiana względem: wcześniejsze F-6 „neutralny tool” / zakaz cream+terracott
 
 F-7. Docelowo kod UI obszarowy w `features/<obszar>/` zgodnie z `architektura_katalogi_pliki.md`.
 
-F-8. Create na `/employers` i `/projects`: nad listą button **Dodaj** (toggle modala); formularz create wyłącznie w Dialog (shadcn); submit **Zapisz**. Sukces: **toast** (Sonner) → pauza 0,5–0,7 s → zamknięcie modala → refresh stanu widoku. Błąd: toast, modal otwarty. Zamknięcie bez create: **×** oraz klik w overlay; reset formularza przy zamknięciu.
+F-8. Create na `/employers` i `/projects`: nad listą button **Dodaj** (toggle modala); formularz create wyłącznie w Dialog (shadcn); submit **Zapisz**. Sukces: **toast** (Sonner) → pauza 0,5–0,7 s → zamknięcie modala → refresh stanu widoku. Błąd: toast, modal otwarty. Zamknięcie bez create: **×** oraz klik w overlay; reset formularza przy zamknięciu. Modal create **`/projects`** zawiera pola: nazwa (wymagana), pracodawca (wymagany), **stack (opcjonalnie)**, **`githubUrl` (opcjonalnie)** — URL repozytorium; puste nie blokuje create. Bez wymogu wyświetlania linku na liście ani ekranu edit w tej iteracji.
 
 **Zmiana względem:** F-8 z „message pod inputem” przy sukcesie/błędzie create. Obowiązuje toast Sonner + ta sama pauza przed close (wg `docs/frontend_ux.md`).
+
+**Zmiana względem:** F-8 bez wymienionych pól katalogu create `/projects`. Obowiązuje create z możliwością podania opcjonalnego `githubUrl` (i `stack`) wg `docs/frontend_ux.md`.
 
 F-9. Formularz rejestracji (e-mail, hasło, powtórzone hasło) **aktywny w production**; po sukcesie UI na `/` bez sesji (wymóg osobnego logowania — hasłem lub Google). W non-production rejestracja nieaktywna / niedostępna. UI register **komunikuje i egzekwuje** politykę hasła z `docs/auth_security.md` / `SPEC-BEZPIECZENSTWO.md` F-8 (12–32, cyfra, `A-Z`, specjalny z listy); hint polityki zostaje **statyczny inline**; naruszenia / mismatch / błąd API → toast (F-15), nie zastępują hintu; submit niespełniający polityki nie udaje sukcesu. Formularz login: **bez** nowych reguł złożoności.
 
@@ -124,6 +126,7 @@ F-18. Menu użytkownika w slim top barze: trigger = ikona użytkownika (iconify)
 - [ ] BFF nie zawiera logiki max-1-sesji ani enqueue Sheets.
 - [ ] Tokeny primary / tła są zgodne z tabelą w `docs/frontend_ux.md`, nie z domyślnym szablonem shadcn „purple”.
 - [ ] Na `/employers` i `/projects`: **Dodaj** otwiera/zamyka modal; create tylko w Dialog; **Zapisz**; sukces: toast + pauza 0,5–0,7 s + close + refresh; błąd: toast, modal otwarty; ×/overlay zamyka bez create i resetuje formularz.
+- [ ] Modal create `/projects` ma opcjonalne pola `stack` i `githubUrl`; puste `githubUrl` nie blokuje create.
 - [ ] Typowe sukcesy/błędy paneli (auth, tracking, katalog, summary, export, sheets) idą przez toast Sonner; loading/empty pozostają lokalne.
 - [ ] W production formularz rejestracji (e-mail, hasło, powtórzone hasło) jest aktywny; komunikuje politykę hasła (12–32 + klasy); po sukcesie UI na `/` bez sesji.
 - [ ] Submit register z hasłem poniżej polityki nie udaje sukcesu (toast / odrzucenie); hint polityki pozostaje inline.

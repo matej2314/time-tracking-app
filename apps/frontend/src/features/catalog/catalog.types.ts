@@ -7,6 +7,7 @@ export type CatalogProject = {
   id: string;
   name: string;
   stack: string | null;
+  githubUrl: string | null;
   employerId: string;
   employerName: string;
 };

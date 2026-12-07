@@ -684,15 +684,15 @@
     "semantic_hash": ""
   },
   "docs/dictionary.md": {
-    "mtime": 1796388262.095397,
-    "seen": 1796392376.966257,
-    "ast_hash": "e5ab281dad94658bc5691d4e5bec0dd1",
+    "mtime": 1796644815.4420192,
+    "seen": 1796645526.6145165,
+    "ast_hash": "7b5ea89ed79b99b9e503497b6d54b9a2",
     "semantic_hash": ""
   },
   "docs/dokumentacja_komunikacji.md": {
-    "mtime": 1796642530.7409945,
-    "seen": 1796642939.3825297,
-    "ast_hash": "7152dcfb758dfb9930e53c19c4419964",
+    "mtime": 1796644820.5481014,
+    "seen": 1796645526.6145172,
+    "ast_hash": "5f2fa22f047597f0a15ffe3a49b4a9b9",
     "semantic_hash": ""
   },
   "docs/dokumentacja_koncepcyjna.md": {
@@ -720,15 +720,15 @@
     "semantic_hash": ""
   },
   "spec/SPEC-KOMUNIKACJA.md": {
-    "mtime": 1796642530.7409945,
-    "seen": 1796642939.38306,
-    "ast_hash": "16f0c4c3ab098f537fca6e543ff704ce",
+    "mtime": 1796644871.6858654,
+    "seen": 1796645526.6151028,
+    "ast_hash": "694bb19126f09af3346826ea1855ee8d",
     "semantic_hash": ""
   },
   "spec/SPEC-PERSISTENCE.md": {
-    "mtime": 1796475325.9299226,
-    "seen": 1796476654.972538,
-    "ast_hash": "4d8e894fb82b81bf84e74d2ec5558516",
+    "mtime": 1796644871.6955695,
+    "seen": 1796645526.6151035,
+    "ast_hash": "83b7ddae201e6875e27fe5d3165f3066",
     "semantic_hash": ""
   },
   "spec/SPEC-TESTY.md": {
@@ -756,9 +756,9 @@
     "semantic_hash": ""
   },
   "docs/frontend_ux.md": {
-    "mtime": 1796642530.730302,
-    "seen": 1796642939.3825488,
-    "ast_hash": "4d6e2d22ba536491600d6fd1be57d87e",
+    "mtime": 1796644818.293118,
+    "seen": 1796645526.614537,
+    "ast_hash": "dd479891483af6cf9a11dd42637e17b9",
     "semantic_hash": ""
   },
   "docs/sheets_integracja.md": {
@@ -774,15 +774,15 @@
     "semantic_hash": ""
   },
   "spec/SPEC-FRONTEND.md": {
-    "mtime": 1796642530.730302,
-    "seen": 1796642939.383041,
-    "ast_hash": "958d8627c0f985d5a1c1341116b0e096",
+    "mtime": 1796644871.686038,
+    "seen": 1796645526.6150846,
+    "ast_hash": "5c1e23676b9a15b1ad32428fc9cbff91",
     "semantic_hash": ""
   },
   "spec/SPEC-README.md": {
-    "mtime": 1796642530.7310712,
-    "seen": 1796642939.383078,
-    "ast_hash": "00ca76fd238846c223a37a20e72f079f",
+    "mtime": 1796644871.68554,
+    "seen": 1796645526.6151044,
+    "ast_hash": "f92a3418337b92a5fb727241daa122db",
     "semantic_hash": ""
   },
   "spec/SPEC-SHEETS.md": {
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "time-tracking-app_major_plan.md": {
-    "mtime": 1796643436.697951,
-    "seen": 1796643673.2632492,
-    "ast_hash": "881264bc229c50e842f46f60bec06fd0",
+    "mtime": 1796644871.6858654,
+    "seen": 1796645526.6151404,
+    "ast_hash": "b7ba11302a5a348a8468f981d6bc86d7",
     "semantic_hash": ""
   },
   "apps/api/test/integration/setup-env.cjs": {
@@ -1110,8 +1110,8 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/app-shell.tsx": {
-    "mtime": 1796643670.603284,
-    "seen": 1796643673.2600524,
+    "mtime": 1796643680.374594,
+    "seen": 1796645526.611982,
     "ast_hash": "5b8d2d3c311f0313b6f358da649523e7",
     "semantic_hash": ""
   },
@@ -1182,9 +1182,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/features/catalog/catalog.types.ts": {
-    "mtime": 1796388262.0935745,
-    "seen": 1796392376.965718,
-    "ast_hash": "98fd69f76859e310a134f3a9bfbe2ad3",
+    "mtime": 1796645771.5465777,
+    "seen": 1796646102.961414,
+    "ast_hash": "458e79b27c2e3d7dcd71e9d1a08be4aa",
     "semantic_hash": ""
   },
   "apps/frontend/src/features/catalog/employers-panel.tsx": {
@@ -1194,9 +1194,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/features/catalog/projects-panel.tsx": {
-    "mtime": 1796485004.9370446,
-    "seen": 1796637511.3733397,
-    "ast_hash": "dc0de5feeb3bdad703367b5b7390ff9a",
+    "mtime": 1796645771.5468867,
+    "seen": 1796646102.9614556,
+    "ast_hash": "9606510148ce2d8e1e3a9546310880cf",
     "semantic_hash": ""
   },
   "apps/frontend/src/app/api/intervals/route.ts": {
@@ -1248,9 +1248,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/e2e/project-crud-smoke.spec.ts": {
-    "mtime": 1796388262.084835,
-    "seen": 1796392376.9653919,
-    "ast_hash": "50b3db715f96a3a7ef0d8c1aefe4cf46",
+    "mtime": 1796646100.3666246,
+    "seen": 1796646102.9598768,
+    "ast_hash": "2098486f482ee3037f23c384af8d4ee5",
     "semantic_hash": ""
   },
   "apps/frontend/playwright.config.ts": {
@@ -1719,6 +1719,12 @@
     "mtime": 1796643412.033241,
     "seen": 1796643673.2629542,
     "ast_hash": "62d4ff5426d1d87dabb7507ce8e6b169",
+    "semantic_hash": ""
+  },
+  "feature-plans/time-tracking-app_feature_plan_faza-17-project-github-url.md": {
+    "mtime": 1796645771.505859,
+    "seen": 1796646102.9641812,
+    "ast_hash": "065a9a8b75c5d583f9dea561887a94e2",
     "semantic_hash": ""
   }
 }

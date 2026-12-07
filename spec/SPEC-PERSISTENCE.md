@@ -1,7 +1,7 @@
 ---
-wersja: 4
+wersja: 5
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-05
+data_modyfikacji: 2026-12-07
 ---
 
 # SPEC — Persistence
@@ -17,6 +17,8 @@ F-1. Jedynym źródłem prawdy stanu aplikacji jest **PostgreSQL** dostępny prz
 F-2. Właściciel schematu i migracji to pakiet **`packages/db`** (jeden `schema.prisma`, jeden katalog migracji). Procesy api i worker **nie** utrzymują osobnych schematów.
 
 F-3. Encje minimalne: user, employer, project, sheet, tracking, tracking_interval — z relacjami zgodnymi z koncepcją (m.in. Sheet `active` ↔ project 1:1; tracking → wiele intervali; cascade zgodnie z modelem). Employer / project / tracking (oraz powiązane sheet) są scoped do **`userId`** właściciela.
+
+F-3a. Encja **project** ma opcjonalne atrybuty katalogowe **`stack`** oraz **`githubUrl`** (nullable string; URL jako tekst, bez osobnej tabeli „repo” i bez wymogu domeny `github.com`). Zgodne z `docs/dictionary.md`. Kolumna już w schemacie — ta norma **nie** wymaga migracji „od zera” jako warunku legalizacji.
 
 F-4. Intervale mają typ **`work` | `pause`** utrwalony w wierszu; log sesji jest odtwarzalny z tabeli intervali.
 
@@ -77,6 +79,7 @@ F-10. `passwordHash` jest **nullable**: konta utworzone wyłącznie przez Google
 - [ ] Migracja zawiera model intervali z typem `work`/`pause` (gdy zakres produktu jest wdrożony) oraz constraint jednej aktywnej sesji na usera.
 - [ ] Model Sheet zawiera status `active`/`archived` (lub równoważny) zgodny z F-7.
 - [ ] Model User zawiera nullable `googleRefreshToken` (semantyka ciphertext) zgodne z F-9 oraz nullable `passwordHash` zgodne z F-10.
+- [ ] Model Project zawiera nullable `stack` oraz nullable `githubUrl` zgodne z F-3a.
 - [ ] Test/scenariusz: delete projektu ustawia Sheet `archived` i nie wymaga usunięcia Spreadsheet.
 - [ ] Test integracyjny: równoległy drugi `start` przy aktywnej sesji kończy się konfliktem / 403 zgodnym z API — DB nie utrzymuje dwóch aktywnych trackingów **tego samego** usera.
 - [ ] Brak ścieżki produkcyjnej zapisującej stan sesji wyłącznie w Sheets.

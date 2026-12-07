@@ -1,5 +1,5 @@
 ---
-wersja: 11
+wersja: 12
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-07
 ---
@@ -32,6 +32,7 @@ Warstwa UI i doświadczenie użytkownika. Granice BFF: `dokumentacja_komunikacji
 - **`/export`:** wybór filtrów (`projectId` / `employerId` / zakres dat) + ręczne wygenerowanie pliku **`.xlsx`** on-demand.
 - **`/sheets`:** lista arkuszy ze statusem; delete: `active` = odpięcie + usunięcie Spreadsheet + metadane (projekt/trackingi zostają); `archived` = tylko Spreadsheet + metadane, bez weryfikacji projektu.
 - **Create katalogu (`/employers`, `/projects`):** nad listą button **Dodaj** (toggle otwórz/zamknij modal). Formularz create wyłącznie w modalu (Dialog shadcn); submit **Zapisz**. Sukces: **toast** → pauza 0,5–0,7 s → auto-zamknięcie modala → refresh listy/stanu widoku. Błąd: toast, modal zostaje otwarty. Zamknięcie bez create: **×** oraz klik w overlay; przy zamknięciu reset stanu formularza.
+  - **`/projects` — pola create:** nazwa (wymagana), pracodawca (wymagany), **stack (opcjonalnie)**, **`githubUrl` (opcjonalnie)** — URL repozytorium; puste pole nie blokuje create i nie wymusza wysyłki URL. Brak wymogu wyświetlania linku na liście `/projects` w tej iteracji (create only).
   - **Zmiana względem:** wcześniejszy rytm „message pod inputem” przy sukcesie/błędzie create. Obowiązuje toast Sonner + ta sama pauza przed close.
 - **BFF:** Zod + proxy; bez reguł domenowych trackingu / syncu Sheets.
 - Docelowa organizacja kodu: `features/<obszar>/` (komponenty, hooki, `*.types.ts`); `components/` na UI wspólne.

@@ -1,6 +1,25 @@
 import { expect, test } from "@playwright/test";
 import { loginAsDemo } from "./helpers";
 
+async function deleteProjectRow(
+  page: import("@playwright/test").Page,
+  name: string,
+): Promise<void> {
+  const row = page
+    .locator('[data-testid^="project-item-"]')
+    .filter({ hasText: name });
+  if ((await row.count()) === 0) {
+    return;
+  }
+  // Delete UI = toast confirm (Sonner), nie native dialog — klik „Usuń” w toastcie.
+  await row.getByRole("button", { name: "Usuń" }).click();
+  await page
+    .locator(".toaster-confirm")
+    .getByRole("button", { name: "Usuń" })
+    .click();
+  await expect(page.getByTestId("project-list")).not.toContainText(name);
+}
+
 test.describe("project CRUD smoke", () => {
   test("create project appears on list", async ({ page }) => {
     await loginAsDemo(page);
@@ -9,24 +28,52 @@ test.describe("project CRUD smoke", () => {
 
     const name = `e2e-proj-${Date.now()}`;
     try {
-      // Formularz create jest w Dialogu (faza 6 catalog modal) — otwórz, potem submit.
       await page.getByTestId("project-add").click();
       await page.getByTestId("project-name").fill(name);
-      // seed employer już wybrany jako first option
       await page.getByTestId("project-submit").click();
 
       await expect(page.getByTestId("project-list")).toContainText(name);
     } finally {
-      const row = page
-        .locator('[data-testid^="project-item-"]')
-        .filter({ hasText: name });
-      if ((await row.count()) > 0) {
-        page.once("dialog", (dialog) => {
-          void dialog.accept();
-        });
-        await row.getByRole("button", { name: "Usuń" }).click();
-        await expect(page.getByTestId("project-list")).not.toContainText(name);
-      }
+      await deleteProjectRow(page, name);
+    }
+  });
+
+  test("create project with stack only", async ({ page }) => {
+    await loginAsDemo(page);
+    await page.getByTestId("nav-projects").click();
+    await expect(page).toHaveURL(/\/projects/);
+
+    const name = `e2e-proj-stack-${Date.now()}`;
+    try {
+      await page.getByTestId("project-add").click();
+      await page.getByTestId("project-name").fill(name);
+      await page.locator("#project-stack").fill("Nest / Next");
+      await page.getByTestId("project-submit").click();
+
+      await expect(page.getByTestId("project-list")).toContainText(name);
+    } finally {
+      await deleteProjectRow(page, name);
+    }
+  });
+
+  test("create project with stack and githubUrl", async ({ page }) => {
+    await loginAsDemo(page);
+    await page.getByTestId("nav-projects").click();
+    await expect(page).toHaveURL(/\/projects/);
+
+    const name = `e2e-proj-url-${Date.now()}`;
+    const url = `https://example.com/${name}`;
+    try {
+      await page.getByTestId("project-add").click();
+      await page.getByTestId("project-name").fill(name);
+      await page.locator("#project-stack").fill("Nest / Next");
+      await page.getByTestId("project-github-url").fill(url);
+      await page.getByTestId("project-submit").click();
+
+      await expect(page.getByTestId("project-list")).toContainText(name);
+      // Lista nie musi pokazywać URL — regresja = create + obecność na liście.
+    } finally {
+      await deleteProjectRow(page, name);
     }
   });
 });

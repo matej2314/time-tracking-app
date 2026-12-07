@@ -1,7 +1,7 @@
 ---
-wersja: 3
+wersja: 4
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-03
+data_modyfikacji: 2026-12-07
 ---
 
 # Słownik — Time Tracking App
@@ -20,7 +20,7 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | **Segment** | Bieżący odcinek licznika **w UI** (praca lub pauza). Resetuje się przy pause/resume; **nie** jest osobną encją DB. |
 | **IntervalType** | `'work' \| 'pause'` — typ intervala (i prezentacji segmentu). |
 | **Employer (pracodawca / zleceniodawca)** | Encja opisująca, **dla kogo** idzie projekt. W v1: **zwykły rekord** w DB (CRUD jak każdy employer). Rekord o konwencji „dla siebie” (np. nazwa `self`) służy do side-projectów / pracy własnej przy pełnym trackingu — bez osobnej ścieżki produktowej. |
-| **Project** | Projekt pracy; należy do użytkownika i jest powiązany z employerem oraz (gdy Sheet `active`) arkuszem 1:1. |
+| **Project** | Projekt pracy; należy do użytkownika i jest powiązany z employerem oraz (gdy Sheet `active`) arkuszem 1:1. Opcjonalne atrybuty katalogowe: **`stack`** (tekst) oraz **`githubUrl`** (URL repozytorium; puste = brak). Bez osobnej encji „repo” i bez wymogu domeny `github.com`. |
 | **Sheet** | Metadane arkusza Google w DB (nie treść Spreadsheet API). Status: **`active`** (powiązany projekt istnieje) albo **`archived`** (orphan po delete projektu — Spreadsheet Google zostaje). |
 | **Spreadsheet Google** | Zasób zewnętrzny za portem; lifecycle usuwania tylko ze ścieżki zarządzania arkuszami (`/sheets`), nie przy delete projektu. |
 | **Aktywna sesja trackingu** | Tracking bez `stoppedAt` (otwarty). Co najwyżej jedna na użytkownika; kolejny `start` → 403. |

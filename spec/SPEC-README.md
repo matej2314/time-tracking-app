@@ -1,5 +1,5 @@
 ---
-wersja: 11
+wersja: 12
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-07
 ---
@@ -22,17 +22,19 @@ SoT refresh tokena Sheets: `User.googleRefreshToken` (zaszyfrowany; zapis z Conn
 
 Lifecycle Sheets (`active`/`archived`, mutacje wierszy, delete tylko z `/sheets`), feed dnia SSE, eksport `.xlsx` oraz mutacje Tracking z `/summary` — normy w `SPEC-SHEETS.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-PERSISTENCE.md`, `SPEC-FRONTEND.md`.
 
+Opcjonalne `githubUrl` (i `stack`) przy Project / create `/projects` — normy w `SPEC-PERSISTENCE.md`, `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md`.
+
 ## Spis obszarów
 
 | SPEC | Docs (główne) | Zakres normy |
 |------|---------------|--------------|
 | `SPEC-GRANICE.md` | `architektura.md`, `architektura_katalogi_pliki.md`, `brand_types.md`, `observability.md`, `deployment.md` | Monorepo, warstwy, katalogi, brand ID, pino/metrics, compose, Docker prod slim vs `Dockerfile.dev` |
-| `SPEC-PERSISTENCE.md` | `architektura.md`, `sheets_integracja.md`, `auth_security.md` | PostgreSQL / Prisma / właściciel schematu; `User.googleRefreshToken`; izolacja per `userId`; status Sheet `active`/`archived`; archive przy delete projektu |
-| `SPEC-KOMUNIKACJA.md` | `dokumentacja_komunikacji.md`, `data_flow.md` | HTTP/BFF/kolejka, mutacje Tracking, sheets list/delete, export xlsx, SSE feed dnia, orkiestracja stop/sync/update/delete wiersza, paginacja `/intervals`, register multi-user, `GET /auth/me`, izolacja chronionych zasobów |
+| `SPEC-PERSISTENCE.md` | `architektura.md`, `sheets_integracja.md`, `auth_security.md` | PostgreSQL / Prisma / właściciel schematu; `User.googleRefreshToken`; izolacja per `userId`; status Sheet `active`/`archived`; archive przy delete projektu; opcjonalne `stack` / `githubUrl` na Project |
+| `SPEC-KOMUNIKACJA.md` | `dokumentacja_komunikacji.md`, `data_flow.md` | HTTP/BFF/kolejka, mutacje Tracking, sheets list/delete, export xlsx, SSE feed dnia, orkiestracja stop/sync/update/delete wiersza, paginacja `/intervals`, register multi-user, `GET /auth/me`, izolacja chronionych zasobów; body projects z opcjonalnym `githubUrl` / `stack` |
 | `SPEC-TESTY.md` | `testy.md` | Jest, integracja, Playwright E2E |
 | `SPEC-BEZPIECZENSTWO.md` | `auth_security.md` | Cookie JWT, Google login production, `GET /auth/me`, API key Bearer, OAuth Sheets / `googleRefreshToken` w DB, register production bez limitu |
 | `SPEC-SHEETS.md` | `sheets_integracja.md` | Port (append/update/delete wiersza), joby, credentials per właściciel (Connect **lub** Google login), szablon z ukrytym `Tracking.id`, statusy, delete spreadsheet tylko z `/sheets` |
-| `SPEC-FRONTEND.md` | `frontend_ux.md` (mockupy: wzór startowy / podpowiedź) | Trasy (w tym `/export`, `/sheets`), feed SSE na `/home`, mutacje `/summary`, DS (terracotta), dark mode, BFF, create katalogu w modalu + toast Sonner, show/hide hasła, rejestracja + CTA Google login (production); shell — klikalne logo + menu użytkownika (Klucze API disabled) |
+| `SPEC-FRONTEND.md` | `frontend_ux.md` (mockupy: wzór startowy / podpowiedź) | Trasy (w tym `/export`, `/sheets`), feed SSE na `/home`, mutacje `/summary`, DS (terracotta), dark mode, BFF, create katalogu w modalu + toast Sonner (w tym opcjonalne `githubUrl` / `stack` na `/projects`), show/hide hasła, rejestracja + CTA Google login (production); shell — klikalne logo + menu użytkownika (Klucze API disabled) |
 
 ## Docs bez osobnego SPEC
 

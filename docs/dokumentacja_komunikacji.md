@@ -1,5 +1,5 @@
 ---
-wersja: 9
+wersja: 10
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-07
 ---
@@ -113,6 +113,8 @@ Standardowy CRUD:
 
 - `GET/POST /employers`, `GET/PATCH/DELETE /employers/:id`
 - `GET/POST /projects`, `GET/PATCH/DELETE /projects/:id`
+
+**Body create/update projektu (`POST` / `PATCH /projects`):** obok pól wymaganych (nazwa, employer) opcjonalne **`stack`** oraz **`githubUrl`** (poprawny URL; **bez** limitu domeny `github.com`). Brak wartości / puste pole → brak URL w persistence (`null`).
 
 Create projektu → efekt uboczny: enqueue **create spreadsheet**.  
 Delete projektu → **bez** enqueue delete spreadsheet; efekt uboczny = Sheet → status **`archived`** (orphan); Spreadsheet Google zostaje.

@@ -61,6 +61,7 @@ export function ProjectsPanel({
     initialEmployers[0]?.id ?? "",
   );
   const [stack, setStack] = useState("");
+  const [githubUrl, setGithubUrl] = useState("");
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const closeGenerationRef = useRef(0);
@@ -82,6 +83,7 @@ export function ProjectsPanel({
   function resetForm(): void {
     setName("");
     setStack("");
+    setGithubUrl("");
     setEmployerId(employers[0]?.id ?? "");
   }
 
@@ -123,6 +125,7 @@ export function ProjectsPanel({
           name,
           employerId,
           ...(stack ? { stack } : {}),
+          ...(githubUrl ? { githubUrl } : {}),
         }),
       });
       if (closeGen !== closeGenerationRef.current) {
@@ -284,6 +287,20 @@ export function ProjectsPanel({
                 placeholder="Nest / Next"
                 value={stack}
                 onChange={(ev) => setStack(ev.target.value)}
+                disabled={submitting}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5 text-[0.95rem]">
+              <Label htmlFor="project-github-url">
+                URL repozytorium (opcjonalnie)
+              </Label>
+              <Input
+                id="project-github-url"
+                data-testid="project-github-url"
+                type="url"
+                placeholder="https://…"
+                value={githubUrl}
+                onChange={(ev) => setGithubUrl(ev.target.value)}
                 disabled={submitting}
               />
             </div>

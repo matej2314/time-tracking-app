@@ -943,6 +943,50 @@
 
 ---
 
+## Faza 17 — Create projektu: opcjonalne `githubUrl`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Domknięcie create katalogu projektów o opcjonalne pole **`githubUrl`** w modalu `/projects` oraz spójność typów / BFF z już istniejącym API i modelem Prisma (`Project.githubUrl`). **Bez** migracji DB, **bez** UI edycji projektu i **bez** wymogu wyświetlania linku na liście. Odniesienie: Faza 6 / Krok 6.1 oraz Faza 4 / Krok 4.3 (`WYKONANY`) — rozszerzenie pól create, nie przepisanie historii. Kontrakt: `docs/dictionary.md`, `docs/frontend_ux.md`, `docs/dokumentacja_komunikacji.md`, `SPEC-PERSISTENCE.md`, `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md`.
+
+**DoD (faza):**
+
+- Modal create `/projects` ma opcjonalne `githubUrl` (obok opcjonalnego `stack`); puste nie blokuje create; niepuste idzie w `POST`.
+- Typy katalogu / BFF Zod lustrzane względem API (opcjonalny URL; bez limitu domeny `github.com`).
+- Brak regresji create bez URL oraz create z samym `stack`; brak wymogu migracji schematu.
+
+### Krok 17.1 — UI modal: pole `githubUrl` + submit gdy niepuste
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** W Dialog create `/projects` dodać opcjonalne pole URL repozytorium (`githubUrl`) obok opcjonalnego `stack`. Submit wysyła `githubUrl` tylko gdy niepuste. Rytm Dodaj / Zapisz / toast / close bez zmian. Odniesienie: Faza 6 / Krok 6.1 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Pole widoczne w modalu; puste nie blokuje create; niepuste trafia do body create.
+
+### Krok 17.2 — Typy katalogu / BFF Zod lustrzane względem API
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Typy frontu i walidacja Zod BFF dla create projektu obejmują opcjonalne `githubUrl` (poprawny URL; bez wymogu domeny) spójnie z Nest DTO / `ProjectView`. Odniesienie: Faza 4 / Krok 4.3 (`WYKONANY`) — rozszerzenie kontraktu create, nie nowy endpoint.
+
+**DoD (krok):**
+
+- BFF/typy przyjmują opcjonalny URL; niepoprawny URL → błąd walidacji; brak limitu `github.com`.
+
+### Krok 17.3 — Brak regresji create bez URL / z samym `stack`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Create projektu działa jak dotychczas przy samym `stack`, bez URL oraz z oboma polami opcjonalnymi pustymi (wymagane: nazwa + employer).
+
+**DoD (krok):**
+
+- Scenariusze create bez `githubUrl` i z samym `stack` przechodzą bez regresji rytmu F-8.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
