@@ -10,7 +10,8 @@ import { useRouter } from "next/navigation";
 import { meetsRegisterPasswordPolicy } from "@time-tracking/shared";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { toast } from "sonner";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { GoogleSignInLink } from "@/components/google-sign-in-link";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -163,18 +164,9 @@ export function LoginForm({
         <form onSubmit={onSubmit} className="flex w-full flex-col gap-3">
           {googleLoginEnabled ? (
             <>
-              <a
-                href="/api/auth/google"
-                data-testid="google-login"
-                className={cn(
-                  buttonVariants({ variant: "default" }),
-                  "mt-1 flex h-11 items-center justify-center rounded-full px-4 md:h-10",
-                )}
-              >
-                Zaloguj z Google
-              </a>
+              <GoogleSignInLink href="/api/auth/google" />
               <p className="text-center text-[0.85rem] text-muted-foreground">
-                albo e-mail i hasło
+                lub:
               </p>
             </>
           ) : null}
