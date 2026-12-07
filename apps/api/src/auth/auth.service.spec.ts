@@ -27,6 +27,15 @@ function mockRes(): Response & {
   } as unknown as Response & { cookies: Record<string, string> };
 }
 
+const JWT_FOR_UNIT =
+  process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 32
+    ? process.env.JWT_SECRET
+    : "unit-test-jwt-secret-min-32-characters!";
+
+beforeAll(() => {
+  process.env.JWT_SECRET = JWT_FOR_UNIT;
+});
+
 describe("auth_login_sets_jwt_cookies", () => {
   it("sets access and refresh cookies on valid login", async () => {
     const hasher = new PasswordHasher({ logN: 10 });
@@ -69,6 +78,34 @@ describe("auth_login_invalid_credentials_rejected", () => {
     await expect(
       service.login("demo", "wrong", mockRes()),
     ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it("password_login_rejects_google_only_user", async () => {
+    const prisma = {
+      user: {
+        findUnique: jest.fn(async () => ({
+          id: "11111111-1111-4111-8111-111111111111",
+          login: "google-only@example.com",
+          passwordHash: null,
+        })),
+      },
+    };
+    const service = new AuthService(prisma as never);
+    await expect(
+      service.login("google-only@example.com", "anything", mockRes()),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+});
+
+describe("auth_establishSession", () => {
+  it("sets tt_access and tt_refresh cookies", () => {
+    const service = new AuthService({
+      user: { findUnique: jest.fn() },
+    } as never);
+    const res = mockRes();
+    service.establishSession(res, "11111111-1111-4111-8111-111111111111");
+    expect(res.cookies[ACCESS_COOKIE]).toBeTruthy();
+    expect(res.cookies[REFRESH_COOKIE]).toBeTruthy();
   });
 });
 

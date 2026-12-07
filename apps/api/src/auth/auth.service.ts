@@ -173,6 +173,11 @@ export class AuthService {
     return this.hasher.hash(password);
   }
 
+  /** Sesja UI (login hasłem, refresh, Google callback) — te same flagi cookies. */
+  establishSession(res: Response, userId: string): void {
+    this.setAuthCookies(res, userId);
+  }
+
   private setAuthCookies(res: Response, userId: string): void {
     const access = this.accessSigner.sign({ sub: userId, typ: "access" });
     const refresh = this.refreshSigner.sign({ sub: userId, typ: "refresh" });

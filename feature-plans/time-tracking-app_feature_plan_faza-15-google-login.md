@@ -35,7 +35,7 @@
 
 ### KROK 1 — Persistence: `passwordHash` nullable
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Model dopuszcza konta Google-only (`passwordHash = null`) zgodnie z major 15.2, `SPEC-PERSISTENCE` F-10, `SPEC-BEZPIECZENSTWO` F-9. Istniejące wiersze z hashem bez zmian.
 
@@ -90,7 +90,7 @@ Prisma migrate — jak w `docs/deployment.md` (`prisma migrate deploy` w jobie m
 
 ### KROK 2 — Env + endpointy `/auth/google*` + cookies `tt_*`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Production-only start/callback Google login ustawiają sesję UI jak major 15.1 / `SPEC-BEZPIECZENSTWO` F-1, F-9 / `SPEC-KOMUNIKACJA` F-1. Non-production → niedostępne (404 jak register).
 
@@ -673,7 +673,7 @@ export async function GET(request: Request): Promise<Response> {
 
 ### KROK 3 — Conditional Sheets w callback Google login
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Major 15.3 / `SPEC-SHEETS` F-10: Google path zapisuje / odnawia `User.googleRefreshToken`; hasłowe Connect bez regresji; `tt_*` ≠ token Sheets.
 
@@ -702,7 +702,7 @@ export async function GET(request: Request): Promise<Response> {
 
 ### KROK 4 — UI `/`: CTA Google + fallback formularz
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Major 15.4 / `SPEC-FRONTEND` F-14: w production CTA „Zaloguj z Google” obok login/register; Google nie jest jedyną opcją; non-production bez CTA.
 
@@ -800,7 +800,7 @@ Opcjonalnie (lekki UX, bez obowiązkowego toast lib): jeśli `typeof window !== 
 
 ### KROK 5 — Non-production: brak regresji seed / login hasłem
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Major 15.5 — dev/test bez Google login; seed + `POST /auth/login` jak przed Fazą 15.
 

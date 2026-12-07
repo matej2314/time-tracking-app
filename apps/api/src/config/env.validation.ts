@@ -46,6 +46,10 @@ class ApiEnv {
 
   @IsOptional()
   @IsString()
+  GOOGLE_LOGIN_REDIRECT_URI?: string;
+
+  @IsOptional()
+  @IsString()
   GOOGLE_TOKEN_ENCRYPTION_KEY?: string;
 }
 

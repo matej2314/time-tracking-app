@@ -1,11 +1,16 @@
 "use client";
 
-import { useState, type FormEvent, type ReactElement } from "react";
+import {
+  useEffect,
+  useState,
+  type FormEvent,
+  type ReactElement,
+} from "react";
 import { useRouter } from "next/navigation";
 import { meetsRegisterPasswordPolicy } from "@time-tracking/shared";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -14,10 +19,12 @@ type AuthTab = "login" | "register";
 
 type LoginFormProps = {
   registrationEnabled: boolean;
+  googleLoginEnabled: boolean;
 };
 
 export function LoginForm({
   registrationEnabled,
+  googleLoginEnabled,
 }: LoginFormProps): ReactElement {
   const router = useRouter();
   const [tab, setTab] = useState<AuthTab>("login");
@@ -30,6 +37,20 @@ export function LoginForm({
   const [showRegPassword, setShowRegPassword] = useState(false);
   const [showRegPasswordConfirm, setShowRegPasswordConfirm] = useState(false);
   const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+    const status = new URLSearchParams(window.location.search).get(
+      "google_auth",
+    );
+    if (status === "denied") {
+      toast.error("Logowanie Google anulowane");
+    } else if (status === "error") {
+      toast.error("Logowanie Google nieudane");
+    }
+  }, []);
 
   async function onSubmit(event: FormEvent): Promise<void> {
     event.preventDefault();
@@ -140,6 +161,23 @@ export function LoginForm({
 
       {tab === "login" ? (
         <form onSubmit={onSubmit} className="flex w-full flex-col gap-3">
+          {googleLoginEnabled ? (
+            <>
+              <a
+                href="/api/auth/google"
+                data-testid="google-login"
+                className={cn(
+                  buttonVariants({ variant: "default" }),
+                  "mt-1 flex h-11 items-center justify-center rounded-full px-4 md:h-10",
+                )}
+              >
+                Zaloguj z Google
+              </a>
+              <p className="text-center text-[0.85rem] text-muted-foreground">
+                albo e-mail i hasło
+              </p>
+            </>
+          ) : null}
           <div className="flex flex-col gap-[0.35rem]">
             <Label htmlFor="login">Login</Label>
             <Input

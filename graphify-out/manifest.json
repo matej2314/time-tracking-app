@@ -12,15 +12,15 @@
     "semantic_hash": ""
   },
   "apps/api/package.json": {
-    "mtime": 1796388262.0830448,
-    "seen": 1796392376.9645386,
-    "ast_hash": "8757f01cbaa9a206649af2ded37212a3",
+    "mtime": 1796581907.7982483,
+    "seen": 1796637511.3701644,
+    "ast_hash": "58aa4cac02d1be659a6b3a31229df94e",
     "semantic_hash": ""
   },
   "apps/api/src/app.module.ts": {
-    "mtime": 1796388262.0830772,
-    "seen": 1796392376.9645407,
-    "ast_hash": "af55aa39e9669cd79cf125f3100eeedd",
+    "mtime": 1796581907.7983575,
+    "seen": 1796637511.370166,
+    "ast_hash": "5ea3aefa20496a85fefd597df85be28b",
     "semantic_hash": ""
   },
   "apps/api/src/auth/auth-user.ts": {
@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/auth/auth.controller.ts": {
-    "mtime": 1796388262.0831113,
-    "seen": 1796392376.964655,
-    "ast_hash": "3ad35db0e3760c2f6f93a47ca08d7ac0",
+    "mtime": 1796637830.143385,
+    "seen": 1796638116.4746172,
+    "ast_hash": "dba5b136b8e94b2fb6244e6dc733a585",
     "semantic_hash": ""
   },
   "apps/api/src/auth/auth.guard.ts": {
@@ -48,15 +48,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/auth/auth.module.ts": {
-    "mtime": 1795770959.1525114,
-    "seen": 1795771853.0935872,
-    "ast_hash": "3e9ff09c58d4937aa826b9194c575afe",
+    "mtime": 1796637386.1794653,
+    "seen": 1796637511.3702753,
+    "ast_hash": "b7f23996a574fb6890862a84c2657776",
     "semantic_hash": ""
   },
   "apps/api/src/auth/auth.service.ts": {
-    "mtime": 1796475325.920279,
-    "seen": 1796476654.9680848,
-    "ast_hash": "3cda9c6fadf6c42146762e52c0f297e6",
+    "mtime": 1796637382.0294735,
+    "seen": 1796637511.3702774,
+    "ast_hash": "b4bff031aecb6599934ab8db8406b83a",
     "semantic_hash": ""
   },
   "apps/api/src/auth/current-user.decorator.ts": {
@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/main.ts": {
-    "mtime": 1796388262.0840356,
-    "seen": 1796392376.9649682,
-    "ast_hash": "7638ae808710259f36e622e0e4011aaf",
+    "mtime": 1796581907.7989285,
+    "seen": 1796637511.3712847,
+    "ast_hash": "126993da123556f4d3aa25a50ccfc8de",
     "semantic_hash": ""
   },
   "apps/api/src/prisma/prisma.module.ts": {
@@ -174,8 +174,8 @@
     "semantic_hash": ""
   },
   "apps/frontend/package.json": {
-    "mtime": 1796483004.7054727,
-    "seen": 1796483709.4397957,
+    "mtime": 1796485004.936745,
+    "seen": 1796637511.3722394,
     "ast_hash": "5737d3ade8155464ecdabf6a054f1cbd",
     "semantic_hash": ""
   },
@@ -222,15 +222,15 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/app/layout.tsx": {
-    "mtime": 1796484712.2441084,
-    "seen": 1796484721.7383134,
+    "mtime": 1796485004.9368339,
+    "seen": 1796637511.3730273,
     "ast_hash": "7c876d74406a4589016a2320289a4da2",
     "semantic_hash": ""
   },
   "apps/frontend/src/app/page.tsx": {
-    "mtime": 1796388262.0930614,
-    "seen": 1796392376.965709,
-    "ast_hash": "9dcbb5c973decdfad668bb46805f8a20",
+    "mtime": 1796637391.3704236,
+    "seen": 1796637511.373028,
+    "ast_hash": "384bd1f0ede45051473663c6708f16d0",
     "semantic_hash": ""
   },
   "apps/frontend/src/app/tracking/page.tsx": {
@@ -240,9 +240,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/login-form.tsx": {
-    "mtime": 1796484250.1703756,
-    "seen": 1796484623.5712097,
-    "ast_hash": "d1cbbb03181371d611746d8f1884e963",
+    "mtime": 1796637394.8023958,
+    "seen": 1796637511.3730803,
+    "ast_hash": "5276f77470a45b03810d76fd2c14a1aa",
     "semantic_hash": ""
   },
   "apps/frontend/src/lib/api.ts": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/auth/auth.service.spec.ts": {
-    "mtime": 1796480349.1832454,
-    "seen": 1796481470.9492133,
-    "ast_hash": "3581c3c56a92c2ae7e94937b185a9836",
+    "mtime": 1796637830.1619303,
+    "seen": 1796638116.4746928,
+    "ast_hash": "b28d6c82ed5d68c809288cc4239baf9b",
     "semantic_hash": ""
   },
   "apps/api/src/employers/dto/create-employer.dto.ts": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "docker-compose.dev.yml": {
-    "mtime": 1796475325.9209225,
-    "seen": 1796476654.972003,
-    "ast_hash": "3755f33f09e562be73aeb8579b3a3c0b",
+    "mtime": 1796637388.2654486,
+    "seen": 1796637511.3751805,
+    "ast_hash": "65ef9301d9aaada70de63b65e3177101",
     "semantic_hash": ""
   },
   "docs/anty_patterny.md": {
@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "docker-compose.yml": {
-    "mtime": 1796475325.9209225,
-    "seen": 1796476654.9720042,
-    "ast_hash": "6d23f029c9fdc1e7936ece5169b4644f",
+    "mtime": 1796637387.452455,
+    "seen": 1796637511.3751817,
+    "ast_hash": "97da509b8b9cdf62b63297467174b385",
     "semantic_hash": ""
   },
   "docs/README.md": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/config/env.validation.ts": {
-    "mtime": 1796475325.920279,
-    "seen": 1796476654.9682338,
-    "ast_hash": "5927a35c1a2c06bf2bca31a719b7ab59",
+    "mtime": 1796637386.704461,
+    "seen": 1796637511.3704395,
+    "ast_hash": "c30945df17d2158bb4f1340e9b7544d2",
     "semantic_hash": ""
   },
   "apps/api/src/logging/pino-logger.ts": {
@@ -876,8 +876,8 @@
     "semantic_hash": ""
   },
   "time-tracking-app_major_plan.md": {
-    "mtime": 1796484315.0495088,
-    "seen": 1796484623.5743759,
+    "mtime": 1796485004.945466,
+    "seen": 1796637511.3759975,
     "ast_hash": "e78b49fb3e964e955ea2b34196ededba",
     "semantic_hash": ""
   },
@@ -1170,8 +1170,8 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/features/tracking/tracking-panel.tsx": {
-    "mtime": 1796483024.2723358,
-    "seen": 1796483709.4423358,
+    "mtime": 1796485004.9373198,
+    "seen": 1796637511.3734982,
     "ast_hash": "b345ed5b15304e00a7a360bb34ac6a09",
     "semantic_hash": ""
   },
@@ -1188,14 +1188,14 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/features/catalog/employers-panel.tsx": {
-    "mtime": 1796484714.960088,
-    "seen": 1796484721.7386916,
+    "mtime": 1796485004.9369895,
+    "seen": 1796637511.3733387,
     "ast_hash": "94018d9d24a69d5a3674d1e14a2873ed",
     "semantic_hash": ""
   },
   "apps/frontend/src/features/catalog/projects-panel.tsx": {
-    "mtime": 1796484715.7414465,
-    "seen": 1796484721.7386925,
+    "mtime": 1796485004.9370446,
+    "seen": 1796637511.3733397,
     "ast_hash": "dc0de5feeb3bdad703367b5b7390ff9a",
     "semantic_hash": ""
   },
@@ -1206,8 +1206,8 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/features/summary/summary-panel.tsx": {
-    "mtime": 1796483027.0253165,
-    "seen": 1796483709.4422827,
+    "mtime": 1796485004.9372675,
+    "seen": 1796637511.373472,
     "ast_hash": "8b60c4dfc17739416debe7a77bdd30c0",
     "semantic_hash": ""
   },
@@ -1296,9 +1296,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/e2e/register-inactive.spec.ts": {
-    "mtime": 1796388262.0848544,
-    "seen": 1796392376.9653926,
-    "ast_hash": "153f42b5ca444422a8004f5ca467e858",
+    "mtime": 1796638070.0520866,
+    "seen": 1796638116.4767902,
+    "ast_hash": "7be00674ba43f7f75003f4104c9f236a",
     "semantic_hash": ""
   },
   "apps/frontend/src/features/tracking/tracking-parse.ts": {
@@ -1362,9 +1362,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/features/sheets/sheets-panel.tsx": {
-    "mtime": 1796483281.257539,
-    "seen": 1796483709.4422286,
-    "ast_hash": "42905c9dc7e530565029266ee11607e1",
+    "mtime": 1796485004.9372077,
+    "seen": 1796637511.3734448,
+    "ast_hash": "09c2fb014ae5dcd8d093717df8fcde56",
     "semantic_hash": ""
   },
   "apps/frontend/src/features/sheets/sheets.types.ts": {
@@ -1428,8 +1428,8 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/features/day-feed/day-feed-list.tsx": {
-    "mtime": 1796483281.2395391,
-    "seen": 1796483709.4420693,
+    "mtime": 1796485004.937085,
+    "seen": 1796637511.3733664,
     "ast_hash": "5a80b0b343ab2b7f05f280dff915c76a",
     "semantic_hash": ""
   },
@@ -1446,8 +1446,8 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/features/day-feed/use-day-feed.ts": {
-    "mtime": 1796483281.2854688,
-    "seen": 1796483709.4422257,
+    "mtime": 1796485004.9371204,
+    "seen": 1796637511.3734434,
     "ast_hash": "c9db78fb1fba22b0944d833aca328424",
     "semantic_hash": ""
   },
@@ -1518,8 +1518,8 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/features/export/export-panel.tsx": {
-    "mtime": 1796483281.263539,
-    "seen": 1796483709.4422271,
+    "mtime": 1796485004.9371684,
+    "seen": 1796637511.373444,
     "ast_hash": "96bc2027c7284c4711451b696e366944",
     "semantic_hash": ""
   },
@@ -1638,15 +1638,69 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/ui/sonner.tsx": {
-    "mtime": 1796484712.187109,
-    "seen": 1796484721.7386193,
+    "mtime": 1796485004.936936,
+    "seen": 1796637511.3732862,
     "ast_hash": "ce92d3f006c2277f890c9680a0e066d1",
     "semantic_hash": ""
   },
   "feature-plans/wykonany/time-tracking-app_feature_plan_faza-14-5-toast-password-visibility.md": {
-    "mtime": 1796484265.3245013,
-    "seen": 1796484623.5740569,
+    "mtime": 1796485004.937412,
+    "seen": 1796637511.375684,
     "ast_hash": "0cf84c295e4e521519483d7a3a413680",
+    "semantic_hash": ""
+  },
+  "apps/api/src/auth/google-login-oauth-state.spec.ts": {
+    "mtime": 1796637371.5861757,
+    "seen": 1796637511.3703582,
+    "ast_hash": "8c9d9d5ecc57f8ef6a7dea251c280495",
+    "semantic_hash": ""
+  },
+  "apps/api/src/auth/google-login-oauth-state.ts": {
+    "mtime": 1796637362.3237,
+    "seen": 1796637511.3703597,
+    "ast_hash": "efb29c8dd7e5c807a554361229dc33fb",
+    "semantic_hash": ""
+  },
+  "apps/api/src/auth/google-login.constants.ts": {
+    "mtime": 1796637360.3503602,
+    "seen": 1796637511.3703606,
+    "ast_hash": "652111d71627ae597354660a01a020fa",
+    "semantic_hash": ""
+  },
+  "apps/api/src/auth/google-login.service.spec.ts": {
+    "mtime": 1796638091.7889228,
+    "seen": 1796638116.4748693,
+    "ast_hash": "afacb5ca70c9c8c923c9a8349de41a0a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/auth/google-login.service.ts": {
+    "mtime": 1796638068.3039582,
+    "seen": 1796638116.47487,
+    "ast_hash": "f6025d6b544a83760bd959a7dfe4a7ab",
+    "semantic_hash": ""
+  },
+  "apps/api/test/integration/auth-google.integration.spec.ts": {
+    "mtime": 1796638093.9579065,
+    "seen": 1796638116.476511,
+    "ast_hash": "61e3c790bc77972b7f2311a249e69ee5",
+    "semantic_hash": ""
+  },
+  "apps/frontend/src/app/api/auth/google/callback/route.ts": {
+    "mtime": 1796637390.3404317,
+    "seen": 1796637511.3724833,
+    "ast_hash": "6f77b33651385968cb99640fca0ab30e",
+    "semantic_hash": ""
+  },
+  "apps/frontend/src/app/api/auth/google/route.ts": {
+    "mtime": 1796637389.0449224,
+    "seen": 1796637511.3724842,
+    "ast_hash": "4c32cc00acfc3d6bf3040528cfed1ac9",
+    "semantic_hash": ""
+  },
+  "feature-plans/time-tracking-app_feature_plan_faza-15-google-login.md": {
+    "mtime": 1796637353.917496,
+    "seen": 1796637511.375583,
+    "ast_hash": "e8f0484d40c14699fd01ad7a129613d1",
     "semantic_hash": ""
   }
 }
