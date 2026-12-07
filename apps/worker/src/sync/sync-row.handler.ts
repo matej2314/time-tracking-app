@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger } from "@nestjs/common";
 import {
   asProjectId,
   asTrackingId,
+  employerPresentationLabel,
   sessionWorkDurationMs,
   type SheetsPort,
   type SheetsSyncJobPayload,
@@ -58,7 +59,7 @@ export class SyncRowHandler {
         projectId: asProjectId(tracking.projectId),
         spreadsheetId: sheet.spreadsheetId,
         projectName: tracking.project.name,
-        employerName: tracking.project.employer.name,
+        employerName: employerPresentationLabel(tracking.project.employer),
         startedAt: tracking.startedAt.toISOString(),
         stoppedAt: tracking.stoppedAt.toISOString(),
         workDurationMs: sessionWorkDurationMs(

@@ -284,8 +284,8 @@ export function SummaryPanel({
                 </span>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                {item.employerName} · {item.type} ·{" "}
-                {formatStartDateTime(item.startedAt)}
+                {item.employerName === "" ? "—" : item.employerName} ·{" "}
+                {item.type} · {formatStartDateTime(item.startedAt)}
               </p>
             </li>
           ))
@@ -314,7 +314,9 @@ export function SummaryPanel({
               result.items.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell>{item.projectName}</TableCell>
-                  <TableCell>{item.employerName}</TableCell>
+                  <TableCell>
+                    {item.employerName === "" ? "—" : item.employerName}
+                  </TableCell>
                   <TableCell>{item.type}</TableCell>
                   <TableCell>{formatDuration(item.durationMs)}</TableCell>
                   <TableCell>{formatStartDateTime(item.startedAt)}</TableCell>

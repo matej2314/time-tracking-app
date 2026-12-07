@@ -1,5 +1,5 @@
 ---
-wersja: 4
+wersja: 5
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-07
 ---
@@ -19,8 +19,8 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | **Interval** | Trwały rekord w DB: odcinek `work` albo `pause` w ramach jednego trackingu. Log sesji (praca–przerwa–praca…). |
 | **Segment** | Bieżący odcinek licznika **w UI** (praca lub pauza). Resetuje się przy pause/resume; **nie** jest osobną encją DB. |
 | **IntervalType** | `'work' \| 'pause'` — typ intervala (i prezentacji segmentu). |
-| **Employer (pracodawca / zleceniodawca)** | Encja opisująca, **dla kogo** idzie projekt. W v1: **zwykły rekord** w DB (CRUD jak każdy employer). Rekord o konwencji „dla siebie” (np. nazwa `self`) służy do side-projectów / pracy własnej przy pełnym trackingu — bez osobnej ścieżki produktowej. |
-| **Project** | Projekt pracy; należy do użytkownika i jest powiązany z employerem oraz (gdy Sheet `active`) arkuszem 1:1. Opcjonalne atrybuty katalogowe: **`stack`** (tekst) oraz **`githubUrl`** (URL repozytorium; puste = brak). Bez osobnej encji „repo” i bez wymogu domeny `github.com`. |
+| **Employer (pracodawca / zleceniodawca)** | Encja opisująca, **dla kogo** idzie projekt. Dwa rodzaje: (1) **zwykły rekord** — CRUD użytkownika przez `/employers`; (2) **systemowy `self`** — jeden rekord per `userId`, tworzony przez system (np. lazy przy pierwszym create z flagą `self`); użytkownik **nie** tworzy / nie usuwa / nie edytuje go przez CRUD. W UI i Sheets systemowy `self` ma stałą etykietę **„projekt własny”**. **Zmiana względem:** „`self` = zwykły rekord CRUD / konwencja nazwy”. |
+| **Project** | Projekt pracy; należy do użytkownika. Powiązanie z employerem jest **opcjonalne** (`employerId` nullable): zwykły employer, brak pracodawcy (`null`) albo FK do systemowego `self` (projekt własny). Gdy Sheet `active` — arkusz 1:1. Opcjonalne atrybuty katalogowe: **`stack`** (tekst) oraz **`githubUrl`** (URL repozytorium; puste = brak). Bez osobnej encji „repo” i bez wymogu domeny `github.com`. |
 | **Sheet** | Metadane arkusza Google w DB (nie treść Spreadsheet API). Status: **`active`** (powiązany projekt istnieje) albo **`archived`** (orphan po delete projektu — Spreadsheet Google zostaje). |
 | **Spreadsheet Google** | Zasób zewnętrzny za portem; lifecycle usuwania tylko ze ścieżki zarządzania arkuszami (`/sheets`), nie przy delete projektu. |
 | **Aktywna sesja trackingu** | Tracking bez `stoppedAt` (otwarty). Co najwyżej jedna na użytkownika; kolejny `start` → 403. |

@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -15,9 +16,13 @@ export class CreateProjectDto {
   @MaxLength(120)
   name!: string;
 
+  @IsOptional()
   @IsUUID()
-  @IsNotEmpty()
-  employerId!: string;
+  employerId?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  self?: boolean;
 
   @IsOptional()
   @IsString()

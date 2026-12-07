@@ -22,7 +22,7 @@ export class EmployersService {
 
   async list(userId: UserId): Promise<EmployerView[]> {
     const rows = await this.prisma.employer.findMany({
-      where: { userId },
+      where: { userId, isSystem: false },
       orderBy: { name: "asc" },
     });
     return rows.map(toView);
@@ -34,7 +34,7 @@ export class EmployersService {
 
   async create(userId: UserId, name: string): Promise<EmployerView> {
     const row = await this.prisma.employer.create({
-      data: { userId, name },
+      data: { userId, name, isSystem: false },
     });
     return toView(row);
   }
@@ -54,7 +54,7 @@ export class EmployersService {
 
   async remove(userId: UserId, id: EmployerId): Promise<void> {
     const employer = await this.prisma.employer.findFirst({
-      where: { id, userId },
+      where: { id, userId, isSystem: false },
       include: { _count: { select: { projects: true } } },
     });
     if (!employer) {
@@ -68,7 +68,7 @@ export class EmployersService {
 
   private async findOwned(userId: UserId, id: EmployerId): Promise<Employer> {
     const employer = await this.prisma.employer.findFirst({
-      where: { id, userId },
+      where: { id, userId, isSystem: false },
     });
     if (!employer) {
       throw new NotFoundException("Employer not found");

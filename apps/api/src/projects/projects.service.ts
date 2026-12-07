@@ -7,6 +7,8 @@ import {
 import {
   asEmployerId,
   asProjectId,
+  employerPresentationLabel,
+  SYSTEM_SELF_EMPLOYER_NAME,
   type EmployerId,
   type ProjectId,
   type UserId,
@@ -20,7 +22,7 @@ export type ProjectView = {
   name: string;
   stack: string | null;
   githubUrl: string | null;
-  employerId: EmployerId;
+  employerId: EmployerId | null;
   employerName: string;
 };
 
@@ -39,7 +41,7 @@ export class ProjectsService {
       include: { employer: true },
       orderBy: { name: "asc" },
     });
-    return projects.map((p) => toView(p, p.employer.name));
+    return projects.map((p) => toView(p, p.employer));
   }
 
   async get(userId: UserId, id: ProjectId): Promise<ProjectView> {
@@ -50,29 +52,39 @@ export class ProjectsService {
     if (!project) {
       throw new NotFoundException("Project not found");
     }
-    return toView(project, project.employer.name);
+    return toView(project, project.employer);
   }
 
   async create(
     userId: UserId,
     input: {
       name: string;
-      employerId: EmployerId;
+      employerId?: EmployerId;
+      self?: boolean;
       stack?: string;
       githubUrl?: string;
     },
   ): Promise<ProjectView> {
-    const employer = await this.prisma.employer.findFirst({
-      where: { id: input.employerId, userId },
-    });
-    if (!employer) {
-      throw new NotFoundException("Employer not found");
+    let employerId: string | null = null;
+
+    if (input.self === true) {
+      // self: true → ignoruj employerId (nawet gdy podany)
+      const selfEmployer = await this.ensureSystemSelf(userId);
+      employerId = selfEmployer.id;
+    } else if (input.employerId !== undefined) {
+      const row = await this.prisma.employer.findFirst({
+        where: { id: input.employerId, userId, isSystem: false },
+      });
+      if (!row) {
+        throw new NotFoundException("Employer not found");
+      }
+      employerId = row.id;
     }
 
     const project = await this.prisma.project.create({
       data: {
         userId,
-        employerId: input.employerId,
+        employerId,
         name: input.name,
         stack: input.stack ?? null,
         githubUrl: input.githubUrl ?? null,
@@ -84,7 +96,7 @@ export class ProjectsService {
     this.logger.log(
       `Project created id=${project.id} name=${project.name} — sheets create jobId=${jobId ?? "null"}`,
     );
-    return toView(project, project.employer.name);
+    return toView(project, project.employer);
   }
 
   async update(
@@ -101,7 +113,7 @@ export class ProjectsService {
 
     if (input.employerId !== undefined) {
       const employer = await this.prisma.employer.findFirst({
-        where: { id: input.employerId, userId },
+        where: { id: input.employerId, userId, isSystem: false },
       });
       if (!employer) {
         throw new NotFoundException("Employer not found");
@@ -122,7 +134,7 @@ export class ProjectsService {
       },
       include: { employer: true },
     });
-    return toView(project, project.employer.name);
+    return toView(project, project.employer);
   }
 
   async remove(userId: UserId, id: ProjectId): Promise<void> {
@@ -155,6 +167,35 @@ export class ProjectsService {
     });
   }
 
+  private async ensureSystemSelf(
+    userId: UserId,
+  ): Promise<{ id: string; isSystem: boolean; name: string }> {
+    const existing = await this.prisma.employer.findFirst({
+      where: { userId, isSystem: true },
+    });
+    if (existing) {
+      return existing;
+    }
+    try {
+      return await this.prisma.employer.create({
+        data: {
+          userId,
+          name: SYSTEM_SELF_EMPLOYER_NAME,
+          isSystem: true,
+        },
+      });
+    } catch {
+      // race na partial unique — drugi create wygrał
+      const again = await this.prisma.employer.findFirst({
+        where: { userId, isSystem: true },
+      });
+      if (!again) {
+        throw new ConflictException("System self employer unavailable");
+      }
+      return again;
+    }
+  }
+
   private async findOwned(userId: UserId, id: ProjectId): Promise<Project> {
     const project = await this.prisma.project.findFirst({
       where: { id, userId },
@@ -166,13 +207,16 @@ export class ProjectsService {
   }
 }
 
-function toView(row: Project, employerName: string): ProjectView {
+function toView(
+  row: Project,
+  employer: { isSystem: boolean; name: string } | null,
+): ProjectView {
   return {
     id: asProjectId(row.id),
     name: row.name,
     stack: row.stack,
     githubUrl: row.githubUrl,
-    employerId: asEmployerId(row.employerId),
-    employerName,
+    employerId: row.employerId ? asEmployerId(row.employerId) : null,
+    employerName: employerPresentationLabel(employer),
   };
 }

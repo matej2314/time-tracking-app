@@ -212,7 +212,7 @@ export function TrackingPanel({
           ) : null}
           {projects.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.name} ({p.employerName})
+              {p.name} ({p.employerName === "" ? "—" : p.employerName})
             </option>
           ))}
         </select>

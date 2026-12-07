@@ -27,12 +27,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import type {
   CatalogEmployer,
   CatalogProject,
 } from "@/features/catalog/catalog.types";
 
 const SUCCESS_CLOSE_MS = 600;
+const EMPLOYER_NONE = "__none__";
+
+function displayEmployerName(name: string): string {
+  return name === "" ? "—" : name;
+}
 
 function errorMessage(body: unknown, status: number): string {
   if (
@@ -57,9 +63,8 @@ export function ProjectsPanel({
   const [employers, setEmployers] = useState(initialEmployers);
   const [projects, setProjects] = useState(initialProjects);
   const [name, setName] = useState("");
-  const [employerId, setEmployerId] = useState(
-    initialEmployers[0]?.id ?? "",
-  );
+  const [isSelfProject, setIsSelfProject] = useState(false);
+  const [employerId, setEmployerId] = useState(EMPLOYER_NONE);
   const [stack, setStack] = useState("");
   const [githubUrl, setGithubUrl] = useState("");
   const [open, setOpen] = useState(false);
@@ -69,10 +74,10 @@ export function ProjectsPanel({
   useEffect(() => {
     setEmployers(initialEmployers);
     if (
-      initialEmployers.length > 0 &&
+      employerId !== EMPLOYER_NONE &&
       !initialEmployers.some((e) => e.id === employerId)
     ) {
-      setEmployerId(initialEmployers[0]?.id ?? "");
+      setEmployerId(EMPLOYER_NONE);
     }
   }, [initialEmployers, employerId]);
 
@@ -84,7 +89,8 @@ export function ProjectsPanel({
     setName("");
     setStack("");
     setGithubUrl("");
-    setEmployerId(employers[0]?.id ?? "");
+    setIsSelfProject(false);
+    setEmployerId(EMPLOYER_NONE);
   }
 
   function handleOpenChange(next: boolean): void {
@@ -103,8 +109,11 @@ export function ProjectsPanel({
     if (empRes.ok) {
       const list = (await empRes.json()) as CatalogEmployer[];
       setEmployers(list);
-      if (list.length > 0 && !list.some((e) => e.id === employerId)) {
-        setEmployerId(list[0]?.id ?? "");
+      if (
+        employerId !== EMPLOYER_NONE &&
+        !list.some((e) => e.id === employerId)
+      ) {
+        setEmployerId(EMPLOYER_NONE);
       }
     }
     if (projRes.ok) {
@@ -123,7 +132,11 @@ export function ProjectsPanel({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           name,
-          employerId,
+          ...(isSelfProject
+            ? { self: true }
+            : employerId !== EMPLOYER_NONE
+              ? { employerId }
+              : {}),
           ...(stack ? { stack } : {}),
           ...(githubUrl ? { githubUrl } : {}),
         }),
@@ -181,6 +194,14 @@ export function ProjectsPanel({
     });
   }
 
+  const employerItems = [
+    ...employers.map((employer) => ({
+      value: employer.id,
+      label: employer.name,
+    })),
+    { value: EMPLOYER_NONE, label: "bez pracodawcy" },
+  ];
+
   return (
     <div className="w-full">
       <h1 className="font-(family-name:--font-display) text-3xl font-semibold tracking-tight">
@@ -207,7 +228,7 @@ export function ProjectsPanel({
             <span className="min-w-0 flex-1 wrap-break-word">
               {project.name}{" "}
               <span className="text-muted-foreground">
-                ({project.employerName})
+                ({displayEmployerName(project.employerName)})
               </span>
             </span>
             <Button
@@ -249,20 +270,29 @@ export function ProjectsPanel({
                 disabled={submitting}
               />
             </div>
+            <div className="flex items-center justify-between gap-3 text-[0.95rem]">
+              <Label htmlFor="project-self">Projekt własny</Label>
+              <Switch
+                id="project-self"
+                data-testid="project-self"
+                checked={isSelfProject}
+                onCheckedChange={(checked) => {
+                  setIsSelfProject(checked);
+                }}
+                disabled={submitting}
+              />
+            </div>
             <div className="flex flex-col gap-1.5 text-[0.95rem]">
               <Label htmlFor="project-employer">Pracodawca</Label>
               <Select
-                value={employerId || null}
+                value={employerId}
                 onValueChange={(value) => {
                   if (typeof value === "string") {
                     setEmployerId(value);
                   }
                 }}
-                items={employers.map((employer) => ({
-                  value: employer.id,
-                  label: employer.name,
-                }))}
-                disabled={employers.length === 0 || submitting}
+                items={employerItems}
+                disabled={isSelfProject || submitting}
               >
                 <SelectTrigger
                   id="project-employer"
@@ -277,6 +307,7 @@ export function ProjectsPanel({
                       {employer.name}
                     </SelectItem>
                   ))}
+                  <SelectItem value={EMPLOYER_NONE}>bez pracodawcy</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -309,7 +340,7 @@ export function ProjectsPanel({
                 type="submit"
                 data-testid="project-submit"
                 className="h-11 rounded-full md:h-8"
-                disabled={!employerId || submitting}
+                disabled={submitting || !name.trim()}
               >
                 Zapisz
               </Button>

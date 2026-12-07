@@ -12,7 +12,7 @@ export type DayFeedInterval = {
   trackingId: TrackingId;
   projectId: ProjectId;
   projectName: string;
-  employerId: EmployerId;
+  employerId: EmployerId | null;
   employerName: string;
   type: IntervalType;
   startedAt: string;

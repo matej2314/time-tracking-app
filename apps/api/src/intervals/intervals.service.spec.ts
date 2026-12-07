@@ -27,7 +27,7 @@ describe("IntervalsService", () => {
           project: {
             name: "Demo",
             employerId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
-            employer: { name: "Acme" },
+            employer: { name: "Acme", isSystem: false },
           },
         },
       },

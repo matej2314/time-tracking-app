@@ -1,5 +1,5 @@
 ---
-wersja: 5
+wersja: 6
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-07
 ---
@@ -19,6 +19,12 @@ F-2. Właściciel schematu i migracji to pakiet **`packages/db`** (jeden `schema
 F-3. Encje minimalne: user, employer, project, sheet, tracking, tracking_interval — z relacjami zgodnymi z koncepcją (m.in. Sheet `active` ↔ project 1:1; tracking → wiele intervali; cascade zgodnie z modelem). Employer / project / tracking (oraz powiązane sheet) są scoped do **`userId`** właściciela.
 
 F-3a. Encja **project** ma opcjonalne atrybuty katalogowe **`stack`** oraz **`githubUrl`** (nullable string; URL jako tekst, bez osobnej tabeli „repo” i bez wymogu domeny `github.com`). Zgodne z `docs/dictionary.md`. Kolumna już w schemacie — ta norma **nie** wymaga migracji „od zera” jako warunku legalizacji.
+
+F-3b. Relacja **project → employer** jest **opcjonalna**: `Project.employerId` **nullable**. Migracja na produkcji tylko do nullable FK — **bez** backfill / przepisywania / kasowania istniejących wartości `employerId`.
+
+F-3c. Systemowy Employer **`self`**: co najwyżej jeden rekord per `userId`; tworzony przez system (np. lazy przy pierwszym create z flagą `self`); **poza** CRUD użytkownika (`/employers` nie tworzy / nie usuwa / nie edytuje tego rekordu). Projekt własny ma FK do tego rekordu (nie `null`). **Bez** wymogu automatycznej migracji historycznych employerów o nazwie „self” (lub równoważnej).
+
+**Zmiana względem:** obowiązkowa relacja project→employer oraz traktowanie `self` jak zwykłego rekordu CRUD / konwencji nazwy. Obowiązuje nullable FK + systemowy `self` wg `docs/dictionary.md`.
 
 F-4. Intervale mają typ **`work` | `pause`** utrwalony w wierszu; log sesji jest odtwarzalny z tabeli intervali.
 
@@ -80,6 +86,8 @@ F-10. `passwordHash` jest **nullable**: konta utworzone wyłącznie przez Google
 - [ ] Model Sheet zawiera status `active`/`archived` (lub równoważny) zgodny z F-7.
 - [ ] Model User zawiera nullable `googleRefreshToken` (semantyka ciphertext) zgodne z F-9 oraz nullable `passwordHash` zgodne z F-10.
 - [ ] Model Project zawiera nullable `stack` oraz nullable `githubUrl` zgodne z F-3a.
+- [ ] Model Project ma nullable `employerId` (F-3b); migracja nie nadpisuje istniejących FK.
+- [ ] Systemowy Employer `self` per `userId` jest wyrażalny w modelu i poza CRUD użytkownika (F-3c).
 - [ ] Test/scenariusz: delete projektu ustawia Sheet `archived` i nie wymaga usunięcia Spreadsheet.
 - [ ] Test integracyjny: równoległy drugi `start` przy aktywnej sesji kończy się konfliktem / 403 zgodnym z API — DB nie utrzymuje dwóch aktywnych trackingów **tego samego** usera.
 - [ ] Brak ścieżki produkcyjnej zapisującej stan sesji wyłącznie w Sheets.

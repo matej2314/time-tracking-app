@@ -1,7 +1,7 @@
 ---
-wersja: 4
+wersja: 5
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-05
+data_modyfikacji: 2026-12-07
 ---
 
 # Integracja Google Sheets — Time Tracking App
@@ -66,7 +66,7 @@ Kolumny (kolejność ustalona w adapterze, semantyka stała):
 |---------|--------|------------|
 | **Tracking.id** | id sesji z DB | **Niewidoczne** dla użytkownika końcowego (ukryta kolumna lub równoważny mechanizm szablonu); lookup update/delete wiersza |
 | Nazwa projektu | z DB przy syncu | widoczna |
-| Nazwa pracodawcy | z DB przy syncu | widoczna |
+| Nazwa pracodawcy | z DB przy syncu; systemowy `self` → wartość prezentacyjna **„projekt własny”**; brak employerа (`null`) → puste / brak nazwy (nie „projekt własny”) | widoczna |
 | Start | z sesji; **format prezentacyjny lokalny** | widoczna |
 | Stop | z sesji; **format prezentacyjny lokalny** | widoczna |
 | Czas pracy | z `workDurationMs` (prezentacja czytelna, np. hh:mm:ss) | widoczna |

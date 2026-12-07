@@ -54,3 +54,10 @@ export {
   REGISTER_PASSWORD_SPECIALS,
   meetsRegisterPasswordPolicy,
 } from "./password";
+
+export {
+  SELF_EMPLOYER_PRESENTATION_LABEL,
+  SYSTEM_SELF_EMPLOYER_NAME,
+  employerPresentationLabel,
+} from "./employer";
+export type { EmployerForPresentation } from "./employer";

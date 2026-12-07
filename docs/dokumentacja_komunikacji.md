@@ -1,5 +1,5 @@
 ---
-wersja: 10
+wersja: 11
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-07
 ---
@@ -114,7 +114,21 @@ Standardowy CRUD:
 - `GET/POST /employers`, `GET/PATCH/DELETE /employers/:id`
 - `GET/POST /projects`, `GET/PATCH/DELETE /projects/:id`
 
-**Body create/update projektu (`POST` / `PATCH /projects`):** obok pól wymaganych (nazwa, employer) opcjonalne **`stack`** oraz **`githubUrl`** (poprawny URL; **bez** limitu domeny `github.com`). Brak wartości / puste pole → brak URL w persistence (`null`).
+**Body create projektu (`POST /projects`):** **nazwa** wymagana; **`employerId` opcjonalne**; flaga **`self`** (boolean, domyślnie `false`); opcjonalne **`stack`** oraz **`githubUrl`** (poprawny URL; **bez** limitu domeny `github.com`). Brak wartości / puste `githubUrl` → `null` w persistence.
+
+Semantyka powiązania z pracodawcą przy create:
+
+| Stan | Body / wynik |
+|------|----------------|
+| Zwykły employer | `employerId` = id z katalogu; `self` false / pominięte |
+| Bez pracodawcy | brak `employerId` (lub równoważnie „bez pracodawcy” z UI) → `employerId = null` w persistence |
+| Projekt własny | `self: true` → API wiąże systemowy Employer `self` użytkownika (tworzy lazy przy pierwszym użyciu); zbędny / obcy `employerId` odrzucany lub ignorowany wg normy SPEC |
+
+BFF przy włączonym switchu „projekt własny” ustawia `self: true` (cienkie mapowanie UI→flaga; bez resolve ID w BFF).
+
+**Zmiana względem:** „pola wymagane (nazwa, employer)”. Obowiązuje: nazwa wymagana; pracodawca opcjonalny; `self: true` = projekt własny.
+
+**Body update projektu (`PATCH /projects`):** w zakresie tej zmiany **bez** nowej semantyki `self` / czyszczenia employerа — kontrakt update bez zmian na tym etapie (edycja oznaczenia „projekt własny” = osobna późniejsza funkcjonalność). Opcjonalne `stack` / `githubUrl` jak dotąd.
 
 Create projektu → efekt uboczny: enqueue **create spreadsheet**.  
 Delete projektu → **bez** enqueue delete spreadsheet; efekt uboczny = Sheet → status **`archived`** (orphan); Spreadsheet Google zostaje.

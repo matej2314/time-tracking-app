@@ -35,7 +35,10 @@ export class ProjectsController {
   ): Promise<ProjectView> {
     return this.projects.create(user.id, {
       name: body.name,
-      employerId: asEmployerId(body.employerId),
+      self: body.self === true,
+      ...(typeof body.employerId === "string"
+        ? { employerId: asEmployerId(body.employerId) }
+        : {}),
       ...(body.stack !== undefined ? { stack: body.stack } : {}),
       ...(body.githubUrl !== undefined ? { githubUrl: body.githubUrl } : {}),
     });

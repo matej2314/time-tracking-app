@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import {
+  employerPresentationLabel,
   type EmployerId,
   type ProjectId,
   type UserId,
@@ -70,7 +71,9 @@ export class ExportService {
     for (const row of rows) {
       const endMs = row.endedAt?.getTime() ?? now;
       sheet.addRow({
-        employerName: row.tracking.project.employer.name,
+        employerName: employerPresentationLabel(
+          row.tracking.project.employer,
+        ),
         projectName: row.tracking.project.name,
         type: row.type,
         startedAt: row.startedAt.toISOString(),

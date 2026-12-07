@@ -1,5 +1,5 @@
 ---
-wersja: 10
+wersja: 11
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-07
 ---
@@ -12,13 +12,15 @@ Norma implementacji powierzchni z `docs/dokumentacja_komunikacji.md` oraz orkies
 
 ## Wymagania
 
-F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/login`, `GET /auth/google`, `GET /auth/google/callback`, `/auth/refresh`, `/auth/logout`, **`GET /auth/me`**), tracking (w tym `PATCH` / `DELETE /tracking/:trackingId`), CRUD employers/projects, `GET /intervals`, `GET /sheets`, `DELETE /sheets/:sheetId`, `GET /export`, `GET /events/day-feed` (SSE), OAuth Sheets (Connect) pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`. Google login (`/auth/google*`) **tylko** `NODE_ENV=production`; sukces callback → cookies `tt_*`; przy Google path także zapis `User.googleRefreshToken`. OAuth Sheets `/integrations/sheets/*` pozostaje dla ścieżki hasłowej. `GET /auth/me` wymaga sesji cookie **lub** Bearer i zwraca `{ user: { id, login } }` (bez sekretów). Body create/update projektu (`POST` / `PATCH /projects`) może zawierać opcjonalne **`stack`** oraz **`githubUrl`** (walidacja poprawnego URL; **bez** wymogu domeny `github.com`); brak / puste → `null` w persistence. Zgodne z `docs/dokumentacja_komunikacji.md`.
+F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/login`, `GET /auth/google`, `GET /auth/google/callback`, `/auth/refresh`, `/auth/logout`, **`GET /auth/me`**), tracking (w tym `PATCH` / `DELETE /tracking/:trackingId`), CRUD employers/projects, `GET /intervals`, `GET /sheets`, `DELETE /sheets/:sheetId`, `GET /export`, `GET /events/day-feed` (SSE), OAuth Sheets (Connect) pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`. Google login (`/auth/google*`) **tylko** `NODE_ENV=production`; sukces callback → cookies `tt_*`; przy Google path także zapis `User.googleRefreshToken`. OAuth Sheets `/integrations/sheets/*` pozostaje dla ścieżki hasłowej. `GET /auth/me` wymaga sesji cookie **lub** Bearer i zwraca `{ user: { id, login } }` (bez sekretów). Body create projektu (`POST /projects`): **nazwa** wymagana; **`employerId` opcjonalne**; flaga **`self`** (boolean, domyślnie `false`); opcjonalne **`stack`** oraz **`githubUrl`** (walidacja poprawnego URL; **bez** wymogu domeny `github.com`; brak / puste → `null`). Przy `self: true` API wiąże systemowy Employer `self` użytkownika (weryfikacja; obcy / zbędny `employerId` odrzucany lub ignorowany zgodnie z tą normą). Brak employerа → `employerId = null` w persistence. **`PATCH /projects`:** w zakresie tej normy **bez** nowej semantyki `self` / czyszczenia employerа — update bez zmian na tym etapie; opcjonalne `stack` / `githubUrl` jak dotąd. Zgodne z `docs/dokumentacja_komunikacji.md`.
 
 Zmiana względem: wcześniejsze F-1 bez mutacji Tracking, sheets list/delete, export i SSE oraz bez Google login pod `/auth/*`.
 
 **Zmiana względem:** F-1 bez `GET /auth/me`. Obowiązuje odczyt bieżącego użytkownika wg `docs/dokumentacja_komunikacji.md`.
 
 **Zmiana względem:** F-1 bez opcjonalnych pól katalogu projektu w body. Obowiązuje opcjonalne `stack` / `githubUrl` przy CRUD projects.
+
+**Zmiana względem:** wymagany employer w create. Obowiązuje opcjonalne `employerId` + flaga `self` przy `POST /projects`; PATCH bez nowej semantyki `self` / null.
 
 F-2. Błędy HTTP API zwracają JSON: `{ statusCode, message, code? }` — jeden kształt dla walidacji, auth i błędów biznesowych mapowanych na HTTP. Przy register: naruszenie polityki hasła (`SPEC-BEZPIECZENSTWO.md` F-8 / `docs/auth_security.md`) → **błąd walidacji** (envelope); konflikt (409) wyłącznie przy kolizji unikalnego e-mail/login — **bez** mapowania „limitu 1 użytkownika” i **bez** używania 409 na niespełnioną złożoność.
 
@@ -28,7 +30,7 @@ F-2. Błędy HTTP API zwracają JSON: `{ statusCode, message, code? }` — jeden
 
 F-3. UI (przez BFF) używa cookies `tt_access` / `tt_refresh` (po loginie hasłem **lub** Google callback w production); klient MCP / API machine używa `Authorization: Bearer <token>`. Oba mechanizmy chronią te same zasoby chronione (poza health/metrics), w tym **`GET /auth/me`**. Sukces `POST /auth/register` **nie** ustawia cookies. Chronione zasoby (tracking, employers, projects, intervals, sheets, export, day-feed, start OAuth Sheets Connect, `GET /auth/me`) działają w kontekście subject JWT / Bearer mapowanego użytkownika — izolacja per `userId`. `POST /auth/login` bez rewalidacji złożoności hasła.
 
-F-4. BFF waliduje wejście (Zod) i proxy’uje; **zero** reguł domenowych trackingu / syncu. Przy rejestracji BFF sprawdza równość hasło / powtórzone hasło przed proxy i **może** lustrzać politykę złożoności (F-8); API = SoT odrzucenia. API nie przyjmuje pola confirm.
+F-4. BFF waliduje wejście (Zod) i proxy’uje; **zero** reguł domenowych trackingu / syncu. Przy rejestracji BFF sprawdza równość hasło / powtórzone hasło przed proxy i **może** lustrzać politykę złożoności (F-8); API = SoT odrzucenia. API nie przyjmuje pola confirm. Przy create `/projects` BFF mapuje włączony switch „projekt własny” → `self: true` (cienkie mapowanie UI→flaga; **bez** resolve ID systemowego `self` w BFF).
 
 F-5. Joby Sheets o nazwach `sheets.sync-row`, `sheets.create-spreadsheet`, `sheets.update-row`, `sheets.delete-row`, `sheets.delete-spreadsheet` z payloadami zgodnymi ze shared; publikacja z api, obsługa w workerze przez port. Trigger `sheets.delete-spreadsheet` = delete z `/sheets` — **nie** delete projektu.
 
@@ -93,6 +95,8 @@ F-13. `GET /export` generuje `.xlsx` on-demand z filtrami łączonymi `projectId
 
 - [ ] Dokumentowane ścieżki auth/tracking/CRUD/intervals/sheets/export/SSE/health/metrics istnieją lub mają jawny plan dojścia spójny z tym SPEC przy lukach względem stanu wyjściowego.
 - [ ] Body `POST`/`PATCH /projects` przyjmuje opcjonalne `stack` i `githubUrl` (URL bez limitu domeny); puste / brak → brak URL w persistence.
+- [ ] `POST /projects`: `employerId` opcjonalne; `self: true` wiąże systemowy `self`; brak employerа → `null`; `PATCH /projects` bez nowej semantyki `self` / null w tej iteracji.
+- [ ] BFF create projektu: switch → `self: true` bez resolve ID w BFF.
 - [ ] Test/smoke: błąd biznesowy (np. drugi start) zwraca JSON z `statusCode` i `message`.
 - [ ] BFF nie zawiera przejść sesji ani enqueue Sheets.
 - [ ] Worker konsumuje kolejki Sheets z F-5; api tylko enqueue.

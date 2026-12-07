@@ -3,7 +3,7 @@ export type DayFeedListItem = {
   trackingId: string;
   projectId: string;
   projectName: string;
-  employerId: string;
+  employerId: string | null;
   employerName: string;
   type: "work" | "pause";
   startedAt: string;

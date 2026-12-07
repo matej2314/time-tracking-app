@@ -945,7 +945,7 @@
 
 ## Faza 17 — Create projektu: opcjonalne `githubUrl`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Domknięcie create katalogu projektów o opcjonalne pole **`githubUrl`** w modalu `/projects` oraz spójność typów / BFF z już istniejącym API i modelem Prisma (`Project.githubUrl`). **Bez** migracji DB, **bez** UI edycji projektu i **bez** wymogu wyświetlania linku na liście. Odniesienie: Faza 6 / Krok 6.1 oraz Faza 4 / Krok 4.3 (`WYKONANY`) — rozszerzenie pól create, nie przepisanie historii. Kontrakt: `docs/dictionary.md`, `docs/frontend_ux.md`, `docs/dokumentacja_komunikacji.md`, `SPEC-PERSISTENCE.md`, `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md`.
 
@@ -957,7 +957,7 @@
 
 ### Krok 17.1 — UI modal: pole `githubUrl` + submit gdy niepuste
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** W Dialog create `/projects` dodać opcjonalne pole URL repozytorium (`githubUrl`) obok opcjonalnego `stack`. Submit wysyła `githubUrl` tylko gdy niepuste. Rytm Dodaj / Zapisz / toast / close bez zmian. Odniesienie: Faza 6 / Krok 6.1 (`WYKONANY`).
 
@@ -967,7 +967,7 @@
 
 ### Krok 17.2 — Typy katalogu / BFF Zod lustrzane względem API
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Typy frontu i walidacja Zod BFF dla create projektu obejmują opcjonalne `githubUrl` (poprawny URL; bez wymogu domeny) spójnie z Nest DTO / `ProjectView`. Odniesienie: Faza 4 / Krok 4.3 (`WYKONANY`) — rozszerzenie kontraktu create, nie nowy endpoint.
 
@@ -977,7 +977,7 @@
 
 ### Krok 17.3 — Brak regresji create bez URL / z samym `stack`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Create projektu działa jak dotychczas przy samym `stack`, bez URL oraz z oboma polami opcjonalnymi pustymi (wymagane: nazwa + employer).
 
@@ -987,15 +987,70 @@
 
 ---
 
+## Faza 18 — Create projektu: opcjonalny pracodawca + projekt własny (`self`)
+
+**Status:** `WYKONANY`
+
+**Opis:** Rozszerzenie create katalogu projektów o **nieobowiązkowego pracodawcę** (`employerId` nullable) oraz systemowy Employer **`self`** z przełącznikiem „projekt własny” w UI — bez ręcznego CRUD kategorii pod side-projecty. **Bez** nowej semantyki `PATCH` projektu (`self` / null) w tej fazie; **bez** automatycznej migracji historycznych employerów o nazwie „self”. Odniesienie: Faza 6 / Krok 6.1 (`WYKONANY`), Faza 4 / Krok 4.3 (`WYKONANY`) oraz Faza 17 (create `/projects`) — **rozszerzenie** kontraktu create i prezentacji, nie przepisanie historii `WYKONANY` ani treści Fazy 17. Kontrakt: `docs/dictionary.md`, `docs/dokumentacja_koncepcyjna.md`, `docs/dokumentacja_komunikacji.md`, `docs/frontend_ux.md`, `docs/sheets_integracja.md`, `SPEC-PERSISTENCE.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-SHEETS.md`.
+
+**DoD (faza):**
+
+- Migracja: `Project.employerId` nullable bez utraty / przepisywania istniejących FK; systemowy `self` per `userId` poza CRUD `/employers`.
+- `POST /projects` + BFF: opcjonalne `employerId`, flaga `self`; przy `self: true` API wiąże systemowy `self`; brak employerа → `null`.
+- UI create: switch „projekt własny”; select z pozycją „bez pracodawcy” na końcu; etykieta **„projekt własny”** we widokach produktu; Sheets spójne z tą etykietą / pustym przy `null`.
+- `PATCH /projects` bez nowej semantyki `self` / null w tej fazie.
+
+### Krok 18.1 — Persistence: nullable `employerId` + systemowy `self`
+
+**Status:** `WYKONANY`
+
+**Opis:** Migracja bezpieczna dla produkcji: tylko nullable `Project.employerId` (istniejące wartości bez zmian). Model / serwis: jeden systemowy Employer `self` per `userId` (lazy przy pierwszym create z `self: true`); poza CRUD użytkownika. Odniesienie: Faza 1 / Krok 1.4 (`WYKONANY`) — rozszerzenie modelu, nie przepisanie historii.
+
+**DoD (krok):**
+
+- Schemat pozwala na `employerId = null`; migracja nie backfilluje ani nie kasuje FK; systemowy `self` tworzony przez system, nie przez `/employers`.
+
+### Krok 18.2 — API / BFF create: opcjonalny employer + flaga `self`
+
+**Status:** `WYKONANY`
+
+**Opis:** `POST /projects`: nazwa wymagana; `employerId` opcjonalne; `self` (boolean). Przy `self: true` API resolve / tworzy systemowy `self` i wiąże projekt; zbędny / obcy `employerId` odrzucany lub ignorowany wg SPEC. BFF: cienkie mapowanie switch → `self: true` (bez resolve ID). `PATCH` bez nowej semantyki w tej fazie. Odniesienie: Faza 4 / Krok 4.3 (`WYKONANY`) oraz Faza 17 — rozszerzenie body create.
+
+**DoD (krok):**
+
+- Create ze zwykłym employerem, bez employerа (`null`) oraz z `self: true` działa zgodnie z kontraktem; BFF nie resolve’uje ID `self`.
+
+### Krok 18.3 — UI create: switch, „bez pracodawcy”, etykieta „projekt własny”
+
+**Status:** `WYKONANY`
+
+**Opis:** Modal create `/projects`: switch „projekt własny”; select pracodawcy opcjonalny z pozycją UI „bez pracodawcy” na końcu listy; przy switch = true select ukryty/wyłączony. Prezentacja systemowego `self` → **„projekt własny”** w katalogu, summary, feed, sheets UI itd.; `null` → puste / „—”. Odniesienie: Faza 6 / Krok 6.1 (`WYKONANY`) oraz Faza 17 — rozszerzenie UX create i etykiet.
+
+**DoD (krok):**
+
+- Trzy stany create widoczne w UI; etykieta „projekt własny” spójna we widokach; brak wymogu pracodawcy przy create.
+
+### Krok 18.4 — Sheets: prezentacja nazwy pracodawcy
+
+**Status:** `WYKONANY`
+
+**Opis:** Przy syncu / update wiersza: systemowy `self` → wartość **„projekt własny”**; brak employerа (`null`) → puste / brak nazwy. Odniesienie: Faza 3 (`WYKONANY`) — rozszerzenie mapowania kolumny, nie przepisanie jobów.
+
+**DoD (krok):**
+
+- Wiersz Sheets nie myli `null` z „projekt własny”; systemowy `self` ma stałą etykietę prezentacyjną.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
 |--------|------|------|
 | Zakres / sukces v1 | `dokumentacja_koncepcyjna.md` | — |
 | Granice / katalogi / brand / obs / compose | `architektura.md`, `architektura_katalogi_pliki.md`, `brand_types.md`, `observability.md`, `deployment.md` | `SPEC-GRANICE.md` |
-| Persistence | `architektura.md`, koncepcja, `sheets_integracja.md` | `SPEC-PERSISTENCE.md` |
-| I/O / przepływy | `dokumentacja_komunikacji.md`, `data_flow.md` | `SPEC-KOMUNIKACJA.md` |
+| Persistence (w tym nullable employer / systemowy `self`) | `architektura.md`, koncepcja, `dictionary.md`, `sheets_integracja.md` | `SPEC-PERSISTENCE.md` |
+| I/O / przepływy (w tym create projects: `employerId` / `self`) | `dokumentacja_komunikacji.md`, `data_flow.md` | `SPEC-KOMUNIKACJA.md` |
 | Auth (login/hasło, Google login production, `GET /auth/me`, Sheets credentials) | `auth_security.md` | `SPEC-BEZPIECZENSTWO.md` |
-| Sheets | `sheets_integracja.md`, `data_flow.md` | `SPEC-SHEETS.md` |
-| Frontend | `frontend_ux.md` | `SPEC-FRONTEND.md` |
+| Sheets (etykieta pracodawcy) | `sheets_integracja.md`, `data_flow.md` | `SPEC-SHEETS.md` |
+| Frontend (create: switch / opcjonalny employer) | `frontend_ux.md` | `SPEC-FRONTEND.md` |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

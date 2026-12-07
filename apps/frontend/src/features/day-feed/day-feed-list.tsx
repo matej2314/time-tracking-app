@@ -63,7 +63,7 @@ export function DayFeedList(): ReactElement {
                   {item.projectName}
                   <span className="text-muted-foreground">
                     {" "}
-                    · {item.employerName}
+                    · {item.employerName === "" ? "—" : item.employerName}
                   </span>
                 </div>
                 <div className="text-xs text-muted-foreground">

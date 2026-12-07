@@ -6,6 +6,7 @@ type EmployerRow = {
   id: string;
   userId: string;
   name: string;
+  isSystem: boolean;
 };
 
 function createHarness() {
@@ -18,19 +19,27 @@ function createHarness() {
 
   const prisma = {
     employer: {
-      findMany: jest.fn(async ({ where }: { where: { userId: string } }) =>
-        employers.filter((e) => e.userId === where.userId),
+      findMany: jest.fn(
+        async ({ where }: { where: { userId: string; isSystem?: boolean } }) =>
+          employers.filter(
+            (e) =>
+              e.userId === where.userId &&
+              (where.isSystem === undefined || e.isSystem === where.isSystem),
+          ),
       ),
       findFirst: jest.fn(
         async ({
           where,
           include,
         }: {
-          where: { id: string; userId: string };
+          where: { id: string; userId: string; isSystem?: boolean };
           include?: { _count: { select: { projects: true } } };
         }) => {
           const row = employers.find(
-            (e) => e.id === where.id && e.userId === where.userId,
+            (e) =>
+              e.id === where.id &&
+              e.userId === where.userId &&
+              (where.isSystem === undefined || e.isSystem === where.isSystem),
           );
           if (!row) return null;
           if (include?._count) {
@@ -45,11 +54,16 @@ function createHarness() {
         },
       ),
       create: jest.fn(
-        async ({ data }: { data: { userId: string; name: string } }) => {
+        async ({
+          data,
+        }: {
+          data: { userId: string; name: string; isSystem?: boolean };
+        }) => {
           const row: EmployerRow = {
             id: nextId(),
             userId: data.userId,
             name: data.name,
+            isSystem: data.isSystem ?? false,
           };
           employers.push(row);
           return row;
@@ -87,6 +101,26 @@ describe("employer_create_and_list_returns_created", () => {
     const created = await service.create("user-1", "Acme");
     const list = await service.list("user-1");
     expect(list).toEqual([created]);
+  });
+});
+
+describe("employer_list_hides_system_self", () => {
+  it("list and get exclude isSystem employer", async () => {
+    const { service, employers } = createHarness();
+    const crud = await service.create("user-1", "Acme");
+    employers.push({
+      id: "11111111-1111-4111-8111-000000009999",
+      userId: "user-1",
+      name: "self",
+      isSystem: true,
+    });
+
+    const list = await service.list("user-1");
+    expect(list.map((e) => e.id)).toEqual([crud.id]);
+
+    await expect(
+      service.get("user-1", "11111111-1111-4111-8111-000000009999"),
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 });
 

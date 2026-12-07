@@ -4,6 +4,7 @@ import {
   asProjectId,
   asTrackingId,
   asTrackingIntervalId,
+  employerPresentationLabel,
   type EmployerId,
   type ProjectId,
   type TrackingId,
@@ -19,7 +20,7 @@ export type IntervalListItem = {
   trackingId: TrackingId;
   projectId: ProjectId;
   projectName: string;
-  employerId: EmployerId;
+  employerId: EmployerId | null;
   employerName: string;
   type: "work" | "pause";
   startedAt: string;
@@ -103,8 +104,10 @@ export class IntervalsService {
         trackingId: asTrackingId(row.trackingId),
         projectId: asProjectId(row.tracking.projectId),
         projectName: row.tracking.project.name,
-        employerId: asEmployerId(row.tracking.project.employerId),
-        employerName: row.tracking.project.employer.name,
+        employerId: row.tracking.project.employerId
+          ? asEmployerId(row.tracking.project.employerId)
+          : null,
+        employerName: employerPresentationLabel(row.tracking.project.employer),
         type: row.type,
         startedAt: row.startedAt.toISOString(),
         endedAt: row.endedAt ? row.endedAt.toISOString() : null,

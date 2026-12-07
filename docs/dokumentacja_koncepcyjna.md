@@ -1,14 +1,14 @@
 ---
-wersja: 7
+wersja: 8
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-05
+data_modyfikacji: 2026-12-07
 ---
 
 # Dokumentacja koncepcyjna — Time Tracking App
 
 ## Cel produktu
 
-**Time Tracking App** to prywatna aplikacja do śledzenia czasu pracy nad projektami realizowanymi na własne potrzeby albo na rzecz pracodawcy. Użytkownik identyfikuje pracę przez **nazwę projektu** i **zleceniodawcę** (`self` albo nazwa firmy).
+**Time Tracking App** to prywatna aplikacja do śledzenia czasu pracy nad projektami realizowanymi na własne potrzeby albo na rzecz pracodawcy. Użytkownik identyfikuje pracę przez **nazwę projektu** oraz powiązanie ze zleceniodawcą w jednym z trzech stanów: zwykły employer z katalogu, brak pracodawcy albo **projekt własny** (systemowy `self` — bez ręcznego dodawania kategorii pod side-projecty).
 
 Najważniejsza wartość:
 
@@ -89,7 +89,7 @@ Bez osobnych „feature’ów produktowych”, ale jako oczekiwany stan kodu:
 |---------|-----------|
 | Tracking | Sesja pracy nad jednym projektem (od start do stop) |
 | Interval | Odcinek `work` lub `pause` w ramach trackingu |
-| Employer | Zleceniodawca: `self` albo nazwa firmy |
+| Employer | Zwykły zleceniodawca (CRUD) albo systemowy `self` (etykieta „projekt własny”); projekt może też nie mieć pracodawcy |
 | Sheet | Metadane arkusza Google; status `active` albo `archived` |
 | BFF | Cienka warstwa Next.js proxy/walidacja przed API |
 | MCP | Zewnętrzny klient AI/IDE korzystający z API |

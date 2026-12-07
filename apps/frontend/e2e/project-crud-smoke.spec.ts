@@ -76,4 +76,45 @@ test.describe("project CRUD smoke", () => {
       await deleteProjectRow(page, name);
     }
   });
+
+  test("create self project shows projekt własny", async ({ page }) => {
+    await loginAsDemo(page);
+    await page.getByTestId("nav-projects").click();
+    await expect(page).toHaveURL(/\/projects/);
+
+    const name = `e2e-proj-self-${Date.now()}`;
+    try {
+      await page.getByTestId("project-add").click();
+      await page.getByTestId("project-name").fill(name);
+      await page.getByTestId("project-self").click();
+      await page.getByTestId("project-submit").click();
+
+      const list = page.getByTestId("project-list");
+      await expect(list).toContainText(name);
+      await expect(list).toContainText("projekt własny");
+    } finally {
+      await deleteProjectRow(page, name);
+    }
+  });
+
+  test("create project without employer shows em dash", async ({ page }) => {
+    await loginAsDemo(page);
+    await page.getByTestId("nav-projects").click();
+    await expect(page).toHaveURL(/\/projects/);
+
+    const name = `e2e-proj-none-${Date.now()}`;
+    try {
+      await page.getByTestId("project-add").click();
+      await page.getByTestId("project-name").fill(name);
+      await page.getByTestId("project-submit").click();
+
+      const row = page
+        .locator('[data-testid^="project-item-"]')
+        .filter({ hasText: name });
+      await expect(row).toContainText("—");
+      await expect(row).not.toContainText("projekt własny");
+    } finally {
+      await deleteProjectRow(page, name);
+    }
+  });
 });

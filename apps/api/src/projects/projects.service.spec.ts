@@ -9,23 +9,46 @@ type SheetRow = {
   spreadsheetId: string;
 };
 
+type EmployerRow = {
+  id: string;
+  userId: string;
+  name: string;
+  isSystem: boolean;
+};
+
 type ProjectRow = {
   id: string;
   userId: string;
-  employerId: string;
+  employerId: string | null;
   name: string;
   stack: string | null;
   githubUrl: string | null;
   sheet: SheetRow | null;
 };
 
+function employerView(row: EmployerRow | undefined): {
+  isSystem: boolean;
+  name: string;
+} | null {
+  if (!row) return null;
+  return { isSystem: row.isSystem, name: row.name };
+}
+
 function createHarness() {
   const projects: ProjectRow[] = [];
   const sheets: SheetRow[] = [];
-  const employers = new Map<
-    string,
-    { id: string; userId: string; name: string }
-  >([["emp-1", { id: "emp-1", userId: "user-1", name: "self" }]]);
+  const employers = new Map<string, EmployerRow>([
+    ["emp-1", { id: "emp-1", userId: "user-1", name: "Acme", isSystem: false }],
+    [
+      "emp-sys",
+      {
+        id: "emp-sys",
+        userId: "user-1",
+        name: "self",
+        isSystem: true,
+      },
+    ],
+  ]);
   const activeByProject = new Map<string, boolean>();
   let idSeq = 1;
   const nextId = (): string =>
@@ -37,9 +60,48 @@ function createHarness() {
   const prisma = {
     employer: {
       findFirst: jest.fn(
-        async ({ where }: { where: { id: string; userId: string } }) => {
-          const row = employers.get(where.id);
-          if (!row || row.userId !== where.userId) return null;
+        async ({
+          where,
+        }: {
+          where: { id?: string; userId: string; isSystem?: boolean };
+        }) => {
+          if (where.id !== undefined) {
+            const row = employers.get(where.id);
+            if (!row || row.userId !== where.userId) return null;
+            if (
+              where.isSystem !== undefined &&
+              row.isSystem !== where.isSystem
+            ) {
+              return null;
+            }
+            return row;
+          }
+          for (const row of employers.values()) {
+            if (row.userId !== where.userId) continue;
+            if (
+              where.isSystem !== undefined &&
+              row.isSystem !== where.isSystem
+            ) {
+              continue;
+            }
+            return row;
+          }
+          return null;
+        },
+      ),
+      create: jest.fn(
+        async ({
+          data,
+        }: {
+          data: { userId: string; name: string; isSystem: boolean };
+        }) => {
+          const row: EmployerRow = {
+            id: nextId(),
+            userId: data.userId,
+            name: data.name,
+            isSystem: data.isSystem,
+          };
+          employers.set(row.id, row);
           return row;
         },
       ),
@@ -50,7 +112,9 @@ function createHarness() {
           .filter((p) => p.userId === where.userId)
           .map((p) => ({
             ...p,
-            employer: { name: employers.get(p.employerId)?.name ?? "?" },
+            employer: employerView(
+              p.employerId ? employers.get(p.employerId) : undefined,
+            ),
           })),
       ),
       findFirst: jest.fn(
@@ -69,7 +133,9 @@ function createHarness() {
             ...row,
             sheet: include?.sheet ? row.sheet : undefined,
             employer: include?.employer
-              ? { name: employers.get(row.employerId)?.name ?? "?" }
+              ? employerView(
+                  row.employerId ? employers.get(row.employerId) : undefined,
+                )
               : undefined,
           };
         },
@@ -80,7 +146,7 @@ function createHarness() {
         }: {
           data: {
             userId: string;
-            employerId: string;
+            employerId: string | null;
             name: string;
             stack: string | null;
             githubUrl: string | null;
@@ -98,7 +164,9 @@ function createHarness() {
           projects.push(row);
           return {
             ...row,
-            employer: { name: employers.get(row.employerId)?.name ?? "?" },
+            employer: employerView(
+              row.employerId ? employers.get(row.employerId) : undefined,
+            ),
           };
         },
       ),
@@ -120,7 +188,9 @@ function createHarness() {
           Object.assign(row, data);
           return {
             ...row,
-            employer: { name: employers.get(row.employerId)?.name ?? "?" },
+            employer: employerView(
+              row.employerId ? employers.get(row.employerId) : undefined,
+            ),
           };
         },
       ),
@@ -179,10 +249,12 @@ function createHarness() {
     service,
     projects,
     sheets,
+    employers,
     createJobs,
     deleteJobs,
     activeByProject,
     queue,
+    prisma,
   };
 }
 
@@ -194,6 +266,52 @@ describe("project_create_enqueues_sheets_create_job", () => {
       employerId: "emp-1",
     });
     expect(createJobs).toEqual([created.id]);
+    expect(created.employerName).toBe("Acme");
+  });
+});
+
+describe("project_create_without_employer", () => {
+  it("creates with null employerId and empty label", async () => {
+    const { service } = createHarness();
+    const created = await service.create("user-1", { name: "Solo" });
+    expect(created.employerId).toBeNull();
+    expect(created.employerName).toBe("");
+  });
+});
+
+describe("project_create_self_true", () => {
+  it("binds system employer and ignores provided employerId", async () => {
+    const { service, employers } = createHarness();
+    const created = await service.create("user-1", {
+      name: "Own",
+      self: true,
+      employerId: "emp-1",
+    });
+    expect(created.employerId).toBe("emp-sys");
+    expect(created.employerName).toBe("projekt własny");
+    expect(employers.get("emp-sys")?.isSystem).toBe(true);
+  });
+
+  it("reuses the same system employer on second create", async () => {
+    const { service, employers, prisma } = createHarness();
+    employers.delete("emp-sys");
+    const first = await service.create("user-1", { name: "A", self: true });
+    const second = await service.create("user-1", { name: "B", self: true });
+    expect(first.employerId).toBe(second.employerId);
+    expect(prisma.employer.create).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("project_create_system_employer_id_returns_404", () => {
+  it("rejects system employer UUID when self is false", async () => {
+    const { service, createJobs } = createHarness();
+    await expect(
+      service.create("user-1", {
+        name: "App",
+        employerId: "emp-sys",
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(createJobs).toHaveLength(0);
   });
 });
 
