@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import { TrackingPanel } from "@/features/tracking/tracking-panel";
 import {
@@ -8,6 +9,12 @@ import {
 } from "@/features/tracking/tracking-parse";
 import { proxyToApi } from "@/lib/api";
 import { cookieHeaderFrom } from "@/lib/cookies";
+
+export const metadata: Metadata = {
+  title: {
+    absolute: "Tracking - Tracking App",
+  },
+};
 
 export default async function HomePage(): Promise<ReactElement> {
   const jar = await cookies();

@@ -1,5 +1,5 @@
 ---
-wersja: 13
+wersja: 14
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-07
 ---
@@ -72,6 +72,10 @@ F-18. Menu użytkownika w slim top barze: trigger = ikona użytkownika (iconify)
 
 **Zmiana względem:** F-18 bez wskazania źródła loginu. Obowiązuje odczyt z `GET /auth/me` (`SPEC-KOMUNIKACJA.md`).
 
+F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu): `/home` → `Tracking - Tracking App`; `/employers` → `Pracodawcy = Tracking App`; `/projects` → `Projekty = Tracking App`; `/summary` → `Podsumowanie = Tracking App`; `/export` → `Eksport = Tracking App`; `/sheets` → `Arkusze = Tracking App`. Szablon `{Widok} = Tracking App`; wyjątek `/home` jak wyżej. Trasa `/` **poza** tym wymaganiem. Norma dotyczy wyłącznie tytułu zakładki — **bez** wymogu zmiany widocznych `<h1>` ani etykiet nav.
+
+**Zmiana względem:** brak wymogu document title w SPEC-FRONTEND. Obowiązuje kanon z `docs/frontend_ux.md`.
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
@@ -139,6 +143,7 @@ F-18. Menu użytkownika w slim top barze: trigger = ikona użytkownika (iconify)
 - [ ] W production na `/` widoczne CTA „Zaloguj z Google” oraz formularz login/register (fallback).
 - [ ] Logo: poza `/home` prowadzi do `/home`; na `/home` widoczne bez nawigacji.
 - [ ] Top bar bez osobnych buttonów Wyloguj / Połącz z Sheets; menu użytkownika z kolejnością Klucze API (disabled), Połącz z Sheets, Wyloguj; toggle motywu poza menu.
+- [ ] Sześć tras `(app)` ma `metadata.title` zgodny z F-19 / `docs/frontend_ux.md` (w tym wyjątek `/home`).
 
 ## Poza zakresem
 

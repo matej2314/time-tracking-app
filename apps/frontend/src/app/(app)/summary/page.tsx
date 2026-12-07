@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import type {
   CatalogEmployer,
@@ -9,6 +10,10 @@ import { SummaryPanel } from "@/features/summary/summary-panel";
 import type { IntervalsListResult } from "@/features/summary/summary.types";
 import { proxyToApi } from "@/lib/api";
 import { cookieHeaderFrom } from "@/lib/cookies";
+
+export const metadata: Metadata = {
+  title: "Podsumowanie",
+};
 
 const EMPTY_INTERVALS: IntervalsListResult = {
   items: [],

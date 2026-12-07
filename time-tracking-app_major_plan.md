@@ -1040,6 +1040,37 @@
 
 - Wiersz Sheets nie myli `null` z „projekt własny”; systemowy `self` ma stałą etykietę prezentacyjną.
 
+## Faza 19 — Document title widoków `(app)`
+
+**Status:** `WYKONANY`
+
+**Opis:** Ustawienie tytułu zakładki przeglądarki (`metadata.title`) dla sześciu tras po zalogowaniu wg kanonu `docs/frontend_ux.md` / `SPEC-FRONTEND.md` F-19. Szablon `{Widok} = Tracking App`; wyjątek `/home` → `Tracking - Tracking App`. **Bez** zmiany widocznych `<h1>` ani etykiet nav. Odniesienie: Faza 4 (Frontend/UX) oraz Faza 16 (shell) — **rozszerzenie** normy UX, nie przepisanie historii `WYKONANY`. Trasa `/` poza zakresem tej fazy.
+
+**DoD (faza):**
+
+- Tytuły zakładek dla `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` zgodne z kanonem (w tym wyjątek `/home`).
+- `<h1>` paneli i etykiety nawigacji bez wymogu zmian w tej fazie.
+
+### Krok 19.1 — Baza / segment metadata pod tytuły produktowe
+
+**Status:** `WYKONANY`
+
+**Opis:** Ustalenie miejsca ustawiania `metadata` (layout segmentu `(app)` / root title template) tak, by per-page title mógł domykać kanon produktowy. Odniesienie: Faza 4 — rozszerzenie kontraktu UX, nie rewrite layoutu shella.
+
+**DoD (krok):**
+
+- Mechanizm Metadata Next.js pozwala nadpisać tytuł per trasa `(app)` bez kolizji z istniejącym shellem.
+
+### Krok 19.2 — Tytuły per page (wyjątek `/home` + pięć tras PL)
+
+**Status:** `WYKONANY`
+
+**Opis:** Ustawienie `metadata.title` 1:1 z kanonem: `/home` → `Tracking - Tracking App`; `/employers` → `Pracodawcy = Tracking App`; `/projects` → `Projekty = Tracking App`; `/summary` → `Podsumowanie = Tracking App`; `/export` → `Eksport = Tracking App`; `/sheets` → `Arkusze = Tracking App`.
+
+**DoD (krok):**
+
+- Sześć tras ma obserwowalne tytuły zakładki zgodne z F-19; `/` nietknięty tą fazą.
+
 ---
 
 ## Mapa odwołań (lekka)

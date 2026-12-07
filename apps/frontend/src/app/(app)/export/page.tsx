@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import type {
   CatalogEmployer,
@@ -8,6 +9,10 @@ import type {
 import { ExportPanel } from "@/features/export/export-panel";
 import { proxyToApi } from "@/lib/api";
 import { cookieHeaderFrom } from "@/lib/cookies";
+
+export const metadata: Metadata = {
+  title: "Eksport",
+};
 
 export default async function ExportPage(): Promise<ReactElement> {
   const jar = await cookies();

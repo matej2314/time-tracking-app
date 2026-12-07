@@ -1,10 +1,15 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import { EmployersPanel } from "@/features/catalog/employers-panel";
 import type { CatalogEmployer } from "@/features/catalog/catalog.types";
 import { proxyToApi } from "@/lib/api";
 import { cookieHeaderFrom } from "@/lib/cookies";
+
+export const metadata: Metadata = {
+  title: "Pracodawcy",
+};
 
 export default async function EmployersPage(): Promise<ReactElement> {
   const jar = await cookies();

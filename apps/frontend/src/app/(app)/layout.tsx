@@ -1,9 +1,17 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
 import type { ReactElement, ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
 import { proxyToApi } from "@/lib/api";
 import { cookieHeaderFrom } from "@/lib/cookies";
+
+export const metadata: Metadata = {
+  title: {
+    template: "%s - Tracking App",
+    default: "Tracking App",
+  },
+};
 
 function loginFromMeBody(body: unknown): string | null {
   if (!body || typeof body !== "object") return null;

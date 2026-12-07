@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import { ProjectsPanel } from "@/features/catalog/projects-panel";
 import type {
@@ -8,6 +9,10 @@ import type {
 } from "@/features/catalog/catalog.types";
 import { proxyToApi } from "@/lib/api";
 import { cookieHeaderFrom } from "@/lib/cookies";
+
+export const metadata: Metadata = {
+  title: "Projekty",
+};
 
 export default async function ProjectsPage(): Promise<ReactElement> {
   const jar = await cookies();

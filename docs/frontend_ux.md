@@ -1,5 +1,5 @@
 ---
-wersja: 13
+wersja: 14
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-07
 ---
@@ -21,6 +21,23 @@ Warstwa UI i doświadczenie użytkownika. Granice BFF: `dokumentacja_komunikacji
 | `/sheets` | Lista arkuszy ze statusem `active`/`archived` + delete |
 
 **Zmiana względem:** wcześniejszy zestaw czterech tras po zalogowaniu bez `/export` i `/sheets`. Obowiązuje: shell z nawigacją między `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + **toggle dark mode** + **menu użytkownika** (logo / dropdown — patrz Design system).
+
+### Document title (`metadata.title`)
+
+Tytuł zakładki przeglądarki dla tras po zalogowaniu (`(app)`). **Bez** zmiany widocznych `<h1>` w panelach ani etykiet nawigacji w shellu.
+
+Szablon: `{Widok} = Tracking App`. Wyjątek: `/home` → stały `Tracking - Tracking App` (nie `Home`, nie szablon z `=`). Trasa `/` (login/register) **poza** tą normą.
+
+| Ścieżka | Tytuł zakładki |
+|---------|----------------|
+| `/home` | `Tracking - Tracking App` |
+| `/employers` | `Pracodawcy = Tracking App` |
+| `/projects` | `Projekty = Tracking App` |
+| `/summary` | `Podsumowanie = Tracking App` |
+| `/export` | `Eksport = Tracking App` |
+| `/sheets` | `Arkusze = Tracking App` |
+
+**Zmiana względem:** brak normy tytułów zakładek w docs. Obowiązuje kanon powyżej.
 
 ## Zachowania UX
 
