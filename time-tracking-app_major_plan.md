@@ -825,7 +825,7 @@
 
 ## Faza 15 — Google login UI + sesja + conditional Sheets
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Rozszerzenie auth UI względem **Faza 2** (auth cookies — `WYKONANY`), **Faza 7** (register — `WYKONANY`) oraz **Faza 12–13** (multi-user / `User.googleRefreshToken` — istniejące w majorze): w **production** Google OAuth login (`GET /auth/google`, `GET /auth/google/callback`) → cookies `tt_access` / `tt_refresh`; auto-create / find `User` po e-mailu (`passwordHash` nullable); przy Google path jeden consent identity + Sheets → zapis `User.googleRefreshToken`. Konta hasłowe bez zmian (login/register + Connect Sheets `/integrations/sheets/*`). Non-production: bez Google login (seed / login hasłem). Ta faza **nie** przepisuje historii Fazy 2 / 7 / 12 / 13. Kontrakt: `docs/auth_security.md`, `docs/dokumentacja_komunikacji.md`, `docs/data_flow.md`, `docs/frontend_ux.md`, `docs/sheets_integracja.md`, `SPEC-BEZPIECZENSTWO.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-SHEETS.md`, `SPEC-PERSISTENCE.md`.
 
@@ -838,7 +838,7 @@
 
 ### Krok 15.1 — Endpointy `/auth/google*` (production-only) + cookies
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** `GET /auth/google` (start) + `GET /auth/google/callback`; sukces → `tt_access` / `tt_refresh` jak po loginie hasłem; gate wyłącznie `NODE_ENV=production`. Env: `GOOGLE_LOGIN_REDIRECT_URI` (obok istniejących app secrets). Odniesienie: Faza 2 (`WYKONANY`) — rozszerzenie powierzchni auth, nie przepisanie historii.
 
@@ -848,7 +848,7 @@
 
 ### Krok 15.2 — Persistence: `passwordHash` nullable + upsert/find po e-mailu
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Model/User: konta Google-only z `passwordHash = null`; Google login z e-mailem w DB loguje istniejące konto (bez drugiego rekordu); register na zajęty e-mail nadal 409. Odniesienie: Faza 12 / Faza 13 (`WYKONANY`) oraz Faza 7 (`WYKONANY`) — rozszerzenie modelu, nie przepisanie historii.
 
@@ -858,7 +858,7 @@
 
 ### Krok 15.3 — Conditional Sheets: consent przy Google login vs Connect Sheets
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Przy Google login (production) scope identity + Sheets → zapis ciphertext do `User.googleRefreshToken` (ten sam SoT co Faza 13). `/integrations/sheets/*` bez regresji dla kont hasłowych. Cookies `tt_*` ≠ token Sheets. Odniesienie: Faza 13 (`WYKONANY`) — drugie źródło zapisu tokena, nie zmiana SoT.
 
@@ -868,7 +868,7 @@
 
 ### Krok 15.4 — UI `/` production: CTA Google + fallback formularz
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Na `/` w production CTA „Zaloguj z Google” obok login e-mail+hasło i register; Google nie jest jedyną opcją. Odniesienie: Faza 7 / Faza 12 (`WYKONANY`) — rozszerzenie ekranu auth, nie przepisanie historii.
 
@@ -878,7 +878,7 @@
 
 ### Krok 15.5 — Non-production: brak regresji seed / login hasłem
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Dev/test bez Google login UI i bez zmian ścieżki seed / `POST /auth/login`. Odniesienie: Faza 2 / Faza 7 (`WYKONANY`).
 
