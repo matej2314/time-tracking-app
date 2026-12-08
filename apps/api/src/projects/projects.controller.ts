@@ -60,6 +60,7 @@ export class ProjectsController {
   ): Promise<ProjectView> {
     return this.projects.update(user.id, asProjectId(id), {
       ...(body.name !== undefined ? { name: body.name } : {}),
+      ...(body.self !== undefined ? { self: body.self } : {}),
       ...(body.employerId !== undefined
         ? { employerId: asEmployerId(body.employerId) }
         : {}),

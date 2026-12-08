@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { CONFIRM_TOASTER_ID } from "@/components/ui/sonner";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -35,6 +36,8 @@ import type {
 
 const SUCCESS_CLOSE_MS = 600;
 const EMPLOYER_NONE = "__none__";
+
+type DialogMode = { kind: "create" } | { kind: "edit"; projectId: string };
 
 function displayEmployerName(name: string): string {
   return name === "" ? "—" : name;
@@ -62,6 +65,7 @@ export function ProjectsPanel({
   const router = useRouter();
   const [employers, setEmployers] = useState(initialEmployers);
   const [projects, setProjects] = useState(initialProjects);
+  const [mode, setMode] = useState<DialogMode>({ kind: "create" });
   const [name, setName] = useState("");
   const [isSelfProject, setIsSelfProject] = useState(false);
   const [employerId, setEmployerId] = useState(EMPLOYER_NONE);
@@ -98,7 +102,29 @@ export function ProjectsPanel({
     if (!next) {
       closeGenerationRef.current += 1;
       resetForm();
+      setMode({ kind: "create" });
     }
+  }
+
+  function openCreate(): void {
+    setMode({ kind: "create" });
+    resetForm();
+    setOpen(true);
+  }
+
+  function openEdit(project: CatalogProject): void {
+    setName(project.name);
+    setStack(project.stack ?? "");
+    setGithubUrl(project.githubUrl ?? "");
+    const isSelf = project.employerName === "projekt własny";
+    setIsSelfProject(isSelf);
+    setEmployerId(
+      isSelf
+        ? EMPLOYER_NONE
+        : (project.employerId ?? EMPLOYER_NONE),
+    );
+    setMode({ kind: "edit", projectId: project.id });
+    setOpen(true);
   }
 
   async function refresh(): Promise<void> {
@@ -122,15 +148,25 @@ export function ProjectsPanel({
     }
   }
 
-  async function createProject(e: FormEvent): Promise<void> {
+  async function submitProject(e: FormEvent): Promise<void> {
     e.preventDefault();
     setSubmitting(true);
     const closeGen = closeGenerationRef.current;
     try {
-      const res = await fetch("/api/projects", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
+      const isEdit = mode.kind === "edit";
+      const body = isEdit
+        ? {
+          name,
+          self: isSelfProject,
+          ...(isSelfProject
+            ? {}
+            : employerId !== EMPLOYER_NONE
+              ? { employerId }
+              : {}),
+          stack: stack.trim() ? stack.trim() : null,
+          githubUrl: githubUrl.trim() ? githubUrl.trim() : null,
+        }
+        : {
           name,
           ...(isSelfProject
             ? { self: true }
@@ -139,8 +175,16 @@ export function ProjectsPanel({
               : {}),
           ...(stack ? { stack } : {}),
           ...(githubUrl ? { githubUrl } : {}),
-        }),
-      });
+        };
+
+      const res = await fetch(
+        isEdit ? `/api/projects/${mode.projectId}` : "/api/projects",
+        {
+          method: isEdit ? "PATCH" : "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        },
+      );
       if (closeGen !== closeGenerationRef.current) {
         return;
       }
@@ -150,7 +194,7 @@ export function ProjectsPanel({
         );
         return;
       }
-      toast.success("Dodano projekt.");
+      toast.success(isEdit ? "Zaktualizowano projekt." : "Dodano projekt.");
       await new Promise<void>((resolve) => {
         window.setTimeout(resolve, SUCCESS_CLOSE_MS);
       });
@@ -212,7 +256,7 @@ export function ProjectsPanel({
           type="button"
           data-testid="project-add"
           className="h-11 rounded-full md:h-8"
-          onClick={() => handleOpenChange(!open)}
+          onClick={openCreate}
         >
           Dodaj
         </Button>
@@ -231,15 +275,27 @@ export function ProjectsPanel({
                 ({displayEmployerName(project.employerName)})
               </span>
             </span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-11 shrink-0 md:h-7"
-              onClick={() => void deleteProject(project.id, project.name)}
-            >
-              Usuń
-            </Button>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-11 md:h-7"
+                data-testid="project-edit"
+                onClick={() => openEdit(project)}
+              >
+                Edytuj
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-11 md:h-7"
+                onClick={() => void deleteProject(project.id, project.name)}
+              >
+                Usuń
+              </Button>
+            </div>
           </li>
         ))}
         {projects.length === 0 ? (
@@ -252,11 +308,13 @@ export function ProjectsPanel({
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Nowy projekt</DialogTitle>
+            <DialogTitle>
+              {mode.kind === "edit" ? "Edytuj projekt" : "Nowy projekt"}
+            </DialogTitle>
           </DialogHeader>
           <form
             className="flex flex-col gap-3"
-            onSubmit={(e) => void createProject(e)}
+            onSubmit={(e) => void submitProject(e)}
           >
             <div className="flex flex-col gap-1.5 text-[0.95rem]">
               <Label htmlFor="project-name">Nazwa projektu</Label>
@@ -336,6 +394,18 @@ export function ProjectsPanel({
               />
             </div>
             <DialogFooter>
+              <DialogClose
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11 rounded-full md:h-8"
+                    disabled={submitting}
+                  />
+                }
+              >
+                Anuluj
+              </DialogClose>
               <Button
                 type="submit"
                 data-testid="project-submit"

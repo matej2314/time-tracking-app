@@ -7,6 +7,7 @@ import { cookieHeaderFrom } from "@/lib/cookies";
 const UpdateProjectBody = z.object({
   name: z.string().min(1).max(120).optional(),
   employerId: z.string().uuid().optional(),
+  self: z.boolean().optional(),
   stack: z.string().max(200).nullable().optional(),
   githubUrl: z.string().url().max(500).nullable().optional(),
 });

@@ -44,7 +44,7 @@
 
 ### KROK 1 — API/BFF: PATCH pełna parzystość z create (bez Task)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** `PATCH /projects/:id` przyjmuje `self` / employer jak create; BFF waliduje i proxy. Major 21.2 (część bez Task); Faza 18 / Krok 18.2 (`WYKONANY`) — rozszerzenie PATCH, nie nadpisanie create. `SPEC-KOMUNIKACJA.md`; `docs/dokumentacja_komunikacji.md`.
 
@@ -228,7 +228,7 @@ const UpdateProjectBody = z.object({
 
 ### KROK 2 — UI `/projects`: Edytuj w tym samym Dialogu (bez tasków)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Button **Edytuj** → ten sam Dialog co create, prefill; Zapisz → PATCH; Anuluj/×/overlay bez zapisu; toast jak create. Major 21.3 (część bez tasków); Faza 6 / 18 (`WYKONANY`). `SPEC-FRONTEND` F-8; `docs/frontend_ux.md`.
 
@@ -284,7 +284,7 @@ const [mode, setMode] = useState<DialogMode>({ kind: "create" });
 
 ### KROK 3 — Testy unit + integracyjne + E2E + checklista ręczna
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Domknięcie FAZY 1 dowodem testowym i checklistą manualną. `docs/testy.md`; `SPEC-TESTY` F-1/F-2/F-3/F-6.
 

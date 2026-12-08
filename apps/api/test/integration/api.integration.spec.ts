@@ -633,6 +633,57 @@ describe("API integration", () => {
     });
   });
 
+  it("integration_project_patch_name_and_self", async () => {
+    const cookie = await login();
+    const name = `tmp-patch-${Date.now()}`;
+    const renamed = `${name}-renamed`;
+
+    const createRes = await fetch(`${baseUrl}/projects`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({
+        name,
+        employerId: SEED.employerId,
+      }),
+    });
+    expect(createRes.status).toBeGreaterThanOrEqual(200);
+    expect(createRes.status).toBeLessThan(300);
+    const created = (await createRes.json()) as { id: string };
+
+    const patchRes = await fetch(`${baseUrl}/projects/${created.id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ name: renamed, self: true }),
+    });
+    expect(patchRes.status).toBeGreaterThanOrEqual(200);
+    expect(patchRes.status).toBeLessThan(300);
+    const patched = (await patchRes.json()) as {
+      name: string;
+      employerName: string;
+    };
+    expect(patched.name).toBe(renamed);
+    expect(patched.employerName).toBe("projekt własny");
+
+    const listRes = await fetch(`${baseUrl}/projects`, {
+      headers: { cookie },
+    });
+    expect(listRes.status).toBeGreaterThanOrEqual(200);
+    expect(listRes.status).toBeLessThan(300);
+    const list = (await listRes.json()) as Array<{
+      id: string;
+      name: string;
+      employerName: string;
+    }>;
+    const row = list.find((p) => p.id === created.id);
+    expect(row?.name).toBe(renamed);
+    expect(row?.employerName).toBe("projekt własny");
+
+    await fetch(`${baseUrl}/projects/${created.id}`, {
+      method: "DELETE",
+      headers: { cookie },
+    });
+  });
+
   it("integration_project_delete_archives_sheet_without_delete_job", async () => {
     const cookie = await login();
     const queue = app.get(QueueService);

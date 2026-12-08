@@ -65,21 +65,12 @@ export class ProjectsService {
       githubUrl?: string;
     },
   ): Promise<ProjectView> {
-    let employerId: string | null = null;
-
-    if (input.self === true) {
-      // self: true → ignoruj employerId (nawet gdy podany)
-      const selfEmployer = await this.ensureSystemSelf(userId);
-      employerId = selfEmployer.id;
-    } else if (input.employerId !== undefined) {
-      const row = await this.prisma.employer.findFirst({
-        where: { id: input.employerId, userId, isSystem: false },
-      });
-      if (!row) {
-        throw new NotFoundException("Employer not found");
-      }
-      employerId = row.id;
-    }
+    const employerId = await this.resolveEmployerId(userId, {
+      self: input.self === true,
+      ...(input.employerId !== undefined
+        ? { employerId: input.employerId }
+        : {}),
+    });
 
     const project = await this.prisma.project.create({
       data: {
@@ -105,28 +96,33 @@ export class ProjectsService {
     input: {
       name?: string;
       employerId?: EmployerId;
+      self?: boolean;
       stack?: string | null;
       githubUrl?: string | null;
     },
   ): Promise<ProjectView> {
     await this.findOwned(userId, id);
 
-    if (input.employerId !== undefined) {
-      const employer = await this.prisma.employer.findFirst({
-        where: { id: input.employerId, userId, isSystem: false },
+    const employerTouched =
+      input.self === true ||
+      input.employerId !== undefined ||
+      input.self === false;
+
+    let employerIdPatch: string | null | undefined;
+    if (employerTouched) {
+      employerIdPatch = await this.resolveEmployerId(userId, {
+        self: input.self === true,
+        ...(input.employerId !== undefined
+          ? { employerId: input.employerId }
+          : {}),
       });
-      if (!employer) {
-        throw new NotFoundException("Employer not found");
-      }
     }
 
     const project = await this.prisma.project.update({
       where: { id },
       data: {
         ...(input.name !== undefined ? { name: input.name } : {}),
-        ...(input.employerId !== undefined
-          ? { employerId: input.employerId }
-          : {}),
+        ...(employerTouched ? { employerId: employerIdPatch ?? null } : {}),
         ...(input.stack !== undefined ? { stack: input.stack } : {}),
         ...(input.githubUrl !== undefined
           ? { githubUrl: input.githubUrl }
@@ -169,6 +165,27 @@ export class ProjectsService {
       }
       await tx.project.delete({ where: { id } });
     });
+  }
+
+  private async resolveEmployerId(
+    userId: UserId,
+    input: { self?: boolean; employerId?: EmployerId },
+  ): Promise<string | null> {
+    if (input.self === true) {
+      // self: true → ignoruj employerId (nawet gdy podany)
+      const selfEmployer = await this.ensureSystemSelf(userId);
+      return selfEmployer.id;
+    }
+    if (input.employerId !== undefined) {
+      const row = await this.prisma.employer.findFirst({
+        where: { id: input.employerId, userId, isSystem: false },
+      });
+      if (!row) {
+        throw new NotFoundException("Employer not found");
+      }
+      return row.id;
+    }
+    return null;
   }
 
   private async ensureSystemSelf(

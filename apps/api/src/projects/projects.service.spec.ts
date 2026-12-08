@@ -179,7 +179,7 @@ function createHarness() {
           where: { id: string };
           data: Partial<{
             name: string;
-            employerId: string;
+            employerId: string | null;
             stack: string | null;
             githubUrl: string | null;
           }>;
@@ -403,5 +403,43 @@ describe("project_update_foreign_employer_returns_404", () => {
       }),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(projects[0]?.employerId).toBe("emp-1");
+  });
+});
+
+describe("project_update_self_true", () => {
+  it("binds system employer on patch", async () => {
+    const { service } = createHarness();
+    const created = await service.create("user-1", { name: "A" });
+    const updated = await service.update("user-1", created.id, {
+      self: true,
+    });
+    expect(updated.employerId).toBe("emp-sys");
+    expect(updated.employerName).toBe("projekt własny");
+  });
+});
+
+describe("project_update_clears_employer", () => {
+  it("sets employerId null when self false without employerId", async () => {
+    const { service } = createHarness();
+    const created = await service.create("user-1", {
+      name: "A",
+      employerId: "emp-1",
+    });
+    const updated = await service.update("user-1", created.id, {
+      self: false,
+    });
+    expect(updated.employerId).toBeNull();
+    expect(updated.employerName).toBe("");
+  });
+});
+
+describe("project_update_name", () => {
+  it("renames owned project", async () => {
+    const { service } = createHarness();
+    const created = await service.create("user-1", { name: "Old" });
+    const updated = await service.update("user-1", created.id, {
+      name: "New",
+    });
+    expect(updated.name).toBe("New");
   });
 });

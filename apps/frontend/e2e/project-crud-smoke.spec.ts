@@ -117,4 +117,37 @@ test.describe("project CRUD smoke", () => {
       await deleteProjectRow(page, name);
     }
   });
+
+  test("edit project renames on list", async ({ page }) => {
+    await loginAsDemo(page);
+    await page.getByTestId("nav-projects").click();
+
+    const name = `e2e-proj-edit-${Date.now()}`;
+    const renamed = `e2e-proj-renamed-${Date.now()}`;
+    try {
+      await page.getByTestId("project-add").click();
+      await page.getByTestId("project-name").fill(name);
+      await page.getByTestId("project-submit").click();
+      await expect(page.getByTestId("project-list")).toContainText(name);
+
+      const row = page
+        .locator('[data-testid^="project-item-"]')
+        .filter({ hasText: name });
+      await row.getByTestId("project-edit").click();
+      await page.getByTestId("project-name").fill(renamed);
+      await page.getByTestId("project-submit").click();
+      const renamedRow = page
+        .locator('[data-testid^="project-item-"]')
+        .filter({ hasText: renamed });
+      await expect(renamedRow).toBeVisible();
+      await expect(
+        page
+          .locator('[data-testid^="project-item-"]')
+          .filter({ hasText: name }),
+      ).toHaveCount(0);
+    } finally {
+      await deleteProjectRow(page, renamed);
+      await deleteProjectRow(page, name);
+    }
+  });
 });

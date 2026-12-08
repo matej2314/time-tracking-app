@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -19,6 +20,10 @@ export class UpdateProjectDto {
   @IsOptional()
   @IsUUID()
   employerId?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  self?: boolean;
 
   @IsOptional()
   @IsString()
