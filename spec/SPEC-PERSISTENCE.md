@@ -1,7 +1,7 @@
 ---
-wersja: 6
+wersja: 7
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-07
+data_modyfikacji: 2026-12-08
 ---
 
 # SPEC — Persistence
@@ -16,9 +16,11 @@ F-1. Jedynym źródłem prawdy stanu aplikacji jest **PostgreSQL** dostępny prz
 
 F-2. Właściciel schematu i migracji to pakiet **`packages/db`** (jeden `schema.prisma`, jeden katalog migracji). Procesy api i worker **nie** utrzymują osobnych schematów.
 
-F-3. Encje minimalne: user, employer, project, sheet, tracking, tracking_interval — z relacjami zgodnymi z koncepcją (m.in. Sheet `active` ↔ project 1:1; tracking → wiele intervali; cascade zgodnie z modelem). Employer / project / tracking (oraz powiązane sheet) są scoped do **`userId`** właściciela.
+F-3. Encje minimalne: user, employer, project, **task**, sheet, tracking, tracking_interval — z relacjami zgodnymi z koncepcją (m.in. Sheet `active` ↔ project 1:1; Project → wiele Task; tracking → wiele intervali; Interval opcjonalnie N:1 Task; cascade zgodnie z modelem). Employer / project / task / tracking (oraz powiązane sheet) są scoped do **`userId`** właściciela (Task przez Project).
 
-F-3a. Encja **project** ma opcjonalne atrybuty katalogowe **`stack`** oraz **`githubUrl`** (nullable string; URL jako tekst, bez osobnej tabeli „repo” i bez wymogu domeny `github.com`). Zgodne z `docs/dictionary.md`. Kolumna już w schemacie — ta norma **nie** wymaga migracji „od zera” jako warunku legalizacji.
+**Zmiana względem:** zestaw encji minimalnych bez Task. Obowiązuje Task w modelu wg `docs/dictionary.md` / `docs/dokumentacja_koncepcyjna.md`.
+
+F-3a. Encja **project** ma opcjonalne atrybuty katalogowe **`stack`** oraz **`githubUrl`** (nullable string; URL jako tekst, bez osobnej tabeli „repo” i bez wymogu domeny `github.com`). Zgodne z `docs/dictionary.md`. Kolumna już w schemacie — ta norma **nie** wymaga migracji „od zera” jako warunku legalizacji. Projekt **bez** tasków jest dozwolony.
 
 F-3b. Relacja **project → employer** jest **opcjonalna**: `Project.employerId` **nullable**. Migracja na produkcji tylko do nullable FK — **bez** backfill / przepisywania / kasowania istniejących wartości `employerId`.
 
@@ -26,13 +28,17 @@ F-3c. Systemowy Employer **`self`**: co najwyżej jeden rekord per `userId`; two
 
 **Zmiana względem:** obowiązkowa relacja project→employer oraz traktowanie `self` jak zwykłego rekordu CRUD / konwencji nazwy. Obowiązuje nullable FK + systemowy `self` wg `docs/dictionary.md`.
 
-F-4. Intervale mają typ **`work` | `pause`** utrwalony w wierszu; log sesji jest odtwarzalny z tabeli intervali.
+F-3d. Encja **Task**: `taskId`, `taskName` (wymagane), `taskDescription` (opcjonalne, nullable); należy do Project. Soft delete (np. `deletedAt` / równoważne): rekord zostaje w DB. Interval typu `work` ma opcjonalne **`taskId` nullable**. Soft delete taska / delete projektu **nie** hard-delete’uje tasków kosztem historii ani **nie** nulluje `taskId` na intervalach „dla porządku”. Delete projektu → soft delete tasków projektu; intervale zostają.
+
+**Zmiana względem:** model bez soft-delete Task / bez `taskId` na Interval. Obowiązuje soft delete + zachowanie historii powiązań w DB.
+
+F-4. Intervale mają typ **`work` | `pause`** utrwalony w wierszu; log sesji jest odtwarzalny z tabeli intervali (w tym opcjonalne powiązanie z Task).
 
 F-5. Czasy utrwalane w DB w **UTC** (reprezentacja ISO-8601 na granicach API).
 
 F-6. Gwarancja **co najwyżej jednej aktywnej sesji trackingu na użytkownika** jest egzekwowana także na poziomie DB (np. partial unique), nie tylko w aplikacji — limit **per user**, nie globalny na instancję.
 
-F-7. Encja Sheet ma status **`active` | `archived`**. `active` = powiązany projekt istnieje; `archived` = orphan po delete projektu (brak żywego powiązania projektu). Delete projektu: dane trackingu/intervali wg dotychczasowego modelu; Sheet → **`archived`**; **bez** wymagania usunięcia Spreadsheet Google.
+F-7. Encja Sheet ma status **`active` | `archived`**. `active` = powiązany projekt istnieje; `archived` = orphan po delete projektu (brak żywego powiązania projektu). Delete projektu: dane trackingu/intervali wg dotychczasowego modelu (intervale i `taskId` zostają); Taski projektu → soft delete; Sheet → **`archived`**; **bez** wymagania usunięcia Spreadsheet Google.
 
 Zmiana względem: wcześniejszy model zakładający trwałe 1:1 sheet↔project bez statusu archive oraz (w docs) cascade delete spreadsheet przy delete projektu. Obowiązuje archive w DB; delete Spreadsheet tylko ze ścieżki `/sheets` (`SPEC-SHEETS.md`).
 
@@ -68,6 +74,7 @@ F-10. `passwordHash` jest **nullable**: konta utworzone wyłącznie przez Google
 - Duplikować `schema.prisma` w `apps/api` lub `apps/worker`.
 - Omijać migracje przez ciche `db push` jako ścieżkę produkcyjną / kanoniczną (dev awaryjnie tylko ze świadomą decyzją poza normą v1).
 - Usuwać historię intervali „dla porządku” przy stop — intervale są logiem sesji.
+- Hard-delete Task albo nullować `taskId` na intervalach wyłącznie „dla porządku” / przy soft delete / delete projektu.
 - Wymagać cascade delete Spreadsheet (ani metadanych Sheet) jako obowiązkowego skutku delete projektu.
 - Wymagać globalnego pliku `.env.google` jako SoT refresh tokena Sheets.
 - Wprowadzać drugiego ORM / raw SQL jako domyślnej warstwy dostępu bez aktualizacji tego SPEC i `docs/architektura.md`.
@@ -88,7 +95,8 @@ F-10. `passwordHash` jest **nullable**: konta utworzone wyłącznie przez Google
 - [ ] Model Project zawiera nullable `stack` oraz nullable `githubUrl` zgodne z F-3a.
 - [ ] Model Project ma nullable `employerId` (F-3b); migracja nie nadpisuje istniejących FK.
 - [ ] Systemowy Employer `self` per `userId` jest wyrażalny w modelu i poza CRUD użytkownika (F-3c).
-- [ ] Test/scenariusz: delete projektu ustawia Sheet `archived` i nie wymaga usunięcia Spreadsheet.
+- [ ] Model Task (F-3d): soft delete; Project 1:N Task; Interval opcjonalnie N:1 Task (`taskId` nullable); soft delete / delete projektu nie nulluje `taskId` ani nie kasuje historii intervali.
+- [ ] Test/scenariusz: delete projektu ustawia Sheet `archived`, soft-delete’uje taski i nie wymaga usunięcia Spreadsheet.
 - [ ] Test integracyjny: równoległy drugi `start` przy aktywnej sesji kończy się konfliktem / 403 zgodnym z API — DB nie utrzymuje dwóch aktywnych trackingów **tego samego** usera.
 - [ ] Brak ścieżki produkcyjnej zapisującej stan sesji wyłącznie w Sheets.
 

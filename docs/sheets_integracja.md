@@ -1,7 +1,7 @@
 ---
-wersja: 5
+wersja: 6
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-07
+data_modyfikacji: 2026-12-08
 ---
 
 # Integracja Google Sheets — Time Tracking App
@@ -56,7 +56,9 @@ Delete z `/sheets`:
 
 ## Szablon arkusza (v1)
 
-Przy `createSpreadsheet` powstaje arkusz z **szablonem bez wykresów**: wiersz nagłówków pod kolumny syncu (poniżej). Bez dashboardów / chartów w v1.
+Przy `createSpreadsheet` powstaje arkusz z **szablonem bez wykresów**: wiersz nagłówków pod kolumny syncu (poniżej), w tym kolumna **Task**. Bez dashboardów / chartów w v1.
+
+**Bez** automatycznej migracji nagłówków / backfillu kolumny Task w już utworzonych Spreadsheet — norma dotyczy nowego szablonu i nowych zapisów wg zaktualizowanego portu.
 
 ## Wiersz sesji (`appendSessionRow` / update / delete)
 
@@ -67,11 +69,14 @@ Kolumny (kolejność ustalona w adapterze, semantyka stała):
 | **Tracking.id** | id sesji z DB | **Niewidoczne** dla użytkownika końcowego (ukryta kolumna lub równoważny mechanizm szablonu); lookup update/delete wiersza |
 | Nazwa projektu | z DB przy syncu | widoczna |
 | Nazwa pracodawcy | z DB przy syncu; systemowy `self` → wartość prezentacyjna **„projekt własny”**; brak employerа (`null`) → puste / brak nazwy (nie „projekt własny”) | widoczna |
+| **Task** (`taskName`) | nazwa taska sesji z DB (**nie** ID); brak taska na sesji → **pusta** komórka; soft-deleted Task → nadal **nazwa** z DB (historia) | widoczna |
 | Start | z sesji; **format prezentacyjny lokalny** | widoczna |
 | Stop | z sesji; **format prezentacyjny lokalny** | widoczna |
 | Czas pracy | z `workDurationMs` (prezentacja czytelna, np. hh:mm:ss) | widoczna |
 
-Pauzy **nie** tworzą osobnych wierszy rozliczeniowych. Kontrakt wejścia portu nadal niesie ISO/`workDurationMs` — formatowanie prezentacyjne jest w adapterze Google. `updateSessionRow` / `deleteSessionRow` identyfikują wiersz wyłącznie po ukrytym `Tracking.id`.
+**Zmiana względem:** wcześniejszy zestaw kolumn bez Task. Obowiązuje: kolumna Task (`taskName`) w szablonie i w wierszu sesji.
+
+Pauzy **nie** tworzą osobnych wierszy rozliczeniowych. Wiersz pozostaje **wierszem sesji Tracking** (jedna spójna nazwa taska dzięki dziedziczeniu przy resume). Kontrakt wejścia portu nadal niesie ISO/`workDurationMs` — formatowanie prezentacyjne jest w adapterze Google. `updateSessionRow` / `deleteSessionRow` identyfikują wiersz wyłącznie po ukrytym `Tracking.id`. UI `/summary` nadal czyta DB, nie Sheets jako SoT.
 
 ## OAuth i credentials
 

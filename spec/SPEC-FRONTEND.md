@@ -1,7 +1,7 @@
 ---
-wersja: 15
+wersja: 16
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-07
+data_modyfikacji: 2026-12-08
 ---
 
 # SPEC — Frontend / UX
@@ -32,13 +32,15 @@ Zmiana względem: wcześniejsze F-6 „neutralny tool” / zakaz cream+terracott
 
 F-7. Docelowo kod UI obszarowy w `features/<obszar>/` zgodnie z `architektura_katalogi_pliki.md`.
 
-F-8. Create na `/employers` i `/projects`: nad listą button **Dodaj** (toggle modala); formularz create wyłącznie w Dialog (shadcn); submit **Zapisz**. Sukces: **toast** (Sonner) → pauza 0,5–0,7 s → zamknięcie modala → refresh stanu widoku. Błąd: toast, modal otwarty. Zamknięcie bez create: **×** oraz klik w overlay; reset formularza przy zamknięciu. Modal create **`/projects`** zawiera: nazwa (wymagana); switch **„projekt własny”**; select pracodawcy (**opcjonalny**) z pozycją systemową UI **„bez pracodawcy”** na końcu listy; **stack (opcjonalnie)**; **`githubUrl` (opcjonalnie)** — URL repozytorium; puste nie blokuje create. Przy switch = true: select ukryty lub wyłączony; submit → BFF z `self: true`. Prezentacja: systemowy `self` → etykieta **„projekt własny”** we wszystkich widokach produktu z F-1 / powiązanych listach (katalog, summary, feed, sheets UI itd.); `null` → puste / „—”. Bez wymogu wyświetlania linku na liście ani ekranu edit w tej iteracji.
+F-8. Create / **edit** na `/employers` i `/projects`: nad listą button **Dodaj** (toggle modala); formularz wyłącznie w Dialog (shadcn); submit **Zapisz**. Sukces: **toast** (Sonner) → pauza 0,5–0,7 s → zamknięcie modala → refresh stanu widoku. Błąd: toast, modal otwarty. Zamknięcie bez zapisu: **Anuluj** / **×** / klik w overlay; reset formularza przy zamknięciu. Na `/projects`: button **Edytuj** → **ten sam** Dialog co create, **wypełniony**; Zapisz → `PATCH`; Anuluj/×/overlay → bez zapisu; rytm toast jak create. Modal create/edit **`/projects`** zawiera: nazwa (wymagana); switch **„projekt własny”**; select pracodawcy (**opcjonalny**) z pozycją systemową UI **„bez pracodawcy”** na końcu listy; **stack (opcjonalnie)**; **`githubUrl` (opcjonalnie)** — URL repozytorium; puste nie blokuje submit; **sekcja tasków** (dodawanie w create i edit; usunięcie z listy = **soft delete**, nie hard delete). Przy switch = true: select ukryty lub wyłączony; submit → BFF z `self: true`. Prezentacja: systemowy `self` → etykieta **„projekt własny”** we wszystkich widokach produktu z F-1 / powiązanych listach; `null` → puste / „—”. Bez osobnego ekranu edit poza modalem; bez wymogu wyświetlania `githubUrl` / listy tasków na wierszu listy poza modalem.
 
 **Zmiana względem:** F-8 z „message pod inputem” przy sukcesie/błędzie create. Obowiązuje toast Sonner + ta sama pauza przed close (wg `docs/frontend_ux.md`).
 
 **Zmiana względem:** F-8 bez wymienionych pól katalogu create `/projects`. Obowiązuje create z możliwością podania opcjonalnego `githubUrl` (i `stack`) wg `docs/frontend_ux.md`.
 
 **Zmiana względem:** pracodawca wymagany w modalu. Obowiązuje: pracodawca nieobowiązkowy + switch „projekt własny” + etykieta prezentacji wg `docs/frontend_ux.md`.
+
+**Zmiana względem:** „bez ekranu edit w tej iteracji” / create-only. Obowiązuje Edytuj w tym samym modalu + taski (soft delete) wg `docs/frontend_ux.md`.
 
 F-9. Formularz rejestracji (e-mail, hasło, powtórzone hasło) **aktywny w production**; po sukcesie UI na `/` bez sesji (wymóg osobnego logowania — hasłem lub Google). W non-production rejestracja nieaktywna / niedostępna. UI register **komunikuje i egzekwuje** politykę hasła z `docs/auth_security.md` / `SPEC-BEZPIECZENSTWO.md` F-8 (12–32, cyfra, `A-Z`, specjalny z listy); hint polityki zostaje **statyczny inline**; naruszenia / mismatch / błąd API → toast (F-15), nie zastępują hintu; submit niespełniający polityki nie udaje sukcesu. Formularz login: **bez** nowych reguł złożoności.
 
@@ -50,7 +52,9 @@ F-14. Na `/` w **production**: CTA **„Zaloguj z Google”** obok formularza lo
 
 **Zmiana względem:** „Poza zakresem: Google login UI” oraz zakaz traktowania Google jako loginu w v1. Obowiązuje CTA Google w production wg `docs/frontend_ux.md`.
 
-F-10. `/home` pokazuje pod selectem Projekt **feed interwałów bieżącej doby lokalnej** (wszystkie projekty), kolejność newest-first, transport **SSE**; nowa doba = pusta lista. Polling **nie** jest kanonem tego feedu. Select Projekt steruje startem trackingu — nie filtruje feedu dnia.
+F-10. `/home`: select Projekt steruje startem; przy starcie — **opcjonalny** select aktywnych (nie soft-deleted) tasków wybranego projektu (brak wyboru nie blokuje startu). Resume **bez** UI wyboru taska. Pod selectem Projekt: **feed interwałów bieżącej doby lokalnej** (wszystkie projekty), kolejność newest-first, transport **SSE**; nowa doba = pusta lista. Polling **nie** jest kanonem tego feedu. Select Projekt / Task nie filtrują feedu dnia. Bez obowiązkowej kolumny / filtra Task w feedzie, `/summary` ani `/export`.
+
+**Zmiana względem:** F-10 bez selectu taska przy starcie. Obowiązuje opcjonalny select aktywnych tasków + resume bez UI taska wg `docs/frontend_ux.md`.
 
 F-11. `/export`: UI filtrów łączonych (`projectId` / `employerId` / zakres dat) + ręczne generowanie wyłącznie **`.xlsx`**.
 
@@ -90,8 +94,9 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - Shell: slim top bar z nav do sześciu widoków + menu użytkownika (logo F-17, dropdown F-18 z switchem motywu; DS v1); bez osobnego toggle motywu w top barze.
 - Komunikat błędu aktywnej sesji mapowany z envelope API (403).
 - Układ i tokeny kolorów **zgodne** z DS w `docs/frontend_ux.md` — nie równoległy zestaw barw „na oko”.
-- Create katalogu: Dialog z `components/ui`; bez inline create na stronie.
+- Create / edit katalogu: Dialog z `components/ui`; bez inline create/edit na stronie; `/projects` Edytuj = ten sam modal co create (prefill).
 - Feed dnia: EventSource / SSE zgodnie z `SPEC-KOMUNIKACJA.md`; bez pollingu jako kanonu.
+- Start trackingu: opcjonalny select aktywnych tasków; resume bez wyboru taska.
 
 ### Wolno
 
@@ -138,9 +143,11 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - [ ] Switch motywu w menu użytkownika przełącza tokeny na `html` / root (w tym primary terracotta light/dark); off = `dark`, on = `light`; etykieta wartości pod switchem.
 - [ ] BFF nie zawiera logiki max-1-sesji ani enqueue Sheets.
 - [ ] Tokeny primary / tła są zgodne z tabelą w `docs/frontend_ux.md`, nie z domyślnym szablonem shadcn „purple”.
-- [ ] Na `/employers` i `/projects`: **Dodaj** otwiera/zamyka modal; create tylko w Dialog; **Zapisz**; sukces: toast + pauza 0,5–0,7 s + close + refresh; błąd: toast, modal otwarty; ×/overlay zamyka bez create i resetuje formularz.
-- [ ] Modal create `/projects` ma opcjonalne pola `stack` i `githubUrl`; puste `githubUrl` nie blokuje create.
-- [ ] Modal create `/projects`: switch „projekt własny”; select z „bez pracodawcy” na końcu; pracodawca nieobowiązkowy; etykieta „projekt własny” dla systemowego `self`.
+- [ ] Na `/employers` i `/projects`: **Dodaj** otwiera/zamyka modal; create/edit tylko w Dialog; **Zapisz**; sukces: toast + pauza 0,5–0,7 s + close + refresh; błąd: toast, modal otwarty; Anuluj/×/overlay zamyka bez zapisu i resetuje formularz.
+- [ ] `/projects`: **Edytuj** otwiera ten sam Dialog wypełniony; Zapisz → PATCH; zamknięcie bez zapisu.
+- [ ] Modal create/edit `/projects` ma opcjonalne pola `stack` i `githubUrl`; puste `githubUrl` nie blokuje submit; sekcja tasków (dodawanie; usunięcie = soft delete w UI).
+- [ ] Modal create/edit `/projects`: switch „projekt własny”; select z „bez pracodawcy” na końcu; pracodawca nieobowiązkowy; etykieta „projekt własny” dla systemowego `self`.
+- [ ] `/home`: opcjonalny select aktywnych tasków przy starcie (nie blokuje startu bez wyboru); resume bez UI taska.
 - [ ] Typowe sukcesy/błędy paneli (auth, tracking, katalog, summary, export, sheets) idą przez toast Sonner; loading/empty pozostają lokalne.
 - [ ] W production formularz rejestracji (e-mail, hasło, powtórzone hasło) jest aktywny; komunikuje politykę hasła (12–32 + klasy); po sukcesie UI na `/` bez sesji.
 - [ ] Submit register z hasłem poniżej polityki nie udaje sukcesu (toast / odrzucenie); hint polityki pozostaje inline.
@@ -160,3 +167,5 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - Formaty eksportu inne niż `.xlsx`; polling / WebSocket jako kanon feedu `/home`.
 - Alert Dialog jako zamiennik toastów; drugi system powiadomień poza Sonner.
 - Modal / zarządzanie kluczami API jako aktywny flow w tej iteracji (pozycja Klucze API = disabled).
+- Obowiązkowa kolumna / filtr Task w UI `/summary`, feedzie `/home` lub `/export`.
+- Osobny ekran edit projektu poza modalem Dialog.

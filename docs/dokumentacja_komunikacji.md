@@ -1,7 +1,7 @@
 ---
-wersja: 11
+wersja: 12
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-07
+data_modyfikacji: 2026-12-08
 ---
 
 # Dokumentacja komunikacji — Time Tracking App
@@ -71,15 +71,17 @@ Chronione zasoby (tracking, employers, projects, intervals, sheets, export, day-
 
 | Metoda | Ścieżka | Opis |
 |--------|---------|------|
-| `POST` | `/tracking/start` | body: `projectId`; 403 gdy aktywna sesja |
+| `POST` | `/tracking/start` | body: `projectId` + opcjonalne `taskId`; `taskId` musi należeć do projektu i **nie** być soft-deleted; 403 gdy aktywna sesja |
 | `POST` | `/tracking/pause` | domyka interval `work`, otwiera `pause` |
-| `POST` | `/tracking/resume` | domyka `pause`, otwiera `work` |
-| `POST` | `/tracking/stop` | domyka otwarty interval + `stoppedAt`; enqueue sync |
+| `POST` | `/tracking/resume` | domyka `pause`, otwiera `work` z **odziedziczonym** `taskId` z ostatniego zamkniętego `work` tej sesji; **bez** body wyboru taska |
+| `POST` | `/tracking/stop` | domyka otwarty interval + `stoppedAt`; enqueue sync (payload z DB obejmuje nazwę taska sesji, nie ID) |
 | `GET` | `/tracking/active` | aktywna sesja lub pusty wynik |
 | `PATCH` | `/tracking/:trackingId` | edycja sesji: body `startedAt` / `stoppedAt` → przeliczenie czasu pracy; **bez** zmiany projektu; enqueue `sheets.update-row` |
 | `DELETE` | `/tracking/:trackingId` | usunięcie sesji (+ intervali); enqueue `sheets.delete-row` |
 
 Pause/resume to operacje na sesji, nie osobne zasoby REST. Mutacje `PATCH`/`DELETE` służą widokowi `/summary`.
+
+**Zmiana względem:** start tylko z `projectId`; resume bez dziedziczenia taska. Obowiązuje: opcjonalny `taskId` przy starcie; dziedziczenie przy resume.
 
 ### Interwały / podsumowanie
 
@@ -114,7 +116,7 @@ Standardowy CRUD:
 - `GET/POST /employers`, `GET/PATCH/DELETE /employers/:id`
 - `GET/POST /projects`, `GET/PATCH/DELETE /projects/:id`
 
-**Body create projektu (`POST /projects`):** **nazwa** wymagana; **`employerId` opcjonalne**; flaga **`self`** (boolean, domyślnie `false`); opcjonalne **`stack`** oraz **`githubUrl`** (poprawny URL; **bez** limitu domeny `github.com`). Brak wartości / puste `githubUrl` → `null` w persistence.
+**Body create projektu (`POST /projects`):** **nazwa** wymagana; **`employerId` opcjonalne**; flaga **`self`** (boolean, domyślnie `false`); opcjonalne **`stack`** oraz **`githubUrl`** (poprawny URL; **bez** limitu domeny `github.com`); opcjonalne nested **`tasks[]`** (`taskName` wymagane, `taskDescription` opcjonalne). Brak wartości / puste `githubUrl` → `null` w persistence. Projekt bez tasków jest dozwolony.
 
 Semantyka powiązania z pracodawcą przy create:
 
@@ -126,12 +128,12 @@ Semantyka powiązania z pracodawcą przy create:
 
 BFF przy włączonym switchu „projekt własny” ustawia `self: true` (cienkie mapowanie UI→flaga; bez resolve ID w BFF).
 
-**Zmiana względem:** „pola wymagane (nazwa, employer)”. Obowiązuje: nazwa wymagana; pracodawca opcjonalny; `self: true` = projekt własny.
+**Body update projektu (`PATCH /projects/:id`):** pełna parzystość z create — nazwa, `self` / employer, `stack`, `githubUrl` **oraz** nested zarządzanie taskami. Usunięcie taska z listy w body = **soft delete** (rekord zostaje; Interval zachowuje `taskId`). Odczyt tasków: z GET projektu / listy. Osobne endpointy CRUD Task poza projektem: **poza zakresem**.
 
-**Body update projektu (`PATCH /projects`):** w zakresie tej zmiany **bez** nowej semantyki `self` / czyszczenia employerа — kontrakt update bez zmian na tym etapie (edycja oznaczenia „projekt własny” = osobna późniejsza funkcjonalność). Opcjonalne `stack` / `githubUrl` jak dotąd.
+**Zmiana względem:** „pola wymagane (nazwa, employer)” oraz „`PATCH /projects` bez nowej semantyki `self`”. Obowiązuje: nazwa wymagana; pracodawca opcjonalny; `self: true` = projekt własny; PATCH z pełną semantyką create + nested soft delete tasków.
 
 Create projektu → efekt uboczny: enqueue **create spreadsheet**.  
-Delete projektu → **bez** enqueue delete spreadsheet; efekt uboczny = Sheet → status **`archived`** (orphan); Spreadsheet Google zostaje.
+Delete projektu → **bez** enqueue delete spreadsheet; efekt uboczny = Sheet → status **`archived`** (orphan); Spreadsheet Google zostaje; Taski projektu → soft delete; intervale zostają.
 
 ### Zarządzanie arkuszami (`/sheets`)
 
@@ -202,10 +204,10 @@ Worker woła port:
 
 | Operacja | Sens |
 |----------|------|
-| `createSpreadsheet` | arkusz per projekt (szablon z ukrytym `Tracking.id`) |
+| `createSpreadsheet` | arkusz per projekt (szablon z ukrytym `Tracking.id` + kolumna Task) |
 | `deleteSpreadsheet` | wyłącznie ze ścieżki zarządzania arkuszami (`/sheets`) |
-| `appendSessionRow` | wiersz po stop (czas **pracy** sesji) |
-| `updateSessionRow` | aktualizacja wiersza po edycji Tracking (lookup po ukrytym id) |
+| `appendSessionRow` | wiersz po stop (czas **pracy** sesji; kolumny m.in. nazwa projektu, pracodawca, **taskName**, start, stop) |
+| `updateSessionRow` | aktualizacja wiersza po edycji Tracking (lookup po ukrytym id; w tym Task) |
 | `deleteSessionRow` | usunięcie wiersza po delete Tracking (lookup po ukrytym id) |
 
 Sheets ≠ źródło prawdy. Niepowodzenie syncu / update / delete wiersza nie cofa mutacji w DB; `isSynced` / sweeper opisują dostarczenie po stop.

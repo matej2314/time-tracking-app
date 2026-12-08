@@ -1,7 +1,7 @@
 ---
-wersja: 6
+wersja: 7
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-04
+data_modyfikacji: 2026-12-08
 ---
 
 # SPEC — Granice i monorepo
@@ -24,7 +24,9 @@ F-5. `packages/shared` nie zawiera Zod ani class-validator; walidacja HTTP Nest 
 
 F-6. Układ katalogów docelowych jest zgodny z `docs/architektura_katalogi_pliki.md` (ewolucja od stanu wyjściowego, nie równoległe drzewo „obok”).
 
-F-7. Identyfikatory encji w warstwie domenowej / aplikacyjnej używają brandów z `packages/shared` (`UserId`, `EmployerId`, `ProjectId`, `SheetId`, `TrackingId`, `TrackingIntervalId`) zgodnie z `docs/brand_types.md`.
+F-7. Identyfikatory encji w warstwie domenowej / aplikacyjnej używają brandów z `packages/shared` (`UserId`, `EmployerId`, `ProjectId`, `TaskId`, `SheetId`, `TrackingId`, `TrackingIntervalId`) zgodnie z `docs/brand_types.md`.
+
+**Zmiana względem:** lista brandów F-7 bez `TaskId`. Obowiązuje `TaskId` na równi z pozostałymi ID encji v1.
 
 F-8. Logowanie w **api i workerze** oparte o **pino** (JSON stdout); w api — wydzielony moduł/katalog `logging/` (nie trwały luźny plik w root `src/`); w workerze — równoważna lokalizacja modułowa.
 
@@ -60,8 +62,8 @@ Zmiana względem: wcześniejsze F-10/F-11 i stack Docker (tylko „Dockerfile pe
 
 ### Brand types (ID)
 
-- W v1 brandujemy **tylko** ID encji wymienione w F-7; `IntervalType` = `'work' | 'pause'`; daty ISO i ms bez brandu.
-- Funkcje `as*` wolno wyłącznie na granicy zaufania (DTO/Prisma/job → domena), nie w środku serwisu „dla kompilacji”.
+- W v1 brandujemy **tylko** ID encji wymienione w F-7 (w tym `TaskId`); `IntervalType` = `'work' | 'pause'`; daty ISO i ms bez brandu.
+- Funkcje `as*` (w tym `asTaskId`) wolno wyłącznie na granicy zaufania (DTO/Prisma/job → domena), nie w środku serwisu „dla kompilacji”.
 - Brand nie zastępuje walidacji formatu na wejściu HTTP/BFF.
 
 ### Wolno

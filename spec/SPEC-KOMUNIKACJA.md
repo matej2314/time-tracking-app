@@ -1,7 +1,7 @@
 ---
-wersja: 11
+wersja: 12
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-07
+data_modyfikacji: 2026-12-08
 ---
 
 # SPEC — Komunikacja / I/O
@@ -12,7 +12,11 @@ Norma implementacji powierzchni z `docs/dokumentacja_komunikacji.md` oraz orkies
 
 ## Wymagania
 
-F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/login`, `GET /auth/google`, `GET /auth/google/callback`, `/auth/refresh`, `/auth/logout`, **`GET /auth/me`**), tracking (w tym `PATCH` / `DELETE /tracking/:trackingId`), CRUD employers/projects, `GET /intervals`, `GET /sheets`, `DELETE /sheets/:sheetId`, `GET /export`, `GET /events/day-feed` (SSE), OAuth Sheets (Connect) pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`. Google login (`/auth/google*`) **tylko** `NODE_ENV=production`; sukces callback → cookies `tt_*`; przy Google path także zapis `User.googleRefreshToken`. OAuth Sheets `/integrations/sheets/*` pozostaje dla ścieżki hasłowej. `GET /auth/me` wymaga sesji cookie **lub** Bearer i zwraca `{ user: { id, login } }` (bez sekretów). Body create projektu (`POST /projects`): **nazwa** wymagana; **`employerId` opcjonalne**; flaga **`self`** (boolean, domyślnie `false`); opcjonalne **`stack`** oraz **`githubUrl`** (walidacja poprawnego URL; **bez** wymogu domeny `github.com`; brak / puste → `null`). Przy `self: true` API wiąże systemowy Employer `self` użytkownika (weryfikacja; obcy / zbędny `employerId` odrzucany lub ignorowany zgodnie z tą normą). Brak employerа → `employerId = null` w persistence. **`PATCH /projects`:** w zakresie tej normy **bez** nowej semantyki `self` / czyszczenia employerа — update bez zmian na tym etapie; opcjonalne `stack` / `githubUrl` jak dotąd. Zgodne z `docs/dokumentacja_komunikacji.md`.
+F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/login`, `GET /auth/google`, `GET /auth/google/callback`, `/auth/refresh`, `/auth/logout`, **`GET /auth/me`**), tracking (w tym `PATCH` / `DELETE /tracking/:trackingId`), CRUD employers/projects, `GET /intervals`, `GET /sheets`, `DELETE /sheets/:sheetId`, `GET /export`, `GET /events/day-feed` (SSE), OAuth Sheets (Connect) pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`. Google login (`/auth/google*`) **tylko** `NODE_ENV=production`; sukces callback → cookies `tt_*`; przy Google path także zapis `User.googleRefreshToken`. OAuth Sheets `/integrations/sheets/*` pozostaje dla ścieżki hasłowej. `GET /auth/me` wymaga sesji cookie **lub** Bearer i zwraca `{ user: { id, login } }` (bez sekretów).
+
+**Tracking — Task:** `POST /tracking/start` body: `projectId` + opcjonalne `taskId` (`taskId` musi należeć do projektu i **nie** być soft-deleted). `POST /tracking/resume` **dziedziczy** `taskId` z ostatniego zamkniętego `work` tej sesji; **bez** body wyboru taska. Zgodne z `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md`.
+
+**Projects — Task + PATCH:** Body create (`POST /projects`): **nazwa** wymagana; **`employerId` opcjonalne**; flaga **`self`** (boolean, domyślnie `false`); opcjonalne **`stack`** oraz **`githubUrl`** (walidacja poprawnego URL; **bez** wymogu domeny `github.com`; brak / puste → `null`); opcjonalne nested **`tasks[]`** (`taskName` wymagane, `taskDescription` opcjonalne). Przy `self: true` API wiąże systemowy Employer `self` użytkownika (weryfikacja; obcy / zbędny `employerId` odrzucany lub ignorowany zgodnie z tą normą). Brak employerа → `employerId = null`. Projekt bez tasków dozwolony. **`PATCH /projects/:id`:** pełna parzystość z create (w tym `self` / employer + nested taski); usunięcie taska z listy = **soft delete** (Interval zachowuje `taskId`). Odczyt tasków: GET projektu / listy. Osobne endpointy CRUD Task poza projektem: **poza zakresem**.
 
 Zmiana względem: wcześniejsze F-1 bez mutacji Tracking, sheets list/delete, export i SSE oraz bez Google login pod `/auth/*`.
 
@@ -20,7 +24,7 @@ Zmiana względem: wcześniejsze F-1 bez mutacji Tracking, sheets list/delete, ex
 
 **Zmiana względem:** F-1 bez opcjonalnych pól katalogu projektu w body. Obowiązuje opcjonalne `stack` / `githubUrl` przy CRUD projects.
 
-**Zmiana względem:** wymagany employer w create. Obowiązuje opcjonalne `employerId` + flaga `self` przy `POST /projects`; PATCH bez nowej semantyki `self` / null.
+**Zmiana względem:** wymagany employer w create; **`PATCH /projects` bez nowej semantyki `self`**; brak Task. Obowiązuje: opcjonalne `employerId` + `self`; PATCH z pełną semantyką create + nested soft delete tasków; opcjonalny `taskId` przy starcie i dziedziczenie przy resume.
 
 F-2. Błędy HTTP API zwracają JSON: `{ statusCode, message, code? }` — jeden kształt dla walidacji, auth i błędów biznesowych mapowanych na HTTP. Przy register: naruszenie polityki hasła (`SPEC-BEZPIECZENSTWO.md` F-8 / `docs/auth_security.md`) → **błąd walidacji** (envelope); konflikt (409) wyłącznie przy kolizji unikalnego e-mail/login — **bez** mapowania „limitu 1 użytkownika” i **bez** używania 409 na niespełnioną złożoność.
 
@@ -57,11 +61,11 @@ F-13. `GET /export` generuje `.xlsx` on-demand z filtrami łączonymi `projectId
 ### Wzorce i decyzje
 
 - Controllery Nest cienkie; mapowanie wyjątków domenowych → envelope w jednym filterze / warstwie HTTP.
-- Pause/resume/stop/start jako akcje na zasobie trackingu; `PATCH`/`DELETE /tracking/:trackingId` dla mutacji z `/summary`.
+- Pause/resume/stop/start jako akcje na zasobie trackingu; start z opcjonalnym `taskId`; resume z dziedziczeniem; `PATCH`/`DELETE /tracking/:trackingId` dla mutacji z `/summary`.
 - Filtry i paginacja `GET /intervals` egzekwowane w api (query → zapytanie DB), nie w BFF jako „biznes”.
 - OAuth Sheets Connect izolowany od login/hasło UI (prefiks `/integrations/sheets/*`); Google login UI pod `/auth/google*` (production-only) — osobna ścieżka od Connect.
-- Orkiestracja stop/sync/sweeper i mutacji wierszy zgodna z `docs/data_flow.md` (kolejność commit → enqueue; fail-soft na Sheets).
-- Delete projektu: Sheet → `archived`; **bez** enqueue delete spreadsheet.
+- Orkiestracja stop/sync/sweeper i mutacji wierszy zgodna z `docs/data_flow.md` (kolejność commit → enqueue; fail-soft na Sheets; payload wiersza z DB obejmuje **nazwę taska** sesji).
+- Delete projektu: Sheet → `archived`; soft delete tasków; **bez** enqueue delete spreadsheet.
 
 ### Wolno
 
@@ -94,9 +98,11 @@ F-13. `GET /export` generuje `.xlsx` on-demand z filtrami łączonymi `projectId
 ## Kryteria akceptacji
 
 - [ ] Dokumentowane ścieżki auth/tracking/CRUD/intervals/sheets/export/SSE/health/metrics istnieją lub mają jawny plan dojścia spójny z tym SPEC przy lukach względem stanu wyjściowego.
-- [ ] Body `POST`/`PATCH /projects` przyjmuje opcjonalne `stack` i `githubUrl` (URL bez limitu domeny); puste / brak → brak URL w persistence.
-- [ ] `POST /projects`: `employerId` opcjonalne; `self: true` wiąże systemowy `self`; brak employerа → `null`; `PATCH /projects` bez nowej semantyki `self` / null w tej iteracji.
-- [ ] BFF create projektu: switch → `self: true` bez resolve ID w BFF.
+- [ ] Body `POST`/`PATCH /projects` przyjmuje opcjonalne `stack` i `githubUrl` (URL bez limitu domeny); puste / brak → brak URL w persistence; opcjonalne nested `tasks[]`; soft delete przy usunięciu z listy w PATCH.
+- [ ] `POST /projects`: `employerId` opcjonalne; `self: true` wiąże systemowy `self`; brak employerа → `null`; `PATCH /projects` z pełną semantyką create (w tym `self` / employer + taski).
+- [ ] `POST /tracking/start` przyjmuje opcjonalne `taskId` (walidacja: projekt + nie soft-deleted); `resume` dziedziczy `taskId` bez body wyboru.
+- [ ] BFF create/edit projektu: switch → `self: true` bez resolve ID w BFF.
+- [ ] Brak osobnych endpointów CRUD Task poza nested create/update projektu.
 - [ ] Test/smoke: błąd biznesowy (np. drugi start) zwraca JSON z `statusCode` i `message`.
 - [ ] BFF nie zawiera przejść sesji ani enqueue Sheets.
 - [ ] Worker konsumuje kolejki Sheets z F-5; api tylko enqueue.
@@ -114,7 +120,8 @@ F-13. `GET /export` generuje `.xlsx` on-demand z filtrami łączonymi `projectId
 ## Poza zakresem
 
 - Implementacja serwera MCP.
-- Pełna specyfikacja kolumn arkusza Google (poza semantyką append/update/delete wiersza).
+- Pełna specyfikacja kolumn arkusza Google (→ `SPEC-SHEETS.md`; tu semantyka append/update/delete wiersza + nazwa taska w payloadzie z DB).
+- Osobne HTTP CRUD Task poza nested create/update projektu.
 - Transakcyjny outbox.
 - Webhooki, CLI, wersjonowanie `/api/v1` (brak prefiksu wersji w v1, o ile docs nie zmienią).
 - WebSocket / polling jako kanon feedu `/home`.

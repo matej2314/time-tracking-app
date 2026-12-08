@@ -1,7 +1,7 @@
 ---
-wersja: 1
+wersja: 2
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-11-29
+data_modyfikacji: 2026-12-08
 ---
 
 # Brand types — Time Tracking App
@@ -19,9 +19,12 @@ Brandowane są **wyłącznie ID encji**:
 | `UserId` | użytkownik |
 | `EmployerId` | pracodawca |
 | `ProjectId` | projekt |
+| `TaskId` | zadanie (Task) w projekcie |
 | `SheetId` | metadane arkusza (wiersz DB) |
 | `TrackingId` | sesja trackingu |
 | `TrackingIntervalId` | interwał pracy/pauzy |
+
+**Zmiana względem:** lista brandów bez `TaskId`. Obowiązuje: `TaskId` na równi z pozostałymi ID encji v1.
 
 **Poza brandami v1:** czasy ISO-8601 jako `string`, czas trwania jako `number` (ms), `IntervalType` jako union `'work' | 'pause'` — bez osobnego brandu.
 
@@ -33,7 +36,7 @@ Brandowane są **wyłącznie ID encji**:
 
 ## Reguły castu
 
-1. `asUserId` / `asProjectId` / … wolno **tylko na granicy zaufania**: sparsowane DTO → domena, wiersz Prisma → model aplikacyjny, wejście joba → handler.
+1. `asUserId` / `asProjectId` / `asTaskId` / … wolno **tylko na granicy zaufania**: sparsowane DTO → domena, wiersz Prisma → model aplikacyjny, wejście joba → handler.
 2. **Zakaz** castu „dla wygody” w środku serwisu, gdy wartość już powinna być brandem.
 3. Brand nie zastępuje walidacji formatu UUID — walidacja wejścia zostaje na DTO/Zod; brand to bezpieczeństwo typów w kompilacji.
 

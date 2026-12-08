@@ -1,7 +1,7 @@
 ---
-wersja: 2
+wersja: 3
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-11-29
+data_modyfikacji: 2026-12-08
 ---
 
 # Architektura — Time Tracking App
@@ -60,18 +60,20 @@ Zależności: aplikacje mogą zależeć od `packages/*`; pakiety **nie** zależ�
 | Obszar | Styl wewnętrzny | Uwagi |
 |--------|-----------------|-------|
 | **auth** | Warstwowy Nest (CRUD/sesja) | Login/hasło, JWT cookie, refresh; OAuth Sheets osobno |
-| **tracking** | Przejścia stanów + intervale `work`/`pause` | Max 1 aktywna sesja; stop → enqueue sync |
-| **projects / employers** | Warstwowy CRUD Nest | Create projektu → enqueue create sheet; delete → delete sheet |
+| **tracking** | Przejścia stanów + intervale `work`/`pause` | Max 1 aktywna sesja; opcjonalny `taskId` przy starcie `work`; dziedziczenie `taskId` przy resume; stop → enqueue sync |
+| **projects / employers** | Warstwowy CRUD Nest | Create/update projektu z nested taskami (soft delete); create → enqueue create sheet; delete projektu → archive Sheet + soft delete tasków (intervale zostają) |
 | **queue** | Infrastruktura w api | Publikacja jobów; bez logiki Sheets |
-| **sheets (worker)** | Handlery jobów + adapter portu | Mock na starcie → prawdziwy adapter Google; sync tylko efekt pracy |
-| **frontend** | UI + hooki; BFF cienki | Layout i widok podsumowania w zakresie produktu |
+| **sheets (worker)** | Handlery jobów + adapter portu | Mock / Google; sync wiersza sesji z nazwą taska (gdy obecny); szablon z kolumną Task |
+| **frontend** | UI + hooki; BFF cienki | Katalog `/projects` (create + edit), tracking z opcjonalnym selectem taska, podsumowanie |
 
 ## Persistence
 
 - Silnik: **PostgreSQL**.
 - ORM / narzędzie schematu: **Prisma** (schemat i migracje w `packages/db`).
 - Api i worker **konsumują** ten sam pakiet DB; nie utrzymują osobnych schematów.
+- Model obejmuje m.in. **Task** (soft delete) oraz opcjonalne `taskId` na Interval; historia intervali = SSOT w DB (także bez Sheets).
 - Google Sheets **nie** jest magazynem stanu — wyłącznie adapter wyjściowy.
+- **Zmiana względem:** model bez encji Task / bez soft delete tasków. Obowiązuje: Task w persistence; soft delete zamiast hard cascade kasującego historię.
 
 ## Integracja Sheets (niezawodność)
 

@@ -1,7 +1,7 @@
 ---
-wersja: 8
+wersja: 9
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-07
+data_modyfikacji: 2026-12-08
 ---
 
 # Dokumentacja koncepcyjna — Time Tracking App
@@ -34,20 +34,21 @@ Stan wyjściowy repozytorium to działający monorepo (api, worker, frontend, Po
 ### Rdzeń domenowy
 
 - Auth UI: login e-mail + hasło **oraz** (w production) Google OAuth login → sesja JWT w cookie projektowym (`tt_access` / `tt_refresh`); w production — rejestracja e-mail + hasło **bez limitu** liczby kont (bez sesji po register). Login hasłem i register pozostają pełnoprawnym fallbackiem.
-- Tracking: `start` / `stop` / `pause` / `resume`; maksymalnie jedna aktywna sesja **per użytkownik** (kolejny start → 403 + komunikat w UI).
+- Tracking: `start` / `stop` / `pause` / `resume`; maksymalnie jedna aktywna sesja **per użytkownik** (kolejny start → 403 + komunikat w UI). Przy `start` opcjonalny wybór **Task** aktywnego (nie soft-deleted) z wybranego projektu; przy `resume` nowy interval `work` **dziedziczy** `taskId` z ostatniego zamkniętego `work` tej sesji (UI resume bez wyboru taska; nowy task dopiero po `stop` i kolejnym `start`).
 - Czas pracy sesji = suma intervali pracy; czasy w DB w ISO-8601 UTC; UI i arkusze — formatowanie prezentacyjne.
-- Encje i relacje: użytkownik, pracodawca, projekt, arkusz (sheet), tracking, tracking interval.
-- Interwały z typem **`work` | `pause`**: tabela intervali jest logiem sesji (praca–przerwa–praca…); typ zapisywany wraz z rekordem.
-- Widok podsumowania pracy: tabela (projekt, pracodawca, typ interwału, czas, data) z filtrami (projekt, pracodawca, typ, dzień lub przedział dat); **edycja i usuwanie sesji Tracking** z efektem w DB oraz w wierszu Sheets (lookup po niewidocznym `Tracking.id`).
-- `/home`: pod selectem Projekt — **live lista interwałów bieżącej doby lokalnej** (wszystkie projekty), kolejność newest-first, transport **SSE** (bez pollingu).
+- Encje i relacje: użytkownik, pracodawca, projekt, **task**, arkusz (sheet), tracking, tracking interval. Project → wiele Task (projekt bez tasków dozwolony); Interval → opcjonalnie jeden Task (`taskId` nullable). Soft delete taska zachowuje rekord i powiązania historii; hard delete / nullowanie `taskId` „dla porządku” — poza produktem.
+- Interwały z typem **`work` | `pause`**: tabela intervali jest logiem sesji (praca–przerwa–praca…); typ zapisywany wraz z rekordem. Historia intervali (w tym powiązanie z taskiem) = SSOT w DB — brak Sheets nie degraduje historii.
+- Widok podsumowania pracy: tabela (projekt, pracodawca, typ interwału, czas, data) z filtrami (projekt, pracodawca, typ, dzień lub przedział dat); **edycja i usuwanie sesji Tracking** z efektem w DB oraz w wierszu Sheets (lookup po niewidocznym `Tracking.id`). Bez obowiązkowego pola / filtra Task w UI `/summary`, feedzie `/home` ani `/export` w tej legalizacji.
+- `/home`: pod selectem Projekt — opcjonalny select aktywnych tasków przy starcie; **live lista interwałów bieżącej doby lokalnej** (wszystkie projekty), kolejność newest-first, transport **SSE** (bez pollingu).
 - Widok `/export`: ręczne generowanie pliku **`.xlsx` on-demand** z filtrami łączonymi (projekt / pracodawca / zakres dat) — fallback względem syncu Sheets.
 - Widok `/sheets`: lista arkuszy ze statusem `active` / `archived`; delete wg semantyki statusu (patrz Sheets).
 - Obowiązkowa zmiana layoutu aplikacji względem stanu wyjściowego UI.
-- CRUD projektów i pracodawców; arkusz tworzony przy dodaniu projektu. **Zmiana względem:** wcześniejsza norma „arkusz usuwany przy usunięciu projektu”. Obowiązuje: delete projektu **archiwizuje** Sheet (`archived`, orphan); Spreadsheet Google **zostaje** jako archiwum — bez enqueue `sheets.delete-spreadsheet`.
+- CRUD projektów i pracodawców; **create i edycja** projektu w modalu na `/projects` (pełna parzystość pól, w tym lista tasków); arkusz tworzony przy dodaniu projektu. Delete projektu **archiwizuje** Sheet (`archived`, orphan) oraz soft-delete’uje taski projektu; Spreadsheet Google **zostaje** jako archiwum — bez enqueue `sheets.delete-spreadsheet`; intervale i `taskId` na nich zostają.
+- **Zmiana względem:** „CRUD projektów bez ekranu edit / bez Task” oraz „arkusz usuwany przy usunięciu projektu”. Obowiązuje: Task + edycja w modalu; archive Sheet przy delete projektu.
 
 ### Integracje i jakość w zakresie
 
-- **Prawdziwy Google Sheets + OAuth Sheets** — port/adapter; synchronizacja po stop obejmuje wyłącznie segmenty / wynik pracy (nie pauzy jako osobne wiersze rozliczeniowe, o ile kontrakt syncu tego nie wymaga inaczej w detalach technicznych); po edycji/usunięciu sesji — update/delete wiersza po ukrytym `Tracking.id`. Credential: konta Google-login (production) — scope Sheets przy loginie; konta hasłowe — istniejący Connect Sheets (`/integrations/sheets/*`).
+- **Prawdziwy Google Sheets + OAuth Sheets** — port/adapter; synchronizacja po stop obejmuje wyłącznie segmenty / wynik pracy (nie pauzy jako osobne wiersze rozliczeniowe, o ile kontrakt syncu tego nie wymaga inaczej w detalach technicznych); wiersz sesji zawiera m.in. **nazwę taska** (gdy sesja ma task; soft-deleted → nadal nazwa z DB; brak taska → pusta komórka); po edycji/usunięciu sesji — update/delete wiersza po ukrytym `Tracking.id`. Credential: konta Google-login (production) — scope Sheets przy loginie; konta hasłowe — istniejący Connect Sheets (`/integrations/sheets/*`). Bez automatycznej migracji nagłówków w już utworzonych Spreadsheet.
 - **API gotowe pod MCP** — kontrakt HTTP używalny przez zewnętrzny klient z kluczem w nagłówku; implementacja modułu MCP **nie** jest częścią tego repozytorium.
 - **Testy E2E** jako element poprzeczki jakości produktu.
 - Utrzymanie monorepo (pnpm workspaces, bez turbo): procesy **api**, **worker**, **frontend**; wspólne typy/logika w `packages/` bez Zod i class-validator.
@@ -88,7 +89,8 @@ Bez osobnych „feature’ów produktowych”, ale jako oczekiwany stan kodu:
 | Pojęcie | Znaczenie |
 |---------|-----------|
 | Tracking | Sesja pracy nad jednym projektem (od start do stop) |
-| Interval | Odcinek `work` lub `pause` w ramach trackingu |
+| Interval | Odcinek `work` lub `pause` w ramach trackingu; `work` może mieć opcjonalny `taskId` |
+| Task | Zadanie w projekcie; opcjonalne przy starcie `work`; soft delete zachowuje historię |
 | Employer | Zwykły zleceniodawca (CRUD) albo systemowy `self` (etykieta „projekt własny”); projekt może też nie mieć pracodawcy |
 | Sheet | Metadane arkusza Google; status `active` albo `archived` |
 | BFF | Cienka warstwa Next.js proxy/walidacja przed API |

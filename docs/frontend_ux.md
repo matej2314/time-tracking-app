@@ -1,7 +1,7 @@
 ---
-wersja: 15
+wersja: 16
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-07
+data_modyfikacji: 2026-12-08
 ---
 
 # Frontend / UX — Time Tracking App
@@ -15,7 +15,7 @@ Warstwa UI i doświadczenie użytkownika. Granice BFF: `dokumentacja_komunikacji
 | `/` | Uwierzytelnianie (login) |
 | `/home` | Tracking — start/pause/resume/stop, licznik segmentowy; pod selectem Projekt — live feed interwałów bieżącej doby |
 | `/employers` | Katalog + CRUD pracodawców |
-| `/projects` | Katalog + CRUD projektów |
+| `/projects` | Katalog + CRUD projektów (create + **Edytuj** w tym samym Dialogu) |
 | `/summary` | Podsumowanie sesji/intervali: tabela, filtry zaawansowane, paginacja; edycja + delete sesji Tracking |
 | `/export` | Ręczne generowanie eksportu `.xlsx` (filtry łączone) |
 | `/sheets` | Lista arkuszy ze statusem `active`/`archived` + delete |
@@ -44,15 +44,16 @@ Szablon: `{Widok} = Tracking App`. Wyjątek: `/home` → stały `Tracking - Trac
 - **Licznik segmentowy:** przy pause/resume reset od ~0 (bieżący segment); nie pokazuje sumy sesji jako głównego timera.
 - **Ephemeralny feedback (sukces/błąd):** kanon to **toast Sonner** (shadcn) — auth (login/register), tracking (w tym 403 drugiej sesji), CRUD katalogu, summary, export, sheets. Nie trzymać tych komunikatów jako stałego tekstu pod inputem / w panelu. Loading, empty list i etykiety pól zostają lokalnie w widoku.
 - **Druga aktywna sesja:** API 403 → toast z envelope / `code` (nie stały blok pod timerem jako kanon).
-- **`/home` — feed dnia:** pod selectem Projekt lista interwałów **całej** bieżącej doby lokalnej (**wszystkie** projekty); kolejność **najnowszy zakończony na górze**; aktualizacja przez **SSE** (bez pollingu jako kanonu); nowa doba lokalna = pusta lista. Select Projekt nadal steruje startem trackingu — nie filtruje feedu dnia.
-- **Podsumowanie:** dane z `GET /intervals` (BFF → API); filtry (projekt, pracodawca, typ, zakres dat) + `page` / `pageSize` z wyborem rozmiaru strony w UI. Operacje **edycja** i **delete** na sesji Tracking (`startedAt` / `stoppedAt`; bez zmiany projektu sesji). Feed `/home` **nie** zastępuje pełnego podsumowania.
+- **`/home` — tracking + feed dnia:** select Projekt steruje startem; przy starcie — **opcjonalny** select aktywnych (nie soft-deleted) tasków wybranego projektu (brak wyboru nie blokuje startu). Resume **bez** UI wyboru taska (dziedziczenie po stronie API). Pod selectem Projekt: lista interwałów **całej** bieżącej doby lokalnej (**wszystkie** projekty); kolejność **najnowszy zakończony na górze**; aktualizacja przez **SSE** (bez pollingu jako kanonu); nowa doba lokalna = pusta lista. Select Projekt / Task nie filtrują feedu dnia. Bez obowiązkowej kolumny / filtra Task w feedzie.
+- **Podsumowanie:** dane z `GET /intervals` (BFF → API); filtry (projekt, pracodawca, typ, zakres dat) + `page` / `pageSize` z wyborem rozmiaru strony w UI. Operacje **edycja** i **delete** na sesji Tracking (`startedAt` / `stoppedAt`; bez zmiany projektu sesji). Bez obowiązkowego pola / filtra Task w UI `/summary`. Feed `/home` **nie** zastępuje pełnego podsumowania.
 - **`/export`:** wybór filtrów (`projectId` / `employerId` / zakres dat) + ręczne wygenerowanie pliku **`.xlsx`** on-demand.
 - **`/sheets`:** lista arkuszy ze statusem; delete: `active` = odpięcie + usunięcie Spreadsheet + metadane (projekt/trackingi zostają); `archived` = tylko Spreadsheet + metadane, bez weryfikacji projektu.
-- **Create katalogu (`/employers`, `/projects`):** nad listą button **Dodaj** (toggle otwórz/zamknij modal). Formularz create wyłącznie w modalu (Dialog shadcn); submit **Zapisz**. Sukces: **toast** → pauza 0,5–0,7 s → auto-zamknięcie modala → refresh listy/stanu widoku. Błąd: toast, modal zostaje otwarty. Zamknięcie bez create: **×** oraz klik w overlay; przy zamknięciu reset stanu formularza.
-  - **`/projects` — pola create:** nazwa (wymagana); switch **„projekt własny”**; select pracodawcy (**opcjonalny**) z listą zwykłych employerów oraz pozycją systemową UI **„bez pracodawcy”** zawsze na końcu listy (sentinel — nie encja DB); **stack (opcjonalnie)**; **`githubUrl` (opcjonalnie)** — URL repozytorium; puste pole nie blokuje create i nie wymusza wysyłki URL. Brak wymogu wyświetlania linku na liście `/projects` w tej iteracji (create only).
-  - Przy switch = true: select pracodawcy **ukryty lub wyłączony**; submit → BFF z `self: true` (API wiąże systemowy `self`). Przy switch = false i wyborze „bez pracodawcy” / braku wyboru → create bez `employerId` (`null`).
+- **Create / edit katalogu (`/employers`, `/projects`):** nad listą button **Dodaj** (toggle otwórz/zamknij modal). Formularz create wyłącznie w modalu (Dialog shadcn); submit **Zapisz**. Sukces: **toast** → pauza 0,5–0,7 s → auto-zamknięcie modala → refresh listy/stanu widoku. Błąd: toast, modal zostaje otwarty. Zamknięcie bez zapisu: **Anuluj** / **×** / klik w overlay; przy zamknięciu reset stanu formularza.
+  - **`/projects` — Edytuj:** na liście button **Edytuj** → **ten sam** Dialog co create, **wypełniony** danymi projektu; **Zapisz** → `PATCH` nadpisuje rekord; Anuluj / × / overlay → **bez** zapisu; rytm toast jak create. Bez osobnego ekranu edit poza modalem.
+  - **`/projects` — pola create/edit:** nazwa (wymagana); switch **„projekt własny”**; select pracodawcy (**opcjonalny**) z listą zwykłych employerów oraz pozycją systemową UI **„bez pracodawcy”** zawsze na końcu listy (sentinel — nie encja DB); **stack (opcjonalnie)**; **`githubUrl` (opcjonalnie)** — URL repozytorium; puste pole nie blokuje submit i nie wymusza wysyłki URL; **sekcja tasków** — dodawanie w create i edit; usunięcie z listy w modalu = **soft delete** (nie hard delete; historia intervali zostaje). Brak wymogu wyświetlania `githubUrl` / listy tasków na wierszu listy `/projects` poza modalem.
+  - Przy switch = true: select pracodawcy **ukryty lub wyłączony**; submit → BFF z `self: true` (API wiąże systemowy `self`). Przy switch = false i wyborze „bez pracodawcy” / braku wyboru → bez `employerId` (`null`).
   - **Prezentacja etykiety pracodawcy:** systemowy `self` → stała etykieta **„projekt własny”** we wszystkich widokach produktu (katalog `/projects`, summary, feed `/home`, sheets UI itd.); `null` → puste / „—” (nie mylić z „projekt własny”).
-  - **Zmiana względem:** „pracodawca (wymagany)” oraz wcześniejszy rytm „message pod inputem” przy sukcesie/błędzie create. Obowiązuje: pracodawca nieobowiązkowy + switch „projekt własny”; toast Sonner + ta sama pauza przed close.
+  - **Zmiana względem:** „pracodawca (wymagany)”, create-only / „bez ekranu edit w tej iteracji” oraz rytm „message pod inputem”. Obowiązuje: pracodawca nieobowiązkowy + switch „projekt własny”; Edytuj w tym samym modalu; taski w create/edit; toast Sonner + ta sama pauza przed close.
 - **BFF:** Zod + proxy; bez reguł domenowych trackingu / syncu Sheets.
 - Docelowa organizacja kodu: `features/<obszar>/` (komponenty, hooki, `*.types.ts`); `components/` na UI wspólne.
 - **Auth w produkcie v1:** login e-mail+hasło (seed w non-production). **Production:** na `/` CTA **„Zaloguj z Google”** (pierwszorzędna opcja) **obok** formularza login e-mail+hasło oraz rejestracji — Google **nie** jest jedynym sposobem logowania. **Rejestracja w production:** formularz e-mail + hasło + powtórzone hasło; **bez limitu** jednego konta; BFF odrzuca mismatch przed API; po sukcesie powrót na `/` i wymóg osobnego logowania (bez sesji po register; login hasłem albo Google). **Non-production:** bez Google login UI; UI rejestracji nieaktywne / niedostępne (dev: seed / login hasłem jak dziś).

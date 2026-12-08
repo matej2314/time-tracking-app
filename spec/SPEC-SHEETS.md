@@ -1,7 +1,7 @@
 ---
-wersja: 5
+wersja: 6
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-07
+data_modyfikacji: 2026-12-08
 ---
 
 # SPEC — Integracja Sheets
@@ -22,13 +22,15 @@ F-3. Joby Sheets: `sheets.sync-row`, `sheets.create-spreadsheet`, `sheets.update
 
 Zmiana względem: wcześniejsze F-3 ograniczające zestaw do trzech jobów oraz triggera `sheets.delete-spreadsheet` przy delete projektu. Obowiązuje: delete spreadsheet **wyłącznie** ze ścieżki zarządzania arkuszami (`/sheets`); delete projektu **nie** enqueue’uje tego joba.
 
-F-4. `appendSessionRow` zapisuje wiersz z kolumnami: **ukryte `Tracking.id`**, nazwa projektu, nazwa pracodawcy, start, stop, czas pracy — czasy w arkuszu **prezentacyjne lokalne**; bez wierszy pauz. Kolumna nazwy pracodawcy: systemowy Employer `self` → wartość prezentacyjna **„projekt własny”**; brak employerа (`null`) → puste / brak nazwy (**nie** „projekt własny”). `updateSessionRow` / `deleteSessionRow` identyfikują wiersz po ukrytym `Tracking.id`.
+F-4. `appendSessionRow` / `updateSessionRow` zapisują wiersz z kolumnami: **ukryte `Tracking.id`**, nazwa projektu, nazwa pracodawcy, **task (`taskName`, nie ID)**, start, stop, czas pracy — czasy w arkuszu **prezentacyjne lokalne**; bez wierszy pauz. Kolumna nazwy pracodawcy: systemowy Employer `self` → wartość prezentacyjna **„projekt własny”**; brak employerа (`null`) → puste / brak nazwy (**nie** „projekt własny”). Kolumna Task: brak taska na sesji → **pusta** komórka; soft-deleted Task → nadal **nazwa** z DB. `updateSessionRow` / `deleteSessionRow` identyfikują wiersz po ukrytym `Tracking.id`.
 
 Zmiana względem: wcześniejsze F-4 bez kolumny `Tracking.id` i bez mutacji wiersza.
 
 **Zmiana względem:** założenie zawsze niepustej nazwy pracodawcy z CRUD / konwencji ręcznego `self`. Obowiązuje mapowanie etykiety wg `docs/sheets_integracja.md`.
 
-F-5. `createSpreadsheet` zakłada **szablon z nagłówkami** pod te kolumny (w tym mechanizm niewidoczności `Tracking.id` dla użytkownika końcowego); **bez wykresów** w v1.
+**Zmiana względem:** F-4 bez kolumny Task. Obowiązuje `taskName` w wierszu sesji wg `docs/sheets_integracja.md`.
+
+F-5. `createSpreadsheet` zakłada **szablon z nagłówkami** pod te kolumny (w tym kolumna Task oraz mechanizm niewidoczności `Tracking.id` dla użytkownika końcowego); **bez wykresów** w v1. **Bez** normy automatycznej migracji nagłówków / backfillu kolumny Task w już utworzonych Spreadsheet.
 
 F-6. Brak wywołań Google API z procesu api, BFF i frontendu.
 
@@ -46,7 +48,7 @@ F-10. Zapis / odnowienie `User.googleRefreshToken` może pochodzić z: (a) callb
 
 ### Wzorce i decyzje
 
-- Handler joba ładuje dane z DB (projekt, employer, tracking) → resolve właściciela (`userId`) → deszyfracja jego `googleRefreshToken` → mapuje na input portu / wiersz; update/delete wiersza po ukrytym id.
+- Handler joba ładuje dane z DB (projekt, employer, tracking, **task / taskName**) → resolve właściciela (`userId`) → deszyfracja jego `googleRefreshToken` → mapuje na input portu / wiersz; update/delete wiersza po ukrytym id.
 - Mock używany w testach CI; Google w środowisku z OAuth + tokenem właściciela w DB.
 - Format lokalny dat/czasu: spójna strefa/konwencja w adapterze (jedna funkcja formatująca).
 - Operacje portu: `createSpreadsheet`, `deleteSpreadsheet`, `appendSessionRow`, `updateSessionRow`, `deleteSessionRow`.
@@ -78,9 +80,9 @@ F-10. Zapis / odnowienie `User.googleRefreshToken` może pochodzić z: (a) callb
 ## Kryteria akceptacji
 
 - [ ] Przy `SHEETS_ADAPTER=mock` testy workera / sync / update / delete wiersza przechodzą bez sieci Google.
-- [ ] Create projektu (ścieżka z jobem) tworzy arkusz z wierszem nagłówków zgodnym z kolumnami F-4 (w tym ukryte id).
-- [ ] Po stop + udanym sync: wiersz zawiera projekt, nazwę pracodawcy (lub „projekt własny” / puste przy `null`), start/stop lokalne, czas pracy oraz ukryte `Tracking.id`; `isSynced=true`.
-- [ ] Po edycji/usunięciu Tracking: job update/delete-row aktualizuje/usuwa wiersz po ukrytym id; błąd Google nie cofa mutacji DB.
+- [ ] Create projektu (ścieżka z jobem) tworzy arkusz z wierszem nagłówków zgodnym z kolumnami F-4 (w tym ukryte id + Task).
+- [ ] Po stop + udanym sync: wiersz zawiera projekt, nazwę pracodawcy (lub „projekt własny” / puste przy `null`), **taskName** (lub puste przy braku taska; soft-deleted → nazwa z DB), start/stop lokalne, czas pracy oraz ukryte `Tracking.id`; `isSynced=true`.
+- [ ] Po edycji/usunięciu Tracking: job update/delete-row aktualizuje/usuwa wiersz po ukrytym id (update obejmuje kolumnę Task); błąd Google nie cofa mutacji DB.
 - [ ] Delete projektu ustawia Sheet `archived` i **nie** woła delete spreadsheet.
 - [ ] Delete z `/sheets` dla `active` i `archived` zgodny z F-8.
 - [ ] Job Google przy braku `googleRefreshToken` właściciela kończy się błędem konfiguracji / braku credentiali — bez fallbacku globalnego.
@@ -91,5 +93,6 @@ F-10. Zapis / odnowienie `User.googleRefreshToken` może pochodzić z: (a) callb
 ## Poza zakresem
 
 - Wykresy i zaawansowane formatowanie arkusza.
+- Automatyczna migracja nagłówków / backfill kolumny Task w istniejących Spreadsheet.
 - Migracja tokena z `.env.google` (wymagany ponowny OAuth).
 - Sheets jako SSOT.

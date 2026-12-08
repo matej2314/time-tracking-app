@@ -1,7 +1,7 @@
 ---
-wersja: 6
+wersja: 7
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-05
+data_modyfikacji: 2026-12-08
 ---
 
 # Przepływy danych — Time Tracking App
@@ -94,21 +94,23 @@ Na ścieżce register **nie** ma cookies sesji. Po sukcesie użytkownik loguje s
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Work: start (projectId)
+  [*] --> Work: start (projectId, opcjonalnie taskId)
   Work --> Pause: pause
-  Pause --> Work: resume
+  Pause --> Work: resume (dziedziczy taskId)
   Work --> [*]: stop
   Pause --> [*]: stop
 ```
 
 | Krok | DB | UI |
 |------|----|----|
-| `start` | Nowy tracking + otwarty interval `work` | Segment work od zera |
+| `start` | Nowy tracking + otwarty interval `work`; body: `projectId` + opcjonalne `taskId` (musi należeć do projektu i **nie** być soft-deleted) | Segment work od zera; opcjonalny select aktywnych tasków projektu |
 | `pause` | Domknięcie `work`, otwarcie `pause` | Reset → segment pause |
-| `resume` | Domknięcie `pause`, otwarcie `work` | Reset → segment work (nie suma sesji) |
-| `stop` | Domknięcie otwartego intervala, `stoppedAt`, `isSynced=false` | Koniec licznika |
+| `resume` | Domknięcie `pause`, otwarcie `work` z **odziedziczonym** `taskId` z ostatniego zamkniętego `work` tej sesji; bez body wyboru taska | Reset → segment work (nie suma sesji); **bez** UI wyboru taska |
+| `stop` | Domknięcie otwartego intervala, `stoppedAt`, `isSynced=false` | Koniec licznika; nowy task dopiero przy kolejnym `start` |
 
 Drugi `start` przy aktywnej sesji → **403** (bez zapisu). Zamknięcie przeglądarki **nie** kończy trackingu.
+
+**Zmiana względem:** start wyłącznie z `projectId` / resume bez semantyki taska. Obowiązuje: opcjonalny `taskId` przy starcie; dziedziczenie przy resume.
 
 ---
 
@@ -118,7 +120,7 @@ Kolejność v1 (bez outboxa transakcyjnego):
 
 1. **Commit** w API: stan stop + `isSynced = false`.
 2. **Enqueue** `sheets.sync-row` `{ trackingId }`.
-3. Worker: `appendSessionRow` (czas **pracy** sesji; wiersz z ukrytym `Tracking.id`) → przy sukcesie `isSynced = true`.
+3. Worker: `appendSessionRow` — payload budowany z DB: czas **pracy** sesji; wiersz z ukrytym `Tracking.id`, nazwą projektu, nazwą pracodawcy, **nazwą taska** sesji (nie ID; brak taska → pusta komórka; soft-deleted → nadal nazwa z DB), start, stop → przy sukcesie `isSynced = true`.
 
 ```mermaid
 sequenceDiagram
@@ -144,7 +146,7 @@ Niepowodzenie Google / joba **nie** cofa `stoppedAt`. Utrata enqueue → sweeper
 
 | Zdarzenie | DB (commit najpierw) | Kolejka | Worker |
 |-----------|----------------------|---------|--------|
-| Edycja sesji | Aktualizacja Tracking (+ intervale wg reguł domeny) | `sheets.update-row` `{ trackingId }` | `updateSessionRow` po ukrytym `Tracking.id` |
+| Edycja sesji | Aktualizacja Tracking (+ intervale wg reguł domeny) | `sheets.update-row` `{ trackingId }` | `updateSessionRow` po ukrytym `Tracking.id` (w tym kolumna Task z nazwą z DB) |
 | Usunięcie sesji | Usunięcie Tracking (+ powiązanych intervali) | `sheets.delete-row` `{ trackingId }` | `deleteSessionRow` po ukrytym `Tracking.id` |
 
 Fail-soft jak przy stop: błąd Google **nie** cofa mutacji DB.
@@ -159,14 +161,17 @@ Worker okresowo znajduje trackingi ze `isSynced = false` (po stopie) bez skutecz
 
 ---
 
-## 5. Projekt → arkusz
+## 5. Projekt → arkusz / taski
 
 | Zdarzenie | Kolejka / efekt DB | Efekt |
 |-----------|--------------------|--------|
-| `POST /projects` (sukces w DB) | `sheets.create-spreadsheet` `{ projectId }` | Worker tworzy Spreadsheet + metadane Sheet (`active`) |
-| `DELETE /projects/:id` | **Bez** enqueue `sheets.delete-spreadsheet` | Sheet → status **`archived`** (orphan); Spreadsheet Google **zostaje** |
+| `POST /projects` (sukces w DB) | nested `tasks[]` (opcjonalne); `sheets.create-spreadsheet` `{ projectId }` | Projekt + taski w DB; worker tworzy Spreadsheet (szablon z kolumną Task) + metadane Sheet (`active`) |
+| `PATCH /projects/:id` | nested zarządzanie taskami; usunięcie z listy = **soft delete** (Interval zachowuje `taskId`); pełna semantyka pól jak create (w tym `self` / employer) | Update rekordu; **bez** wymogu enqueue Sheets przy samym PATCH projektu |
+| `DELETE /projects/:id` | **Bez** enqueue `sheets.delete-spreadsheet` | Sheet → **`archived`** (orphan); Spreadsheet Google zostaje; Taski projektu → soft delete; intervale i `taskId` zostają |
 
 Fail-soft przy create: stan projektu w DB pozostaje SSOT; dostarczenie asynchroniczne + retry.
+
+**Zmiana względem:** PATCH bez semantyki `self` / bez nested tasków; delete bez soft delete tasków. Obowiązuje: pełna parzystość create/edit + soft delete tasków.
 
 ---
 
