@@ -9,10 +9,12 @@ import type {
 } from "@/features/day-feed/day-feed.types";
 import { loadDaySnapshot } from "@/features/day-feed/load-day-snapshot";
 import { parseDayFeedItem } from "@/features/day-feed/parse-day-feed-item";
+import { refreshSession } from "@/lib/api-fetch";
 
 /** Toast only after sustained disconnect; EventSource reconnects alone. */
 const SOFT_FAIL_MS = 8_000;
 const SOFT_FAIL_MSG = "Połączenie feedu chwilowo niedostępne";
+const DAY_FEED_URL = "/api/events/day-feed";
 
 function mergeUpsert(
   prev: DayFeedListItem[],
@@ -56,6 +58,8 @@ export function useDayFeed(): {
     let softFailTimer: number | undefined;
     let softFailToasted = false;
     let everOpened = false;
+    let authRecoveryAttempted = false;
+    let authRecoveryInFlight = false;
 
     function clearSoftFailTimer(): void {
       if (softFailTimer !== undefined) {
@@ -76,31 +80,19 @@ export function useDayFeed(): {
       }
     }
 
-    async function boot(): Promise<void> {
-      setError(null);
-      setLoading(true);
-      const ok = await applySnapshot();
-      if (cancelled) return;
-      if (!ok) {
-        const msg = "Nie udało się wczytać feedu dnia";
-        setError(msg);
-        toast.error(msg);
-      }
-      setLoading(false);
-      if (cancelled) return;
-
-      source = new EventSource("/api/events/day-feed");
-      source.onopen = () => {
+    function bindSource(es: EventSource): void {
+      es.onopen = () => {
         if (cancelled) return;
         clearSoftFailTimer();
         softFailToasted = false;
+        authRecoveryAttempted = false;
         setError(null);
         if (everOpened) {
           void applySnapshot();
         }
         everOpened = true;
       };
-      source.addEventListener("day-feed", (ev: MessageEvent<string>) => {
+      es.addEventListener("day-feed", (ev: MessageEvent<string>) => {
         if (cancelled) return;
         const parsed = parseEvent(ev.data);
         if (parsed == null) return;
@@ -114,8 +106,22 @@ export function useDayFeed(): {
           return mergeUpsert(kept, parsed.interval);
         });
       });
-      source.onerror = () => {
+      es.onerror = () => {
         if (cancelled) return;
+        if (!authRecoveryAttempted && !authRecoveryInFlight) {
+          authRecoveryAttempted = true;
+          authRecoveryInFlight = true;
+          void (async () => {
+            const ok = await refreshSession();
+            authRecoveryInFlight = false;
+            if (cancelled) return;
+            if (!ok) return;
+            source?.close();
+            source = new EventSource(DAY_FEED_URL);
+            bindSource(source);
+          })();
+          return;
+        }
         if (softFailTimer !== undefined || softFailToasted) return;
         softFailTimer = window.setTimeout(() => {
           softFailTimer = undefined;
@@ -125,6 +131,23 @@ export function useDayFeed(): {
           toast.error(SOFT_FAIL_MSG);
         }, SOFT_FAIL_MS);
       };
+    }
+
+    async function boot(): Promise<void> {
+      setError(null);
+      setLoading(true);
+      const ok = await applySnapshot();
+      if (cancelled) return;
+      if (!ok) {
+        const msg = "Nie udało się wczytać feedu dnia";
+        setError(msg);
+        toast.error(msg);
+      }
+      setLoading(false);
+      if (cancelled) return;
+
+      source = new EventSource(DAY_FEED_URL);
+      bindSource(source);
     }
 
     void boot();

@@ -29,6 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { apiFetch } from "@/lib/api-fetch";
 import type {
   CatalogEmployer,
   CatalogProject,
@@ -129,8 +130,8 @@ export function ProjectsPanel({
 
   async function refresh(): Promise<void> {
     const [empRes, projRes] = await Promise.all([
-      fetch("/api/employers"),
-      fetch("/api/projects"),
+      apiFetch("/api/employers"),
+      apiFetch("/api/projects"),
     ]);
     if (empRes.ok) {
       const list = (await empRes.json()) as CatalogEmployer[];
@@ -177,7 +178,7 @@ export function ProjectsPanel({
           ...(githubUrl ? { githubUrl } : {}),
         };
 
-      const res = await fetch(
+      const res = await apiFetch(
         isEdit ? `/api/projects/${mode.projectId}` : "/api/projects",
         {
           method: isEdit ? "PATCH" : "POST",
@@ -218,7 +219,7 @@ export function ProjectsPanel({
         label: "Usuń",
         onClick: () => {
           void (async () => {
-            const res = await fetch(`/api/projects/${id}`, {
+            const res = await apiFetch(`/api/projects/${id}`, {
               method: "DELETE",
             });
             if (!res.ok && res.status !== 204) {

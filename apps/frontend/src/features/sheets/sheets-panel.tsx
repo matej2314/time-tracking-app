@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CONFIRM_TOASTER_ID } from "@/components/ui/sonner";
+import { apiFetch } from "@/lib/api-fetch";
 import type { CatalogSheet } from "@/features/sheets/sheets.types";
 
 function errorMessage(body: unknown, status: number): string {
@@ -40,7 +41,7 @@ export function SheetsPanel({
         label: "Usuń",
         onClick: () => {
           void (async () => {
-            const res = await fetch(`/api/sheets/${id}`, {
+            const res = await apiFetch(`/api/sheets/${id}`, {
               method: "DELETE",
             });
             if (!res.ok && res.status !== 204) {

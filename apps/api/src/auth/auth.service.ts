@@ -158,7 +158,6 @@ export class AuthService {
     if (!apiAccessKeyMatches(bearerToken, expected)) {
       return null;
     }
-    // Single-tenant: poprawny klucz → kontekst pierwszego użytkownika w DB
     const user = await this.prisma.user.findFirst({
       orderBy: { createdAt: "asc" },
     });
@@ -168,7 +167,6 @@ export class AuthService {
     return { id: asUserId(user.id), login: user.login };
   }
 
-  
   hashPassword(password: string): Promise<string> {
     return this.hasher.hash(password);
   }

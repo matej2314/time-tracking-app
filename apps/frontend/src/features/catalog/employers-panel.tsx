@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { apiFetch } from "@/lib/api-fetch";
 import type { CatalogEmployer } from "@/features/catalog/catalog.types";
 
 const SUCCESS_CLOSE_MS = 600;
@@ -60,7 +61,7 @@ export function EmployersPanel({
   }
 
   async function refresh(): Promise<void> {
-    const res = await fetch("/api/employers");
+    const res = await apiFetch("/api/employers");
     if (res.ok) {
       setEmployers((await res.json()) as CatalogEmployer[]);
       router.refresh();
@@ -72,7 +73,7 @@ export function EmployersPanel({
     setSubmitting(true);
     const closeGen = closeGenerationRef.current;
     try {
-      const res = await fetch("/api/employers", {
+      const res = await apiFetch("/api/employers", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ name }),
@@ -110,7 +111,7 @@ export function EmployersPanel({
         label: "Usuń",
         onClick: () => {
           void (async () => {
-            const res = await fetch(`/api/employers/${id}`, {
+            const res = await apiFetch(`/api/employers/${id}`, {
               method: "DELETE",
             });
             if (!res.ok && res.status !== 204) {

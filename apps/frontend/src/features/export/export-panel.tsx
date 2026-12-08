@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { apiFetch } from "@/lib/api-fetch";
 import type {
   CatalogEmployer,
   CatalogProject,
@@ -72,7 +73,7 @@ export function ExportPanel({
     setLoading(true);
     try {
       const qs = buildQuery(filters);
-      const res = await fetch(qs ? `/api/export?${qs}` : "/api/export");
+      const res = await apiFetch(qs ? `/api/export?${qs}` : "/api/export");
       if (!res.ok) {
         const body: unknown = await res.json().catch(() => null);
         toast.error(errorMessage(body, res.status));

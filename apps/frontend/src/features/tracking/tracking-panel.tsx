@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { DayFeedList } from "@/features/day-feed/day-feed-list";
 import { sessionFromBody } from "@/features/tracking/tracking-parse";
+import { apiFetch } from "@/lib/api-fetch";
 import type {
   TrackingAction,
   TrackingProjectOption,
@@ -101,7 +102,7 @@ export function TrackingPanel({
     : `status ${statusText}`;
 
   async function call(action: TrackingAction): Promise<void> {
-    const res = await fetch(`/api/tracking/${action}`, {
+    const res = await apiFetch(`/api/tracking/${action}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body:

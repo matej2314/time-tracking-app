@@ -1,6 +1,7 @@
 import { isInLocalDay, localDayBounds } from "@/features/day-feed/day-bounds";
 import type { DayFeedListItem } from "@/features/day-feed/day-feed.types";
 import { parseDayFeedItem } from "@/features/day-feed/parse-day-feed-item";
+import { apiFetch } from "@/lib/api-fetch";
 
 export async function loadDaySnapshot(
   now: Date = new Date(),
@@ -14,7 +15,7 @@ export async function loadDaySnapshot(
     page: "1",
     pageSize: "100",
   });
-  const res = await fetch(`/api/intervals?${qs.toString()}`);
+  const res = await apiFetch(`/api/intervals?${qs.toString()}`);
   if (!res.ok) {
     throw new Error(`snapshot ${res.status}`);
   }

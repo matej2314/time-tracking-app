@@ -19,6 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { apiFetch } from "@/lib/api-fetch";
 import type {
   CatalogEmployer,
   CatalogProject,
@@ -114,7 +115,7 @@ export function SummaryPanel({
       const seq = ++loadSeq.current;
       setLoading(true);
       try {
-        const res = await fetch(
+        const res = await apiFetch(
           `/api/intervals?${buildQuery(nextFilters, nextPage)}`,
         );
         const body: unknown = await res.json().catch(() => null);
