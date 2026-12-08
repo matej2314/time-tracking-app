@@ -8,7 +8,9 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { DailyStatsBlock } from "@/features/day-stats/daily-stats-block";
 import { DayFeedList } from "@/features/day-feed/day-feed-list";
+import { useDayFeed } from "@/features/day-feed/use-day-feed";
 import { sessionFromBody } from "@/features/tracking/tracking-parse";
 import { apiFetch } from "@/lib/api-fetch";
 import type {
@@ -139,6 +141,7 @@ export function TrackingPanel({
     (session.status === "running" || session.status === "paused");
   const projectLocked =
     session != null && session.status !== "stopped";
+  const dayFeed = useDayFeed();
 
   return (
     <div className="w-full">
@@ -219,7 +222,13 @@ export function TrackingPanel({
         </select>
       </div>
 
-      <DayFeedList />
+      <DailyStatsBlock
+        visible={!dayFeed.loading && dayFeed.items.length > 0}
+        revision={dayFeed.revision}
+        dayKey={dayFeed.dayKey}
+      />
+
+      <DayFeedList items={dayFeed.items} loading={dayFeed.loading} />
     </div>
   );
 }

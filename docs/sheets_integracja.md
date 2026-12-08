@@ -1,5 +1,5 @@
 ---
-wersja: 6
+wersja: 7
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-08
 ---
@@ -24,7 +24,7 @@ Efekt uboczny po sesji i lifecycle arkusza per projekt. Przepływy: `data_flow.m
 
 Przełącznik: **`SHEETS_ADAPTER=mock|google`** (env).
 
-Operacje portu: `createSpreadsheet`, `deleteSpreadsheet`, `appendSessionRow`, **`updateSessionRow`**, **`deleteSessionRow`**.
+Operacje portu: `createSpreadsheet`, `deleteSpreadsheet`, **`updateSpreadsheetTitle`**, `appendSessionRow`, **`updateSessionRow`**, **`deleteSessionRow`**.
 
 ## Joby
 
@@ -32,11 +32,14 @@ Operacje portu: `createSpreadsheet`, `deleteSpreadsheet`, `appendSessionRow`, **
 |---------|---------|---------|
 | `sheets.sync-row` | stop trackingu | `{ trackingId }` |
 | `sheets.create-spreadsheet` | create projektu | `{ projectId }` |
+| `sheets.update-spreadsheet-title` | `PATCH /projects/:id` przy **rzeczywistej** zmianie `name` + Sheet `active` | `{ projectId }` |
 | `sheets.update-row` | edycja sesji Tracking (`/summary`) | `{ trackingId }` |
 | `sheets.delete-row` | usunięcie sesji Tracking (`/summary`) | `{ trackingId }` |
 | `sheets.delete-spreadsheet` | delete arkusza z `/sheets` | `{ sheetId, spreadsheetId }` (+ opcjonalnie `projectId` gdy `active`) |
 
 **Zmiana względem:** wcześniejsza reguła „delete projektu → `sheets.delete-spreadsheet`”. Obowiązuje: delete projektu **nie** enqueue’uje delete spreadsheet — Sheet przechodzi w status **`archived`** (orphan); Spreadsheet Google zostaje. Delete spreadsheet wyłącznie ze ścieżki zarządzania arkuszami (`/sheets`).
+
+**Zmiana względem:** brak joba przy zmianie nazwy projektu. Obowiązuje: `sheets.update-spreadsheet-title` aktualizuje **tytuł** Spreadsheet Google do bieżącej nazwy projektu z DB. **Bez** przepisywania kolumny „nazwa projektu” w już zapisanych wierszach sesji (świadome odłożenie — osobna norma / Faza 9 nie jest wymagana do tytułu).
 
 Retry: limit / delay / backoff jak w shared. Odzysk syncu po stop: sweeper (`isSynced=false`).
 
@@ -94,4 +97,5 @@ Stop w DB najpierw (`isSynced=false`) → enqueue → sukces → `isSynced=true`
 
 ## Poza v1
 
-Wykresy w szablonie, Sheets jako odczyt podsumowania UI, Google API z api/BFF.
+Wykresy w szablonie, Sheets jako odczyt podsumowania UI, Google API z api/BFF.  
+Masowy rewrite kolumny nazwy projektu w istniejących wierszach po rename projektu (osobna decyzja; **nie** część joba tytułu).

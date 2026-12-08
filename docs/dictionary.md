@@ -1,5 +1,5 @@
 ---
-wersja: 6
+wersja: 9
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-08
 ---
@@ -27,7 +27,8 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | **Aktywna sesja trackingu** | Tracking bez `stoppedAt` (otwarty). Co najwyżej jedna na użytkownika; kolejny `start` → 403. |
 | **Czas pracy sesji** | Suma zamkniętych (i domkniętego przy stop) intervali typu `work`; pauzy nie wchodzą do sumy rozliczeniowej. |
 | **isSynced** | Flaga na trackingu po stop: czy wynik sesji został dostarczony do Sheets. `false` → kolejka / sweeper. |
-| **Feed dnia** | Lista interwałów **bieżącej doby lokalnej** na `/home` (wszystkie projekty); kolejność: najnowszy zakończony na górze. |
+| **Feed dnia / Interwały dobowe** | Lista interwałów **bieżącej doby lokalnej** na `/home` (wszystkie projekty); kolejność: najnowszy zakończony na górze; UI: zwijany blok **„Interwały dobowe”** (domyślnie zwinięty); transport SSE. |
+| **Statystyki dzienne** | Zwijany blok na `/home` (między selectem a „Interwały dobowe”): gotowy agregat bieżącej doby lokalnej z API (`GET /statistics/day`); etykiety UI: **„Czas pracy”** (`work`), **„Przerwy”** (`pause`), **„Projekty”** (per projekt tylko `work`). **Nie** zastępuje podsumowania (`/summary`) ani przyszłego pełnego widoku `/stats`. |
 | **Eksport `.xlsx`** | Ręczne, on-demand generowanie pliku z DB (filtry łączone); **nie** jest automatycznym syncem Sheets. |
 
 ## Techniczne / integracje
@@ -36,12 +37,13 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 |---------|-----------|
 | **SSOT** | Jedyna prawda stanu: PostgreSQL. Sheets i UI są konsumentami. Historia intervali (w tym powiązanie z taskiem) jest SSOT w DB — brak Google Sheets nie degraduje historii. |
 | **BFF** | Cienkie route’y Next.js (`app/api`): Zod + proxy do API; bez reguł domenowych. |
-| **API** | Proces Nest HTTP — auth, tracking, CRUD, health, metrics, export, SSE, zarządzanie arkuszami; klientami są BFF i przyszły MCP. |
+| **API** | Proces Nest HTTP — auth, tracking, CRUD, statistics (agregaty), health, metrics, export, SSE, zarządzanie arkuszami; klientami są BFF i przyszły MCP. |
 | **Worker** | Proces Nest konsumujący joby pg-boss (Sheets create / sync / update / delete wiersza / delete spreadsheet) + sweeper. |
 | **pg-boss** | Kolejka jobów w PostgreSQL między api a workerem. |
 | **SheetsPort** | Port (kontrakt) operacji na arkuszach w `packages/shared`; adapter Google (lub mock) w workerze. |
 | **Job Sheets — sync** | Po `stop`: zapis wyniku sesji (efekt pracy) do arkusza projektu; payload z `trackingId`; wiersz m.in. z **nazwą taska** sesji (nie ID), gdy task obecny. |
-| **Job Sheets — create** | Po utworzeniu projektu: utworzenie arkusza Google + zapis metadanych Sheet (`active`); szablon nagłówków obejmuje kolumnę Task. |
+| **Job Sheets — create** | Po utworzeniu projektu: utworzenie arkusza Google + zapis metadanych Sheet (`active`); szablon nagłówków obejmuje kolumnę Task; tytuł Spreadsheet = nazwa projektu. |
+| **Job Sheets — update-spreadsheet-title** | Po `PATCH` projektu ze zmianą nazwy (Sheet `active`): ustawienie **tytułu** Spreadsheet Google na bieżącą nazwę z DB. **Nie** przepisuje komórek nazwy projektu w wierszach sesji. |
 | **Job Sheets — update-row** | Po edycji sesji Tracking: aktualizacja wiersza w Spreadsheet po ukrytym `Tracking.id` (w tym kolumna Task z nazwą z DB). |
 | **Job Sheets — delete-row** | Po usunięciu sesji Tracking: usunięcie wiersza w Spreadsheet po ukrytym `Tracking.id`. |
 | **Job Sheets — delete** | Usunięcie Spreadsheet Google — **wyłącznie** ze ścieżki zarządzania arkuszami (`/sheets`), nie przy delete projektu. |
@@ -66,3 +68,5 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | `googleRefreshToken` (ciphertext refresh tokena Sheets) | `passwordHash` (hash hasła loginu) |
 | BFF | API (miejsce reguł domenowych) |
 | SSE (feed dnia) | Polling / WebSocket |
+| Feed dnia (lista interwałów) | Statystyki dzienne (agregat API na `/home`) |
+| Statystyki dzienne (`/home`) | Podsumowanie (`/summary`) / przyszły `/stats` |

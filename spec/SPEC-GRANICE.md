@@ -1,5 +1,5 @@
 ---
-wersja: 7
+wersja: 8
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-08
 ---
@@ -112,7 +112,7 @@ Zmiana względem: wcześniejsze F-10/F-11 i stack Docker (tylko „Dockerfile pe
 - [ ] Test lub review: niedozwolone przejście sesji odrzucone poza warstwą UI.
 - [ ] Worker obsługuje joby Sheets wyłącznie przez port; api nie zawiera wywołań Google API.
 - [ ] Brak Zod i class-validator w `packages/shared` (grep / lint granicy pakietu).
-- [ ] Po refaktorach katalogowych: obecne są (lub jawny plan w toku do) `api/src/{logging,config,common}`, `frontend/src/features/*`, `shared/src/{ids,session,sheets}` zgodnie z docs katalogów.
+- [ ] Po refaktorach katalogowych: obecne są (lub jawny plan w toku do) `api/src/{logging,config,common,statistics,day-feed}`, `frontend/src/features/*` (w tym `day-feed` / `day-stats`), `shared/src/{ids,session,sheets,day-feed,statistics}` zgodnie z docs katalogów.
 - [ ] Review TS: serwisy trackingu/projektów przyjmują brandowane ID; `as*` tylko na granicach.
 - [ ] Api i worker: pino podpięte pod Nest logger; `/metrics` odpowiada tekstem Prometheus na obu procesach.
 - [ ] `pnpm dev:stack:up` używa `-f docker-compose.dev.yml` i `apps/*/Dockerfile.dev`; root `docker-compose.yml` nie uruchamia seed i używa Dockerfile prod + `Dockerfile.migrate`.

@@ -14,3 +14,24 @@ export async function loginAsDemo(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/home/);
   await expect(page.getByTestId("tracking-timer")).toBeVisible();
 }
+
+export async function expandDayFeed(page: Page): Promise<void> {
+  await page.getByTestId("day-feed-toggle").click();
+  await expect(page.getByTestId("day-feed-body")).toBeVisible();
+}
+
+export async function expandDailyStats(page: Page): Promise<void> {
+  await page.getByTestId("daily-stats-toggle").click();
+  await expect(page.getByTestId("daily-stats-body")).toBeVisible();
+}
+
+/** Stop active tracking if a previous run left a session open. */
+export async function stopIfActive(page: Page): Promise<void> {
+  const stop = page.getByTestId("tracking-stop");
+  if (await stop.isEnabled()) {
+    await stop.click();
+    await expect(page.getByTestId("tracking-segment-label")).toContainText(
+      "idle",
+    );
+  }
+}

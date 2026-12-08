@@ -1,7 +1,7 @@
 ---
-wersja: 1
+wersja: 2
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-11-29
+data_modyfikacji: 2026-12-08
 ---
 
 # Strategia testów — Time Tracking App
@@ -29,7 +29,7 @@ Jak weryfikujemy produkt. Kontrakty i przepływy: `dokumentacja_komunikacji.md`,
 2. Tracking: start → pause → resume → stop.
 3. Widok podsumowania (dane z API / intervali, nie Sheets).
 
-Opcjonalnie w tym samym zakresie produktowym: smoke CRUD projektu (gdy nie rozdyma suite).  
+Opcjonalnie w tym samym zakresie produktowym: smoke CRUD projektu; smoke paneli `/home` (zwijane „Statystyki dzienne” + „Interwały dobowe” po zamknięciu interwału) — gdy nie rozdyma suite.  
 **Świadomie nie w E2E v1:** pełne UI wszystkich ekranów; prawdziwy Google OAuth/Sheets (w E2E: mock / test double adaptera po stronie workera lub pominięcie asercji arkusza).
 
 ## Integracja i worker

@@ -1,7 +1,7 @@
 ---
-wersja: 2
+wersja: 3
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-04
+data_modyfikacji: 2026-12-08
 ---
 
 # Architektura katalogów i plików — Time Tracking App
@@ -48,6 +48,10 @@ time-tracking-app/
 │   │   │   ├── tracking/
 │   │   │   │   ├── dto/
 │   │   │   │   └── *.types.ts
+│   │   │   ├── statistics/
+│   │   │   │   ├── dto/
+│   │   │   │   └── …
+│   │   │   ├── day-feed/
 │   │   │   ├── queue/
 │   │   │   ├── health/
 │   │   │   ├── metrics/
@@ -78,10 +82,14 @@ time-tracking-app/
 │           │   │   ├── auth/
 │           │   │   ├── employers/
 │           │   │   ├── projects/
-│           │   │   └── tracking/
+│           │   │   ├── tracking/
+│           │   │   ├── statistics/
+│           │   │   └── …
 │           │   └── …/
 │           ├── features/
 │           │   ├── tracking/
+│           │   ├── day-feed/
+│           │   ├── day-stats/
 │           │   ├── catalog/
 │           │   └── summary/
 │           ├── components/
@@ -99,6 +107,8 @@ time-tracking-app/
             ├── ids/
             ├── session/
             ├── sheets/
+            ├── day-feed/
+            ├── statistics/
             └── index.ts
 ```
 
@@ -107,10 +117,12 @@ time-tracking-app/
 - **`apps/api/src/logging/`** — moduł logowania (zastępuje luźny logger w root `src`).
 - **`apps/api/src/config/`** — `ConfigModule` i walidacja env procesu api.
 - **`apps/api/src/common/`** — wspólny obiekt błędu, `APP_GUARD`, helpery procesu.
+- **`apps/api/src/statistics/`** — odczyt agregatu `GET /statistics/day` (bez własnych tabel).
+- **`apps/api/src/day-feed/`** — hub / kontroler SSE feedu dnia.
 - **`apps/worker/src/sheets/`** — handlery jobów + adaptery (`mock` → Google).
 - **`apps/worker/src/sync/`** — sweeper / odzyskiwanie niesynchronizowanych stopów.
-- **`apps/frontend/src/features/*`** — komponenty obszaru, hooki, lokalne `*.types.ts`.
-- **`packages/shared/src/{ids,session,sheets}/`** — kontrakty i reguły bez walidatorów HTTP; publiczny barrel w `index.ts`.
+- **`apps/frontend/src/features/*`** — komponenty obszaru, hooki, lokalne `*.types.ts` (m.in. `day-feed`, `day-stats`).
+- **`packages/shared/src/{ids,session,sheets,day-feed,statistics}/`** — kontrakty i reguły bez walidatorów HTTP; publiczny barrel w `index.ts`.
 - **`apps/*/Dockerfile`** vs **`Dockerfile.dev`** — prod (slim) vs lokalny hot-reload; szczegóły: `deployment.md`.
 - **`Dockerfile.migrate`** + root **`.dockerignore`** — job migracji prod i filtr kontekstu builda; nie dublować sekretów w warstwach obrazu.
 

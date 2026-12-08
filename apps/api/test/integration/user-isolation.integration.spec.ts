@@ -165,4 +165,119 @@ describe("user isolation", () => {
     });
     expect(getB.status).toBe(404);
   });
+
+  it("integration_statistics_day_requires_auth_and_isolates_users", async () => {
+    process.env.NODE_ENV = "production";
+    await wipeUsersSubtree();
+
+    const regA = await fetch(`${baseUrl}/auth/register`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        email: "stats-a@example.com",
+        password: REGISTER_OK,
+      }),
+    });
+    expect(regA.status).toBe(201);
+    const regB = await fetch(`${baseUrl}/auth/register`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        email: "stats-b@example.com",
+        password: REGISTER_OK,
+      }),
+    });
+    expect(regB.status).toBe(201);
+
+    const loginA = await fetch(`${baseUrl}/auth/login`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        login: "stats-a@example.com",
+        password: REGISTER_OK,
+      }),
+    });
+    const jarA = cookieJarFromResponse(loginA);
+    expect(jarA.includes(`${ACCESS_COOKIE}=`)).toBe(true);
+
+    const createEmp = await fetch(`${baseUrl}/employers`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie: jarA,
+      },
+      body: JSON.stringify({ name: "Stats A Emp" }),
+    });
+    expect(createEmp.status).toBe(201);
+    const emp = (await createEmp.json()) as { id: string };
+
+    const createProj = await fetch(`${baseUrl}/projects`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie: jarA,
+      },
+      body: JSON.stringify({ name: "Stats A Proj", employerId: emp.id }),
+    });
+    expect(createProj.status).toBeGreaterThanOrEqual(200);
+    expect(createProj.status).toBeLessThan(300);
+    const proj = (await createProj.json()) as { id: string };
+
+    const userA = await prisma.user.findUniqueOrThrow({
+      where: { login: "stats-a@example.com" },
+    });
+    const from = new Date("2026-03-08T00:00:00.000Z");
+    const to = new Date("2026-03-08T23:59:59.999Z");
+    await prisma.tracking.create({
+      data: {
+        userId: userA.id,
+        projectId: proj.id,
+        startedAt: new Date("2026-03-08T10:00:00.000Z"),
+        stoppedAt: new Date("2026-03-08T11:00:00.000Z"),
+        intervals: {
+          create: {
+            type: "work",
+            startedAt: new Date("2026-03-08T10:00:00.000Z"),
+            endedAt: new Date("2026-03-08T11:00:00.000Z"),
+          },
+        },
+      },
+    });
+
+    const qs = new URLSearchParams({
+      from: from.toISOString(),
+      to: to.toISOString(),
+    });
+
+    const anon = await fetch(`${baseUrl}/statistics/day?${qs.toString()}`);
+    expect(anon.status).toBe(401);
+
+    const loginB = await fetch(`${baseUrl}/auth/login`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        login: "stats-b@example.com",
+        password: REGISTER_OK,
+      }),
+    });
+    const jarB = cookieJarFromResponse(loginB);
+
+    const asB = await fetch(`${baseUrl}/statistics/day?${qs.toString()}`, {
+      headers: { cookie: jarB },
+    });
+    expect(asB.status).toBe(200);
+    const bodyB = (await asB.json()) as {
+      workDurationMs: number;
+      projects: unknown[];
+    };
+    expect(bodyB.workDurationMs).toBe(0);
+    expect(bodyB.projects).toEqual([]);
+
+    const asA = await fetch(`${baseUrl}/statistics/day?${qs.toString()}`, {
+      headers: { cookie: jarA },
+    });
+    expect(asA.status).toBe(200);
+    const bodyA = (await asA.json()) as { workDurationMs: number };
+    expect(bodyA.workDurationMs).toBe(3_600_000);
+  });
 });

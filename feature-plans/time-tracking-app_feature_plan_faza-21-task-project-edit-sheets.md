@@ -1,8 +1,8 @@
 # Time Tracking App — feature plan: Faza 21 Task + edycja projektu + kolumna Sheets
 
-**Kotwica major:** Faza 21 — Task + edycja projektu + kolumna Task w Sheets (kroki 21.1–21.5)  
-**Źródła:** `docs/dictionary.md`, `docs/dokumentacja_koncepcyjna.md`, `docs/architektura.md`, `docs/data_flow.md`, `docs/dokumentacja_komunikacji.md`, `docs/frontend_ux.md`, `docs/sheets_integracja.md`, `docs/brand_types.md`, `docs/testy.md`; `spec/SPEC-PERSISTENCE.md` (F-3/F-3d/F-7), `SPEC-GRANICE.md` (`TaskId`), `SPEC-KOMUNIKACJA.md`, `SPEC-SHEETS.md` (F-4/F-5), `SPEC-FRONTEND.md` (F-8/F-10), `SPEC-TESTY.md`; `time-tracking-app_major_plan.md`  
-**Świadome odłożenie:** Faza 9 major = `ODŁOŻONA` — potwierdzone przez użytkownika przed tym planem (`updateSessionRow` / mutacje `/summary` poza wycinkiem).
+**Kotwica major:** Faza 21 — Task + edycja projektu + kolumna Task w Sheets (kroki 21.1–21.6)  
+**Źródła:** `docs/dictionary.md`, `docs/dokumentacja_koncepcyjna.md`, `docs/architektura.md`, `docs/data_flow.md`, `docs/dokumentacja_komunikacji.md`, `docs/frontend_ux.md`, `docs/sheets_integracja.md`, `docs/brand_types.md`, `docs/testy.md`; `spec/SPEC-PERSISTENCE.md` (F-3/F-3d/F-7), `SPEC-GRANICE.md` (`TaskId`), `SPEC-KOMUNIKACJA.md`, `SPEC-SHEETS.md` (F-4/F-5/F-5a), `SPEC-FRONTEND.md` (F-8/F-10), `SPEC-TESTY.md`; `time-tracking-app_major_plan.md`  
+**Świadome odłożenie:** (1) Faza 9 major = `ODŁOŻONA` — `updateSessionRow` / mutacje `/summary` poza wycinkiem. (2) Rewrite kolumny nazwy projektu w już zapisanych wierszach Spreadsheet po rename — **odłożone** w tej iteracji (norma docs/SPEC: tylko tytuł arkusza).
 
 **Statusy kroków feature:** `NIE_ROZPOCZĘTY` | `W_TRAKCIE` | `WYKONANY`
 
@@ -12,19 +12,20 @@
 
 | Pole | Wartość |
 |------|---------|
-| Wycinek | Pełna Faza 21 major, rozbita na 2 fazy feature |
+| Wycinek | Pełna Faza 21 major, rozbita na fazy feature 1 → 1.5 → 2 |
 | Plik | `feature-plans/time-tracking-app_feature_plan_faza-21-task-project-edit-sheets.md` |
-| Poza zakresem | Faza 9 (`updateSessionRow`, edit/delete Tracking w UI `/summary`); osobne CRUD HTTP Task; filtr/kolumna Task w feed / summary / export; migracja istniejących Spreadsheet; nowe zależności npm |
-| Pass rozwojowy | **Edycja (FAZA 1) przed Task (FAZA 2)** — celowe rozbicie major 21.3. W FAZIE 2: 21.1→21.2→reszta 21.3→21.4→21.5 bez dalszych przesunięć. Kolejność `KROK` ≠ numeracja major. |
+| Poza zakresem | Faza 9 (`updateSessionRow`, edit/delete Tracking w UI `/summary`); rewrite kolumny nazwy projektu w istniejących wierszach po rename; osobne CRUD HTTP Task; filtr/kolumna Task w feed / summary / export; migracja istniejących Spreadsheet; nowe zależności npm |
+| Pass rozwojowy | **Edycja (FAZA 1) → tytuł Sheets (FAZA 1.5) → Task (FAZA 2)**. FAZA 1.5 = major **21.6**. W FAZIE 2: 21.1→21.2→reszta 21.3→21.4→21.5 bez dalszych przesunięć. Kolejność `KROK` ≠ numeracja major. |
 
 **Decyzje HOW:**
 
 1. **FAZA 1** = Edytuj projekt na **obecnych** polach (`name`, `self` / employer, `stack`, `githubUrl`) — **bez** `tasks[]`. PATCH z pełną semantyką create dla tych pól (Faza 18 zostawiła PATCH bez `self` — tu domykamy).
 2. **Resolve employer w update** = ta sama funkcja co w create (`self: true` → systemowy; inaczej opcjonalny zwykły employer / `null`). UI przy Zapisz w trybie edit wysyła pełny stan formularza (jak create).
-3. **FAZA 2 — soft delete Project:** zamiast hard `project.delete` → `deletedAt` na Project + soft-delete Taski + archive Sheet (jak dziś). List/get/start filtrują `deletedAt: null`. Spełnia SPEC F-3d („intervale zostają”) bez SetNull na `Tracking.projectId` i bez Cascade kasującego historię. Hard delete Project = poza tym planem.
-4. **PATCH `tasks[]`** = pełny zbiór aktywnych: element z `taskId` → keep/update; bez id → create; aktywne w DB nieobecne w body → `deletedAt = now`. Soft-deleted nie wracają przez PATCH.
-5. **Sheets (KROK 5):** rozszerzyć `append` + szablon o ukryte `Tracking.id` + kolumnę Task (`taskName`); **bez** `updateSessionRow` (Faza 9). Brak migracji starych arkuszy.
-6. **Nazwa taska w sync:** z DB po `taskId` pierwszego zamkniętego/otwartego `work` sesji (dziedziczenie ⇒ jedna nazwa); brak → pusta komórka; soft-deleted Task → nadal `taskName`.
+3. **FAZA 1.5** = wyłącznie **tytuł** Spreadsheet po zmianie `name` (Sheet `active`): port `updateSpreadsheetTitle` + job `sheets.update-spreadsheet-title` + enqueue z api. **Bez** rewrite wierszy; **bez** Fazy 9.
+4. **FAZA 2 — soft delete Project:** zamiast hard `project.delete` → `deletedAt` na Project + soft-delete Taski + archive Sheet (jak dziś). List/get/start filtrują `deletedAt: null`. Spełnia SPEC F-3d („intervale zostają”) bez SetNull na `Tracking.projectId` i bez Cascade kasującego historię. Hard delete Project = poza tym planem.
+5. **PATCH `tasks[]`** = pełny zbiór aktywnych: element z `taskId` → keep/update; bez id → create; aktywne w DB nieobecne w body → `deletedAt = now`. Soft-deleted nie wracają przez PATCH.
+6. **Sheets (FAZA 2 KROK 5):** rozszerzyć `append` + szablon o ukryte `Tracking.id` + kolumnę Task (`taskName`); **bez** `updateSessionRow` (Faza 9). Brak migracji starych arkuszy.
+7. **Nazwa taska w sync:** z DB po `taskId` pierwszego zamkniętego/otwartego `work` sesji (dziedziczenie ⇒ jedna nazwa); brak → pusta komórka; soft-deleted Task → nadal `taskName`.
 
 ---
 
@@ -396,6 +397,95 @@ PATCH accepts self/employer like create; /projects reuses the create dialog for 
 
 ---
 
+## FAZA 1.5 — Tytuł Spreadsheet po zmianie nazwy projektu
+
+### KROK 1 — Shared: port `updateSpreadsheetTitle` + kolejka
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Cel:** Kontrakt joba i portu pod major **21.6**. `SPEC-SHEETS` F-5a; `SPEC-KOMUNIKACJA` F-5; `docs/sheets_integracja.md`.
+
+**Artefakty:**
+
+- Zmiana: `packages/shared/src/sheets/index.ts` (+ re-export jeśli potrzeba)
+
+**HOW:**
+
+- Dodać `UpdateSpreadsheetTitleInput`: `{ spreadsheetId: string; title: string }` (tytuł = nazwa projektu z DB; brand ProjectId **nie** musi być w input portu — jak `deleteSpreadsheet`).
+- Dodać do `SheetsPort`: `updateSpreadsheetTitle(input, auth?): Promise<void>`.
+- Stała `SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE = "sheets.update-spreadsheet-title"`.
+- Payload: `SheetsUpdateSpreadsheetTitleJobPayload = { projectId: string }` (worker ładuje nazwę + Sheet `active` z DB).
+- Retry: ten sam `SHEETS_JOB_RETRY`.
+
+**DoD kroku:**
+
+- Typy i nazwa kolejki w shared; kompilacja pakietu shared OK; zero zmian w UI.
+
+---
+
+### KROK 2 — API enqueue + worker (mock + Google)
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Cel:** Po udanym `update` projektu: jeśli `name` faktycznie się zmieniło **i** istnieje Sheet `active` → enqueue. Worker ustawia tytuł. Fail-soft. Major 21.6.
+
+**Artefakty:**
+
+- Zmiana: `apps/api/src/queue/queue.service.ts` (`enqueueSheetsUpdateSpreadsheetTitle` lub równoważna nazwa w konwencji repo)
+- Zmiana: `apps/api/src/projects/projects.service.ts` (`update`)
+- Zmiana: rejestracja joba w workerze (`boss.service` / app module — jak create/delete)
+- Nowy: handler np. `apps/worker/src/sheets/update-spreadsheet-title.handler.ts`
+- Zmiana: `MockSheetsAdapter` + `GoogleSheetsAdapter` (`spreadsheets.batchUpdate` / `update` properties.title — wzorzec jak przy create tytułu)
+
+**HOW — api:**
+
+- Przed `prisma.project.update` zapamiętać poprzednie `name` (z `findOwned` / findFirst).
+- Po update: `nameChanged = input.name !== undefined && input.name !== previousName`.
+- Jeśli `nameChanged`: `findFirst` Sheet `{ projectId, status: "active" }`; gdy jest → enqueue `{ projectId }` (po commitcie, jak create).
+- Brak zmiany nazwy / brak Sheet `active` → **bez** enqueue.
+- Brak credentiala **nie** blokuje odpowiedzi HTTP PATCH (fail-soft w workerze).
+
+**HOW — worker:**
+
+- Załaduj projekt po `projectId`; Sheet `active` dla projektu; brak Sheet → no-op sukces.
+- Resolve właściciel + refresh token (jak create); brak tokena → błąd joba (retry wg limitu), DB projektu nietknięta.
+- Wywołaj `updateSpreadsheetTitle({ spreadsheetId, title: project.name })`.
+- Mock: zapisz / zaktualizuj tytuł w pamięci adaptera (asercje w teście).
+
+**DoD kroku:**
+
+- Rename ze Sheet `active` → job w kolejce; tytuł w mock/Google = nowa nazwa; PATCH bez Sheet / bez zmiany nazwy → zero joba; błąd Google nie cofa PATCH.
+
+---
+
+### KROK 3 — Testy unit (+ opcjonalnie integracja)
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Cel:** Dowód enqueue i handlera. `SPEC-TESTY`; bez E2E Google live.
+
+**Artefakty:**
+
+- Zmiana: `apps/api/src/projects/projects.service.spec.ts` (enqueue przy change+sheet; brak enqueue gdy nazwa ta sama / brak sheet)
+- Nowy lub dopisek: unit handlera / mock adaptera w `apps/worker`
+- Opcjonalnie: dopisek integracji HTTP jeśli harness kolejki memory już łapie create — ten sam wzorzec dla tytułu
+
+**DoD kroku:**
+
+- Unit api + worker zielone lokalnie; świadomie **bez** asercji rewrite wierszy.
+
+---
+
+#### Propozycja commit message
+
+```text
+feat(sheets): sync spreadsheet title when project name changes
+
+Enqueue sheets.update-spreadsheet-title after PATCH rename when an active Sheet exists; fail-soft, no row rewrite.
+```
+
+---
+
 ## FAZA 2 — Task + tracking + Sheets (reszta Fazy 21 major)
 
 ### KROK 1 — Persistence: Task + soft delete + `taskId` na Interval + `TaskId` + soft-delete Project
@@ -758,11 +848,12 @@ Soft-delete tasks and projects so interval history stays; resume inherits taskId
 | Kryterium | Jak sprawdzić |
 |-----------|----------------|
 | Edycja projektu (pola v1) | FAZA 1 KROK 1–3 + checklista ręczna |
+| Tytuł Spreadsheet po rename | FAZA 1.5 KROK 1–3 (unit api/worker; smoke ręczny z Google opcjonalnie) |
 | Task persistence + soft delete | FAZA 2 KROK 1 unit/migracja |
 | start/`taskId` + resume | FAZA 2 KROK 2 unit (+ opcjonalnie integracja) |
 | UI projects taski + home select | FAZA 2 KROK 3–4 smoke ręczny / lekki E2E opcjonalnie |
 | Sheets Task + id | FAZA 2 KROK 5 unit sheet-display + sync mock |
-| Zgodność docs/SPEC | Brak osobnych CRUD Task; brak updateSessionRow; brak migracji starych sheetów |
+| Zgodność docs/SPEC | Brak osobnych CRUD Task; brak updateSessionRow; brak migracji starych sheetów; brak rewrite wierszy po rename |
 | Faza 9 | Nadal poza zakresem |
 
 ---
@@ -771,12 +862,11 @@ Soft-delete tasks and projects so interval history stays; resume inherits taskId
 
 | Major | Po implementacji tego planu |
 |-------|------------------------------|
-| Faza 21 | `WYKONANY` (gdy obie FAZY feature domknięte) |
+| Faza 21 | `WYKONANY` (gdy FAZY feature 1 + 1.5 + 2 domknięte) |
 | Krok 21.1 | `WYKONANY` ← FAZA 2 / KROK 1 |
 | Krok 21.2 | `WYKONANY` ← FAZA 2 / KROK 2 (+ FAZA 1 PATCH `self`) |
 | Krok 21.3 | `WYKONANY` ← FAZA 1 / KROK 2 + FAZA 2 / KROK 3 |
 | Krok 21.4 | `WYKONANY` ← FAZA 2 / KROK 4 |
 | Krok 21.5 | `WYKONANY` ← FAZA 2 / KROK 5 (append/szablon; update-row nadal Faza 9) |
+| Krok 21.6 | `WYKONANY` ← FAZA 1.5 |
 | Faza 9 | bez zmian (`ODŁOŻONA`) |
-
-Ten skill **nie** zmienia major ani nie implementuje kodu.

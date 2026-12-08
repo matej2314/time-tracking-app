@@ -1,5 +1,5 @@
 ---
-wersja: 7
+wersja: 9
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-08
 ---
@@ -14,7 +14,8 @@ Jak dane i komendy przechodzą przez procesy. Kontrakty ścieżek: `dokumentacja
 UI ──BFF──► API ──enqueue──► Worker ──SheetsPort──► Google Sheets
  │            │                 │
  │            └──── PostgreSQL (SSOT) ────┘
- └── SSE ◄── API (feed dnia /home)
+ ├── SSE ◄── API (feed dnia /home)
+ └── BFF ──► GET /statistics/day (agregat doby /home)
 ```
 
 ---
@@ -166,12 +167,14 @@ Worker okresowo znajduje trackingi ze `isSynced = false` (po stopie) bez skutecz
 | Zdarzenie | Kolejka / efekt DB | Efekt |
 |-----------|--------------------|--------|
 | `POST /projects` (sukces w DB) | nested `tasks[]` (opcjonalne); `sheets.create-spreadsheet` `{ projectId }` | Projekt + taski w DB; worker tworzy Spreadsheet (szablon z kolumną Task) + metadane Sheet (`active`) |
-| `PATCH /projects/:id` | nested zarządzanie taskami; usunięcie z listy = **soft delete** (Interval zachowuje `taskId`); pełna semantyka pól jak create (w tym `self` / employer) | Update rekordu; **bez** wymogu enqueue Sheets przy samym PATCH projektu |
+| `PATCH /projects/:id` | nested zarządzanie taskami; usunięcie z listy = **soft delete** (Interval zachowuje `taskId`); pełna semantyka pól jak create (w tym `self` / employer); przy **zmianie `name`** i Sheet `active` → enqueue `sheets.update-spreadsheet-title` `{ projectId }` | Update rekordu; worker ustawia **tytuł** Spreadsheet = nowa nazwa z DB. **Bez** rewrite kolumny nazwy projektu w istniejących wierszach. Brak Sheet `active` / brak zmiany nazwy → **bez** enqueue tytułu |
 | `DELETE /projects/:id` | **Bez** enqueue `sheets.delete-spreadsheet` | Sheet → **`archived`** (orphan); Spreadsheet Google zostaje; Taski projektu → soft delete; intervale i `taskId` zostają |
 
-Fail-soft przy create: stan projektu w DB pozostaje SSOT; dostarczenie asynchroniczne + retry.
+Fail-soft przy create / update tytułu: stan projektu w DB pozostaje SSOT; dostarczenie asynchroniczne + retry. Brak `googleRefreshToken` właściciela = błąd **tej** operacji (jak inne joby Google), nie cofnięcie PATCH.
 
 **Zmiana względem:** PATCH bez semantyki `self` / bez nested tasków; delete bez soft delete tasków. Obowiązuje: pełna parzystość create/edit + soft delete tasków.
+
+**Zmiana względem:** „PATCH projektu bez enqueue Sheets”. Obowiązuje enqueue tytułu przy zmianie nazwy + Sheet `active`; rewrite wierszy poza tą normą.
 
 ---
 
@@ -206,6 +209,20 @@ UI ──BFF (opcjonalny snapshot)──► API ──► DB (interwały bieżą
 - Transport: **SSE** — bez pollingu jako kanonu.
 - Nowa doba lokalna = pusta lista (do pojawienia się nowych zdarzeń).
 - Emisja m.in. po domknięciu interwału / stopie oraz po mutacjach trackingu dnia bieżącego.
+
+---
+
+## 6a′. Statystyki dzienne na `/home` (agregat)
+
+```text
+UI → BFF → GET /statistics/day → API (moduł statistics) → DB (agregacja interwałów bieżącej doby)
+```
+
+- Zakres doby = **ta sama** semantyka bieżącej doby lokalnej co feed (sekcja 6a).
+- Odpowiedź: suma `work`, suma `pause`, lista per projekt (nazwa + suma `work`); bez liczby interwałów.
+- UI **nie** wylicza sum z elementów feedu — czyta gotowy agregat.
+- Po zdarzeniu SSE feedu dnia: **ponowny** odczyt `GET /statistics/day` (BFF → API). Kontrakt transportu SSE feedu **bez zmian**.
+- Brak nowych tabel — agregacja z istniejących interwałów.
 
 ---
 
@@ -248,4 +265,5 @@ Osobny mechanizm od loginu hasłem; **nie** zastępuje Google login UI. Właści
 - Osobny host / flow „tylko MCP”.
 - Sync pauz jako osobnych wierszy rozliczeniowych w Sheets.
 - Polling / WebSocket jako kanon feedu dnia.
+- Sumowanie feedu dnia wyłącznie po stronie UI zamiast `GET /statistics/day`.
 - Trwały magazyn plików eksportu.

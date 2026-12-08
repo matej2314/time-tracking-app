@@ -1,0 +1,83 @@
+import { jest } from "@jest/globals";
+import { BadRequestException } from "@nestjs/common";
+import { asProjectId, asUserId } from "@time-tracking/shared";
+import { StatisticsService } from "./statistics.service";
+
+const userId = asUserId("11111111-1111-4111-8111-111111111111");
+const from = new Date("2026-03-08T00:00:00.000Z");
+const to = new Date("2026-03-08T23:59:59.999Z");
+
+describe("StatisticsService.day", () => {
+  it("sums work/pause and per-project work for closed intervals in window", async () => {
+    const findMany = jest.fn(async () => [
+      {
+        type: "work" as const,
+        startedAt: new Date("2026-03-08T10:00:00.000Z"),
+        endedAt: new Date("2026-03-08T11:00:00.000Z"),
+        tracking: {
+          projectId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          project: { name: "Alpha" },
+        },
+      },
+      {
+        type: "pause" as const,
+        startedAt: new Date("2026-03-08T11:00:00.000Z"),
+        endedAt: new Date("2026-03-08T11:15:00.000Z"),
+        tracking: {
+          projectId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          project: { name: "Alpha" },
+        },
+      },
+      {
+        type: "work" as const,
+        startedAt: new Date("2026-03-08T12:00:00.000Z"),
+        endedAt: new Date("2026-03-08T12:30:00.000Z"),
+        tracking: {
+          projectId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          project: { name: "Beta" },
+        },
+      },
+    ]);
+    const service = new StatisticsService({
+      trackingInterval: { findMany },
+    } as never);
+
+    const result = await service.day(userId, from, to);
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          AND: [
+            { endedAt: { not: null } },
+            { startedAt: { lte: to } },
+            { endedAt: { gte: from } },
+            { tracking: { userId } },
+          ],
+        },
+      }),
+    );
+    expect(result.workDurationMs).toBe(3_600_000 + 1_800_000);
+    expect(result.pauseDurationMs).toBe(900_000);
+    expect(result.projects).toEqual([
+      {
+        projectId: asProjectId("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"),
+        projectName: "Alpha",
+        workDurationMs: 3_600_000,
+      },
+      {
+        projectId: asProjectId("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"),
+        projectName: "Beta",
+        workDurationMs: 1_800_000,
+      },
+    ]);
+  });
+
+  it("rejects from > to", async () => {
+    const service = new StatisticsService({
+      trackingInterval: { findMany: jest.fn() },
+    } as never);
+    await expect(service.day(userId, to, from)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+  });
+});

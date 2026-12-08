@@ -1,5 +1,5 @@
 ---
-wersja: 12
+wersja: 14
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-08
 ---
@@ -12,7 +12,7 @@ Norma implementacji powierzchni z `docs/dokumentacja_komunikacji.md` oraz orkies
 
 ## Wymagania
 
-F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/login`, `GET /auth/google`, `GET /auth/google/callback`, `/auth/refresh`, `/auth/logout`, **`GET /auth/me`**), tracking (w tym `PATCH` / `DELETE /tracking/:trackingId`), CRUD employers/projects, `GET /intervals`, `GET /sheets`, `DELETE /sheets/:sheetId`, `GET /export`, `GET /events/day-feed` (SSE), OAuth Sheets (Connect) pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`. Google login (`/auth/google*`) **tylko** `NODE_ENV=production`; sukces callback → cookies `tt_*`; przy Google path także zapis `User.googleRefreshToken`. OAuth Sheets `/integrations/sheets/*` pozostaje dla ścieżki hasłowej. `GET /auth/me` wymaga sesji cookie **lub** Bearer i zwraca `{ user: { id, login } }` (bez sekretów).
+F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/login`, `GET /auth/google`, `GET /auth/google/callback`, `/auth/refresh`, `/auth/logout`, **`GET /auth/me`**), tracking (w tym `PATCH` / `DELETE /tracking/:trackingId`), CRUD employers/projects, `GET /intervals`, **`GET /statistics/day`**, `GET /sheets`, `DELETE /sheets/:sheetId`, `GET /export`, `GET /events/day-feed` (SSE), OAuth Sheets (Connect) pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`. Google login (`/auth/google*`) **tylko** `NODE_ENV=production`; sukces callback → cookies `tt_*`; przy Google path także zapis `User.googleRefreshToken`. OAuth Sheets `/integrations/sheets/*` pozostaje dla ścieżki hasłowej. `GET /auth/me` wymaga sesji cookie **lub** Bearer i zwraca `{ user: { id, login } }` (bez sekretów).
 
 **Tracking — Task:** `POST /tracking/start` body: `projectId` + opcjonalne `taskId` (`taskId` musi należeć do projektu i **nie** być soft-deleted). `POST /tracking/resume` **dziedziczy** `taskId` z ostatniego zamkniętego `work` tej sesji; **bez** body wyboru taska. Zgodne z `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md`.
 
@@ -26,25 +26,29 @@ Zmiana względem: wcześniejsze F-1 bez mutacji Tracking, sheets list/delete, ex
 
 **Zmiana względem:** wymagany employer w create; **`PATCH /projects` bez nowej semantyki `self`**; brak Task. Obowiązuje: opcjonalne `employerId` + `self`; PATCH z pełną semantyką create + nested soft delete tasków; opcjonalny `taskId` przy starcie i dziedziczenie przy resume.
 
+**Zmiana względem:** F-1 bez modułu / endpointu `statistics`. Obowiązuje `GET /statistics/day` (agregat bieżącej doby lokalnej) wg `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md`.
+
 F-2. Błędy HTTP API zwracają JSON: `{ statusCode, message, code? }` — jeden kształt dla walidacji, auth i błędów biznesowych mapowanych na HTTP. Przy register: naruszenie polityki hasła (`SPEC-BEZPIECZENSTWO.md` F-8 / `docs/auth_security.md`) → **błąd walidacji** (envelope); konflikt (409) wyłącznie przy kolizji unikalnego e-mail/login — **bez** mapowania „limitu 1 użytkownika” i **bez** używania 409 na niespełnioną złożoność.
 
 **Zmiana względem:** wcześniejsze F-2 z konfliktem limitu 1 przy register. Obowiązuje multi-user register wg `docs/dokumentacja_komunikacji.md`.
 
 **Zmiana względem:** F-2 bez rozróżnienia walidacji polityki hasła vs 409. Obowiązuje: polityka → walidacja; 409 tylko unikalność.
 
-F-3. UI (przez BFF) używa cookies `tt_access` / `tt_refresh` (po loginie hasłem **lub** Google callback w production); klient MCP / API machine używa `Authorization: Bearer <token>`. Oba mechanizmy chronią te same zasoby chronione (poza health/metrics), w tym **`GET /auth/me`**. Sukces `POST /auth/register` **nie** ustawia cookies. Chronione zasoby (tracking, employers, projects, intervals, sheets, export, day-feed, start OAuth Sheets Connect, `GET /auth/me`) działają w kontekście subject JWT / Bearer mapowanego użytkownika — izolacja per `userId`. `POST /auth/login` bez rewalidacji złożoności hasła.
+F-3. UI (przez BFF) używa cookies `tt_access` / `tt_refresh` (po loginie hasłem **lub** Google callback w production); klient MCP / API machine używa `Authorization: Bearer <token>`. Oba mechanizmy chronią te same zasoby chronione (poza health/metrics), w tym **`GET /auth/me`**. Sukces `POST /auth/register` **nie** ustawia cookies. Chronione zasoby (tracking, employers, projects, intervals, statistics, sheets, export, day-feed, start OAuth Sheets Connect, `GET /auth/me`) działają w kontekście subject JWT / Bearer mapowanego użytkownika — izolacja per `userId`. `POST /auth/login` bez rewalidacji złożoności hasła.
 
 F-4. BFF waliduje wejście (Zod) i proxy’uje; **zero** reguł domenowych trackingu / syncu. Przy rejestracji BFF sprawdza równość hasło / powtórzone hasło przed proxy i **może** lustrzać politykę złożoności (F-8); API = SoT odrzucenia. API nie przyjmuje pola confirm. Przy create `/projects` BFF mapuje włączony switch „projekt własny” → `self: true` (cienkie mapowanie UI→flaga; **bez** resolve ID systemowego `self` w BFF).
 
-F-5. Joby Sheets o nazwach `sheets.sync-row`, `sheets.create-spreadsheet`, `sheets.update-row`, `sheets.delete-row`, `sheets.delete-spreadsheet` z payloadami zgodnymi ze shared; publikacja z api, obsługa w workerze przez port. Trigger `sheets.delete-spreadsheet` = delete z `/sheets` — **nie** delete projektu.
+F-5. Joby Sheets o nazwach `sheets.sync-row`, `sheets.create-spreadsheet`, `sheets.update-spreadsheet-title`, `sheets.update-row`, `sheets.delete-row`, `sheets.delete-spreadsheet` z payloadami zgodnymi ze shared; publikacja z api, obsługa w workerze przez port. Trigger `sheets.delete-spreadsheet` = delete z `/sheets` — **nie** delete projektu. Trigger `sheets.update-spreadsheet-title` = `PATCH /projects/:id` przy rzeczywistej zmianie `name` + Sheet `active` — **nie** mutacja Tracking / Faza 9.
 
-Zmiana względem: wcześniejsze F-5 („trzy joby”) oraz powiązanie delete spreadsheet z delete projektu. Obowiązuje zestaw pięciu jobów i archive przy delete projektu (`SPEC-SHEETS.md`, `SPEC-PERSISTENCE.md`).
+Zmiana względem: wcześniejsze F-5 („trzy joby”) oraz powiązanie delete spreadsheet z delete projektu. Obowiązuje zestaw jobów z `SPEC-SHEETS.md` i archive przy delete projektu (`SPEC-PERSISTENCE.md`).
+
+**Zmiana względem:** F-5 bez joba tytułu. Obowiązuje `sheets.update-spreadsheet-title` wg `docs/data_flow.md`.
 
 F-6. `GET /health` i `GET /metrics` są dostępne bez auth.
 
-F-7. Po `stop`: najpierw trwały commit w DB (`stoppedAt`, domknięty interval, `isSynced=false`), potem enqueue sync; brak transakcyjnego outboxa w v1. Po edycji/usunięciu Tracking: najpierw commit DB, potem enqueue update/delete-row.
+F-7. Po `stop`: najpierw trwały commit w DB (`stoppedAt`, domknięty interval, `isSynced=false`), potem enqueue sync; brak transakcyjnego outboxa w v1. Po edycji/usunięciu Tracking: najpierw commit DB, potem enqueue update/delete-row. Po `PATCH` projektu ze zmianą nazwy: najpierw commit DB, potem (gdy Sheet `active`) enqueue `sheets.update-spreadsheet-title`.
 
-F-8. Niepowodzenie joba / Google **nie** cofa zatrzymanej ani zmutowanej sesji w DB; dostarczenie po stop domyka `isSynced` albo odzyskuje sweeper. Fail-soft dotyczy też update/delete wiersza.
+F-8. Niepowodzenie joba / Google **nie** cofa zatrzymanej ani zmutowanej sesji ani `PATCH` projektu w DB; dostarczenie po stop domyka `isSynced` albo odzyskuje sweeper. Fail-soft dotyczy też update/delete wiersza oraz update tytułu Spreadsheet.
 
 F-9. Podsumowanie / historia intervali wyłącznie przez `GET /intervals` z DB — nie z Google Sheets. Eksport `.xlsx` wyłącznie przez `GET /export` z DB — nie z Google Sheets.
 
@@ -56,6 +60,10 @@ F-12. `GET /events/day-feed` dostarcza SSE feedu dnia (bieżąca doba lokalna, w
 
 F-13. `GET /export` generuje `.xlsx` on-demand z filtrami łączonymi `projectId` / `employerId` / zakres dat; bez trwałego magazynu pliku; inne formaty pliku poza zakresem v1.
 
+F-14. `GET /statistics/day` zwraca agregat **bieżącej doby lokalnej** zalogowanego użytkownika (ta sama semantyka doby co feed dnia / F-12): suma czasu `work`, suma czasu `pause`, lista per projekt (nazwa + suma `work`); **bez** liczby interwałów. Auth cookie lub Bearer; izolacja per `userId`. Agregacja z istniejących interwałów w DB — **bez** osobnego magazynu. BFF: cienkie proxy (lustrzana ścieżka); UI **nie** wylicza sum wyłącznie z listy feedu. Ten etap = tylko endpoint dzienny; dalsze `/statistics/*` możliwe później.
+
+**Zmiana względem:** brak normy dziennego agregatu `statistics`. Obowiązuje F-14 wg `docs/dokumentacja_komunikacji.md` i `docs/data_flow.md` (sekcja 6a′).
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
@@ -63,13 +71,14 @@ F-13. `GET /export` generuje `.xlsx` on-demand z filtrami łączonymi `projectId
 - Controllery Nest cienkie; mapowanie wyjątków domenowych → envelope w jednym filterze / warstwie HTTP.
 - Pause/resume/stop/start jako akcje na zasobie trackingu; start z opcjonalnym `taskId`; resume z dziedziczeniem; `PATCH`/`DELETE /tracking/:trackingId` dla mutacji z `/summary`.
 - Filtry i paginacja `GET /intervals` egzekwowane w api (query → zapytanie DB), nie w BFF jako „biznes”.
+- Agregat `GET /statistics/day` wyliczany w api (moduł `statistics`) z interwałów DB; BFF tylko proxy.
 - OAuth Sheets Connect izolowany od login/hasło UI (prefiks `/integrations/sheets/*`); Google login UI pod `/auth/google*` (production-only) — osobna ścieżka od Connect.
 - Orkiestracja stop/sync/sweeper i mutacji wierszy zgodna z `docs/data_flow.md` (kolejność commit → enqueue; fail-soft na Sheets; payload wiersza z DB obejmuje **nazwę taska** sesji).
 - Delete projektu: Sheet → `archived`; soft delete tasków; **bez** enqueue delete spreadsheet.
 
 ### Wolno
 
-- Lustrzane route’y BFF 1:1 do Nest dla ścieżek używanych przez UI.
+- Lustrzane route’y BFF 1:1 do Nest dla ścieżek używanych przez UI (w tym `statistics`).
 - Opcjonalne `code` w envelope przy błędach, które UI/MCP rozróżniają (np. aktywna sesja).
 - Memory driver kolejki w testach, o ile nazwy jobów i semantyka enqueue zostają.
 - Ponowne enqueue z sweepra dla `isSynced=false` po stopie.
@@ -86,6 +95,7 @@ F-13. `GET /export` generuje `.xlsx` on-demand z filtrami łączonymi `projectId
 - Wystawiać osobnego „MCP-only” hosta w tym repo jako wymóg v1.
 - Wystawiać HTTP endpointu „uruchom sweeper” jako część kontraktu produktu v1.
 - Uznawać polling za kanon feedu dnia na `/home`.
+- Wymagać od UI sumowania feedu dnia zamiast odczytu `GET /statistics/day`.
 
 ### Zatwierdzony stack (obszar)
 
@@ -97,7 +107,7 @@ F-13. `GET /export` generuje `.xlsx` on-demand z filtrami łączonymi `projectId
 
 ## Kryteria akceptacji
 
-- [ ] Dokumentowane ścieżki auth/tracking/CRUD/intervals/sheets/export/SSE/health/metrics istnieją lub mają jawny plan dojścia spójny z tym SPEC przy lukach względem stanu wyjściowego.
+- [ ] Dokumentowane ścieżki auth/tracking/CRUD/intervals/statistics/sheets/export/SSE/health/metrics istnieją lub mają jawny plan dojścia spójny z tym SPEC przy lukach względem stanu wyjściowego.
 - [ ] Body `POST`/`PATCH /projects` przyjmuje opcjonalne `stack` i `githubUrl` (URL bez limitu domeny); puste / brak → brak URL w persistence; opcjonalne nested `tasks[]`; soft delete przy usunięciu z listy w PATCH.
 - [ ] `POST /projects`: `employerId` opcjonalne; `self: true` wiąże systemowy `self`; brak employerа → `null`; `PATCH /projects` z pełną semantyką create (w tym `self` / employer + taski).
 - [ ] `POST /tracking/start` przyjmuje opcjonalne `taskId` (walidacja: projekt + nie soft-deleted); `resume` dziedziczy `taskId` bez body wyboru.
@@ -112,8 +122,10 @@ F-13. `GET /export` generuje `.xlsx` on-demand z filtrami łączonymi `projectId
 - [ ] Odczyt podsumowania i eksport nie wołają SheetsPort ani Google.
 - [ ] `GET /intervals` z `page`/`pageSize` zwraca stronę i meta; niedozwolony `pageSize` → błąd walidacji.
 - [ ] Delete projektu nie publikuje `sheets.delete-spreadsheet`.
+- [ ] `PATCH` nazwy projektu ze Sheet `active` publikuje `sheets.update-spreadsheet-title`; bez zmiany nazwy / bez Sheet `active` — bez tego joba; BFF nie enqueue’uje Sheets.
 - [ ] `GET /export` zwraca `.xlsx`; inne formaty nie są częścią kontraktu v1.
 - [ ] Feed dnia używa SSE (`GET /events/day-feed`), nie pollingu jako kanonu.
+- [ ] `GET /statistics/day` (cookie lub Bearer) zwraca sumy `work`/`pause` + listę per projekt dla `work` w zakresie bieżącej doby lokalnej; bez sesji → 401; izolacja per `userId`; BFF proxy bez reguł domenowych.
 - [ ] Register z hasłem poniżej polityki → błąd walidacji (envelope), nie 409; 409 tylko przy kolizji e-mail/login.
 - [ ] `GET /auth/me` z ważną sesją (cookie lub Bearer) → `{ user: { id, login } }`; bez sesji → 401 + envelope; odpowiedź bez haseł / tokenów.
 
@@ -126,3 +138,4 @@ F-13. `GET /export` generuje `.xlsx` on-demand z filtrami łączonymi `projectId
 - Webhooki, CLI, wersjonowanie `/api/v1` (brak prefiksu wersji w v1, o ile docs nie zmienią).
 - WebSocket / polling jako kanon feedu `/home`.
 - Formaty eksportu inne niż `.xlsx`.
+- Trasa `/stats`, zaawansowane query / filtry historii oraz dalsze endpointy `/statistics/*` poza dziennym `GET /statistics/day` w tym etapie.

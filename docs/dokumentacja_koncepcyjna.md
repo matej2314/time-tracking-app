@@ -1,5 +1,5 @@
 ---
-wersja: 9
+wersja: 12
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-08
 ---
@@ -39,12 +39,13 @@ Stan wyjściowy repozytorium to działający monorepo (api, worker, frontend, Po
 - Encje i relacje: użytkownik, pracodawca, projekt, **task**, arkusz (sheet), tracking, tracking interval. Project → wiele Task (projekt bez tasków dozwolony); Interval → opcjonalnie jeden Task (`taskId` nullable). Soft delete taska zachowuje rekord i powiązania historii; hard delete / nullowanie `taskId` „dla porządku” — poza produktem.
 - Interwały z typem **`work` | `pause`**: tabela intervali jest logiem sesji (praca–przerwa–praca…); typ zapisywany wraz z rekordem. Historia intervali (w tym powiązanie z taskiem) = SSOT w DB — brak Sheets nie degraduje historii.
 - Widok podsumowania pracy: tabela (projekt, pracodawca, typ interwału, czas, data) z filtrami (projekt, pracodawca, typ, dzień lub przedział dat); **edycja i usuwanie sesji Tracking** z efektem w DB oraz w wierszu Sheets (lookup po niewidocznym `Tracking.id`). Bez obowiązkowego pola / filtra Task w UI `/summary`, feedzie `/home` ani `/export` w tej legalizacji.
-- `/home`: pod selectem Projekt — opcjonalny select aktywnych tasków przy starcie; **live lista interwałów bieżącej doby lokalnej** (wszystkie projekty), kolejność newest-first, transport **SSE** (bez pollingu).
+- `/home`: pod selectem Projekt — opcjonalny select aktywnych tasków przy starcie; między selectem a interwałami — zwijany blok **„Statystyki dzienne”** (etykiety UI: „Czas pracy” / „Przerwy” / „Projekty”; agregat z API, nie z lokalnego sumowania feedu); poniżej — zwijany blok **„Interwały dobowe”** (live lista interwałów bieżącej doby lokalnej, wszystkie projekty, newest-first, transport **SSE**, bez pollingu; domyślnie zwinięty). Blok statystyk nie zastępuje `/summary` ani przyszłego pełnego widoku `/stats` (poza tym etapem).
 - Widok `/export`: ręczne generowanie pliku **`.xlsx` on-demand** z filtrami łączonymi (projekt / pracodawca / zakres dat) — fallback względem syncu Sheets.
 - Widok `/sheets`: lista arkuszy ze statusem `active` / `archived`; delete wg semantyki statusu (patrz Sheets).
 - Obowiązkowa zmiana layoutu aplikacji względem stanu wyjściowego UI.
-- CRUD projektów i pracodawców; **create i edycja** projektu w modalu na `/projects` (pełna parzystość pól, w tym lista tasków); arkusz tworzony przy dodaniu projektu. Delete projektu **archiwizuje** Sheet (`archived`, orphan) oraz soft-delete’uje taski projektu; Spreadsheet Google **zostaje** jako archiwum — bez enqueue `sheets.delete-spreadsheet`; intervale i `taskId` na nich zostają.
-- **Zmiana względem:** „CRUD projektów bez ekranu edit / bez Task” oraz „arkusz usuwany przy usunięciu projektu”. Obowiązuje: Task + edycja w modalu; archive Sheet przy delete projektu.
+- CRUD projektów i pracodawców; **create i edycja** projektu w modalu na `/projects` (pełna parzystość pól, w tym lista tasków); arkusz tworzony przy dodaniu projektu. Zmiana **nazwy** projektu przy Sheet `active` → asynchroniczna aktualizacja **tytułu** Spreadsheet Google (fail-soft); **bez** automatycznego przepisywania nazwy projektu w już zapisanych wierszach arkusza. Delete projektu **archiwizuje** Sheet (`archived`, orphan) oraz soft-delete’uje taski projektu; Spreadsheet Google **zostaje** jako archiwum — bez enqueue `sheets.delete-spreadsheet`; intervale i `taskId` na nich zostają.
+- **Zmiana względem:** „CRUD projektów bez ekranu edit / bez Task” oraz „arkusz usuwany przy usunięciu projektu”. Obowiązuje: Task + edycja w modalu; archive Sheet przy delete projektu; tytuł arkusza śledzi nazwę projektu.
+- **Zmiana względem:** edycja nazwy projektu bez efektu w Google. Obowiązuje job tytułu; rewrite komórek wierszy — poza tym zakresem v1 (świadome odłożenie).
 
 ### Integracje i jakość w zakresie
 
@@ -74,6 +75,7 @@ Bez osobnych „feature’ów produktowych”, ale jako oczekiwany stan kodu:
 | Google Sheets jako źródło prawdy | Poza produktem |
 | Eksport w formatach innych niż `.xlsx` | Poza pierwszą kompletną wersją |
 | Polling / WebSocket jako kanon feedu `/home` | Poza produktem (kanon = SSE) |
+| Pełny widok `/stats` (wykresy, filtry historii) | Poza tym etapem — na `/home` tylko zwijane statystyki dzienne |
 
 ## Główne założenia
 
@@ -104,7 +106,7 @@ Szczegóły pojęć: `dictionary.md`. Struktura systemu: `architektura.md`. Auth
 - Użytkownik prowadzi sesję start → pause → resume → stop; w DB powstaje ciąg intervali `work`/`pause`; UI pokazuje licznik segmentowy zgodnie z regułami.
 - Po stop wiersz trafia do prawdziwego arkusza Google projektu (OAuth Sheets działa end-to-end); po edycji/usunięciu sesji z `/summary` wiersz w Sheets jest aktualizowany / usuwany (po ukrytym `Tracking.id`).
 - Widok podsumowania filtruje historię po projekcie, pracodawcy, typie interwału i dacie; umożliwia edycję i usuwanie sesji Tracking.
-- Na `/home` widać live listę interwałów bieżącej doby (wszystkie projekty), newest-first, przez SSE.
+- Na `/home` przy ≥1 interwale doby — zwijany blok „Statystyki dzienne” z gotowym agregatem API (bez lokalnego sumowania feedu); pod nim zwijany blok „Interwały dobowe” z live listą (wszystkie projekty, newest-first, SSE).
 - `/export` generuje `.xlsx` on-demand z filtrami; `/sheets` pokazuje statusy i pozwala usunąć arkusz wg semantyki `active`/`archived`.
 - Delete projektu archiwizuje Sheet (`archived`) bez usuwania Spreadsheet w Google.
 - API pozwala wykonać tracking i CRUD w sposób używalny dla przyszłego klienta MCP (klucz w nagłówku).

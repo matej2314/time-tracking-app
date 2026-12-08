@@ -1,5 +1,5 @@
 ---
-wersja: 16
+wersja: 18
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-08
 ---
@@ -12,9 +12,11 @@ Norma implementacji UI wg `docs/frontend_ux.md` (design system + zachowania UX).
 
 ## Wymagania
 
-F-1. Trasy App Router: `/` (login), `/home` (tracking + feed dnia), `/employers`, `/projects`, `/summary` (podsumowanie + mutacje Tracking), `/export`, `/sheets`.
+F-1. Trasy App Router: `/` (login), `/home` (tracking + zwijane „Statystyki dzienne” + zwijane „Interwały dobowe”), `/employers`, `/projects`, `/summary` (podsumowanie + mutacje Tracking), `/export`, `/sheets`.
 
 Zmiana względem: wcześniejsze F-1 z zestawem `/`, `/home`, `/employers`, `/projects`, `/summary` bez `/export` i `/sheets` oraz bez feedu/mutacji na tych trasach.
+
+**Zmiana względem:** F-1 z `/home` = tracking + feed bez bloku statystyk. Obowiązuje zwijane „Statystyki dzienne” na `/home` wg `docs/frontend_ux.md` (bez trasy `/stats` w tym etapie).
 
 F-2. BFF wyłącznie w `app/api`: Zod + proxy; **zero** reguł domenowych trackingu / syncu.
 
@@ -52,9 +54,13 @@ F-14. Na `/` w **production**: CTA **„Zaloguj z Google”** obok formularza lo
 
 **Zmiana względem:** „Poza zakresem: Google login UI” oraz zakaz traktowania Google jako loginu w v1. Obowiązuje CTA Google w production wg `docs/frontend_ux.md`.
 
-F-10. `/home`: select Projekt steruje startem; przy starcie — **opcjonalny** select aktywnych (nie soft-deleted) tasków wybranego projektu (brak wyboru nie blokuje startu). Resume **bez** UI wyboru taska. Pod selectem Projekt: **feed interwałów bieżącej doby lokalnej** (wszystkie projekty), kolejność newest-first, transport **SSE**; nowa doba = pusta lista. Polling **nie** jest kanonem tego feedu. Select Projekt / Task nie filtrują feedu dnia. Bez obowiązkowej kolumny / filtra Task w feedzie, `/summary` ani `/export`.
+F-10. `/home`: układ **timer → select Projekt/(Task) → blok „Statystyki dzienne” → blok „Interwały dobowe”**. Select Projekt steruje startem; przy starcie — **opcjonalny** select aktywnych (nie soft-deleted) tasków wybranego projektu (brak wyboru nie blokuje startu). Resume **bez** UI wyboru taska. **Statystyki dzienne:** domyślnie **zwinięte** (nagłówek + strzałka; treść po rozwinięciu); etykiety UI: **„Czas pracy”** (suma `work`), **„Przerwy”** (suma `pause`), **„Projekty”** (per projekt tylko suma `work`); odczyt przez BFF z `GET /statistics/day` — UI **nie** sumuje listy feedu; po zdarzeniu SSE feedu dnia → ponowny odczyt agregatu. Cały blok **ukryty** przy pustej bieżącej dobie lokalnej (≥1 interwał ⇒ blok dostępny). **Interwały dobowe:** domyślnie **zwinięte** (ten sam wzorzec collapse); po rozwinięciu — lista interwałów bieżącej doby lokalnej (wszystkie projekty), kolejność newest-first, transport **SSE**; nowa doba = pusta lista. Polling **nie** jest kanonem tej listy. Select Projekt / Task nie filtrują listy. Bez obowiązkowej kolumny / filtra Task w liście, `/summary` ani `/export`.
 
 **Zmiana względem:** F-10 bez selectu taska przy starcie. Obowiązuje opcjonalny select aktywnych tasków + resume bez UI taska wg `docs/frontend_ux.md`.
+
+**Zmiana względem:** F-10 z `/home` = tylko timer + feed (bez bloku statystyk). Obowiązuje zwijane „Statystyki dzienne” między selectem a feedem, ukrycie przy pustej dobie, źródło = `GET /statistics/day` + refetch po SSE — wg `docs/frontend_ux.md`.
+
+**Zmiana względem:** F-10 z feedem zawsze rozwiniętym pod tytułem „Dzisiaj”. Obowiązuje zwijany blok „Interwały dobowe” oraz etykiety „Czas pracy” / „Przerwy” / „Projekty” — wg `docs/frontend_ux.md`.
 
 F-11. `/export`: UI filtrów łączonych (`projectId` / `employerId` / zakres dat) + ręczne generowanie wyłącznie **`.xlsx`**.
 
@@ -95,7 +101,8 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - Komunikat błędu aktywnej sesji mapowany z envelope API (403).
 - Układ i tokeny kolorów **zgodne** z DS w `docs/frontend_ux.md` — nie równoległy zestaw barw „na oko”.
 - Create / edit katalogu: Dialog z `components/ui`; bez inline create/edit na stronie; `/projects` Edytuj = ten sam modal co create (prefill).
-- Feed dnia: EventSource / SSE zgodnie z `SPEC-KOMUNIKACJA.md`; bez pollingu jako kanonu.
+- Interwały dobowe (feed dnia): EventSource / SSE zgodnie z `SPEC-KOMUNIKACJA.md`; collapse lokalny w sesji widoku; bez pollingu jako kanonu.
+- Statystyki dzienne: odczyt agregatu przez BFF; collapse lokalny w sesji widoku; refetch po zdarzeniu SSE.
 - Start trackingu: opcjonalny select aktywnych tasków; resume bez wyboru taska.
 
 ### Wolno
@@ -120,6 +127,8 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - Traktować disabled submit rejestracji jako kanon produktu w production (F-9).
 - Ustawiać sesję / cookies po samym sukcesie rejestracji — wymagane osobne logowanie.
 - Uznawać polling za kanon feedu dnia na `/home`.
+- Sumować feed dnia lokalnie zamiast odczytu `GET /statistics/day` dla bloku „Statystyki dzienne”.
+- Wprowadzać trasę `/stats` jako wymóg tego etapu (F-10 = tylko blok na `/home`).
 - Oferować eksport w formatach innych niż `.xlsx` jako część v1.
 - Traktować Google login jako jedyny sposób logowania w production (F-14 wymaga fallbacku formularza).
 - Pokazywać CTA Google login w non-production.
@@ -137,7 +146,7 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 ## Kryteria akceptacji
 
 - [ ] Zalogowany user nawiguje `/home` ↔ `/employers` ↔ `/projects` ↔ `/summary` ↔ `/export` ↔ `/sheets`.
-- [ ] Pause/resume resetuje widoczny licznik segmentu; `/home` ma dominantę timera wg DS v1 oraz feed dnia (SSE, newest-first, wszystkie projekty bieżącej doby).
+- [ ] Pause/resume resetuje widoczny licznik segmentu; `/home` ma dominantę timera wg DS v1, zwijany blok „Statystyki dzienne” (ukryty przy pustej dobie; metryki z BFF/`GET /statistics/day`; refetch po SSE) oraz zwijany blok „Interwały dobowe” (SSE, newest-first, wszystkie projekty bieżącej doby; domyślnie zwinięty).
 - [ ] `/summary` zmienia stronę i `pageSize` z widocznym efektem na liście (API paginuje); edycja/delete Tracking są dostępne.
 - [ ] `/export` generuje `.xlsx` z wybranymi filtrami; `/sheets` pokazuje statusy i delete.
 - [ ] Switch motywu w menu użytkownika przełącza tokeny na `html` / root (w tym primary terracotta light/dark); off = `dark`, on = `light`; etykieta wartości pod switchem.
@@ -147,7 +156,8 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - [ ] `/projects`: **Edytuj** otwiera ten sam Dialog wypełniony; Zapisz → PATCH; zamknięcie bez zapisu.
 - [ ] Modal create/edit `/projects` ma opcjonalne pola `stack` i `githubUrl`; puste `githubUrl` nie blokuje submit; sekcja tasków (dodawanie; usunięcie = soft delete w UI).
 - [ ] Modal create/edit `/projects`: switch „projekt własny”; select z „bez pracodawcy” na końcu; pracodawca nieobowiązkowy; etykieta „projekt własny” dla systemowego `self`.
-- [ ] `/home`: opcjonalny select aktywnych tasków przy starcie (nie blokuje startu bez wyboru); resume bez UI taska.
+- [ ] `/home`: opcjonalny select aktywnych tasków przy starcie (nie blokuje startu bez wyboru); resume bez UI taska; układ timer → select → statystyki → interwały dobowe; oba bloki domyślnie zwinięte.
+- [ ] Blok „Statystyki dzienne” nie sumuje feedu lokalnie; przy braku interwałów doby jest ukryty; etykiety „Czas pracy” / „Przerwy” / „Projekty”.
 - [ ] Typowe sukcesy/błędy paneli (auth, tracking, katalog, summary, export, sheets) idą przez toast Sonner; loading/empty pozostają lokalne.
 - [ ] W production formularz rejestracji (e-mail, hasło, powtórzone hasło) jest aktywny; komunikuje politykę hasła (12–32 + klasy); po sukcesie UI na `/` bez sesji.
 - [ ] Submit register z hasłem poniżej polityki nie udaje sukcesu (toast / odrzucenie); hint polityki pozostaje inline.
@@ -169,3 +179,4 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - Modal / zarządzanie kluczami API jako aktywny flow w tej iteracji (pozycja Klucze API = disabled).
 - Obowiązkowa kolumna / filtr Task w UI `/summary`, feedzie `/home` lub `/export`.
 - Osobny ekran edit projektu poza modalem Dialog.
+- Trasa `/stats`, wykresy i zaawansowane filtry historii w tym etapie.

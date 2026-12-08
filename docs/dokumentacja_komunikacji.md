@@ -1,5 +1,5 @@
 ---
-wersja: 12
+wersja: 14
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-08
 ---
@@ -12,7 +12,7 @@ Normatywny kontrakt I/O systemu z otoczeniem. Architektura *dlaczego* — w `arc
 
 | Powierzchnia | Zakres | Świadomie poza |
 |--------------|--------|----------------|
-| **HTTP API (Nest)** | Auth, tracking, CRUD, intervals, mutacje Tracking, sheets list/delete, export xlsx, SSE feed dnia, OAuth Sheets, health, metrics; klienci: BFF + MCP | Osobne API „tylko MCP” |
+| **HTTP API (Nest)** | Auth, tracking, CRUD, intervals, mutacje Tracking, statistics (agregat dnia), sheets list/delete, export xlsx, SSE feed dnia, OAuth Sheets, health, metrics; klienci: BFF + MCP | Osobne API „tylko MCP”; pełny widok `/stats` w tym etapie |
 | **BFF (Next `app/api`)** | Proxy + walidacja Zod → API | Reguły domenowe |
 | **Kolejka pg-boss** | Joby Sheets api → worker | Publiczny broker dla trzecich stron |
 | **Google Sheets API** | Adapter worker → Google | SSOT; sync pauz jako wierszy rozliczeniowych |
@@ -65,7 +65,7 @@ Wszystkie błędy HTTP API w jednym kształcie:
 
 **Zmiana względem:** brak odczytu bieżącego użytkownika po sesji. Obowiązuje `GET /auth/me` (cookie lub Bearer) → `{ user: { id, login } }`.
 
-Chronione zasoby (tracking, employers, projects, intervals, sheets, export, day-feed, start OAuth Sheets) działają w kontekście **zalogowanego** `userId` — bez wglądu w dane innych użytkowników na tej samej instancji.
+Chronione zasoby (tracking, employers, projects, intervals, statistics, sheets, export, day-feed, start OAuth Sheets) działają w kontekście **zalogowanego** `userId` — bez wglądu w dane innych użytkowników na tej samej instancji.
 
 ### Tracking
 
@@ -133,6 +133,7 @@ BFF przy włączonym switchu „projekt własny” ustawia `self: true` (cienkie
 **Zmiana względem:** „pola wymagane (nazwa, employer)” oraz „`PATCH /projects` bez nowej semantyki `self`”. Obowiązuje: nazwa wymagana; pracodawca opcjonalny; `self: true` = projekt własny; PATCH z pełną semantyką create + nested soft delete tasków.
 
 Create projektu → efekt uboczny: enqueue **create spreadsheet**.  
+`PATCH /projects/:id` przy **rzeczywistej** zmianie nazwy i Sheet `active` → efekt uboczny: enqueue **`sheets.update-spreadsheet-title`** (tytuł Spreadsheet = nowa nazwa). **Bez** enqueue przy samym PATCH bez zmiany `name` / bez Sheet `active`. **Bez** aktualizacji komórek nazwy projektu w już zapisanych wierszach.  
 Delete projektu → **bez** enqueue delete spreadsheet; efekt uboczny = Sheet → status **`archived`** (orphan); Spreadsheet Google zostaje; Taski projektu → soft delete; intervale zostają.
 
 ### Zarządzanie arkuszami (`/sheets`)
@@ -153,6 +154,16 @@ Delete projektu → **bez** enqueue delete spreadsheet; efekt uboczny = Sheet �
 | Metoda | Ścieżka | Opis |
 |--------|---------|------|
 | `GET` | `/events/day-feed` | strumień SSE zdarzeń feedu dnia dla `/home` (interwały bieżącej doby lokalnej, wszystkie projekty) |
+
+### Statystyki (agregaty)
+
+| Metoda | Ścieżka | Opis |
+|--------|---------|------|
+| `GET` | `/statistics/day` | agregat **bieżącej doby lokalnej** zalogowanego użytkownika (ta sama semantyka doby co feed dnia): suma czasu `work`, suma czasu `pause`, lista per projekt (nazwa + suma `work`); **bez** liczby interwałów; auth cookie/Bearer; izolacja per `userId`; agregacja z istniejących interwałów w DB (bez osobnego magazynu) |
+
+Ten etap = tylko endpoint dzienny. Dalsze endpointy `/statistics/*` (np. pod przyszły `/stats`) możliwe później bez zmiany SSOT historii.
+
+**Zmiana względem:** publiczny kontrakt bez modułu `statistics`. Obowiązuje `GET /statistics/day` wg powyżej; UI nie wylicza sum wyłącznie z listy feedu.
 
 ### Integracja Sheets (OAuth)
 
@@ -177,7 +188,7 @@ Szczegóły ścieżek start/callback doprecyzowuje implementacja przy zachowaniu
 - Rola: przekazać cookie / odpowiedź z Nest; **podstawowa walidacja Zod** wejścia.
 - Przy rejestracji: BFF sprawdza zgodność hasło / powtórzone hasło przed proxy; może lustrzać politykę złożoności hasła z `auth_security.md` (jak mismatch); API = SoT odrzucenia. API dostaje tylko e-mail + hasło (bez pola confirm).
 - **Nie** implementuje reguł trackingu, max 1 sesji ani syncu Sheets.
-- Ścieżki lustrzane względem API (auth, tracking, employers, projects, intervals, sheets, export, …). SSE: proxy lub bezpośrednie podłączenie UI do API zgodnie z ograniczeniami EventSource / cookie — bez reguł domenowych w BFF.
+- Ścieżki lustrzane względem API (auth, tracking, employers, projects, intervals, statistics, sheets, export, …). SSE: proxy lub bezpośrednie podłączenie UI do API zgodnie z ograniczeniami EventSource / cookie — bez reguł domenowych w BFF. Odczyt dziennego agregatu: cienkie proxy BFF → `GET /statistics/day`.
 
 ---
 
@@ -189,6 +200,7 @@ Publikacja z api; konsumpcja w workerze. Nazwy i retry ze shared:
 |---------|---------|-----------------|
 | `sheets.sync-row` | stop trackingu | `{ trackingId }` |
 | `sheets.create-spreadsheet` | create projektu | `{ projectId }` |
+| `sheets.update-spreadsheet-title` | PATCH projektu: zmiana `name` + Sheet `active` | `{ projectId }` |
 | `sheets.update-row` | edycja sesji Tracking | `{ trackingId }` |
 | `sheets.delete-row` | usunięcie sesji Tracking | `{ trackingId }` |
 | `sheets.delete-spreadsheet` | delete z `/sheets` (nie delete projektu) | `{ sheetId, spreadsheetId }` (+ opcjonalnie `projectId` gdy `active`) |
@@ -204,8 +216,9 @@ Worker woła port:
 
 | Operacja | Sens |
 |----------|------|
-| `createSpreadsheet` | arkusz per projekt (szablon z ukrytym `Tracking.id` + kolumna Task) |
+| `createSpreadsheet` | arkusz per projekt (szablon z ukrytym `Tracking.id` + kolumna Task); tytuł = nazwa projektu |
 | `deleteSpreadsheet` | wyłącznie ze ścieżki zarządzania arkuszami (`/sheets`) |
+| `updateSpreadsheetTitle` | tytuł Spreadsheet = bieżąca nazwa projektu (po PATCH `name`) |
 | `appendSessionRow` | wiersz po stop (czas **pracy** sesji; kolumny m.in. nazwa projektu, pracodawca, **taskName**, start, stop) |
 | `updateSessionRow` | aktualizacja wiersza po edycji Tracking (lookup po ukrytym id; w tym Task) |
 | `deleteSessionRow` | usunięcie wiersza po delete Tracking (lookup po ukrytym id) |
@@ -220,4 +233,5 @@ Sheets ≠ źródło prawdy. Niepowodzenie syncu / update / delete wiersza nie c
 2. Drugi `start` przy aktywnej sesji → **403** + envelope z komunikatem.
 3. Podsumowanie UI czyta **`GET /intervals`**, nie Sheets; mutacje sesji przez `PATCH`/`DELETE /tracking/:trackingId`.
 4. Feed dnia na `/home` przez **SSE** (`GET /events/day-feed`), bez pollingu jako kanonu.
-5. Format dat w arkuszach może być prezentacyjny; kontrakt API pozostaje UTC ISO-8601.
+5. Statystyki dzienne na `/home` z **`GET /statistics/day`** (BFF → API); UI nie sumuje feedu lokalnie; po zdarzeniu SSE — ponowny odczyt agregatu.
+6. Format dat w arkuszach może być prezentacyjny; kontrakt API pozostaje UTC ISO-8601.

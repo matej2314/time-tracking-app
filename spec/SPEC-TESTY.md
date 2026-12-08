@@ -1,7 +1,7 @@
 ---
-wersja: 1
+wersja: 2
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-11-29
+data_modyfikacji: 2026-12-08
 ---
 
 # SPEC — Testy
@@ -16,7 +16,7 @@ F-1. Unit (Jest) utrzymujemy w `packages/shared`, `apps/api`, `apps/worker` dla 
 
 F-2. Integracja API (Jest + DB, kolejka memory) pozostaje w api; nowe scenariusze HTTP/DB dokłada się do tej warstwy, nie do E2E „na skróty”.
 
-F-3. E2E v1 używa **Playwright** i obejmuje co najmniej: login → start/pause/resume/stop → podsumowanie.
+F-3. E2E v1 używa **Playwright** i obejmuje co najmniej: login → start/pause/resume/stop → podsumowanie. Dozwolony smoke paneli `/home` (zwijane „Statystyki dzienne” + „Interwały dobowe”) obok ścieżki krytycznej — bez zastępowania jej.
 
 F-4. Frontend **nie** wymaga osobnego suite unit/component w v1.
 
@@ -39,6 +39,7 @@ F-7. Testy workera / syncu w CI nie zależą od żywego Google API — mock / st
 - Memory driver kolejki w integracji i unitach.
 - Mock `SheetsPort` w workerze i w E2E (brak asercji prawdziwego arkusza).
 - Smoke CRUD projektu w Playwright obok ścieżki trackingu.
+- Smoke paneli `/home` (collapse + treść po stopie) w Playwright obok ścieżki krytycznej.
 - Dokładanie plików `*.spec.ts` / katalogu e2e Playwright bez ruszania zielonych testów.
 
 ### Nie wolno

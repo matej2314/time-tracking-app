@@ -27,6 +27,7 @@ module.exports = {
   moduleNameMapper: {
     "^(\\.{1,2}/.*)\\.js$": "$1",
     "^@nestjs/terminus$": "<rootDir>/test/integration/stubs/terminus.stub.ts",
+    "^@nestjs/throttler$": "<rootDir>/test/integration/stubs/throttler.stub.ts",
     "^@time-tracking/shared$": "<rootDir>/../../packages/shared/src/index.ts",
     "^@time-tracking/shared/crypto$":
       "<rootDir>/../../packages/shared/src/crypto/index.ts",

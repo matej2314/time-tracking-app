@@ -1128,19 +1128,64 @@
 
 ---
 
+## Faza 20.5 — Statystyki dzienne na `/home`
+
+**Status:** `WYKONANY`
+
+**Opis:** Rozszerzenie `/home` względem **Faza 10** (feed SSE — `WYKONANY`, bez przepisywania historii): zwijany blok „Statystyki dzienne” między selectem Projekt/(Task) a listą interwałów, z odczytem gotowego agregatu z nowego modułu API **`statistics`** (`GET /statistics/day`). Semantyka bieżącej doby lokalnej i SSE feedu bez zmian — po zdarzeniu SSE UI ponawia odczyt agregatu przez BFF. Kontrakt po legalizacji docs/SPEC: `docs/dokumentacja_koncepcyjna.md`, `docs/frontend_ux.md`, `docs/dokumentacja_komunikacji.md`, `docs/data_flow.md`, `docs/dictionary.md`, `docs/architektura.md`, `SPEC-KOMUNIKACJA.md` (F-1, F-14), `SPEC-FRONTEND.md` (F-1, F-10).
+
+**DoD (faza):**
+
+- Endpoint dzienny w module `statistics` (`GET /statistics/day`): suma `work` / `pause` + per projekt tylko `work`; auth + izolacja `userId`; agregacja z istniejących interwałów — **bez** migracji DB / nowych tabel.
+- BFF: cienkie proxy odczytu dziennego.
+- UI `/home`: blok zwijany (domyślnie zwinięty); ukryty przy pustej dobie; refetch po zdarzeniu SSE; **bez** lokalnego sumowania feedu.
+- **Bez** trasy `/stats` w tej fazie.
+
+### Krok 20.5.1 — API: moduł `statistics` + `GET /statistics/day`
+
+**Status:** `WYKONANY`
+
+**Opis:** Moduł Nest `statistics` z `GET /statistics/day` — agregat bieżącej doby lokalnej zalogowanego użytkownika (ta sama semantyka doby co feed dnia). Odpowiedź: suma czasu `work`, suma czasu `pause`, lista per projekt (nazwa + suma `work`); bez liczby interwałów. Agregacja z istniejących interwałów w DB. Odniesienie: Faza 10 (`WYKONANY`) — nowy odczyt agregatu, nie przepisanie feedu/SSE.
+
+**DoD (krok):**
+
+- Endpoint chroniony (cookie/Bearer), izolacja per `userId`; odpowiedź zawiera wymagane metryki; brak nowych tabel / migracji.
+
+### Krok 20.5.2 — BFF: cienkie proxy odczytu dziennego
+
+**Status:** `WYKONANY`
+
+**Opis:** Lustrzana ścieżka BFF → `GET /statistics/day` (Zod + proxy; bez reguł domenowych). Odniesienie: istniejący wzorzec BFF (`WYKONANY` we wcześniejszych fazach) — nowa ścieżka odczytu.
+
+**DoD (krok):**
+
+- UI może odczytać agregat przez BFF; BFF nie sumuje ani nie filtruje domenowo.
+
+### Krok 20.5.3 — UI `/home`: zwijany blok + ukrycie pustej doby + refetch po SSE
+
+**Status:** `WYKONANY`
+
+**Opis:** Na `/home` układ: timer → select Projekt/(Task) → blok „Statystyki dzienne” → feed. Blok domyślnie zwinięty (nagłówek + strzałka); treść metryk po rozwinięciu. Ukrycie całego bloku przy braku interwałów bieżącej doby lokalnej. Dane z BFF/`GET /statistics/day`; po zdarzeniu SSE feedu dnia — ponowny odczyt agregatu. Odniesienie: Faza 10 (`WYKONANY`) — rozszerzenie layoutu `/home`, nie przepisanie historii feedu.
+
+**DoD (krok):**
+
+- Blok widoczny tylko przy ≥1 interwale doby; domyślnie zwinięty; metryki z API; refetch po SSE; brak trasy `/stats`.
+
+---
+
 ## Faza 21 — Task + edycja projektu + kolumna Task w Sheets
 
 **Status:** `NIE_ROZPOCZĘTY`
 
-**Opis:** Rozszerzenie produktu o encję **Task**, opcjonalny wybór taska przy starcie trackingu, dziedziczenie `taskId` przy resume, soft delete tasków z zachowaniem historii intervali w DB, UI **Edytuj** projektu (ten sam Dialog co create) z zarządzaniem taskami na `/projects` oraz kolumnę **Task (`taskName`)** w wierszu sesji Google Sheets. Ta faza **rozszerza** historię `WYKONANY` — **bez** przepisywania: Faza 2 (CRUD/tracking), Faza 3 (Sheets / `appendSessionRow` / szablon), Faza 4 / Krok 4.3, Faza 6 (modal create), Faza 9 (update wiersza), Faza 18 (`PATCH` / create projektu). Kontrakt: `docs/` (słownik, koncepcja, architektura, data_flow, komunikacja, sheets, frontend_ux) oraz `SPEC-PERSISTENCE.md`, `SPEC-GRANICE.md` (`TaskId`), `SPEC-KOMUNIKACJA.md`, `SPEC-SHEETS.md`, `SPEC-FRONTEND.md`.
+**Opis:** Rozszerzenie produktu o encję **Task**, opcjonalny wybór taska przy starcie trackingu, dziedziczenie `taskId` przy resume, soft delete tasków z zachowaniem historii intervali w DB, UI **Edytuj** projektu (ten sam Dialog co create) z zarządzaniem taskami na `/projects`, kolumnę **Task (`taskName`)** w wierszu sesji Google Sheets oraz **aktualizację tytułu** Spreadsheet przy zmianie nazwy projektu (Sheet `active`). Ta faza **rozszerza** historię `WYKONANY` — **bez** przepisywania: Faza 2 (CRUD/tracking), Faza 3 (Sheets / `appendSessionRow` / szablon), Faza 4 / Krok 4.3, Faza 6 (modal create), Faza 9 (update **wiersza** sesji — nadal odłożona; **nie** jest wymagana do tytułu arkusza), Faza 18 (`PATCH` / create projektu). Kontrakt: `docs/` (słownik, koncepcja, architektura, data_flow, komunikacja, sheets, frontend_ux) oraz `SPEC-PERSISTENCE.md`, `SPEC-GRANICE.md` (`TaskId`), `SPEC-KOMUNIKACJA.md`, `SPEC-SHEETS.md`, `SPEC-FRONTEND.md`.
 
 **DoD (faza):**
 
 - Model Task + soft delete + opcjonalne `taskId` na Interval; soft delete / delete projektu nie niszczy historii powiązań w DB.
-- API/BFF: `POST /tracking/start` z opcjonalnym `taskId`; resume z dziedziczeniem; nested taski w `POST`/`PATCH /projects`; PATCH z pełną semantyką create (w tym `self` / employer).
+- API/BFF: `POST /tracking/start` z opcjonalnym `taskId`; resume z dziedziczeniem; nested taski w `POST`/`PATCH /projects`; PATCH z pełną semantyką create (w tym `self` / employer); przy zmianie `name` + Sheet `active` → enqueue tytułu Spreadsheet.
 - UI `/projects`: Edytuj + taski w modalu (usunięcie = soft delete); `/home`: opcjonalny select aktywnych tasków przy starcie; resume bez UI taska.
-- Sheets: szablon + `append`/`update` z kolumną task (nazwa) obok projektu, pracodawcy, start, stop, czasu pracy; brak taska → pusta komórka; soft-deleted → nazwa z DB.
-- Bez osobnych endpointów CRUD Task; bez automatycznej migracji istniejących Spreadsheet; bez obowiązkowego filtra Task w `/summary` / feed / export.
+- Sheets: szablon + `append`/`update` z kolumną task (nazwa) obok projektu, pracodawcy, start, stop, czasu pracy; brak taska → pusta komórka; soft-deleted → nazwa z DB; tytuł Spreadsheet śledzi nazwę projektu po rename.
+- Bez osobnych endpointów CRUD Task; bez automatycznej migracji istniejących Spreadsheet; bez obowiązkowego filtra Task w `/summary` / feed / export; **bez** rewrite kolumny nazwy projektu w już zapisanych wierszach (świadome odłożenie).
 
 ### Krok 21.1 — Persistence: Task + soft delete + `taskId` na Interval
 
@@ -1186,11 +1231,21 @@
 
 **Status:** `NIE_ROZPOCZĘTY`
 
-**Opis:** Szablon `createSpreadsheet` i `appendSessionRow` / `updateSessionRow`: kolumny ukryte `Tracking.id`, nazwa projektu, nazwa pracodawcy, **task (`taskName`)**, start, stop, czas pracy. Brak taska → pusta komórka; soft-deleted → nazwa z DB. Bez migracji istniejących Spreadsheet. Odniesienie: Faza 3 oraz Faza 9 (`WYKONANY`) — rozszerzenie mapowania wiersza / szablonu, nie przepisanie jobów.
+**Opis:** Szablon `createSpreadsheet` i `appendSessionRow` / `updateSessionRow`: kolumny ukryte `Tracking.id`, nazwa projektu, nazwa pracodawcy, **task (`taskName`)**, start, stop, czas pracy. Brak taska → pusta komórka; soft-deleted → nazwa z DB. Bez migracji istniejących Spreadsheet. Odniesienie: Faza 3 oraz Faza 9 (`WYKONANY`) — rozszerzenie mapowania wiersza / szablonu, nie przepisanie jobów. **Uwaga:** `updateSessionRow` nadal należy do Fazy 9 (`ODŁOŻONA`); w feature planie FAZA 2 ten krok może domknąć tylko append/szablon.
 
 **DoD (krok):**
 
 - Nowy arkusz ma nagłówek Task; sync/update zapisuje nazwę taska sesji gdy arkusz podłączony; brak automatycznego backfillu starych arkuszy.
+
+### Krok 21.6 — Sheets: tytuł Spreadsheet przy zmianie nazwy projektu
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Po `PATCH /projects/:id` ze **zmianą** `name` i Sheet `active` — enqueue `sheets.update-spreadsheet-title` `{ projectId }`; worker przez `SheetsPort.updateSpreadsheetTitle` ustawia tytuł Google = nazwa z DB. Fail-soft (brak credentiala / błąd Google nie cofa PATCH). **Świadome odłożenie:** bez rewrite kolumny nazwy projektu w istniejących wierszach; bez ożywiania Fazy 9. Odniesienie: Faza 3 / create tytułu (`WYKONANY`), Faza 18 / PATCH (`WYKONANY`) — nowy efekt uboczny, nie mutacja Tracking.
+
+**DoD (krok):**
+
+- Rename projektu ze Sheet `active` aktualizuje tytuł Spreadsheet (mock + ścieżka Google); bez Sheet `active` / bez zmiany nazwy → brak joba; wiersze sesji w arkuszu **nie** są przepisywane w tym kroku.
 
 ---
 
@@ -1201,8 +1256,9 @@
 | Zakres / sukces v1 | `dokumentacja_koncepcyjna.md` | — |
 | Granice / katalogi / brand (w tym `TaskId`) / obs / compose | `architektura.md`, `architektura_katalogi_pliki.md`, `brand_types.md`, `observability.md`, `deployment.md` | `SPEC-GRANICE.md` |
 | Persistence (Task + soft delete; nullable employer / systemowy `self`) | `architektura.md`, koncepcja, `dictionary.md`, `sheets_integracja.md` | `SPEC-PERSISTENCE.md` |
-| I/O / przepływy (start/`taskId`, resume, nested taski, PATCH pełny) | `dokumentacja_komunikacji.md`, `data_flow.md` | `SPEC-KOMUNIKACJA.md` |
+| I/O / przepływy (start/`taskId`, resume, nested taski, PATCH pełny, tytuł arkusza, `GET /statistics/day`) | `dokumentacja_komunikacji.md`, `data_flow.md` | `SPEC-KOMUNIKACJA.md` |
 | Auth (login/hasło, Google login production, `GET /auth/me`, Sheets credentials) | `auth_security.md` | `SPEC-BEZPIECZENSTWO.md` |
-| Sheets (kolumna Task / etykieta pracodawcy) | `sheets_integracja.md`, `data_flow.md` | `SPEC-SHEETS.md` |
-| Frontend (Edytuj projekt + taski; select taska przy starcie) | `frontend_ux.md` | `SPEC-FRONTEND.md` |
+| Sheets (kolumna Task / etykieta pracodawcy / tytuł po rename) | `sheets_integracja.md`, `data_flow.md` | `SPEC-SHEETS.md` |
+| Frontend (Edytuj projekt + taski; select taska przy starcie; statystyki dzienne na `/home`) | `frontend_ux.md` | `SPEC-FRONTEND.md` |
+| Statystyki dzienne (`statistics`, blok na `/home`) | `architektura.md`, `dictionary.md`, komunikacja, data_flow, frontend_ux | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

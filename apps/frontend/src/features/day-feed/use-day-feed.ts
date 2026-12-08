@@ -45,11 +45,13 @@ export function useDayFeed(): {
   error: string | null;
   loading: boolean;
   dayKey: string;
+  revision: number;
 } {
   const [items, setItems] = useState<DayFeedListItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [dayKey, setDayKey] = useState(() => localDayBounds().dayKey);
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -74,6 +76,7 @@ export function useDayFeed(): {
         if (cancelled) return false;
         setDayKey(snap.dayKey);
         setItems(snap.items);
+        setRevision((n) => n + 1);
         return true;
       } catch {
         return false;
@@ -105,6 +108,7 @@ export function useDayFeed(): {
           if (!inDay) return kept;
           return mergeUpsert(kept, parsed.interval);
         });
+        setRevision((n) => n + 1);
       });
       es.onerror = () => {
         if (cancelled) return;
@@ -168,6 +172,7 @@ export function useDayFeed(): {
           const bounds = localDayBounds();
           setDayKey(bounds.dayKey);
           setItems([]);
+          setRevision((n) => n + 1);
           scheduleRollover();
         },
         Math.max(1000, next.getTime() - now.getTime()),
@@ -183,5 +188,5 @@ export function useDayFeed(): {
     };
   }, []);
 
-  return { items, error, loading, dayKey };
+  return { items, error, loading, dayKey, revision };
 }

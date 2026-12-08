@@ -48,6 +48,11 @@ export type {
 
 export type { DayFeedEvent, DayFeedInterval } from "./day-feed";
 
+export type {
+  DayStatistics,
+  DayStatisticsProject,
+} from "./statistics";
+
 export {
   REGISTER_PASSWORD_MAX_LENGTH,
   REGISTER_PASSWORD_MIN_LENGTH,
