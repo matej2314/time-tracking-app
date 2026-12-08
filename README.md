@@ -1,78 +1,175 @@
-# Time Tracking App (PoC)
+# Time Tracking App
 
-Aplikacja do śledzenia czasu pracy: sesje Start / Pause / Resume / Stop, katalog projektów i synchronizacja wiersza do arkusza Google.
+## English
 
-Monorepo **pnpm**: `apps/api`, `apps/worker`, `apps/frontend`, `packages/shared`, `packages/db`.
+Time Tracking App is a private time tracking application created for everyday use by me and my friend. It is not an open-source project, a starter template, or a reusable product.
 
-## Wymagania
+The app helps us track work time in a simple, practical flow:
 
-- Node 24, pnpm 12
-- Docker
+- starting, pausing, resuming, and stopping work sessions,
+- assigning tracked time to projects,
+- managing the project catalog,
+- reviewing daily work activity,
+- synchronizing tracked entries with Google Sheets.
 
-## Stack lokalny (`docker-compose.dev.yml` + seed)
+Technically, the project is structured as a TypeScript monorepo with a frontend application, API service, background worker, shared contracts, and database package. The application uses a relational database through Prisma, keeps authentication and session handling on the backend side, and separates user-facing tracking flows from asynchronous Google Sheets synchronization. Shared types and identifiers are kept in a common package so the frontend, API, and worker operate on the same domain model.
 
-```bash
-pnpm install
-pnpm dev:stack:up
+### Project Architecture
+
+```mermaid
+flowchart LR
+  user["Daily users"] --> frontend["Frontend app<br/>Next.js / React"]
+  frontend --> api["API service<br/>auth, tracking, catalog"]
+  api --> db[("PostgreSQL<br/>Prisma")]
+  api --> queue["Sheets sync job"]
+  queue --> worker["Background worker"]
+  worker --> sheets["Google Sheets"]
+
+  frontend -.-> shared["Shared package<br/>types, IDs, contracts"]
+  api -.-> shared
+  worker -.-> shared
 ```
 
-Serwisy: PostgreSQL, API, frontend, worker (porty / env — root `.env` + compose). Stack deweloperski buduje `apps/*/Dockerfile.dev` (hot-reload: mount `src` + watch). Compose produkcyjny/docelowy: `docker-compose.yml` + slim `Dockerfile` / `Dockerfile.migrate` (migracje **bez** seed).
+### Key Data Flows
 
-Konto seed (tylko dev): **demo** / **demo1234**. Projekt seed: `PoC Demo`.
+```mermaid
+sequenceDiagram
+  actor User
+  participant Frontend
+  participant API
+  participant Database as PostgreSQL
 
-### Ścieżka demo
-
-1. Otwórz http://localhost:3000 → zaloguj (demo / demo1234).
-2. Wybierz projekt → **Start** → licznik pracy (bieżący segment).
-3. **Pause** → licznik pauzy od ~0; **Resume** → tryb pracy, licznik znowu od ~0 (czas bieżącego segmentu, nie suma sesji).
-4. **Stop** → job `sheets.sync-row` → worker + `MockSheetsAdapter` → `tracking.isSynced=true`.
-5. Health: `curl -s http://localhost:3001/health`.
-
-Auth: login + hasło + JWT cookie (Google login UI poza zakresem).
-
-Stop stacku:
-
-```bash
-pnpm dev:stack:down
+  User->>Frontend: Start / Pause / Resume / Stop
+  Frontend->>API: Send tracking action
+  API->>Database: Persist session state and timestamps
+  Database-->>API: Return current tracking state
+  API-->>Frontend: Respond with updated timer state
+  Frontend-->>User: Update the visible timer
 ```
 
-## Dev bez compose (osobne procesy)
+```mermaid
+sequenceDiagram
+  actor User
+  participant Frontend
+  participant API
+  participant Queue
+  participant Worker
+  participant Database as PostgreSQL
+  participant Sheets as Google Sheets
 
-1. Podnieś Postgres (`docker compose -f docker-compose.dev.yml up -d db` wystarczy).
-2. `export DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/time_tracking`
-3. `pnpm --filter @time-tracking/db prisma:generate`
-4. `pnpm --filter @time-tracking/db exec prisma migrate deploy`
-5. `pnpm --filter @time-tracking/db seed`
-6. `pnpm dev:api` | `pnpm dev:worker` | `pnpm dev:frontend`
-
-## Prisma Studio
-
-Przy działającym `db` z compose:
-
-```bash
-pnpm prisma:studio
-# albo: pnpm --filter @time-tracking/db prisma:studio
+  User->>Frontend: Stop work session
+  Frontend->>API: Close tracking entry
+  API->>Database: Save completed entry
+  API->>Queue: Schedule sheets.sync-row job
+  Queue->>Worker: Deliver sync job
+  Worker->>Database: Load entry and project data
+  Worker->>Sheets: Write or update row
+  Sheets-->>Worker: Return sync result
+  Worker->>Database: Mark entry as synced
 ```
 
-Wymaga root `.env` z `DATABASE_URL` na hostowy Postgres (`127.0.0.1:${DB_PORT}`) — bez tego Studio nie widzi seeda z stacku.
+```mermaid
+sequenceDiagram
+  actor User
+  participant Frontend
+  participant API
+  participant Database as PostgreSQL
 
-## Jakość
-
-```bash
-pnpm exec tsc --noEmit
-pnpm lint
-pnpm test
+  User->>Frontend: Open the daily view
+  Frontend->>API: Request feed and daily stats
+  API->>Database: Query entries, pauses, and projects
+  Database-->>API: Return day data
+  API-->>Frontend: Send feed, totals, and current state
+  Frontend-->>User: Render daily overview
 ```
 
-Integracyjne API (prawdziwy HTTP → Nest + osobna Postgres na `:5433`, `QUEUE_DRIVER=memory`):
+This repository is available only as an informational preview of the project and its functionality. Forking, copying, redistributing, reusing, or adapting this project or any part of its code is prohibited.
 
-```bash
-# pretest stawia/seeduje DB z INTEGRATION_DB_URL; posttest ją zamyka
-pnpm test:integration
+All rights reserved. See [LICENSE](./LICENSE).
+
+## Polski
+
+Time Tracking App to prywatna aplikacja do śledzenia czasu pracy, stworzona na codzienne potrzeby moje i mojego przyjaciela. Nie jest to projekt open-source, szablon startowy ani produkt przeznaczony do ponownego wykorzystania.
+
+Aplikacja pomaga nam prowadzić prosty, praktyczny zapis pracy:
+
+- rozpoczynanie, pauzowanie, wznawianie i kończenie sesji pracy,
+- przypisywanie czasu pracy do projektów,
+- zarządzanie katalogiem projektów,
+- przegląd dziennej aktywności,
+- synchronizacja wpisów z Google Sheets.
+
+Technicznie projekt jest zorganizowany jako monorepo TypeScript z aplikacją frontendową, usługą API, workerem do zadań w tle, współdzielonymi kontraktami i pakietem bazy danych. Aplikacja korzysta z relacyjnej bazy danych przez Prismę, obsługuje autoryzację i sesję po stronie backendu oraz oddziela widoczne dla użytkownika śledzenie czasu od asynchronicznej synchronizacji z Google Sheets. Wspólne typy i identyfikatory znajdują się w osobnym pakiecie, dzięki czemu frontend, API i worker pracują na tym samym modelu domenowym.
+
+### Architektura projektu
+
+```mermaid
+flowchart LR
+  user["Codzienni użytkownicy"] --> frontend["Aplikacja frontendowa<br/>Next.js / React"]
+  frontend --> api["Usługa API<br/>auth, tracking, katalog"]
+  api --> db[("PostgreSQL<br/>Prisma")]
+  api --> queue["Job synchronizacji Sheets"]
+  queue --> worker["Worker zadań w tle"]
+  worker --> sheets["Google Sheets"]
+
+  frontend -.-> shared["Pakiet współdzielony<br/>typy, ID, kontrakty"]
+  api -.-> shared
+  worker -.-> shared
 ```
 
-## Licencja
+### Kluczowe przepływy danych
 
-Projekt jest **własnościowy** (nie open-source). Kod jest publiczny wyłącznie do oceny portfolio / przeglądu technicznego. Szczegóły: [LICENSE](./LICENSE).
+```mermaid
+sequenceDiagram
+  actor UserPL as Użytkownik
+  participant Frontend
+  participant API
+  participant DatabasePL as PostgreSQL
 
-© 2026 Mateusz Śliwowski. All rights reserved.
+  UserPL->>Frontend: Start / Pause / Resume / Stop
+  Frontend->>API: Wysłanie akcji śledzenia czasu
+  API->>DatabasePL: Zapis stanu sesji i znaczników czasu
+  DatabasePL-->>API: Zwrot aktualnego stanu śledzenia
+  API-->>Frontend: Odpowiedź z aktualnym stanem licznika
+  Frontend-->>UserPL: Aktualizacja widocznego licznika
+```
+
+```mermaid
+sequenceDiagram
+  actor UserPL as Użytkownik
+  participant Frontend
+  participant API
+  participant QueuePL as Kolejka
+  participant Worker
+  participant DatabasePL as PostgreSQL
+  participant Sheets as Google Sheets
+
+  UserPL->>Frontend: Zakończenie sesji pracy
+  Frontend->>API: Zamknięcie wpisu czasu
+  API->>DatabasePL: Zapis ukończonego wpisu
+  API->>QueuePL: Zaplanowanie joba sheets.sync-row
+  QueuePL->>Worker: Przekazanie joba synchronizacji
+  Worker->>DatabasePL: Pobranie wpisu i danych projektu
+  Worker->>Sheets: Zapis lub aktualizacja wiersza
+  Sheets-->>Worker: Wynik synchronizacji
+  Worker->>DatabasePL: Oznaczenie wpisu jako zsynchronizowanego
+```
+
+```mermaid
+sequenceDiagram
+  actor UserPL as Użytkownik
+  participant Frontend
+  participant API
+  participant DatabasePL as PostgreSQL
+
+  UserPL->>Frontend: Otwarcie widoku dziennego
+  Frontend->>API: Pobranie feedu i statystyk dnia
+  API->>DatabasePL: Odczyt wpisów, pauz i projektów
+  DatabasePL-->>API: Zwrot danych dnia
+  API-->>Frontend: Feed, sumy i aktualny stan
+  Frontend-->>UserPL: Wyświetlenie podsumowania dnia
+```
+
+Repozytorium jest dostępne wyłącznie jako informacyjny podgląd projektu i jego funkcjonalności. Forkowanie, kopiowanie, rozpowszechnianie, wykorzystywanie lub adaptowanie tego projektu albo jakiejkolwiek części jego kodu jest zabronione.
+
+Wszelkie prawa zastrzeżone. Szczegóły: [LICENSE](./LICENSE).

@@ -1,5 +1,5 @@
 ---
-wersja: 14
+wersja: 15
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-08
 ---
@@ -75,19 +75,23 @@ Chronione zasoby (tracking, employers, projects, intervals, statistics, sheets, 
 | `POST` | `/tracking/pause` | domyka interval `work`, otwiera `pause` |
 | `POST` | `/tracking/resume` | domyka `pause`, otwiera `work` z **odziedziczonym** `taskId` z ostatniego zamkniętego `work` tej sesji; **bez** body wyboru taska |
 | `POST` | `/tracking/stop` | domyka otwarty interval + `stoppedAt`; enqueue sync (payload z DB obejmuje nazwę taska sesji, nie ID) |
+| `POST` | `/tracking/manual` | ręczne dodanie **zamkniętej** sesji pracy: body `projectId` + `startedAt` / `stoppedAt` (oba w bieżącej dobie lokalnej; `startedAt` **musi** być wcześniejszy niż `stoppedAt`); **bez** `taskId` w tym zakresie; commit Tracking zatrzymany + jeden zamknięty Interval `work` → enqueue `sheets.sync-row` → emisja day-feed; 403 przy aktywnej sesji (jak drugi `start`); overlap z istniejącym interwałem użytkownika → błąd walidacji |
 | `GET` | `/tracking/active` | aktywna sesja lub pusty wynik |
 | `PATCH` | `/tracking/:trackingId` | edycja sesji: body `startedAt` / `stoppedAt` → przeliczenie czasu pracy; **bez** zmiany projektu; enqueue `sheets.update-row` |
 | `DELETE` | `/tracking/:trackingId` | usunięcie sesji (+ intervali); enqueue `sheets.delete-row` |
 
-Pause/resume to operacje na sesji, nie osobne zasoby REST. Mutacje `PATCH`/`DELETE` służą widokowi `/summary`.
+Pause/resume to operacje na sesji, nie osobne zasoby REST. Mutacje `PATCH`/`DELETE` służą widokowi `/summary`. `POST /tracking/manual` służy `/home` (uzupełnienie zapomnianego czasu) — omija lifecycle start→stop, ale zostaje pełnoprawnym Trackingiem w SSOT.
 
 **Zmiana względem:** start tylko z `projectId`; resume bez dziedziczenia taska. Obowiązuje: opcjonalny `taskId` przy starcie; dziedziczenie przy resume.
+
+**Zmiana względem:** mutacje tylko przez lifecycle start/pause/resume/stop oraz `PATCH`/`DELETE /tracking/:trackingId`. Obowiązuje także `POST /tracking/manual` (zamknięta sesja) oraz `DELETE /intervals/:intervalId` (sekcja Interwały).
 
 ### Interwały / podsumowanie
 
 | Metoda | Ścieżka | Opis |
 |--------|---------|------|
 | `GET` | `/intervals` | log intervali z filtrami, **paginacją** i wyborem rozmiaru strony |
+| `DELETE` | `/intervals/:intervalId` | usunięcie wskazanego Interval (scoped do właściciela `userId`); jeśli to **ostatni** interval w sesji Tracking → kasuje Tracking + enqueue `sheets.delete-row`; jeśli w sesji zostają inne intervale → przeliczenie `startedAt` / `stoppedAt` / czasu pracy sesji + enqueue `sheets.update-row`; po commitcie — emisja day-feed |
 
 **Query (filtry):**
 
@@ -188,7 +192,7 @@ Szczegóły ścieżek start/callback doprecyzowuje implementacja przy zachowaniu
 - Rola: przekazać cookie / odpowiedź z Nest; **podstawowa walidacja Zod** wejścia.
 - Przy rejestracji: BFF sprawdza zgodność hasło / powtórzone hasło przed proxy; może lustrzać politykę złożoności hasła z `auth_security.md` (jak mismatch); API = SoT odrzucenia. API dostaje tylko e-mail + hasło (bez pola confirm).
 - **Nie** implementuje reguł trackingu, max 1 sesji ani syncu Sheets.
-- Ścieżki lustrzane względem API (auth, tracking, employers, projects, intervals, statistics, sheets, export, …). SSE: proxy lub bezpośrednie podłączenie UI do API zgodnie z ograniczeniami EventSource / cookie — bez reguł domenowych w BFF. Odczyt dziennego agregatu: cienkie proxy BFF → `GET /statistics/day`.
+- Ścieżki lustrzane względem API (auth, tracking w tym `POST /tracking/manual`, employers, projects, intervals w tym `DELETE /intervals/:intervalId`, statistics, sheets, export, …). SSE: proxy lub bezpośrednie podłączenie UI do API zgodnie z ograniczeniami EventSource / cookie — bez reguł domenowych w BFF. Odczyt dziennego agregatu: cienkie proxy BFF → `GET /statistics/day`. Ręczne create / delete interwału: Zod + proxy; **zero** reguł syncu Sheets w BFF.
 
 ---
 
@@ -198,11 +202,11 @@ Publikacja z api; konsumpcja w workerze. Nazwy i retry ze shared:
 
 | Kolejka | Trigger | Payload (rdzeń) |
 |---------|---------|-----------------|
-| `sheets.sync-row` | stop trackingu | `{ trackingId }` |
+| `sheets.sync-row` | stop trackingu **albo** `POST /tracking/manual` | `{ trackingId }` |
 | `sheets.create-spreadsheet` | create projektu | `{ projectId }` |
 | `sheets.update-spreadsheet-title` | PATCH projektu: zmiana `name` + Sheet `active` | `{ projectId }` |
-| `sheets.update-row` | edycja sesji Tracking | `{ trackingId }` |
-| `sheets.delete-row` | usunięcie sesji Tracking | `{ trackingId }` |
+| `sheets.update-row` | edycja sesji Tracking **albo** delete Interval gdy w sesji zostają inne intervale | `{ trackingId }` |
+| `sheets.delete-row` | usunięcie sesji Tracking **albo** delete ostatniego Interval sesji | `{ trackingId }` |
 | `sheets.delete-spreadsheet` | delete z `/sheets` (nie delete projektu) | `{ sheetId, spreadsheetId }` (+ opcjonalnie `projectId` gdy `active`) |
 
 Retry: limit / delay / backoff jak w kontrakcie shared (`SHEETS_JOB_RETRY`).  
@@ -232,6 +236,6 @@ Sheets ≠ źródło prawdy. Niepowodzenie syncu / update / delete wiersza nie c
 1. UI polega na cookie sesyjnych przez BFF; MCP na `Authorization: Bearer`.
 2. Drugi `start` przy aktywnej sesji → **403** + envelope z komunikatem.
 3. Podsumowanie UI czyta **`GET /intervals`**, nie Sheets; mutacje sesji przez `PATCH`/`DELETE /tracking/:trackingId`.
-4. Feed dnia na `/home` przez **SSE** (`GET /events/day-feed`), bez pollingu jako kanonu.
+4. Feed dnia na `/home` przez **SSE** (`GET /events/day-feed`), bez pollingu jako kanonu; ręczne create / delete interwału dnia → te same mutacje HTTP (`POST /tracking/manual`, `DELETE /intervals/:intervalId`) + emisja feedu.
 5. Statystyki dzienne na `/home` z **`GET /statistics/day`** (BFF → API); UI nie sumuje feedu lokalnie; po zdarzeniu SSE — ponowny odczyt agregatu.
 6. Format dat w arkuszach może być prezentacyjny; kontrakt API pozostaje UTC ISO-8601.

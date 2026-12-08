@@ -1173,6 +1173,81 @@
 
 ---
 
+## Faza 20.6 — Ręczne dodawanie / usuwanie interwałów dnia na `/home`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Uzupełnienie zapomnianego czasu pracy w bieżącej dobie lokalnej (zamknięty Tracking + jeden zamknięty Interval `work`) oraz usuwanie interwału z feedu „Interwały dobowe” z sync Sheets i odświeżeniem statystyk dnia — **bez** Task w formularzu create (Task = Faza 21). Ta faza **rozszerza** historię `WYKONANY` — **bez** przepisywania: Faza 9 (mutacje Tracking / wiersze Sheets), Faza 10 (feed / SSE), Faza 20.5 (stats). Kolejność przed Fazą 21: bezpieczniejszy zakres przy aktywnym użyciu produktu w ciągu dnia, zanim wejdą Taski. Kontrakt: `docs/` (koncepcja, frontend_ux, komunikacja, data_flow, dictionary, sheets_integracja) oraz `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md`.
+
+**DoD (faza):**
+
+- Użytkownik dodaje i usuwa wpisy dnia z `/home` (Dodaj + Usuń przy „Interwały dobowe”).
+- Sheets i agregat dnia zachowują się jak dla sesji systemowych (`sync-row` / `update-row` / `delete-row`; refetch stats po SSE).
+- Aktywna sesja i overlap zakresów są odrzucane; czasy tylko w bieżącej dobie lokalnej; `start < end`.
+- **Bez** `taskId` / Task w tym zakresie; **bez** add/delete na `/summary` (tam zostaje mutacja poziomu Tracking).
+
+### Krok 20.6.1 — API: create zamkniętej sesji pracy + guardy + sync + day-feed
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** `POST /tracking/manual` — body `projectId` + `startedAt` / `stoppedAt`; commit Tracking zatrzymany + jeden zamknięty `work`; guardy: doba lokalna, `start < end`, aktywna sesja → 403, overlap → walidacja; **bez** `taskId`; enqueue `sheets.sync-row`; emisja day-feed. Odniesienie: Faza 2 / lifecycle Tracking (`WYKONANY`), Faza 10 (`WYKONANY`) — rozszerzenie, nie przepisanie historii.
+
+**DoD (krok):**
+
+- Create OK zapisuje zamkniętą sesję; 403 przy aktywnej sesji; overlap / poza dobą / `start >= end` odrzucone; po sukcesie job sync + zdarzenie feedu.
+
+### Krok 20.6.2 — API: delete Interval + reguła ostatni / przeliczenie + day-feed
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** `DELETE /intervals/:intervalId` — ownership `userId`; ostatni Interval → delete Tracking + `sheets.delete-row`; inaczej przeliczenie `startedAt` / `stoppedAt` / czasu pracy + `sheets.update-row`; emisja day-feed. Odniesienie: Faza 9 (mutacje wierszy Sheets — `WYKONANY` / istniejący kontrakt jobów) — rozszerzenie triggerów, nie nowe kolejki.
+
+**DoD (krok):**
+
+- Delete ostatniego usuwa Tracking i enqueue delete-row; delete nieostatniego przelicza sesję i enqueue update-row; cudzy Interval → odrzucenie.
+
+### Krok 20.6.3 — BFF: cienkie proxy + Zod
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Lustrzane ścieżki BFF dla `POST /tracking/manual` i `DELETE /intervals/:intervalId` (Zod + proxy; **bez** reguł syncu Sheets / domeny overlap poza walidacją kształtu). Odniesienie: istniejący wzorzec BFF (`WYKONANY` we wcześniejszych fazach).
+
+**DoD (krok):**
+
+- UI woła create/delete przez BFF; BFF nie enqueue’uje Sheets i nie egzekwuje reguł sesji poza Zod.
+
+### Krok 20.6.4 — UI `/home`: modal Dodaj
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** W bloku „Interwały dobowe”: button Dodaj → Dialog; select projekt (must); data dnia lokalnego informacyjna, nieedytowalna; timepickery start/end; podgląd czasu; walidacja `start < end` + kompletność godzin; toast + rytm zamknięcia jak katalog; **bez** Task. Odniesienie: Faza 10 / 20.5 (`WYKONANY`) — rozszerzenie UX feedu, nie przepisanie layoutu stats.
+
+**DoD (krok):**
+
+- Modal blokuje niepoprawne godziny; sukces → toast → close; błąd → toast, modal zostaje; brak pola Task.
+
+### Krok 20.6.5 — UI `/home`: Usuń na wierszu + confirm
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Na wierszu listy button Usuń → modal potwierdzenia (wzorzec `/sheets`); sukces → toast; lista / stats przez SSE + refetch. Odniesienie: wzorzec delete sheets (`WYKONANY`) + Faza 10 feed.
+
+**DoD (krok):**
+
+- Usunięcie wymaga potwierdzenia; po sukcesie lista i stats odzwierciedlają zmianę bez lokalnego sumowania feedu.
+
+### Krok 20.6.6 — Spójność stats / SSE / brak regresji timer i `/summary`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Po create/delete — istniejący refetch `GET /statistics/day` po zdarzeniu feedu; brak regresji lifecycle timer (start/pause/resume/stop) ani mutacji Tracking na `/summary`. Odniesienie: Faza 20.5 (`WYKONANY`) — ten sam kanał odświeżenia agregatu.
+
+**DoD (krok):**
+
+- Stats i feed spójne po ręcznych mutacjach; timer i `/summary` działają jak przed fazą.
+
+---
+
 ## Faza 21 — Task + edycja projektu + kolumna Task w Sheets
 
 **Status:** `NIE_ROZPOCZĘTY`
@@ -1261,4 +1336,5 @@
 | Sheets (kolumna Task / etykieta pracodawcy / tytuł po rename) | `sheets_integracja.md`, `data_flow.md` | `SPEC-SHEETS.md` |
 | Frontend (Edytuj projekt + taski; select taska przy starcie; statystyki dzienne na `/home`) | `frontend_ux.md` | `SPEC-FRONTEND.md` |
 | Statystyki dzienne (`statistics`, blok na `/home`) | `architektura.md`, `dictionary.md`, komunikacja, data_flow, frontend_ux | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
+| Ręczne interwały dnia (`/home`, Faza 20.6) | koncepcja, frontend_ux, komunikacja, data_flow, dictionary, sheets_integracja | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md` |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

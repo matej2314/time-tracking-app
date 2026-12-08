@@ -1,5 +1,5 @@
 ---
-wersja: 7
+wersja: 8
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-08
 ---
@@ -30,12 +30,14 @@ Operacje portu: `createSpreadsheet`, `deleteSpreadsheet`, **`updateSpreadsheetTi
 
 | Kolejka | Trigger | Payload |
 |---------|---------|---------|
-| `sheets.sync-row` | stop trackingu | `{ trackingId }` |
+| `sheets.sync-row` | stop trackingu **albo** ręczne create zamkniętej sesji (`POST /tracking/manual`) | `{ trackingId }` |
 | `sheets.create-spreadsheet` | create projektu | `{ projectId }` |
 | `sheets.update-spreadsheet-title` | `PATCH /projects/:id` przy **rzeczywistej** zmianie `name` + Sheet `active` | `{ projectId }` |
-| `sheets.update-row` | edycja sesji Tracking (`/summary`) | `{ trackingId }` |
-| `sheets.delete-row` | usunięcie sesji Tracking (`/summary`) | `{ trackingId }` |
+| `sheets.update-row` | edycja sesji Tracking (`/summary`) **albo** delete Interval gdy w sesji zostają inne intervale | `{ trackingId }` |
+| `sheets.delete-row` | usunięcie sesji Tracking (`/summary`) **albo** delete ostatniego Interval sesji | `{ trackingId }` |
 | `sheets.delete-spreadsheet` | delete arkusza z `/sheets` | `{ sheetId, spreadsheetId }` (+ opcjonalnie `projectId` gdy `active`) |
+
+**Zmiana względem:** „`sync-row` tylko po timer stop” / update/delete-row tylko z mutacji Tracking na `/summary`. Obowiązuje te same joby także po `POST /tracking/manual` oraz po `DELETE /intervals/:intervalId` (lookup wiersza nadal po `Tracking.id`).
 
 **Zmiana względem:** wcześniejsza reguła „delete projektu → `sheets.delete-spreadsheet`”. Obowiązuje: delete projektu **nie** enqueue’uje delete spreadsheet — Sheet przechodzi w status **`archived`** (orphan); Spreadsheet Google zostaje. Delete spreadsheet wyłącznie ze ścieżki zarządzania arkuszami (`/sheets`).
 
@@ -93,7 +95,7 @@ Pauzy **nie** tworzą osobnych wierszy rozliczeniowych. Wiersz pozostaje **wiers
 
 ## Niezawodność
 
-Stop w DB najpierw (`isSynced=false`) → enqueue → sukces → `isSynced=true`. Błąd Google nie cofa stopu. Analogicznie: mutacja Tracking w DB najpierw → enqueue update/delete wiersza; błąd Google nie cofa mutacji DB.
+Stop w DB najpierw (`isSynced=false`) → enqueue → sukces → `isSynced=true`. Błąd Google nie cofa stopu. Analogicznie: mutacja Tracking / ręczne create / delete Interval w DB najpierw → enqueue sync/update/delete wiersza; błąd Google nie cofa mutacji DB.
 
 ## Poza v1
 

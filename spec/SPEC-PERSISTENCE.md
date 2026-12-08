@@ -1,5 +1,5 @@
 ---
-wersja: 7
+wersja: 8
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-08
 ---
@@ -38,6 +38,10 @@ F-5. Czasy utrwalane w DB w **UTC** (reprezentacja ISO-8601 na granicach API).
 
 F-6. Gwarancja **co najwyżej jednej aktywnej sesji trackingu na użytkownika** jest egzekwowana także na poziomie DB (np. partial unique), nie tylko w aplikacji — limit **per user**, nie globalny na instancję.
 
+F-6a. Ręczne create zamkniętej sesji (`POST /tracking/manual`): w **jednej transakcji** Tracking z ustawionym `stoppedAt` + dokładnie jeden zamknięty Interval `work` (`startedAt` / `stoppedAt` = podane czasy). **Bez** orphan Interval poza Tracking. Delete Interval (`DELETE /intervals/:intervalId`): usunięcie rekordu Interval; jeśli to ostatni w sesji → usunięcie Tracking (cascade intervali wg modelu); jeśli zostają inne → przeliczenie pól sesji (`startedAt` / `stoppedAt` / czas pracy) w tej samej transakcji. Brak osobnego magazynu „manual interval”.
+
+**Zmiana względem:** model bez ścieżki zapisu zamkniętej sesji poza lifecycle start→stop oraz bez delete na poziomie Interval. Obowiązuje F-6a wg `docs/data_flow.md` (3b / 3c) / `docs/dictionary.md`.
+
 F-7. Encja Sheet ma status **`active` | `archived`**. `active` = powiązany projekt istnieje; `archived` = orphan po delete projektu (brak żywego powiązania projektu). Delete projektu: dane trackingu/intervali wg dotychczasowego modelu (intervale i `taskId` zostają); Taski projektu → soft delete; Sheet → **`archived`**; **bez** wymagania usunięcia Spreadsheet Google.
 
 Zmiana względem: wcześniejszy model zakładający trwałe 1:1 sheet↔project bez statusu archive oraz (w docs) cascade delete spreadsheet przy delete projektu. Obowiązuje archive w DB; delete Spreadsheet tylko ze ścieżki `/sheets` (`SPEC-SHEETS.md`).
@@ -65,7 +69,7 @@ F-10. `passwordHash` jest **nullable**: konta utworzone wyłącznie przez Google
 ### Wolno
 
 - Współdzielić jednego `PrismaClient` (lub wrapper Nest `PrismaService`) per proces api/worker.
-- Używać transakcji Prisma przy atomowych zmianach sesji (start/pause/resume/stop + intervale) oraz przy archive / delete Sheet.
+- Używać transakcji Prisma przy atomowych zmianach sesji (start/pause/resume/stop / ręczne create / delete Interval + intervale) oraz przy archive / delete Sheet.
 - Trzymać seed demo w `packages/db` lub skryptach wywoływanych ze stacku deweloperskiego.
 
 ### Nie wolno
@@ -74,6 +78,8 @@ F-10. `passwordHash` jest **nullable**: konta utworzone wyłącznie przez Google
 - Duplikować `schema.prisma` w `apps/api` lub `apps/worker`.
 - Omijać migracje przez ciche `db push` jako ścieżkę produkcyjną / kanoniczną (dev awaryjnie tylko ze świadomą decyzją poza normą v1).
 - Usuwać historię intervali „dla porządku” przy stop — intervale są logiem sesji.
+- Trzymać Interval poza Tracking (orphan) jako ścieżkę „ręcznego wpisu”.
+- Wprowadzać osobną tabelę / magazyn „manual interval” poza modelem Tracking/Interval.
 - Hard-delete Task albo nullować `taskId` na intervalach wyłącznie „dla porządku” / przy soft delete / delete projektu.
 - Wymagać cascade delete Spreadsheet (ani metadanych Sheet) jako obowiązkowego skutku delete projektu.
 - Wymagać globalnego pliku `.env.google` jako SoT refresh tokena Sheets.
@@ -98,6 +104,7 @@ F-10. `passwordHash` jest **nullable**: konta utworzone wyłącznie przez Google
 - [ ] Model Task (F-3d): soft delete; Project 1:N Task; Interval opcjonalnie N:1 Task (`taskId` nullable); soft delete / delete projektu nie nulluje `taskId` ani nie kasuje historii intervali.
 - [ ] Test/scenariusz: delete projektu ustawia Sheet `archived`, soft-delete’uje taski i nie wymaga usunięcia Spreadsheet.
 - [ ] Test integracyjny: równoległy drugi `start` przy aktywnej sesji kończy się konfliktem / 403 zgodnym z API — DB nie utrzymuje dwóch aktywnych trackingów **tego samego** usera.
+- [ ] Ręczne create: transakcja Tracking zatrzymany + jeden zamknięty `work`; delete Interval: ostatni → brak Tracking; nieostatni → sesja przeliczona; brak orphan Interval.
 - [ ] Brak ścieżki produkcyjnej zapisującej stan sesji wyłącznie w Sheets.
 
 ## Poza zakresem

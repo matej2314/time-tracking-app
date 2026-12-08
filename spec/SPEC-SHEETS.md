@@ -1,5 +1,5 @@
 ---
-wersja: 7
+wersja: 8
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-08
 ---
@@ -18,11 +18,13 @@ F-2. Wybór adaptera: env **`SHEETS_ADAPTER=mock|google`**; Google przez **`goog
 
 **Zmiana względem:** wcześniejsza norma auth tokenów „v1 = `.env` / single-user”. Obowiązuje credential per właściciel z `User.googleRefreshToken` (`SPEC-PERSISTENCE.md`, `SPEC-BEZPIECZENSTWO.md`).
 
-F-3. Joby Sheets: `sheets.sync-row`, `sheets.create-spreadsheet`, `sheets.update-spreadsheet-title`, `sheets.update-row`, `sheets.delete-row`, `sheets.delete-spreadsheet` + retry jak `SHEETS_JOB_RETRY`.
+F-3. Joby Sheets: `sheets.sync-row`, `sheets.create-spreadsheet`, `sheets.update-spreadsheet-title`, `sheets.update-row`, `sheets.delete-row`, `sheets.delete-spreadsheet` + retry jak `SHEETS_JOB_RETRY`. Trigger `sheets.sync-row` = stop trackingu **albo** ręczne create zamkniętej sesji (`POST /tracking/manual`). Trigger `sheets.update-row` = edycja Tracking **albo** delete Interval gdy w sesji zostają inne intervale. Trigger `sheets.delete-row` = usunięcie Tracking **albo** delete ostatniego Interval sesji. Lookup wiersza nadal po ukrytym `Tracking.id`. **Bez** nowych nazw kolejek.
 
 Zmiana względem: wcześniejsze F-3 ograniczające zestaw do trzech jobów oraz triggera `sheets.delete-spreadsheet` przy delete projektu. Obowiązuje: delete spreadsheet **wyłącznie** ze ścieżki zarządzania arkuszami (`/sheets`); delete projektu **nie** enqueue’uje tego joba.
 
 **Zmiana względem:** F-3 bez joba tytułu. Obowiązuje `sheets.update-spreadsheet-title` przy zmianie nazwy projektu (Sheet `active`) wg `docs/sheets_integracja.md` / `docs/data_flow.md`.
+
+**Zmiana względem:** F-3 z triggerami sync/update/delete-row wyłącznie po timer stop / mutacjach Tracking z `/summary`. Obowiązuje te same joby także po `POST /tracking/manual` i `DELETE /intervals/:intervalId` wg `docs/sheets_integracja.md`.
 
 F-4. `appendSessionRow` / `updateSessionRow` zapisują wiersz z kolumnami: **ukryte `Tracking.id`**, nazwa projektu, nazwa pracodawcy, **task (`taskName`, nie ID)**, start, stop, czas pracy — czasy w arkuszu **prezentacyjne lokalne**; bez wierszy pauz. Kolumna nazwy pracodawcy: systemowy Employer `self` → wartość prezentacyjna **„projekt własny”**; brak employerа (`null`) → puste / brak nazwy (**nie** „projekt własny”). Kolumna Task: brak taska na sesji → **pusta** komórka; soft-deleted Task → nadal **nazwa** z DB. `updateSessionRow` / `deleteSessionRow` identyfikują wiersz po ukrytym `Tracking.id`.
 
@@ -40,7 +42,7 @@ F-5a. `updateSpreadsheetTitle` ustawia tytuł Spreadsheet Google na bieżącą n
 
 F-6. Brak wywołań Google API z procesu api, BFF i frontendu.
 
-F-7. Niepowodzenie Sheets nie cofa `stoppedAt`, mutacji Tracking ani `PATCH` projektu w DB; `isSynced` / sweeper opisują dostarczenie po stop.
+F-7. Niepowodzenie Sheets nie cofa `stoppedAt`, mutacji Tracking, ręcznego create / delete Interval ani `PATCH` projektu w DB; `isSynced` / sweeper opisują dostarczenie po stop / manual create.
 
 F-8. Metadane Sheet mają status **`active`** | **`archived`**. Delete projektu → Sheet `archived` (orphan), Spreadsheet Google zostaje. Delete z `/sheets`: `active` = odpięcie od projektu + usunięcie Spreadsheet + usunięcie metadanych (projekt/trackingi zostają); `archived` = usunięcie Spreadsheet + metadanych **bez** weryfikacji projektu w DB.
 
@@ -89,7 +91,8 @@ F-10. Zapis / odnowienie `User.googleRefreshToken` może pochodzić z: (a) callb
 - [ ] Przy `SHEETS_ADAPTER=mock` testy workera / sync / update / delete wiersza przechodzą bez sieci Google.
 - [ ] Create projektu (ścieżka z jobem) tworzy arkusz z wierszem nagłówków zgodnym z kolumnami F-4 (w tym ukryte id + Task).
 - [ ] Po stop + udanym sync: wiersz zawiera projekt, nazwę pracodawcy (lub „projekt własny” / puste przy `null`), **taskName** (lub puste przy braku taska; soft-deleted → nazwa z DB), start/stop lokalne, czas pracy oraz ukryte `Tracking.id`; `isSynced=true`.
-- [ ] Po edycji/usunięciu Tracking: job update/delete-row aktualizuje/usuwa wiersz po ukrytym id (update obejmuje kolumnę Task); błąd Google nie cofa mutacji DB.
+- [ ] Po edycji/usunięciu Tracking **oraz** po delete Interval (update-row / delete-row wg reguły ostatniego): job aktualizuje/usuwa wiersz po ukrytym id; błąd Google nie cofa mutacji DB.
+- [ ] Po `POST /tracking/manual`: enqueue `sheets.sync-row` jak po stopie; błąd Google nie cofa DB.
 - [ ] Delete projektu ustawia Sheet `archived` i **nie** woła delete spreadsheet.
 - [ ] Delete z `/sheets` dla `active` i `archived` zgodny z F-8.
 - [ ] Job Google przy braku `googleRefreshToken` właściciela kończy się błędem konfiguracji / braku credentiali — bez fallbacku globalnego.

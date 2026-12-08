@@ -1,5 +1,5 @@
 ---
-wersja: 9
+wersja: 10
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-08
 ---
@@ -153,6 +153,41 @@ Niepowodzenie Google / joba **nie** cofa `stoppedAt`. Utrata enqueue → sweeper
 Fail-soft jak przy stop: błąd Google **nie** cofa mutacji DB.
 
 Po udanej mutacji dnia bieżącego API może emitować zdarzenie SSE do klientów feedu `/home`.
+
+---
+
+## 3b. Ręczne dodanie zamkniętej sesji (`POST /tracking/manual`)
+
+Źródło: `/home` — uzupełnienie zapomnianego czasu pracy w **bieżącej dobie lokalnej** (omija lifecycle start→stop).
+
+```text
+UI → BFF → POST /tracking/manual → API → DB (Tracking zatrzymany + zamknięty work)
+                                    → enqueue sheets.sync-row
+                                    → emisja day-feed / SSE
+UI (po SSE) → BFF → GET /statistics/day (refetch agregatu)
+```
+
+| Krok | Reguła |
+|------|--------|
+| Body | `projectId` + `startedAt` / `stoppedAt` (ISO UTC); **bez** `taskId` w tym zakresie |
+| Walidacja | oba czasy w bieżącej dobie lokalnej; `startedAt` **wcześniejszy** niż `stoppedAt`; overlap z istniejącym interwałem użytkownika → odrzucenie walidacyjne |
+| Aktywna sesja | jak drugi `start` → **403** + envelope |
+| DB | transakcja: Tracking z `stoppedAt` + jeden zamknięty Interval `work`; `isSynced=false` gdy sync dotyczy |
+| Sheets | ten sam `sheets.sync-row` co po stopie (gdy arkusz podpięty); fail-soft — błąd Google nie cofa DB |
+| Feed / stats | emisja day-feed → istniejący refetch `GET /statistics/day` na `/home` |
+
+---
+
+## 3c. Usunięcie interwału z feedu (`DELETE /intervals/:intervalId`)
+
+Źródło: `/home` — button Usuń na wierszu „Interwały dobowe” (nie mylić z `DELETE /tracking/:trackingId` na `/summary`).
+
+| Przypadek | DB (commit najpierw) | Kolejka | Feed / stats |
+|-----------|----------------------|---------|--------------|
+| Ostatni Interval w sesji | Usunięcie Interval + Tracking | `sheets.delete-row` `{ trackingId }` | emisja day-feed → refetch stats |
+| Zostają inne Intervale | Usunięcie Interval; przeliczenie `startedAt` / `stoppedAt` / czasu pracy sesji Tracking | `sheets.update-row` `{ trackingId }` | emisja day-feed → refetch stats |
+
+Ownership: tylko Interval należący do `userId` właściciela. Fail-soft jak przy mutacjach Tracking: błąd Google **nie** cofa DB. Lookup wiersza Sheets nadal po `Tracking.id`.
 
 ---
 
