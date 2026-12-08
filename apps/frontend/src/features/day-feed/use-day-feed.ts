@@ -10,6 +10,10 @@ import type {
 import { loadDaySnapshot } from "@/features/day-feed/load-day-snapshot";
 import { parseDayFeedItem } from "@/features/day-feed/parse-day-feed-item";
 
+/** Toast only after sustained disconnect; EventSource reconnects alone. */
+const SOFT_FAIL_MS = 8_000;
+const SOFT_FAIL_MSG = "Połączenie feedu chwilowo niedostępne";
+
 function mergeUpsert(
   prev: DayFeedListItem[],
   item: DayFeedListItem,
@@ -49,29 +53,52 @@ export function useDayFeed(): {
     let cancelled = false;
     let source: EventSource | null = null;
     let rolloverTimer: number | undefined;
+    let softFailTimer: number | undefined;
+    let softFailToasted = false;
+    let everOpened = false;
+
+    function clearSoftFailTimer(): void {
+      if (softFailTimer !== undefined) {
+        window.clearTimeout(softFailTimer);
+        softFailTimer = undefined;
+      }
+    }
+
+    async function applySnapshot(): Promise<boolean> {
+      try {
+        const snap = await loadDaySnapshot();
+        if (cancelled) return false;
+        setDayKey(snap.dayKey);
+        setItems(snap.items);
+        return true;
+      } catch {
+        return false;
+      }
+    }
 
     async function boot(): Promise<void> {
       setError(null);
       setLoading(true);
-      try {
-        const snap = await loadDaySnapshot();
-        if (cancelled) return;
-        setDayKey(snap.dayKey);
-        setItems(snap.items);
-      } catch {
-        if (!cancelled) {
-          const msg = "Nie udało się wczytać feedu dnia";
-          setError(msg);
-          toast.error(msg);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
+      const ok = await applySnapshot();
+      if (cancelled) return;
+      if (!ok) {
+        const msg = "Nie udało się wczytać feedu dnia";
+        setError(msg);
+        toast.error(msg);
       }
+      setLoading(false);
       if (cancelled) return;
 
       source = new EventSource("/api/events/day-feed");
       source.onopen = () => {
-        if (!cancelled) setError(null);
+        if (cancelled) return;
+        clearSoftFailTimer();
+        softFailToasted = false;
+        setError(null);
+        if (everOpened) {
+          void applySnapshot();
+        }
+        everOpened = true;
       };
       source.addEventListener("day-feed", (ev: MessageEvent<string>) => {
         if (cancelled) return;
@@ -89,13 +116,14 @@ export function useDayFeed(): {
       });
       source.onerror = () => {
         if (cancelled) return;
-        // EventSource reconnects alone; surface soft error once
-        setError((e) => {
-          if (e != null) return e;
-          const msg = "Połączenie feedu chwilowo niedostępne";
-          toast.error(msg);
-          return msg;
-        });
+        if (softFailTimer !== undefined || softFailToasted) return;
+        softFailTimer = window.setTimeout(() => {
+          softFailTimer = undefined;
+          if (cancelled) return;
+          softFailToasted = true;
+          setError(SOFT_FAIL_MSG);
+          toast.error(SOFT_FAIL_MSG);
+        }, SOFT_FAIL_MS);
       };
     }
 
@@ -126,6 +154,7 @@ export function useDayFeed(): {
 
     return () => {
       cancelled = true;
+      clearSoftFailTimer();
       source?.close();
       if (rolloverTimer !== undefined) window.clearTimeout(rolloverTimer);
     };

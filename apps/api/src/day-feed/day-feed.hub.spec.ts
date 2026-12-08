@@ -1,3 +1,4 @@
+import { jest } from "@jest/globals";
 import { firstValueFrom, take } from "rxjs";
 import {
   asEmployerId,
@@ -45,5 +46,21 @@ describe("day_feed_hub_filters_by_user", () => {
     expect(msg.type).toBe("day-feed");
     expect(msg.data).toEqual(eventA);
     expect(msg.data).not.toEqual(eventB);
+  });
+
+  it("emits keep-alive comments on interval", () => {
+    jest.useFakeTimers();
+    try {
+      const hub = new DayFeedHub();
+      const comments: string[] = [];
+      const sub = hub.stream(userA).subscribe((msg) => {
+        if (typeof msg.comment === "string") comments.push(msg.comment);
+      });
+      jest.advanceTimersByTime(20_000);
+      expect(comments).toEqual(["keep-alive"]);
+      sub.unsubscribe();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
