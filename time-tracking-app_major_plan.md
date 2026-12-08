@@ -1073,6 +1073,61 @@
 
 ---
 
+## Faza 20 — Motyw w menu użytkownika + wyrównanie dropdown
+
+**Status:** `WYKONANY`
+
+**Opis:** Rozszerzenie UX shella względem **Faza 4 / Krok 4.1** oraz **Faza 16** (`WYKONANY`): przeniesienie zmiany motywu (light/dark) do dropdownu menu użytkownika jako **switch** nad „Klucze API” (etykieta wartości `dark`/`light` pod switchem; bez labela „Motyw”); usunięcie osobnego toggle z top bara; wyrównanie pozycji menu (w tym bloku motywu) do **prawej** krawędzi panelu. Semantyka Klucze API (disabled) / Połącz z Sheets / Wyloguj bez zmian poza lokalizacją i alignmentem. Persystencja motywu bez zmian (`tt-theme` / class `dark` na `html`). Ta faza **nie** przepisuje historii Fazy 4 / 16. Kontrakt: `docs/frontend_ux.md`, `SPEC-FRONTEND.md` (F-5, F-13, F-18).
+
+**DoD (faza):**
+
+- Motyw zmieniany wyłącznie switchem w menu użytkownika; brak osobnego toggle w top barze.
+- Kolejność dropdown: switch motywu → Klucze API (disabled) → Połącz z Sheets → Wyloguj; pozycje wyrównane do prawej.
+- Semantyka switcha: off = `dark`, on = `light`; tekst wartości pod switchem; persystencja jak dotychczas.
+- Brak regresji Klucze API (disabled) / Sheets / Wyloguj.
+
+### Krok 20.1 — Switch motywu w dropdownie (semantyka off/on + etykieta)
+
+**Status:** `WYKONANY`
+
+**Opis:** W menu użytkownika dodać switch (shadcn) nad „Klucze API”: off = `dark`, on = `light`; pod switchem drobny tekst `dark`/`light`; bez labela „Motyw”. Odniesienie: Faza 16 / Krok 16.3–16.4 (`WYKONANY`) — rozszerzenie pozycji dropdown, nie przepisanie historii.
+
+**DoD (krok):**
+
+- Switch w dropdownie przełącza motyw; etykieta wartości widoczna pod switchem; kolejność: switch → Klucze API → Sheets → Wyloguj.
+
+### Krok 20.2 — Usunięcie osobnego toggle motywu z top bara
+
+**Status:** `WYKONANY`
+
+**Opis:** Usunąć osobny toggle / kontrolkę motywu z slim top bara; jedyna ścieżka zmiany motywu = switch w menu (Krok 20.1). Odniesienie: Faza 4 / Krok 4.1 (`WYKONANY`) — lokalizacja kontroli motywu, nie zmiana mechanizmu persystencji.
+
+**DoD (krok):**
+
+- Top bar bez osobnego toggle motywu; motyw działa wyłącznie z menu.
+
+### Krok 20.3 — Wyrównanie pozycji menu do prawej krawędzi panelu
+
+**Status:** `WYKONANY`
+
+**Opis:** Pozycje w dropdownie (w tym blok motywu) wyrównane do prawej krawędzi panelu. Odniesienie: Faza 16 (`WYKONANY`) — doprecyzowanie layoutu menu.
+
+**DoD (krok):**
+
+- Zawartość dropdown wyrównana do prawej; brak regresji triggera / otwierania menu.
+
+### Krok 20.4 — Brak regresji Klucze API / Sheets / Wyloguj
+
+**Status:** `WYKONANY`
+
+**Opis:** Po przeniesieniu motywu: Klucze API nadal disabled; Połącz z Sheets i Wyloguj działają jak wcześniej. Persystencja `tt-theme` / class `dark` bez zmian kontraktu.
+
+**DoD (krok):**
+
+- Klucze API nieaktywne; Sheets/logout jak wcześniej; motyw po przełączeniu persystuje jak dotychczas.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |

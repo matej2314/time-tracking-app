@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { ThemeMenuSwitch } from "@/components/theme-menu-switch";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -100,17 +100,24 @@ export function AppShell({
           />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-48">
-          <DropdownMenuItem disabled data-testid="user-menu-api-keys">
+          <ThemeMenuSwitch />
+          <DropdownMenuItem
+            disabled
+            data-testid="user-menu-api-keys"
+            className="justify-end"
+          >
             Klucze API
           </DropdownMenuItem>
           <DropdownMenuItem
             data-testid="user-menu-sheets"
+            className="justify-end"
             render={<a href="/api/integrations/sheets/start" />}
           >
             Połącz z Sheets
           </DropdownMenuItem>
           <DropdownMenuItem
             data-testid="user-menu-logout"
+            className="justify-end"
             variant="destructive"
             onClick={() => void logout()}
           >
@@ -145,7 +152,6 @@ export function AppShell({
             </Link>
           )}
           <div className="ml-auto flex items-center gap-2 md:hidden">
-            <ThemeToggle className="h-11 px-3" />
             <UserMenu />
             <Button
               type="button"
@@ -184,7 +190,6 @@ export function AppShell({
             ))}
           </nav>
           <div className="hidden md:ml-auto md:flex md:items-center md:gap-[0.45rem]">
-            <ThemeToggle />
             <UserMenu />
           </div>
         </div>

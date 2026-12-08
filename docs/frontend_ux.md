@@ -1,5 +1,5 @@
 ---
-wersja: 14
+wersja: 15
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-07
 ---
@@ -20,7 +20,7 @@ Warstwa UI i doświadczenie użytkownika. Granice BFF: `dokumentacja_komunikacji
 | `/export` | Ręczne generowanie eksportu `.xlsx` (filtry łączone) |
 | `/sheets` | Lista arkuszy ze statusem `active`/`archived` + delete |
 
-**Zmiana względem:** wcześniejszy zestaw czterech tras po zalogowaniu bez `/export` i `/sheets`. Obowiązuje: shell z nawigacją między `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + **toggle dark mode** + **menu użytkownika** (logo / dropdown — patrz Design system).
+**Zmiana względem:** wcześniejszy zestaw czterech tras po zalogowaniu bez `/export` i `/sheets`. Obowiązuje: shell z nawigacją między `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + **menu użytkownika** (logo / dropdown — w tym switch motywu; patrz Design system).
 
 ### Document title (`metadata.title`)
 
@@ -71,9 +71,9 @@ Zmiana względem: wcześniejszy zapis „po akceptacji layoutu obowiązuje waria
 
 Kierunek: **ciepły tool** — ciepłe szarości / off-white + **jeden accent terracotta**; bez marketingowego hero. Gęstość: **comfortable** (tabele i formy z luźniejszym rytmem niż compact).
 
-Układ v1: **slim top bar** (brand/logo + nav + toggle motywu + **menu użytkownika**); na `/home` **timer-first** (duży licznik segmentu nad akcjami i wyborem projektu; feed dnia pod selectem).
+Układ v1: **slim top bar** (brand/logo + nav + **menu użytkownika**); na `/home` **timer-first** (duży licznik segmentu nad akcjami i wyborem projektu; feed dnia pod selectem).
 
-**Zmiana względem:** wcześniejszy zapis „brand + nav + theme/logout” z osobnymi buttonami Wyloguj / Połącz z Sheets w top barze. Obowiązuje: logo + menu użytkownika (dropdown); toggle motywu poza menu.
+**Zmiana względem:** wcześniejszy zapis „brand + nav + theme/logout” z osobnymi buttonami Wyloguj / Połącz z Sheets w top barze oraz toggle motywu poza menu. Obowiązuje: logo + menu użytkownika (dropdown); motyw wyłącznie przez switch w tym menu — **bez** osobnego toggle w top barze.
 
 ### Typografia
 
@@ -87,7 +87,7 @@ Bez domyślnego stacku systemowego jako jedynej typografii produktu.
 ### Kolor i motywy
 
 - Tokeny CSS variables (shadcn-compatible): tło, foreground, muted, border, **primary** (jedyny accent), destructive, ring.
-- **Light** i **dark** — te same role tokenów; dark = domyślnie dostępny, przełączany toggle w shellu (persystencja `localStorage` klucz np. `tt-theme` / class `dark` na `html`).
+- **Light** i **dark** — te same role tokenów; dark = domyślnie; przełączanie wyłącznie **switchem w dropdownie menu użytkownika** (nie osobnym toggle w top barze). Persystencja bez zmian: `localStorage` klucz `tt-theme` + class `dark` na `html`.
 - Accent i tło v1 (mapować na tokeny shadcn przy wdrożeniu):
 
 | Token (rola) | Light | Dark |
@@ -107,12 +107,13 @@ Bez domyślnego stacku systemowego jako jedynej typografii produktu.
 ### Spacing i layout
 
 - Skala Tailwind / tokenów spacing spójna z comfortable (więcej oddechu w tabeli `/summary` i formularzach CRUD).
-- Shell: slim top bar z linkami tras (sześć widoków po zalogowaniu) + toggle motywu + menu użytkownika; treść w jednym głównym kontenerze szerokości czytelnej dla tabel (~960px).
+- Shell: slim top bar z linkami tras (sześć widoków po zalogowaniu) + menu użytkownika; treść w jednym głównym kontenerze szerokości czytelnej dla tabel (~960px). **Bez** osobnego toggle motywu w top barze.
 - **Logo (brand):** widoczne na widokach app po zalogowaniu. Poza `/home` → nawigacja do `/home`. Na `/home` logo widoczne, **bez** nawigacji (nie link do innej trasy).
-- **Menu użytkownika:** trigger = ikona użytkownika (iconify) + login/e-mail zalogowanego (z **`GET /auth/me`** przez BFF) + animowana strzałka (stan otwarty/zamknięty). Dropdown, kolejność pozycji: **Klucze API**, **Połącz z Sheets**, **Wyloguj**.
+- **Menu użytkownika:** trigger = ikona użytkownika (iconify) + login/e-mail zalogowanego (z **`GET /auth/me`** przez BFF) + animowana strzałka (stan otwarty/zamknięty). Dropdown, kolejność pozycji: **switch motywu** → **Klucze API** → **Połącz z Sheets** → **Wyloguj**. Pozycje (w tym blok motywu) wyrównane do **prawej** krawędzi panelu dropdown.
+  - **Motyw:** Switch (shadcn); **off** = `dark`, **on** = `light`; pod switchem drobny tekst wartości (`dark` / `light`); **bez** osobnego labela „Motyw”.
   - **Klucze API:** pozycja widoczna, **nieaktywna** (disabled); bez działającego modala zarządzania kluczami w tej iteracji.
-  - **Połącz z Sheets** / **Wyloguj:** semantyka bez zmian względem obecnego produktu — tylko lokalizacja w dropdown.
-  - Toggle motywu pozostaje **poza** menu użytkownika (w shellu jak wcześniej).
+  - **Połącz z Sheets** / **Wyloguj:** semantyka bez zmian względem obecnego produktu — tylko lokalizacja i wyrównanie w dropdown.
+  - **Zmiana względem:** toggle motywu poza menu (w top barze). Obowiązuje: motyw wyłącznie w dropdownie menu użytkownika (switch + etykieta wartości).
 
 ### Komponenty
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useState, type ReactElement } from "react";
-import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import {
   THEME_COOKIE,
   themeFromCookie,
@@ -22,11 +22,7 @@ function readCookieRaw(): string | undefined {
     : decodeURIComponent(match[1]);
 }
 
-export function ThemeToggle({
-  className,
-}: {
-  className?: string;
-}): ReactElement {
+export function ThemeMenuSwitch(): ReactElement {
   const [theme, setTheme] = useState<Theme>("dark");
 
   useLayoutEffect(() => {
@@ -48,8 +44,7 @@ export function ThemeToggle({
     setTheme(readDomTheme());
   }, []);
 
-  function toggle(): void {
-    const next: Theme = readDomTheme() === "dark" ? "light" : "dark";
+  function applyTheme(next: Theme): void {
     document.documentElement.classList.toggle("dark", next === "dark");
     writeThemeCookie(next);
     localStorage.removeItem(THEME_COOKIE);
@@ -57,14 +52,24 @@ export function ThemeToggle({
   }
 
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      className={className}
-      onClick={toggle}
+    <div
+      data-testid="user-menu-theme"
+      className="flex flex-col items-end gap-1 px-1.5 py-1"
     >
-      {theme === "dark" ? "Light" : "Dark"}
-    </Button>
+      <Switch
+        data-testid="user-menu-theme-switch"
+        checked={theme === "light"}
+        onCheckedChange={(checked) => {
+          applyTheme(checked ? "light" : "dark");
+        }}
+        aria-label={theme}
+      />
+      <span
+        data-testid="user-menu-theme-label"
+        className="text-xs text-muted-foreground"
+      >
+        {theme}
+      </span>
+    </div>
   );
 }

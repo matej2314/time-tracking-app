@@ -1,5 +1,5 @@
 ---
-wersja: 14
+wersja: 15
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-07
 ---
@@ -22,7 +22,9 @@ F-3. Licznik na `/home` jest **segmentowy** (reset przy pause/resume); suma sesj
 
 F-4. `/summary` korzysta z `GET /intervals` z filtrami oraz `page` / `pageSize` (wybór rozmiaru strony w UI) oraz eksponuje **edycję** i **delete** sesji Tracking (`startedAt` / `stoppedAt`; bez zmiany projektu sesji).
 
-F-5. Dark mode z **toggle** w shellu (light/dark); tokeny CSS spójne dla obu motywów; persystencja np. `localStorage` (`tt-theme`) + class `dark` na `html`.
+F-5. Dark mode (light/dark) przez **switch w menu użytkownika** (F-18) — nie osobnym toggle w top barze; tokeny CSS spójne dla obu motywów; persystencja bez zmian: `localStorage` (`tt-theme`) + class `dark` na `html`.
+
+**Zmiana względem:** F-5 z „toggle w shellu” poza menu. Obowiązuje switch w dropdownie menu użytkownika wg `docs/frontend_ux.md`.
 
 F-6. Design system v1: Sora (display) + Source Sans 3 (body); **ciepły tool** z accentem terracotta i tokenami z `docs/frontend_ux.md`; gęstość comfortable; slim top bar; shadcn + Tailwind + iconify.
 
@@ -54,9 +56,11 @@ F-11. `/export`: UI filtrów łączonych (`projectId` / `employerId` / zakres da
 
 F-12. `/sheets`: lista ze statusem `active`/`archived`; delete zgodny z semantyką docs (`active` vs `archived`).
 
-F-13. Shell/nav obejmuje linki do `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + toggle motywu + **menu użytkownika** (F-17 / F-18).
+F-13. Shell/nav obejmuje linki do `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + **menu użytkownika** (F-17 / F-18). Motyw wyłącznie przez menu (F-5 / F-18) — **bez** osobnego toggle w top barze.
 
 **Zmiana względem:** F-13 z samym „nav + toggle motywu” bez menu użytkownika. Obowiązuje top bar z logo i dropdownem zamiast osobnych buttonów Wyloguj / Połącz z Sheets.
+
+**Zmiana względem:** F-13 z „nav + toggle motywu + menu”. Obowiązuje nav + menu; toggle motywu poza menu usunięty z kanonu.
 
 F-15. Ephemeralne komunikaty sukcesu/błędu w UI (auth login/register, tracking w tym 403, katalog, summary, export, sheets) idą przez **Sonner** (shadcn; `Toaster` w shellu / root layout). Loading / empty list / etykiety pól oraz statyczny hint polityki hasła pozostają lokalnie w widoku — nie są toastami.
 
@@ -66,11 +70,13 @@ F-16. Na `/` pola **hasło (login)**, **hasło (register)** i **powtórz hasło*
 
 F-17. Logo w shellu app (po zalogowaniu): poza `/home` → nawigacja do `/home`; na `/home` logo widoczne **bez** nawigacji (nie link do innej trasy).
 
-F-18. Menu użytkownika w slim top barze: trigger = ikona użytkownika (iconify) + login/e-mail zalogowanego (z **`GET /auth/me`** przez BFF / layout) + animowana strzałka (otwarty/zamknięty). Dropdown w kolejności: **Klucze API** (widoczna, **disabled** — bez otwierania modala i bez aktywnego flow zarządzania kluczami w tej iteracji), **Połącz z Sheets**, **Wyloguj**. Semantyka Sheets / logout bez zmian względem obecnego produktu — tylko lokalizacja w dropdown. Toggle motywu pozostaje **poza** menu (F-5).
+F-18. Menu użytkownika w slim top barze: trigger = ikona użytkownika (iconify) + login/e-mail zalogowanego (z **`GET /auth/me`** przez BFF / layout) + animowana strzałka (otwarty/zamknięty). Dropdown w kolejności: **switch motywu** (off = `dark`, on = `light`; pod switchem tekst `dark` / `light`; **bez** labela „Motyw”) → **Klucze API** (widoczna, **disabled** — bez otwierania modala i bez aktywnego flow zarządzania kluczami w tej iteracji) → **Połącz z Sheets** → **Wyloguj**. Pozycje (w tym blok motywu) wyrównane do **prawej** krawędzi panelu dropdown. Semantyka Sheets / logout bez zmian względem obecnego produktu — tylko lokalizacja i wyrównanie. Motyw wyłącznie w tym menu (F-5) — **bez** osobnego toggle w top barze.
 
 **Zmiana względem:** wcześniejszy opis shella z theme/logout i osobnymi buttonami Wyloguj / Połącz z Sheets w top barze. Obowiązuje menu użytkownika wg `docs/frontend_ux.md`.
 
 **Zmiana względem:** F-18 bez wskazania źródła loginu. Obowiązuje odczyt z `GET /auth/me` (`SPEC-KOMUNIKACJA.md`).
+
+**Zmiana względem:** F-18 z toggle motywu poza menu oraz kolejnością bez switcha. Obowiązuje switch w dropdownie (nad Klucze API) + alignment do prawej wg `docs/frontend_ux.md`.
 
 F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu): `/home` → `Tracking - Tracking App`; `/employers` → `Pracodawcy = Tracking App`; `/projects` → `Projekty = Tracking App`; `/summary` → `Podsumowanie = Tracking App`; `/export` → `Eksport = Tracking App`; `/sheets` → `Arkusze = Tracking App`. Szablon `{Widok} = Tracking App`; wyjątek `/home` jak wyżej. Trasa `/` **poza** tym wymaganiem. Norma dotyczy wyłącznie tytułu zakładki — **bez** wymogu zmiany widocznych `<h1>` ani etykiet nav.
 
@@ -81,7 +87,7 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 ### Wzorce i decyzje
 
 - Hooki do stanu i wywołań BFF; typy w `*.types.ts`.
-- Shell: slim top bar z nav do sześciu widoków + toggle motywu + menu użytkownika (logo F-17, dropdown F-18; DS v1).
+- Shell: slim top bar z nav do sześciu widoków + menu użytkownika (logo F-17, dropdown F-18 z switchem motywu; DS v1); bez osobnego toggle motywu w top barze.
 - Komunikat błędu aktywnej sesji mapowany z envelope API (403).
 - Układ i tokeny kolorów **zgodne** z DS w `docs/frontend_ux.md` — nie równoległy zestaw barw „na oko”.
 - Create katalogu: Dialog z `components/ui`; bez inline create na stronie.
@@ -113,6 +119,7 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - Traktować Google login jako jedyny sposób logowania w production (F-14 wymaga fallbacku formularza).
 - Pokazywać CTA Google login w non-production.
 - Trzymać osobne buttony **Wyloguj** i **Połącz z Sheets** w top barze jako kanon (zamiast pozycji w menu użytkownika — F-18).
+- Trzymać osobny toggle motywu w top barze jako kanon (motyw wyłącznie w menu — F-5 / F-18).
 - Traktować pozycję **Klucze API** jako aktywny flow / otwieranie modala w tej iteracji (F-18: disabled placeholder).
 
 ### Zatwierdzony stack (obszar)
@@ -128,7 +135,7 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - [ ] Pause/resume resetuje widoczny licznik segmentu; `/home` ma dominantę timera wg DS v1 oraz feed dnia (SSE, newest-first, wszystkie projekty bieżącej doby).
 - [ ] `/summary` zmienia stronę i `pageSize` z widocznym efektem na liście (API paginuje); edycja/delete Tracking są dostępne.
 - [ ] `/export` generuje `.xlsx` z wybranymi filtrami; `/sheets` pokazuje statusy i delete.
-- [ ] Toggle dark mode przełącza tokeny na `html` / root (w tym primary terracotta light/dark).
+- [ ] Switch motywu w menu użytkownika przełącza tokeny na `html` / root (w tym primary terracotta light/dark); off = `dark`, on = `light`; etykieta wartości pod switchem.
 - [ ] BFF nie zawiera logiki max-1-sesji ani enqueue Sheets.
 - [ ] Tokeny primary / tła są zgodne z tabelą w `docs/frontend_ux.md`, nie z domyślnym szablonem shadcn „purple”.
 - [ ] Na `/employers` i `/projects`: **Dodaj** otwiera/zamyka modal; create tylko w Dialog; **Zapisz**; sukces: toast + pauza 0,5–0,7 s + close + refresh; błąd: toast, modal otwarty; ×/overlay zamyka bez create i resetuje formularz.
@@ -142,7 +149,7 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - [ ] W non-production rejestracja nieaktywna / niedostępna; brak CTA Google login.
 - [ ] W production na `/` widoczne CTA „Zaloguj z Google” oraz formularz login/register (fallback).
 - [ ] Logo: poza `/home` prowadzi do `/home`; na `/home` widoczne bez nawigacji.
-- [ ] Top bar bez osobnych buttonów Wyloguj / Połącz z Sheets; menu użytkownika z kolejnością Klucze API (disabled), Połącz z Sheets, Wyloguj; toggle motywu poza menu.
+- [ ] Top bar bez osobnych buttonów Wyloguj / Połącz z Sheets i bez osobnego toggle motywu; menu użytkownika z kolejnością: switch motywu → Klucze API (disabled) → Połącz z Sheets → Wyloguj; pozycje wyrównane do prawej krawędzi panelu.
 - [ ] Sześć tras `(app)` ma `metadata.title` zgodny z F-19 / `docs/frontend_ux.md` (w tym wyjątek `/home`).
 
 ## Poza zakresem

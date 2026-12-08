@@ -1,5 +1,5 @@
 ---
-wersja: 13
+wersja: 14
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-07
 ---
@@ -26,6 +26,8 @@ Opcjonalne `githubUrl` (i `stack`) przy Project / create `/projects` — normy w
 
 Opcjonalny pracodawca przy create projektu (`employerId` nullable) + systemowy Employer `self` / flaga `self` / etykieta „projekt własny” — normy w `SPEC-PERSISTENCE.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-SHEETS.md`.
 
+Motyw light/dark wyłącznie w menu użytkownika (switch + etykieta wartości; wyrównanie pozycji dropdown do prawej) — normy w `SPEC-FRONTEND.md` (F-5, F-13, F-18).
+
 ## Spis obszarów
 
 | SPEC | Docs (główne) | Zakres normy |
@@ -36,7 +38,7 @@ Opcjonalny pracodawca przy create projektu (`employerId` nullable) + systemowy E
 | `SPEC-TESTY.md` | `testy.md` | Jest, integracja, Playwright E2E |
 | `SPEC-BEZPIECZENSTWO.md` | `auth_security.md` | Cookie JWT, Google login production, `GET /auth/me`, API key Bearer, OAuth Sheets / `googleRefreshToken` w DB, register production bez limitu |
 | `SPEC-SHEETS.md` | `sheets_integracja.md` | Port (append/update/delete wiersza), joby, credentials per właściciel (Connect **lub** Google login), szablon z ukrytym `Tracking.id`, statusy, delete spreadsheet tylko z `/sheets`; kolumna pracodawcy: „projekt własny” vs puste przy `null` |
-| `SPEC-FRONTEND.md` | `frontend_ux.md` (mockupy: wzór startowy / podpowiedź) | Trasy (w tym `/export`, `/sheets`), feed SSE na `/home`, mutacje `/summary`, DS (terracotta), dark mode, BFF, create katalogu w modalu + toast Sonner (opcjonalne `githubUrl` / `stack`; switch „projekt własny”; pracodawca nieobowiązkowy), show/hide hasła, rejestracja + CTA Google login (production); shell — klikalne logo + menu użytkownika (Klucze API disabled) |
+| `SPEC-FRONTEND.md` | `frontend_ux.md` (mockupy: wzór startowy / podpowiedź) | Trasy (w tym `/export`, `/sheets`), feed SSE na `/home`, mutacje `/summary`, DS (terracotta), dark mode przez switch w menu użytkownika (pozycje dropdown do prawej), BFF, create katalogu w modalu + toast Sonner (opcjonalne `githubUrl` / `stack`; switch „projekt własny”; pracodawca nieobowiązkowy), show/hide hasła, rejestracja + CTA Google login (production); shell — klikalne logo + menu użytkownika (Klucze API disabled) |
 
 ## Docs bez osobnego SPEC
 
