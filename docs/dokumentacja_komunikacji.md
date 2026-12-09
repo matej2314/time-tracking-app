@@ -1,5 +1,5 @@
 ---
-wersja: 18
+wersja: 19
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-09
 ---
@@ -222,7 +222,7 @@ Worker woła port:
 | `createSpreadsheet` | arkusz per projekt (szablon z ukrytym `Tracking.id` + kolumna Task); tytuł = nazwa projektu |
 | `deleteSpreadsheet` | wyłącznie ze ścieżki zarządzania arkuszami (`/sheets`) |
 | `updateSpreadsheetTitle` | tytuł Spreadsheet = bieżąca nazwa projektu (po PATCH `name`) |
-| `appendSessionRow` | wiersz po stop (czas **pracy** sesji; kolumny m.in. nazwa projektu, pracodawca, **taskName**, start, stop) |
+| `appendSessionRow` | wiersz po stop (czas **pracy** sesji; kolumny m.in. nazwa projektu, pracodawca, **taskName**, start, stop); Google: zapis przez `values.update` na koniec listy — **nie** `values.append` przy ukrytej A (`sheets_integracja.md`); nazwa metody / job `sheets.sync-row` bez zmian |
 | `updateSessionRow` | aktualizacja wiersza po edycji Tracking (lookup po ukrytym id; w tym Task) |
 | `deleteSessionRow` | usunięcie wiersza po delete Tracking (lookup po ukrytym id) |
 

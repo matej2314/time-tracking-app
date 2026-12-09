@@ -1294,6 +1294,51 @@
 
 ---
 
+## Faza 20.8 — Zapis nowego wiersza Sheets przez update (ukryta kolumna A)
+
+**Status:** `WYKONANY`
+
+**Opis:** Refaktor adaptera Google: `appendSessionRow` = odczyt końca zajętej listy + `values.update` na jawny zakres wiersza (kolumna A = `Tracking.id` + kolumny prezentacyjne); **zakaz** `spreadsheets.values.append` przy ukrytej kolumnie A. Nazwa portu shared `appendSessionRow`, joby (`sheets.sync-row`) i szablon kolumn **bez** zmian (poza zachowaniem A = id). **Bez** auto-migracji / heal już przesuniętych wierszy; **bez** kolumny Task (Faza 21). **Odniesienie:** Faza 3 (Sheets e2e, `WYKONANY`), Faza 20.6 (wiersze update/delete + ukryte id, zakres dostarczony) — rozszerzenie / korekta HOW zapisu **nowego** wiersza, **nie** przepisanie historii. Kontrakt: `docs/sheets_integracja.md`, `docs/data_flow.md`, `docs/dokumentacja_komunikacji.md`, `docs/testy.md`, `SPEC-SHEETS.md` (F-4a).
+
+**DoD (faza):**
+
+- Norma docs/SPEC obowiązuje; nowy sync nie przesuwa kolumn (UUID w A, nazwa projektu w kolumnie prezentacyjnej).
+- Lookup po A działa dla nowych wierszy; brak rename kolejek / portu.
+- Unit adaptera: asercja `values.update` + brak `values.append` przy nowym wierszu.
+- Faza 21 nietknięta treścią; Faza 3 / 20.6 / 20.7 bez przepisywania `WYKONANY`.
+
+### Krok 20.8.1 — Adapter Google: zapis nowego wiersza przez update na wyliczony indeks
+
+**Status:** `WYKONANY`
+
+**Opis:** W `appendSessionRow` (adapter Google): odczyt końca listy → `values.update` na jawny zakres od kolumny A; **bez** `values.append` przy ukrytej A. Odniesienie: Faza 3 / sync wiersza (`WYKONANY`) — korekta HOW zapisu, nie rename portu.
+
+**DoD (krok):**
+
+- Nowy wiersz ląduje z UUID w A; brak wywołania `append` API przy ukrytej A.
+
+### Krok 20.8.2 — Testy unit adaptera (update + brak append; regresja shifta)
+
+**Status:** `WYKONANY`
+
+**Opis:** Unit / mock `googleapis`: asercja `values.update` na zakres zaczynający się od A oraz brak `values.append` przy zapisie nowego wiersza. Odniesienie: `docs/testy.md`, `SPEC-SHEETS.md` F-4a.
+
+**DoD (krok):**
+
+- Testy padają przy regressji do `append`; przechodzą przy update na wyliczony indeks.
+
+### Krok 20.8.3 — Spójność z `updateSessionRow` / `deleteSessionRow`
+
+**Status:** `WYKONANY`
+
+**Opis:** Lookup po kolumnie A bez zmian; fallback „brak wiersza” (jeśli używany) też bez szkodliwego `append` API — ten sam bezpieczny zapis na jawny zakres. Odniesienie: Faza 20.6 / ukryte id (`WYKONANY` w zakresie dostarczonym).
+
+**DoD (krok):**
+
+- Update/delete po A działają jak przed fazą; ścieżki fallback nie wołają `values.append` przy ukrytej A.
+
+---
+
 ## Faza 21 — Task + edycja projektu + kolumna Task w Sheets
 
 **Status:** `NIE_ROZPOCZĘTY`
@@ -1430,5 +1475,6 @@
 | Statystyki na `/summary` (`GET /statistics/summary`) | frontend_ux, komunikacja, data_flow, dictionary, koncepcja, architektura | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Ręczne interwały dnia (`/home`, Faza 20.6) | koncepcja, frontend_ux, komunikacja, data_flow, dictionary, sheets_integracja | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md` |
 | Usuń Interval z `/summary` (`DELETE /intervals/:intervalId`, Faza 20.7) | frontend_ux, koncepcja, dictionary, data_flow, komunikacja | `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md` |
+| Zapis nowego wiersza Sheets przez update (Faza 20.8) | `sheets_integracja.md`, `data_flow.md`, `dokumentacja_komunikacji.md`, `testy.md` | `SPEC-SHEETS.md` |
 | Mutacje Tracking z `/summary` (Faza 9, `ODŁOŻONA`) | frontend_ux, komunikacja, sheets_integracja | `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-SHEETS.md` |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

@@ -1,7 +1,7 @@
 ---
-wersja: 8
+wersja: 9
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-08
+data_modyfikacji: 2026-12-09
 ---
 
 # Integracja Google Sheets — Time Tracking App
@@ -82,6 +82,14 @@ Kolumny (kolejność ustalona w adapterze, semantyka stała):
 **Zmiana względem:** wcześniejszy zestaw kolumn bez Task. Obowiązuje: kolumna Task (`taskName`) w szablonie i w wierszu sesji.
 
 Pauzy **nie** tworzą osobnych wierszy rozliczeniowych. Wiersz pozostaje **wierszem sesji Tracking** (jedna spójna nazwa taska dzięki dziedziczeniu przy resume). Kontrakt wejścia portu nadal niesie ISO/`workDurationMs` — formatowanie prezentacyjne jest w adapterze Google. `updateSessionRow` / `deleteSessionRow` identyfikują wiersz wyłącznie po ukrytym `Tracking.id`. UI `/summary` nadal czyta DB, nie Sheets jako SoT.
+
+### Zapis nowego wiersza (`appendSessionRow` → adapter Google)
+
+Nazwa portu `appendSessionRow` zostaje (semantyka „dopisz wiersz sesji”); w adapterze Google **nie** wolno używać `spreadsheets.values.append`, gdy kolumna `Tracking.id` jest ukryta. API `append` pomija ukryte kolumny przy detekcji tabeli — wartości przesuwają się (UUID ląduje pod „Nazwa projektu”).
+
+Obowiązujący HOW: odczyt końca zajętej listy (np. długość kolumny A / równoważny zakres) → `values.update` na **jawny** zakres wiersza obejmujący kolumnę A i kolumny prezentacyjne — ten sam mechanizm zapisu na zakres, który już działa przy `updateSessionRow`.
+
+**Bez** automatycznej migracji / heal już przesuniętych wierszy w istniejących Spreadsheet (cleanup ręczny poza tą normą). Lookup update/delete po ukrytym id bez zmian.
 
 ## OAuth i credentials
 

@@ -21,19 +21,25 @@ export class GoogleSheetsAdapter implements SheetsPort {
     auth?: SheetsGoogleAuth,
   ): Promise<void> {
     const sheets = this.sheetsClient(auth);
-    this.logger.log(
-      `Google append request tracking=${input.trackingId} spreadsheetId=${input.spreadsheetId}`,
-    );
-    const response = await sheets.spreadsheets.values.append({
+    const occupied = await sheets.spreadsheets.values.get({
       spreadsheetId: input.spreadsheetId,
-      range: "A:F",
+      range: "A:A",
+    });
+    const nextRow = (occupied.data.values?.length ?? 0) + 1;
+    const range = `A${nextRow}:F${nextRow}`;
+    this.logger.log(
+      `Google appendSessionRow (update) tracking=${input.trackingId} spreadsheetId=${input.spreadsheetId} range=${range}`,
+    );
+    const response = await sheets.spreadsheets.values.update({
+      spreadsheetId: input.spreadsheetId,
+      range,
       valueInputOption: "USER_ENTERED",
       requestBody: {
         values: [sessionRowValues({ ...input, trackingId: input.trackingId })],
       },
     });
     this.logger.log(
-      `Google append response tracking=${input.trackingId} updatedRange=${response.data.updates?.updatedRange ?? "n/a"} updatedRows=${response.data.updates?.updatedRows ?? "n/a"}`,
+      `Google appendSessionRow response tracking=${input.trackingId} updatedRange=${response.data.updatedRange ?? "n/a"} updatedRows=${response.data.updatedRows ?? "n/a"}`,
     );
   }
 

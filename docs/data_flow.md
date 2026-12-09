@@ -1,5 +1,5 @@
 ---
-wersja: 13
+wersja: 14
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-09
 ---
@@ -122,7 +122,7 @@ Kolejność v1 (bez outboxa transakcyjnego):
 
 1. **Commit** w API: stan stop + `isSynced = false`.
 2. **Enqueue** `sheets.sync-row` `{ trackingId }`.
-3. Worker: `appendSessionRow` — payload budowany z DB: czas **pracy** sesji; wiersz z ukrytym `Tracking.id`, nazwą projektu, nazwą pracodawcy, **nazwą taska** sesji (nie ID; brak taska → pusta komórka; soft-deleted → nadal nazwa z DB), start, stop → przy sukcesie `isSynced = true`.
+3. Worker: `appendSessionRow` — payload budowany z DB: czas **pracy** sesji; wiersz z ukrytym `Tracking.id`, nazwą projektu, nazwą pracodawcy, **nazwą taska** sesji (nie ID; brak taska → pusta komórka; soft-deleted → nadal nazwa z DB), start, stop → przy sukcesie `isSynced = true`. Adapter Google zapisuje nowy wiersz przez `values.update` na koniec listy (nie `values.append` przy ukrytej kolumnie A) — norma: `sheets_integracja.md`.
 
 ```mermaid
 sequenceDiagram

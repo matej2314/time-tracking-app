@@ -136,18 +136,32 @@ describe("google_sheets_adapter", () => {
     ).rejects.toThrow(/owner googleRefreshToken/);
   });
 
-  it("appendSessionRow sends six columns with trackingId first", async () => {
+  it("appendSessionRow writes via values.update on next A:F row (no append)", async () => {
+    getValuesMock.mockResolvedValueOnce({
+      data: { values: [["Tracking.id"]] },
+    });
     const { GoogleSheetsAdapter } = await import("./google-sheets.adapter");
     const adapter = new GoogleSheetsAdapter();
     await adapter.appendSessionRow(sampleRow, ownerAuth);
 
-    expect(appendMock).toHaveBeenCalled();
+    expect(appendMock).not.toHaveBeenCalled();
     expect(lastRefreshToken).toBe("refresh");
-    const call = appendMock.mock.calls[0]?.[0] as {
-      range: string;
+    expect(getValuesMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        spreadsheetId: "sheet-1",
+        range: "A:A",
+      }),
+    );
+    expect(updateMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        spreadsheetId: "sheet-1",
+        range: "A2:F2",
+        valueInputOption: "USER_ENTERED",
+      }),
+    );
+    const call = updateMock.mock.calls[0]?.[0] as {
       requestBody: { values: string[][] };
     };
-    expect(call.range).toBe("A:F");
     const row = call.requestBody.values[0]!;
     expect(row).toHaveLength(6);
     expect(row[0]).toBe(trackingId);
@@ -155,6 +169,22 @@ describe("google_sheets_adapter", () => {
     expect(row[2]).toBe("Acme");
     expect(row[5]).toBe("01:00:00");
     expect(row[5]).not.toBe("3600000");
+  });
+
+  it("appendSessionRow targets row after last occupied A cell", async () => {
+    getValuesMock.mockResolvedValueOnce({
+      data: {
+        values: [["Tracking.id"], ["id-1"], ["id-2"]],
+      },
+    });
+    const { GoogleSheetsAdapter } = await import("./google-sheets.adapter");
+    const adapter = new GoogleSheetsAdapter();
+    await adapter.appendSessionRow(sampleRow, ownerAuth);
+
+    expect(appendMock).not.toHaveBeenCalled();
+    expect(updateMock).toHaveBeenCalledWith(
+      expect.objectContaining({ range: "A4:F4" }),
+    );
   });
 
   it("updateSessionRow updates existing row by Tracking.id", async () => {
@@ -176,16 +206,21 @@ describe("google_sheets_adapter", () => {
     expect(appendMock).not.toHaveBeenCalled();
   });
 
-  it("updateSessionRow appends when Tracking.id is missing", async () => {
-    getValuesMock.mockResolvedValueOnce({
-      data: { values: [["Tracking.id"]] },
-    });
+  it("updateSessionRow falls back to appendSessionRow without values.append", async () => {
+    getValuesMock
+      .mockResolvedValueOnce({ data: { values: [["Tracking.id"]] } })
+      .mockResolvedValueOnce({ data: { values: [["Tracking.id"]] } });
     const { GoogleSheetsAdapter } = await import("./google-sheets.adapter");
     const adapter = new GoogleSheetsAdapter();
     await adapter.updateSessionRow(sampleRow, ownerAuth);
 
-    expect(appendMock).toHaveBeenCalled();
-    expect(updateMock).not.toHaveBeenCalled();
+    expect(appendMock).not.toHaveBeenCalled();
+    expect(updateMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        spreadsheetId: "sheet-1",
+        range: "A2:F2",
+      }),
+    );
   });
 
   it("deleteSessionRow deletes row by Tracking.id", async () => {

@@ -1,7 +1,7 @@
 ---
-wersja: 2
+wersja: 3
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-08
+data_modyfikacji: 2026-12-09
 ---
 
 # Strategia testów — Time Tracking App
@@ -36,6 +36,7 @@ Opcjonalnie w tym samym zakresie produktowym: smoke CRUD projektu; smoke paneli 
 
 - Integracja API: auth cookies, tracking (w tym 403 przy drugiej aktywnej sesji), CRUD, envelope błędu.
 - Worker: unit/handler z **mockiem** `SheetsPort`; sweeper bez żywego Google.
+- Adapter Google (unit / mock `googleapis`): zapis nowego wiersza przez `values.update` na zakres od kolumny A; ścieżka sync **nie** woła `values.append` przy ukrytej A (regresja shifta — `sheets_integracja.md`).
 - Sync Sheets „na żywo”: poza obowiązkowym CI E2E v1 (osobny / ręczny smoke przy OAuth).
 
 ## Coverage i CI
