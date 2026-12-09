@@ -1175,7 +1175,7 @@
 
 ## Faza 20.6 — Ręczne dodawanie / usuwanie interwałów dnia na `/home`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `W_TRAKCIE`
 
 **Opis:** Uzupełnienie zapomnianego czasu pracy w bieżącej dobie lokalnej (zamknięty Tracking + jeden zamknięty Interval `work`) oraz usuwanie interwału z feedu „Interwały dobowe” z sync Sheets i odświeżeniem statystyk dnia — **bez** Task w formularzu create (Task = Faza 21). Ta faza **rozszerza** historię `WYKONANY` — **bez** przepisywania: Faza 9 (mutacje Tracking / wiersze Sheets), Faza 10 (feed / SSE), Faza 20.5 (stats). Kolejność przed Fazą 21: bezpieczniejszy zakres przy aktywnym użyciu produktu w ciągu dnia, zanim wejdą Taski. Kontrakt: `docs/` (koncepcja, frontend_ux, komunikacja, data_flow, dictionary, sheets_integracja) oraz `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md`.
 
@@ -1183,34 +1183,34 @@
 
 - Użytkownik dodaje i usuwa wpisy dnia z `/home` (Dodaj + Usuń przy „Interwały dobowe”).
 - Sheets i agregat dnia zachowują się jak dla sesji systemowych (`sync-row` / `update-row` / `delete-row`; refetch stats po SSE).
-- Aktywna sesja i overlap zakresów są odrzucane; czasy tylko w bieżącej dobie lokalnej; `start < end`.
+- Aktywna sesja i overlap zakresów są odrzucane; czasy tylko w bieżącej dobie lokalnej (`from`/`to` od klienta); `start < end`; delete **tylko** zamkniętego Interval.
 - **Bez** `taskId` / Task w tym zakresie; **bez** add/delete na `/summary` (tam zostaje mutacja poziomu Tracking).
 
 ### Krok 20.6.1 — API: create zamkniętej sesji pracy + guardy + sync + day-feed
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
-**Opis:** `POST /tracking/manual` — body `projectId` + `startedAt` / `stoppedAt`; commit Tracking zatrzymany + jeden zamknięty `work`; guardy: doba lokalna, `start < end`, aktywna sesja → 403, overlap → walidacja; **bez** `taskId`; enqueue `sheets.sync-row`; emisja day-feed. Odniesienie: Faza 2 / lifecycle Tracking (`WYKONANY`), Faza 10 (`WYKONANY`) — rozszerzenie, nie przepisanie historii.
+**Opis:** `POST /tracking/manual` — body `projectId` + `startedAt` / `stoppedAt` + **`from` / `to`** (granice doby lokalnej klienta); commit Tracking zatrzymany + jeden zamknięty `work`; guardy: `from < to`, czasy ∈ `[from, to]`, `start < end`, aktywna sesja → 403, overlap → walidacja; **bez** `taskId`; enqueue `sheets.sync-row`; emisja day-feed. Odniesienie: Faza 2 / lifecycle Tracking (`WYKONANY`), Faza 10 (`WYKONANY`) — rozszerzenie, nie przepisanie historii.
 
 **DoD (krok):**
 
-- Create OK zapisuje zamkniętą sesję; 403 przy aktywnej sesji; overlap / poza dobą / `start >= end` odrzucone; po sukcesie job sync + zdarzenie feedu.
+- Create OK zapisuje zamkniętą sesję; 403 przy aktywnej sesji; overlap / `from >= to` / poza oknem doby / `start >= end` odrzucone; po sukcesie job sync + zdarzenie feedu.
 
 ### Krok 20.6.2 — API: delete Interval + reguła ostatni / przeliczenie + day-feed
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
-**Opis:** `DELETE /intervals/:intervalId` — ownership `userId`; ostatni Interval → delete Tracking + `sheets.delete-row`; inaczej przeliczenie `startedAt` / `stoppedAt` / czasu pracy + `sheets.update-row`; emisja day-feed. Odniesienie: Faza 9 (mutacje wierszy Sheets — `WYKONANY` / istniejący kontrakt jobów) — rozszerzenie triggerów, nie nowe kolejki.
+**Opis:** `DELETE /intervals/:intervalId` — ownership `userId`; **otwarty** Interval (`endedAt == null`) → odrzucenie walidacyjne; ostatni zamknięty → delete Tracking + `sheets.delete-row`; inaczej przeliczenie `startedAt` / `stoppedAt` / czasu pracy + `sheets.update-row`; brak Sheet → DB OK bez joba; emisja day-feed. Odniesienie: Faza 9 (mutacje wierszy Sheets — `WYKONANY` / istniejący kontrakt jobów) — rozszerzenie triggerów, nie nowe kolejki.
 
 **DoD (krok):**
 
-- Delete ostatniego usuwa Tracking i enqueue delete-row; delete nieostatniego przelicza sesję i enqueue update-row; cudzy Interval → odrzucenie.
+- Delete ostatniego usuwa Tracking i enqueue delete-row; delete nieostatniego przelicza sesję i enqueue update-row; otwarty / cudzy Interval → odrzucenie; brak Sheet → bez enqueue.
 
 ### Krok 20.6.3 — BFF: cienkie proxy + Zod
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
-**Opis:** Lustrzane ścieżki BFF dla `POST /tracking/manual` i `DELETE /intervals/:intervalId` (Zod + proxy; **bez** reguł syncu Sheets / domeny overlap poza walidacją kształtu). Odniesienie: istniejący wzorzec BFF (`WYKONANY` we wcześniejszych fazach).
+**Opis:** Lustrzane ścieżki BFF dla `POST /tracking/manual` i `DELETE /intervals/:intervalId` (Zod + proxy; body manual z `from`/`to`; **bez** reguł syncu Sheets / domeny overlap poza walidacją kształtu). Odniesienie: istniejący wzorzec BFF (`WYKONANY` we wcześniejszych fazach).
 
 **DoD (krok):**
 
@@ -1230,11 +1230,11 @@
 
 **Status:** `NIE_ROZPOCZĘTY`
 
-**Opis:** Na wierszu listy button Usuń → modal potwierdzenia (wzorzec `/sheets`); sukces → toast; lista / stats przez SSE + refetch. Odniesienie: wzorzec delete sheets (`WYKONANY`) + Faza 10 feed.
+**Opis:** Button Usuń tylko na wierszu **zamkniętego** interwału → modal potwierdzenia (wzorzec `/sheets`); otwarty odcinek bez Usuń (API i tak odrzuca — krok 20.6.2); sukces → toast; lista / stats przez SSE + refetch. Odniesienie: wzorzec delete sheets (`WYKONANY`) + Faza 10 feed.
 
 **DoD (krok):**
 
-- Usunięcie wymaga potwierdzenia; po sukcesie lista i stats odzwierciedlają zmianę bez lokalnego sumowania feedu.
+- Usuń tylko zamknięty; usunięcie wymaga potwierdzenia; po sukcesie lista i stats odzwierciedlają zmianę bez lokalnego sumowania feedu.
 
 ### Krok 20.6.6 — Spójność stats / SSE / brak regresji timer i `/summary`
 

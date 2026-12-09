@@ -61,8 +61,14 @@ function createHarness() {
             userId: string;
             projectId: string;
             startedAt: Date;
+            stoppedAt?: Date | null;
+            isSynced?: boolean;
             intervals: {
-              create: Array<{ startedAt: Date; type: "work" | "pause" }>;
+              create: Array<{
+                startedAt: Date;
+                endedAt?: Date | null;
+                type: "work" | "pause";
+              }>;
             };
           };
         }) => {
@@ -72,14 +78,14 @@ function createHarness() {
             userId: data.userId,
             projectId: data.projectId,
             startedAt: data.startedAt,
-            stoppedAt: null,
-            isSynced: false,
+            stoppedAt: data.stoppedAt ?? null,
+            isSynced: data.isSynced ?? false,
             intervals: data.intervals.create.map((i) => ({
               id: nextId(),
               trackingId: id,
               type: i.type,
               startedAt: i.startedAt,
-              endedAt: null,
+              endedAt: i.endedAt ?? null,
             })),
           };
           trackings.push(row);
@@ -109,6 +115,35 @@ function createHarness() {
       ),
     },
     trackingInterval: {
+      findFirst: jest.fn(
+        async ({
+          where,
+        }: {
+          where: {
+            tracking: { userId: string };
+            startedAt: { lt: Date };
+            OR: Array<{ endedAt: null } | { endedAt: { gt: Date } }>;
+          };
+        }) => {
+          const startLt = where.startedAt.lt;
+          const endedAtGt = where.OR.find(
+            (clause): clause is { endedAt: { gt: Date } } =>
+              "endedAt" in clause &&
+              typeof clause.endedAt === "object" &&
+              clause.endedAt !== null &&
+              "gt" in clause.endedAt,
+          )?.endedAt.gt;
+          for (const t of trackings) {
+            if (t.userId !== where.tracking.userId) continue;
+            for (const i of t.intervals) {
+              if (!(i.startedAt < startLt)) continue;
+              if (i.endedAt === null) return i;
+              if (endedAtGt !== undefined && i.endedAt > endedAtGt) return i;
+            }
+          }
+          return null;
+        },
+      ),
       update: jest.fn(
         async ({
           where,
@@ -367,5 +402,134 @@ describe("tracking_stop_from_paused_enqueues_sync", () => {
     expect(trackings[0]?.stoppedAt).not.toBeNull();
     expect(trackings[0]?.intervals.every((i) => i.endedAt !== null)).toBe(true);
     expect(enqueued).toEqual([trackings[0]?.id]);
+  });
+});
+
+const dayFrom = new Date("2026-03-09T00:00:00.000Z");
+const dayTo = new Date("2026-03-09T23:59:59.999Z");
+const manualStarted = new Date("2026-03-09T10:00:00.000Z");
+const manualStopped = new Date("2026-03-09T11:00:00.000Z");
+
+describe("tracking_manual_creates_closed_session_and_enqueues_sync", () => {
+  it("creates stopped session with one closed work interval and sync", async () => {
+    const { service, trackings, enqueued, published } = createHarness();
+    const session = await service.manual(userId, {
+      projectId,
+      startedAt: manualStarted,
+      stoppedAt: manualStopped,
+      dayFrom,
+      dayTo,
+    });
+    expect(session.status).toBe("stopped");
+    expect(trackings).toHaveLength(1);
+    expect(trackings[0]?.stoppedAt).toEqual(manualStopped);
+    expect(trackings[0]?.intervals).toHaveLength(1);
+    expect(trackings[0]?.intervals[0]?.type).toBe("work");
+    expect(trackings[0]?.intervals[0]?.endedAt).toEqual(manualStopped);
+    expect(enqueued).toEqual([trackings[0]?.id]);
+    expect(published).toHaveLength(1);
+    expect((published[0]?.event as { op: string }).op).toBe("upsert");
+  });
+});
+
+describe("tracking_manual_rejects_active_session", () => {
+  it("returns 403 ACTIVE_SESSION_EXISTS when active exists", async () => {
+    const { service } = createHarness();
+    await service.start(userId, projectId);
+    const err = await service
+      .manual(userId, {
+        projectId,
+        startedAt: manualStarted,
+        stoppedAt: manualStopped,
+        dayFrom,
+        dayTo,
+      })
+      .catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ForbiddenException);
+    expect((err as ForbiddenException).getResponse()).toMatchObject({
+      code: "ACTIVE_SESSION_EXISTS",
+    });
+  });
+});
+
+describe("tracking_manual_rejects_overlap", () => {
+  it("returns 400 when interval overlaps existing", async () => {
+    const { service } = createHarness();
+    await service.manual(userId, {
+      projectId,
+      startedAt: manualStarted,
+      stoppedAt: manualStopped,
+      dayFrom,
+      dayTo,
+    });
+    await expect(
+      service.manual(userId, {
+        projectId,
+        startedAt: new Date("2026-03-09T10:30:00.000Z"),
+        stoppedAt: new Date("2026-03-09T12:00:00.000Z"),
+        dayFrom,
+        dayTo,
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+});
+
+describe("tracking_manual_rejects_outside_day_window", () => {
+  it("returns 400 when startedAt/stoppedAt outside from/to", async () => {
+    const { service } = createHarness();
+    await expect(
+      service.manual(userId, {
+        projectId,
+        startedAt: new Date("2026-03-08T23:00:00.000Z"),
+        stoppedAt: manualStopped,
+        dayFrom,
+        dayTo,
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+});
+
+describe("tracking_manual_rejects_inverted_day_window", () => {
+  it("returns 400 when from is not before to", async () => {
+    const { service } = createHarness();
+    await expect(
+      service.manual(userId, {
+        projectId,
+        startedAt: manualStarted,
+        stoppedAt: manualStopped,
+        dayFrom: dayTo,
+        dayTo: dayFrom,
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+});
+
+describe("tracking_manual_rejects_start_not_before_stop", () => {
+  it("returns 400 when startedAt >= stoppedAt", async () => {
+    const { service } = createHarness();
+    await expect(
+      service.manual(userId, {
+        projectId,
+        startedAt: manualStopped,
+        stoppedAt: manualStarted,
+        dayFrom,
+        dayTo,
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+});
+
+describe("tracking_manual_unknown_project_returns_404", () => {
+  it("rejects project not owned by user", async () => {
+    const { service } = createHarness();
+    await expect(
+      service.manual(userId, {
+        projectId: asProjectId("00000000-0000-4000-8000-000000000099"),
+        startedAt: manualStarted,
+        stoppedAt: manualStopped,
+        dayFrom,
+        dayTo,
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 });

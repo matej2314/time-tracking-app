@@ -12,6 +12,7 @@ import { asProjectId, type TrackingSession } from "@time-tracking/shared";
 import { AuthGuard } from "../auth/auth.guard";
 import { CurrentUser } from "../auth/current-user.decorator";
 import type { AuthUser } from "../auth/auth-user";
+import { ManualTrackingDto } from "./dto/manual-tracking.dto";
 import { StartTrackingDto } from "./dto/start-tracking.dto";
 import { TrackingService } from "./tracking.service";
 
@@ -27,6 +28,21 @@ export class TrackingController {
     @Body() body: StartTrackingDto,
   ): Promise<TrackingSession> {
     return this.tracking.start(user.id, asProjectId(body.projectId));
+  }
+
+  @Post("manual")
+  @HttpCode(201)
+  manual(
+    @CurrentUser() user: AuthUser,
+    @Body() body: ManualTrackingDto,
+  ): Promise<TrackingSession> {
+    return this.tracking.manual(user.id, {
+      projectId: asProjectId(body.projectId),
+      startedAt: new Date(body.startedAt),
+      stoppedAt: new Date(body.stoppedAt),
+      dayFrom: new Date(body.from),
+      dayTo: new Date(body.to),
+    });
   }
 
   @Post("pause")

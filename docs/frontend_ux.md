@@ -1,7 +1,7 @@
 ---
-wersja: 19
+wersja: 20
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-08
+data_modyfikacji: 2026-12-09
 ---
 
 # Frontend / UX — Time Tracking App
@@ -46,7 +46,7 @@ Szablon: `{Widok} = Tracking App`. Wyjątek: `/home` → stały `Tracking - Trac
 - **Druga aktywna sesja:** API 403 → toast z envelope / `code` (nie stały blok pod timerem jako kanon).
 - **`/home` — tracking + statystyki dzienne + interwały dobowe:** układ: timer → select Projekt/(Task) → blok „Statystyki dzienne” → blok „Interwały dobowe”. Select Projekt steruje startem; przy starcie — **opcjonalny** select aktywnych (nie soft-deleted) tasków wybranego projektu (brak wyboru nie blokuje startu). Resume **bez** UI wyboru taska (dziedziczenie po stronie API). **Statystyki dzienne:** domyślnie **zwinięte** (nagłówek + strzałka; treść po rozwinięciu); etykiety UI: **„Czas pracy”** (suma `work`), **„Przerwy”** (suma `pause`), sekcja **„Projekty”** — wiersze per projekt tylko dla `work` (czytelny czas); dane z `GET /statistics/day` przez BFF — UI **nie** sumuje listy feedu; po zdarzeniu SSE feedu dnia → ponowny odczyt agregatu. Cały blok **ukryty**, gdy w bieżącej dobie lokalnej nie ma żadnego interwału (≥1 interwał ⇒ blok dostępny). **Interwały dobowe:** domyślnie **zwinięte** (ten sam wzorzec nagłówek + strzałka co statystyki); po rozwinięciu — lista interwałów **całej** bieżącej doby lokalnej (**wszystkie** projekty); kolejność **najnowszy zakończony na górze**; aktualizacja przez **SSE** (bez pollingu jako kanonu); nowa doba lokalna = pusta lista. Select Projekt / Task nie filtrują listy. Bez obowiązkowej kolumny / filtra Task. Blok statystyk nie jest trasą `/stats` (poza tym etapem).
   - **Dodaj (ręczne uzupełnienie czasu):** w bloku „Interwały dobowe” button **Dodaj** → Dialog; pola: select **projekt** (must-have); **data dnia lokalnego** — tylko informacja, **nieedytowalna**; timepicker **start** i **end** (oba obowiązkowe); czytelny podgląd wyliczonego czasu; submit blokowany przy pustych godzinach albo `start >= end`. **Bez** pola Task w tym formularzu (Task = później, Faza 21). Rytm: toast → pauza 0,5–0,7 s → zamknięcie modala (jak katalog); błąd (w tym aktywna sesja / overlap) → toast z envelope, modal zostaje.
-  - **Usuń (interwał z listy):** na wierszu listy button **Usuń** → modal potwierdzenia (wzorzec jak delete na `/sheets`); sukces → toast; lista i stats odświeżają się przez istniejący mechanizm dnia (SSE + refetch agregatu) — **bez** lokalnego sumowania feedu.
+  - **Usuń (interwał z listy):** button **Usuń** tylko na wierszu **zamkniętego** interwału → modal potwierdzenia (wzorzec jak delete na `/sheets`); otwarty odcinek (aktywna sesja) **bez** Usuń / API i tak odrzuca delete; sukces → toast; lista i stats przez SSE + refetch agregatu — **bez** lokalnego sumowania feedu.
   - **Zmiana względem:** feed dnia zawsze rozwinięty pod tytułem „Dzisiaj”. Obowiązuje zwijany blok „Interwały dobowe” + etykiety „Czas pracy” / „Przerwy” / „Projekty” w statystykach.
   - **Zmiana względem:** feed / lista dnia tylko do odczytu, bez mutacji z `/home`. Obowiązuje Dodaj + Usuń przy „Interwały dobowe” wg powyżej.
 - **Podsumowanie:** dane z `GET /intervals` (BFF → API); filtry (projekt, pracodawca, typ, zakres dat) + `page` / `pageSize` z wyborem rozmiaru strony w UI. Operacje **edycja** i **delete** na sesji Tracking (`startedAt` / `stoppedAt`; bez zmiany projektu sesji). Bez obowiązkowego pola / filtra Task w UI `/summary`. Feed `/home` i blok statystyk dziennych **nie** zastępują pełnego podsumowania.

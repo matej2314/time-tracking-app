@@ -1,7 +1,7 @@
 ---
-wersja: 19
+wersja: 20
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-08
+data_modyfikacji: 2026-12-09
 ---
 
 # SPEC — Frontend / UX
@@ -54,7 +54,9 @@ F-14. Na `/` w **production**: CTA **„Zaloguj z Google”** obok formularza lo
 
 **Zmiana względem:** „Poza zakresem: Google login UI” oraz zakaz traktowania Google jako loginu w v1. Obowiązuje CTA Google w production wg `docs/frontend_ux.md`.
 
-F-10. `/home`: układ **timer → select Projekt/(Task) → blok „Statystyki dzienne” → blok „Interwały dobowe”**. Select Projekt steruje startem; przy starcie — **opcjonalny** select aktywnych (nie soft-deleted) tasków wybranego projektu (brak wyboru nie blokuje startu). Resume **bez** UI wyboru taska. **Statystyki dzienne:** domyślnie **zwinięte** (nagłówek + strzałka; treść po rozwinięciu); etykiety UI: **„Czas pracy”** (suma `work`), **„Przerwy”** (suma `pause`), **„Projekty”** (per projekt tylko suma `work`); odczyt przez BFF z `GET /statistics/day` — UI **nie** sumuje listy feedu; po zdarzeniu SSE feedu dnia → ponowny odczyt agregatu. Cały blok **ukryty** przy pustej bieżącej dobie lokalnej (≥1 interwał ⇒ blok dostępny). **Interwały dobowe:** domyślnie **zwinięte** (ten sam wzorzec collapse); po rozwinięciu — lista interwałów bieżącej doby lokalnej (wszystkie projekty), kolejność newest-first, transport **SSE**; nowa doba = pusta lista. Polling **nie** jest kanonem tej listy. Select Projekt / Task nie filtrują listy. Bez obowiązkowej kolumny / filtra Task w liście, `/summary` ani `/export`. **Dodaj:** button w bloku → Dialog; select **projekt** (must); data dnia lokalnego **tylko informacyjna, nieedytowalna**; timepickery **start** i **end** (oba obowiązkowe); podgląd wyliczonego czasu; submit blokowany przy pustych godzinach albo `start >= end`; **bez** pola Task w formularzu. Rytm create: toast → pauza 0,5–0,7 s → close (jak katalog); błąd (aktywna sesja / overlap) → toast z envelope, modal zostaje. **Usuń:** na wierszu → modal potwierdzenia (wzorzec `/sheets`); sukces → toast; lista / stats przez SSE + refetch — **bez** lokalnego sumowania feedu.
+F-10. `/home`: układ **timer → select Projekt/(Task) → blok „Statystyki dzienne” → blok „Interwały dobowe”**. Select Projekt steruje startem; przy starcie — **opcjonalny** select aktywnych (nie soft-deleted) tasków wybranego projektu (brak wyboru nie blokuje startu). Resume **bez** UI wyboru taska. **Statystyki dzienne:** domyślnie **zwinięte** (nagłówek + strzałka; treść po rozwinięciu); etykiety UI: **„Czas pracy”** (suma `work`), **„Przerwy”** (suma `pause`), **„Projekty”** (per projekt tylko suma `work`); odczyt przez BFF z `GET /statistics/day` — UI **nie** sumuje listy feedu; po zdarzeniu SSE feedu dnia → ponowny odczyt agregatu. Cały blok **ukryty** przy pustej bieżącej dobie lokalnej (≥1 interwał ⇒ blok dostępny). **Interwały dobowe:** domyślnie **zwinięte** (ten sam wzorzec collapse); po rozwinięciu — lista interwałów bieżącej doby lokalnej (wszystkie projekty), kolejność newest-first, transport **SSE**; nowa doba = pusta lista. Polling **nie** jest kanonem tej listy. Select Projekt / Task nie filtrują listy. Bez obowiązkowej kolumny / filtra Task w liście, `/summary` ani `/export`. **Dodaj:** button w bloku → Dialog; select **projekt** (must); data dnia lokalnego **tylko informacyjna, nieedytowalna**; timepickery **start** i **end** (oba obowiązkowe); podgląd wyliczonego czasu; submit blokowany przy pustych godzinach albo `start >= end`; **bez** pola Task w formularzu. Rytm create: toast → pauza 0,5–0,7 s → close (jak katalog); błąd (aktywna sesja / overlap) → toast z envelope, modal zostaje. **Usuń:** tylko na wierszu **zamkniętego** interwału → modal potwierdzenia (wzorzec `/sheets`); otwarty odcinek bez Usuń (API i tak odrzuca); sukces → toast; lista / stats przez SSE + refetch — **bez** lokalnego sumowania feedu.
+
+**Zmiana względem:** F-10 Usuń bez rozróżnienia otwarty/zamknięty. Obowiązuje Usuń wyłącznie zamkniętego Interval wg `docs/frontend_ux.md` / `SPEC-KOMUNIKACJA.md`.
 
 **Zmiana względem:** F-10 bez selectu taska przy starcie. Obowiązuje opcjonalny select aktywnych tasków + resume bez UI taska wg `docs/frontend_ux.md`.
 
@@ -159,7 +161,7 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - [ ] Modal create/edit `/projects` ma opcjonalne pola `stack` i `githubUrl`; puste `githubUrl` nie blokuje submit; sekcja tasków (dodawanie; usunięcie = soft delete w UI).
 - [ ] Modal create/edit `/projects`: switch „projekt własny”; select z „bez pracodawcy” na końcu; pracodawca nieobowiązkowy; etykieta „projekt własny” dla systemowego `self`.
 - [ ] `/home`: opcjonalny select aktywnych tasków przy starcie (nie blokuje startu bez wyboru); resume bez UI taska; układ timer → select → statystyki → interwały dobowe; oba bloki domyślnie zwinięte.
-- [ ] Blok „Interwały dobowe”: Dodaj → Dialog (projekt must, data informacyjna, timepickery, podgląd czasu); walidacja blokuje `start >= end` / puste godziny; bez Task w formularzu; Usuń → confirm jak sheets; po sukcesie lista i stats odzwierciedlają zmianę bez lokalnego sumowania feedu.
+- [ ] Blok „Interwały dobowe”: Dodaj → Dialog (projekt must, data informacyjna, timepickery, podgląd czasu); walidacja blokuje `start >= end` / puste godziny; bez Task w formularzu; Usuń tylko zamknięty → confirm jak sheets; po sukcesie lista i stats odzwierciedlają zmianę bez lokalnego sumowania feedu.
 - [ ] Blok „Statystyki dzienne” nie sumuje feedu lokalnie; przy braku interwałów doby jest ukryty; etykiety „Czas pracy” / „Przerwy” / „Projekty”.
 - [ ] Typowe sukcesy/błędy paneli (auth, tracking, katalog, summary, export, sheets, ręczne Dodaj/Usuń dnia) idą przez toast Sonner; loading/empty pozostają lokalne.
 - [ ] W production formularz rejestracji (e-mail, hasło, powtórzone hasło) jest aktywny; komunikuje politykę hasła (12–32 + klasy); po sukcesie UI na `/` bez sesji.

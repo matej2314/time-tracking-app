@@ -1,7 +1,7 @@
 ---
-wersja: 15
+wersja: 16
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-08
+data_modyfikacji: 2026-12-09
 ---
 
 # SPEC — Komunikacja / I/O
@@ -16,7 +16,9 @@ F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/
 
 **Tracking — Task:** `POST /tracking/start` body: `projectId` + opcjonalne `taskId` (`taskId` musi należeć do projektu i **nie** być soft-deleted). `POST /tracking/resume` **dziedziczy** `taskId` z ostatniego zamkniętego `work` tej sesji; **bez** body wyboru taska. Zgodne z `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md`.
 
-**Tracking — ręczne create / delete Interval:** `POST /tracking/manual` body: `projectId` + `startedAt` / `stoppedAt` (oba w bieżącej dobie lokalnej; `startedAt` **wcześniejszy** niż `stoppedAt`); **bez** `taskId` w tym zakresie (Task = Faza 21). Commit: Tracking zatrzymany + jeden zamknięty Interval `work` → enqueue `sheets.sync-row` → emisja day-feed. Guardy: aktywna sesja → **403** (jak drugi `start`); overlap z istniejącym interwałem użytkownika → błąd walidacji; czasy poza dobą / `startedAt >= stoppedAt` → odrzucenie. `DELETE /intervals/:intervalId`: ownership `userId`; ostatni Interval sesji → delete Tracking + `sheets.delete-row`; inaczej przeliczenie sesji + `sheets.update-row`; potem emisja day-feed. Zgodne z `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md` (sekcje 3b / 3c).
+**Tracking — ręczne create / delete Interval:** `POST /tracking/manual` body: `projectId` + `startedAt` / `stoppedAt` + **`from` / `to`** (granice bieżącej doby lokalnej klienta); `from` **wcześniejszy** niż `to`; oba czasy sesji ∈ `[from, to]`; `startedAt` **wcześniejszy** niż `stoppedAt`; **bez** `taskId` w tym zakresie (Task = Faza 21). Commit: Tracking zatrzymany + jeden zamknięty Interval `work` → enqueue `sheets.sync-row` → emisja day-feed. Guardy: aktywna sesja → **403** (jak drugi `start`); overlap z istniejącym interwałem użytkownika → błąd walidacji; `from >= to` / czasy poza oknem / `startedAt >= stoppedAt` → odrzucenie. `DELETE /intervals/:intervalId`: ownership `userId`; **tylko zamknięty** Interval (`endedAt` ustawione) — otwarty → błąd walidacji; ostatni Interval sesji → delete Tracking + `sheets.delete-row`; inaczej przeliczenie sesji + `sheets.update-row`; brak Sheet → DB OK bez joba; potem emisja day-feed. Zgodne z `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md` (sekcje 3b / 3c).
+
+**Zmiana względem:** wcześniejsze brzmienie F-1 (ręczne create/delete) bez pól `from`/`to` w body oraz bez jawnego zakazu delete otwartego Interval. Obowiązuje body z granicami doby klienta oraz delete wyłącznie zamkniętego Interval wg powyższego.
 
 **Projects — Task + PATCH:** Body create (`POST /projects`): **nazwa** wymagana; **`employerId` opcjonalne**; flaga **`self`** (boolean, domyślnie `false`); opcjonalne **`stack`** oraz **`githubUrl`** (walidacja poprawnego URL; **bez** wymogu domeny `github.com`; brak / puste → `null`); opcjonalne nested **`tasks[]`** (`taskName` wymagane, `taskDescription` opcjonalne). Przy `self: true` API wiąże systemowy Employer `self` użytkownika (weryfikacja; obcy / zbędny `employerId` odrzucany lub ignorowany zgodnie z tą normą). Brak employerа → `employerId = null`. Projekt bez tasków dozwolony. **`PATCH /projects/:id`:** pełna parzystość z create (w tym `self` / employer + nested taski); usunięcie taska z listy = **soft delete** (Interval zachowuje `taskId`). Odczyt tasków: GET projektu / listy. Osobne endpointy CRUD Task poza projektem: **poza zakresem**.
 
@@ -115,8 +117,8 @@ F-14. `GET /statistics/day` zwraca agregat **bieżącej doby lokalnej** zalogowa
 - [ ] Body `POST`/`PATCH /projects` przyjmuje opcjonalne `stack` i `githubUrl` (URL bez limitu domeny); puste / brak → brak URL w persistence; opcjonalne nested `tasks[]`; soft delete przy usunięciu z listy w PATCH.
 - [ ] `POST /projects`: `employerId` opcjonalne; `self: true` wiąże systemowy `self`; brak employerа → `null`; `PATCH /projects` z pełną semantyką create (w tym `self` / employer + taski).
 - [ ] `POST /tracking/start` przyjmuje opcjonalne `taskId` (walidacja: projekt + nie soft-deleted); `resume` dziedziczy `taskId` bez body wyboru.
-- [ ] `POST /tracking/manual`: body bez `taskId`; guardy aktywna sesja / overlap / doba / `start < end`; po sukcesie enqueue `sync-row` + emisja day-feed.
-- [ ] `DELETE /intervals/:intervalId`: ownership; ostatni → delete Tracking + `delete-row`; inaczej przeliczenie + `update-row`; emisja day-feed; BFF = Zod + proxy.
+- [ ] `POST /tracking/manual`: body `projectId` + czasy + `from`/`to` bez `taskId`; guardy aktywna sesja / overlap / `from < to` / okno doby / `start < end`; po sukcesie enqueue `sync-row` + emisja day-feed.
+- [ ] `DELETE /intervals/:intervalId`: ownership; otwarty → 400; ostatni → delete Tracking + `delete-row`; inaczej przeliczenie + `update-row`; brak Sheet → bez joba; emisja day-feed; BFF = Zod + proxy.
 - [ ] BFF create/edit projektu: switch → `self: true` bez resolve ID w BFF.
 - [ ] Brak osobnych endpointów CRUD Task poza nested create/update projektu.
 - [ ] Test/smoke: błąd biznesowy (np. drugi start) zwraca JSON z `statusCode` i `message`.

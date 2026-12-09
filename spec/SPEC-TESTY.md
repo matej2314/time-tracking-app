@@ -1,7 +1,7 @@
 ---
-wersja: 3
+wersja: 4
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-08
+data_modyfikacji: 2026-12-09
 ---
 
 # SPEC — Testy
@@ -14,7 +14,9 @@ Norma implementacji i utrzymania testów wg `docs/testy.md`. Nie redefiniuje kon
 
 F-1. Unit (Jest) utrzymujemy w `packages/shared`, `apps/api`, `apps/worker` dla logiki bez przeglądarki.
 
-F-2. Integracja API (Jest + DB, kolejka memory) pozostaje w api; nowe scenariusze HTTP/DB dokłada się do tej warstwy, nie do E2E „na skróty”. Scenariusze kontraktowe ręcznych interwałów dnia (gdy zakres wdrożony): create OK; 403 przy aktywnej sesji; overlap → walidacja; delete ostatniego vs nieostatniego Interval; **bez** regresji timer lifecycle ani mutacji Tracking na `/summary`.
+F-2. Integracja API (Jest + DB, kolejka memory) pozostaje w api; nowe scenariusze HTTP/DB dokłada się do tej warstwy, nie do E2E „na skróty”. Scenariusze kontraktowe ręcznych interwałów dnia (gdy zakres wdrożony): create OK; 403 przy aktywnej sesji; overlap → walidacja; delete ostatniego vs nieostatniego Interval; delete **otwartego** Interval → walidacja (bez mutacji); **bez** regresji timer lifecycle ani mutacji Tracking na `/summary`.
+
+**Zmiana względem:** F-2 bez scenariusza odrzucenia delete otwartego Interval. Obowiązuje ten scenariusz przy wdrożonym zakresie ręcznych interwałów.
 
 F-3. E2E v1 używa **Playwright** i obejmuje co najmniej: login → start/pause/resume/stop → podsumowanie. Dozwolony smoke paneli `/home` (zwijane „Statystyki dzienne” + „Interwały dobowe”; opcjonalnie Dodaj / Usuń) obok ścieżki krytycznej — bez zastępowania jej.
 
@@ -60,7 +62,7 @@ F-7. Testy workera / syncu w CI nie zależą od żywego Google API — mock / st
 
 - [ ] `pnpm test` (shared+api+worker) przechodzi; nowe unity nie łamią tej komendy bez powodu.
 - [ ] Integracja API pokrywa co najmniej: login/cookies, tracking + 403 drugiej sesji, kształt błędu JSON.
-- [ ] Przy wdrożonym zakresie: integracja pokrywa create manual / 403 aktywna sesja / overlap / delete ostatniego vs nieostatniego + brak regresji timer/`/summary`.
+- [ ] Przy wdrożonym zakresie: integracja pokrywa create manual / 403 aktywna sesja / overlap / delete ostatniego vs nieostatniego / delete otwartego → 400 + brak regresji timer/`/summary`.
 - [ ] Suite Playwright istnieje (lub jawny plan w toku do) z trzema krokami ścieżki krytycznej.
 - [ ] CI / skrypty E2E nie wołają produkcyjnego Google Sheets.
 - [ ] Brak gate’a coverage % w konfiguracji v1.

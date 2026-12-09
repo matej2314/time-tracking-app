@@ -910,4 +910,259 @@ describe("API integration", () => {
     });
     expect(body).not.toHaveProperty("error");
   });
+
+  it("integration_tracking_manual_creates_closed_session_and_enqueues_sync", async () => {
+    const cookie = await login();
+    const queue = app.get(QueueService);
+    queue.drainMemoryJobs();
+
+    const dayFrom = "2026-03-09T00:00:00.000Z";
+    const dayTo = "2026-03-09T23:59:59.999Z";
+    const startedAt = "2026-03-09T10:00:00.000Z";
+    const stoppedAt = "2026-03-09T11:00:00.000Z";
+
+    const res = await fetch(`${baseUrl}/tracking/manual`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie,
+      },
+      body: JSON.stringify({
+        projectId: SEED.projectId,
+        startedAt,
+        stoppedAt,
+        from: dayFrom,
+        to: dayTo,
+      }),
+    });
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as SessionBody;
+    expect(body.status).toBe("stopped");
+
+    const row = await prisma.tracking.findFirst({
+      where: { id: body.trackingId },
+      include: { intervals: true },
+    });
+    expect(row?.stoppedAt?.toISOString()).toBe(stoppedAt);
+    expect(row?.intervals).toHaveLength(1);
+    expect(row?.intervals[0]?.type).toBe("work");
+    expect(row?.intervals[0]?.endedAt?.toISOString()).toBe(stoppedAt);
+
+    const jobs = queue.drainMemoryJobs();
+    expect(jobs.some((j) => j.trackingId === body.trackingId)).toBe(true);
+  });
+
+  it("integration_tracking_manual_with_active_session_returns_403", async () => {
+    const cookie = await login();
+    const startRes = await fetch(`${baseUrl}/tracking/start`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie,
+      },
+      body: JSON.stringify({ projectId: SEED.projectId }),
+    });
+    expect(startRes.status).toBe(201);
+
+    const res = await fetch(`${baseUrl}/tracking/manual`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie,
+      },
+      body: JSON.stringify({
+        projectId: SEED.projectId,
+        startedAt: "2026-03-09T10:00:00.000Z",
+        stoppedAt: "2026-03-09T11:00:00.000Z",
+        from: "2026-03-09T00:00:00.000Z",
+        to: "2026-03-09T23:59:59.999Z",
+      }),
+    });
+    expect(res.status).toBe(403);
+    const body: unknown = await res.json();
+    expect(body).toMatchObject({
+      statusCode: 403,
+      code: "ACTIVE_SESSION_EXISTS",
+    });
+  });
+
+  it("integration_tracking_manual_overlap_returns_400", async () => {
+    const cookie = await login();
+    const payload = {
+      projectId: SEED.projectId,
+      startedAt: "2026-03-09T10:00:00.000Z",
+      stoppedAt: "2026-03-09T11:00:00.000Z",
+      from: "2026-03-09T00:00:00.000Z",
+      to: "2026-03-09T23:59:59.999Z",
+    };
+    const first = await fetch(`${baseUrl}/tracking/manual`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie,
+      },
+      body: JSON.stringify(payload),
+    });
+    expect(first.status).toBe(201);
+
+    const second = await fetch(`${baseUrl}/tracking/manual`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie,
+      },
+      body: JSON.stringify({
+        ...payload,
+        startedAt: "2026-03-09T10:30:00.000Z",
+        stoppedAt: "2026-03-09T12:00:00.000Z",
+      }),
+    });
+    expect(second.status).toBe(400);
+    const body: unknown = await second.json();
+    expect(body).toMatchObject({
+      statusCode: 400,
+      message: expect.any(String),
+    });
+  });
+
+  it("integration_intervals_delete_last_enqueues_delete_row", async () => {
+    const cookie = await login();
+    const queue = app.get(QueueService);
+
+    const createRes = await fetch(`${baseUrl}/tracking/manual`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie,
+      },
+      body: JSON.stringify({
+        projectId: SEED.projectId,
+        startedAt: "2026-03-09T10:00:00.000Z",
+        stoppedAt: "2026-03-09T11:00:00.000Z",
+        from: "2026-03-09T00:00:00.000Z",
+        to: "2026-03-09T23:59:59.999Z",
+      }),
+    });
+    expect(createRes.status).toBe(201);
+    const created = (await createRes.json()) as SessionBody;
+
+    const interval = await prisma.trackingInterval.findFirst({
+      where: { trackingId: created.trackingId },
+    });
+    expect(interval).toBeTruthy();
+
+    queue.drainMemoryDeleteRowJobs();
+    const delRes = await fetch(`${baseUrl}/intervals/${interval!.id}`, {
+      method: "DELETE",
+      headers: { cookie },
+    });
+    expect(delRes.status).toBe(204);
+
+    const tracking = await prisma.tracking.findUnique({
+      where: { id: created.trackingId },
+    });
+    expect(tracking).toBeNull();
+    expect(queue.drainMemoryDeleteRowJobs()).toEqual([
+      {
+        trackingId: created.trackingId,
+        spreadsheetId: "mock-spreadsheet-demo",
+      },
+    ]);
+  });
+
+  it("integration_intervals_delete_non_last_enqueues_update_row", async () => {
+    const cookie = await login();
+    const queue = app.get(QueueService);
+
+    const tracking = await prisma.tracking.create({
+      data: {
+        userId: SEED.userId,
+        projectId: SEED.projectId,
+        startedAt: new Date("2026-03-09T09:00:00.000Z"),
+        stoppedAt: new Date("2026-03-09T12:00:00.000Z"),
+        isSynced: true,
+        intervals: {
+          create: [
+            {
+              type: "work",
+              startedAt: new Date("2026-03-09T09:00:00.000Z"),
+              endedAt: new Date("2026-03-09T10:00:00.000Z"),
+            },
+            {
+              type: "work",
+              startedAt: new Date("2026-03-09T11:00:00.000Z"),
+              endedAt: new Date("2026-03-09T12:00:00.000Z"),
+            },
+          ],
+        },
+      },
+      include: { intervals: { orderBy: { startedAt: "asc" } } },
+    });
+    const firstId = tracking.intervals[0]!.id;
+    const second = tracking.intervals[1]!;
+
+    queue.drainMemoryUpdateRowJobs();
+    const delRes = await fetch(`${baseUrl}/intervals/${firstId}`, {
+      method: "DELETE",
+      headers: { cookie },
+    });
+    expect(delRes.status).toBe(204);
+
+    const updated = await prisma.tracking.findUnique({
+      where: { id: tracking.id },
+      include: { intervals: true },
+    });
+    expect(updated).toBeTruthy();
+    expect(updated?.intervals).toHaveLength(1);
+    expect(updated?.intervals[0]?.id).toBe(second.id);
+    expect(updated?.startedAt.toISOString()).toBe(
+      second.startedAt.toISOString(),
+    );
+    expect(updated?.stoppedAt?.toISOString()).toBe(
+      second.endedAt!.toISOString(),
+    );
+    expect(updated?.isSynced).toBe(false);
+    expect(queue.drainMemoryUpdateRowJobs()).toEqual([
+      { trackingId: tracking.id },
+    ]);
+  });
+
+  it("integration_intervals_delete_open_returns_400", async () => {
+    const cookie = await login();
+    const startRes = await fetch(`${baseUrl}/tracking/start`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie,
+      },
+      body: JSON.stringify({ projectId: SEED.projectId }),
+    });
+    expect(startRes.status).toBe(201);
+    const started = (await startRes.json()) as SessionBody;
+
+    const open = await prisma.trackingInterval.findFirst({
+      where: { trackingId: started.trackingId, endedAt: null },
+    });
+    expect(open).toBeTruthy();
+
+    const delRes = await fetch(`${baseUrl}/intervals/${open!.id}`, {
+      method: "DELETE",
+      headers: { cookie },
+    });
+    expect(delRes.status).toBe(400);
+    const body: unknown = await delRes.json();
+    expect(body).toMatchObject({
+      statusCode: 400,
+      message: expect.any(String),
+    });
+
+    const stillOpen = await prisma.trackingInterval.findUnique({
+      where: { id: open!.id },
+    });
+    expect(stillOpen?.endedAt).toBeNull();
+    const tracking = await prisma.tracking.findUnique({
+      where: { id: started.trackingId },
+    });
+    expect(tracking?.stoppedAt).toBeNull();
+  });
 });

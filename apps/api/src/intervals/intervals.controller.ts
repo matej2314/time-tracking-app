@@ -1,5 +1,18 @@
-import { Controller, Get, Query, UseGuards } from "@nestjs/common";
-import { asEmployerId, asProjectId } from "@time-tracking/shared";
+import {
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
+import {
+  asEmployerId,
+  asProjectId,
+  asTrackingIntervalId,
+} from "@time-tracking/shared";
 import { AuthGuard } from "../auth/auth.guard";
 import { CurrentUser } from "../auth/current-user.decorator";
 import type { AuthUser } from "../auth/auth-user";
@@ -37,5 +50,14 @@ export class IntervalsController {
       ...(query.from !== undefined ? { from: new Date(query.from) } : {}),
       ...(query.to !== undefined ? { to: new Date(query.to) } : {}),
     });
+  }
+
+  @Delete(":intervalId")
+  @HttpCode(204)
+  remove(
+    @CurrentUser() user: AuthUser,
+    @Param("intervalId", ParseUUIDPipe) intervalId: string,
+  ): Promise<void> {
+    return this.intervals.remove(user.id, asTrackingIntervalId(intervalId));
   }
 }

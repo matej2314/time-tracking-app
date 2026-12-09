@@ -1,7 +1,7 @@
 ---
-wersja: 15
+wersja: 16
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-08
+data_modyfikacji: 2026-12-09
 ---
 
 # Dokumentacja komunikacji — Time Tracking App
@@ -75,7 +75,7 @@ Chronione zasoby (tracking, employers, projects, intervals, statistics, sheets, 
 | `POST` | `/tracking/pause` | domyka interval `work`, otwiera `pause` |
 | `POST` | `/tracking/resume` | domyka `pause`, otwiera `work` z **odziedziczonym** `taskId` z ostatniego zamkniętego `work` tej sesji; **bez** body wyboru taska |
 | `POST` | `/tracking/stop` | domyka otwarty interval + `stoppedAt`; enqueue sync (payload z DB obejmuje nazwę taska sesji, nie ID) |
-| `POST` | `/tracking/manual` | ręczne dodanie **zamkniętej** sesji pracy: body `projectId` + `startedAt` / `stoppedAt` (oba w bieżącej dobie lokalnej; `startedAt` **musi** być wcześniejszy niż `stoppedAt`); **bez** `taskId` w tym zakresie; commit Tracking zatrzymany + jeden zamknięty Interval `work` → enqueue `sheets.sync-row` → emisja day-feed; 403 przy aktywnej sesji (jak drugi `start`); overlap z istniejącym interwałem użytkownika → błąd walidacji |
+| `POST` | `/tracking/manual` | ręczne dodanie **zamkniętej** sesji pracy: body `projectId` + `startedAt` / `stoppedAt` + **`from` / `to`** (granice bieżącej doby lokalnej klienta); `from` **wcześniejszy** niż `to`; oba czasy sesji ∈ `[from, to]`; `startedAt` **wcześniejszy** niż `stoppedAt`; **bez** `taskId` w tym zakresie; commit Tracking zatrzymany + jeden zamknięty Interval `work` → enqueue `sheets.sync-row` → emisja day-feed; 403 przy aktywnej sesji (jak drugi `start`); overlap z istniejącym interwałem użytkownika → błąd walidacji |
 | `GET` | `/tracking/active` | aktywna sesja lub pusty wynik |
 | `PATCH` | `/tracking/:trackingId` | edycja sesji: body `startedAt` / `stoppedAt` → przeliczenie czasu pracy; **bez** zmiany projektu; enqueue `sheets.update-row` |
 | `DELETE` | `/tracking/:trackingId` | usunięcie sesji (+ intervali); enqueue `sheets.delete-row` |
@@ -91,7 +91,7 @@ Pause/resume to operacje na sesji, nie osobne zasoby REST. Mutacje `PATCH`/`DELE
 | Metoda | Ścieżka | Opis |
 |--------|---------|------|
 | `GET` | `/intervals` | log intervali z filtrami, **paginacją** i wyborem rozmiaru strony |
-| `DELETE` | `/intervals/:intervalId` | usunięcie wskazanego Interval (scoped do właściciela `userId`); jeśli to **ostatni** interval w sesji Tracking → kasuje Tracking + enqueue `sheets.delete-row`; jeśli w sesji zostają inne intervale → przeliczenie `startedAt` / `stoppedAt` / czasu pracy sesji + enqueue `sheets.update-row`; po commitcie — emisja day-feed |
+| `DELETE` | `/intervals/:intervalId` | usunięcie wskazanego **zamkniętego** Interval (scoped do właściciela `userId`); otwarty (`endedAt == null`) → błąd walidacji; jeśli to **ostatni** interval w sesji Tracking → kasuje Tracking + enqueue `sheets.delete-row`; jeśli w sesji zostają inne intervale → przeliczenie `startedAt` / `stoppedAt` / czasu pracy sesji + enqueue `sheets.update-row`; brak Sheet → DB OK bez joba; po commitcie — emisja day-feed |
 
 **Query (filtry):**
 

@@ -23,9 +23,10 @@
 ## Założenia
 
 - Normy: `SPEC-KOMUNIKACJA` F-1 / F-5 / F-7; `SPEC-PERSISTENCE` F-6a; `SPEC-SHEETS` F-3 (+ F-4 w zakresie ukrytego `Tracking.id` — **bez** kolumny Task); `SPEC-FRONTEND` F-10 / F-15; `docs/data_flow.md` §3b / §3c.
-- **Doba lokalna (HOW):** ten sam mechanizm co feed i stats — UI liczy `localDayBounds()`; body `POST /tracking/manual` niesie `from` + `to` (ISO z bounds) obok `projectId` / `startedAt` / `stoppedAt`. API egzekwuje: oba czasy ∈ `[from, to]` oraz `startedAt < stoppedAt`. Bez stałej strefy serwera.
+- **Doba lokalna (HOW):** ten sam mechanizm co feed i stats — UI liczy `localDayBounds()`; body `POST /tracking/manual` niesie `from` + `to` (ISO z bounds) obok `projectId` / `startedAt` / `stoppedAt`. API egzekwuje: `from < to`, oba czasy ∈ `[from, to]` oraz `startedAt < stoppedAt`. Bez stałej strefy serwera.
 - **Day-feed:** po create → `op: "upsert"`; po delete → `op: "remove"` + `intervalId` (rozszerzenie shared; komentarz w day-feed zapowiadał `remove` przy mutacjach). Stats: istniejący refetch po `revision` z `useDayFeed`.
 - **Sheets:** create → `sheets.sync-row` (jak stop). Delete ostatniego Interval → `sheets.delete-row`. Delete nieostatniego → `sheets.update-row`. Fail-soft: błąd Google nie cofa DB. Brak Sheet na projekcie → brak enqueue update/delete-row.
+- **Delete Interval:** wyłącznie zamknięty (`endedAt` ustawione); otwarty → 400 (chroni aktywną sesję / otwarty odcinek).
 - **Bez** `taskId` w create; **bez** add/delete na `/summary`.
 - Typy: brandowane ID w shared; bez `any`. Frontend: bez unitów komponentów (`SPEC-TESTY` F-4) — unit/integracja API + handlery workera.
 
@@ -511,7 +512,7 @@ Mapowanie: major 20.6.1–20.6.3.
 
 ### KROK 1 — API: `POST /tracking/manual`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Zamknięta sesja pracy + guardy + `sync-row` + day-feed upsert — major 20.6.1, `SPEC-PERSISTENCE` F-6a, `docs/data_flow.md` §3b.
 
@@ -663,11 +664,13 @@ manual(
 
 - Create OK zapisuje zamkniętą sesję; guardy jak major; po sukcesie sync + upsert feedu.
 
+**Dopisek (implementacja):** API odrzuca też odwrócone okno doby (`from` nie wcześniej niż `to` → 400, komunikat `from must be before to`) — unit `tracking_manual_rejects_inverted_day_window`. Integracja HTTP pokrywa create / 403 active / overlap.
+
 ---
 
 ### KROK 2 — API: `DELETE /intervals/:intervalId`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Delete Interval + reguła ostatni / przeliczenie + Sheets + day-feed remove — major 20.6.2, `docs/data_flow.md` §3c.
 
@@ -776,11 +779,13 @@ remove(
 
 - Reguła ostatni / nieostatni + ownership + enqueue + `remove` w feedzie.
 
+**Dopisek (implementacja):** przed mutacją — jeśli `endedAt == null`, `BadRequestException("Cannot delete an open interval")` (bez DB / enqueue / feed). Unit + integracja: `intervals_remove_open_interval_returns_400` / `integration_intervals_delete_open_returns_400`. `QueueModule` jest `@Global()` — wystarczy import `DayFeedModule` w `IntervalsModule`.
+
 ---
 
 ### KROK 3 — BFF: Zod + cienkie proxy
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Lustrzane ścieżki BFF — major 20.6.3.
 
@@ -861,6 +866,8 @@ export async function DELETE(
 **DoD kroku:**
 
 - UI woła create/delete przez BFF; BFF nie enqueue’uje Sheets i nie egzekwuje overlap poza Zod.
+
+**Dopisek (implementacja):** osobne `apps/frontend/src/app/api/tracking/manual/route.ts` oraz `apps/frontend/src/app/api/intervals/[intervalId]/route.ts` (Zod + `proxyToApi`; 204 bez body przy delete).
 
 #### Propozycja commit message
 
@@ -1103,13 +1110,13 @@ Nagłówek sekcji: obok tytułu button **Dodaj** (nie toggle’uje collapse). Pr
 
 **Status:** `NIE_ROZPOCZĘTY`
 
-**Cel:** Confirm jak `/sheets` — major 20.6.5, `SPEC-FRONTEND` F-10 / F-15.
+**Cel:** Confirm jak `/sheets` — major 20.6.5, `SPEC-FRONTEND` F-10 / F-15. Button tylko dla **zamkniętego** interwału (`endedAt != null`); API i tak odrzuca otwarty (FAZA 2).
 
 **Artefakty:**
 
 - Zmiana: `apps/frontend/src/features/day-feed/day-feed-list.tsx`
 
-**Implementacja** — na wierszu button Usuń:
+**Implementacja** — na wierszu zamkniętego interwału button Usuń:
 
 ```typescript
 function confirmDelete(item: DayFeedListItem): void {
@@ -1144,7 +1151,7 @@ Nie usuwaj wiersza lokalnie przed SSE — po sukcesie HTTP i tak przyjdzie `remo
 
 **DoD kroku:**
 
-- Usunięcie wymaga potwierdzenia; po sukcesie toast; lista/stats przez SSE + revision.
+- Usuń tylko na zamkniętym wierszu; usunięcie wymaga potwierdzenia; po sukcesie toast; lista/stats przez SSE + revision.
 
 ---
 

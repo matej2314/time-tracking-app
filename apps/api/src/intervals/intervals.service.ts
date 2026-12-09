@@ -1,4 +1,8 @@
-import { Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import {
   asEmployerId,
   asProjectId,
@@ -12,7 +16,9 @@ import {
   type UserId,
 } from "@time-tracking/shared";
 import type { Prisma } from "@prisma/client";
+import { DayFeedHub } from "../day-feed/day-feed.hub";
 import { PrismaService } from "../prisma/prisma.service";
+import { QueueService } from "../queue/queue.service";
 import type { IntervalPageSize } from "./dto/list-intervals-query.dto";
 
 export type IntervalListItem = {
@@ -50,7 +56,11 @@ export type ListIntervalsInput = {
 
 @Injectable()
 export class IntervalsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly queue: QueueService,
+    private readonly dayFeed: DayFeedHub,
+  ) {}
 
   async list(
     userId: UserId,
@@ -115,12 +125,85 @@ export class IntervalsService {
       };
     });
 
-    const totalPages =
-      totalItems === 0 ? 0 : Math.ceil(totalItems / pageSize);
+    const totalPages = totalItems === 0 ? 0 : Math.ceil(totalItems / pageSize);
 
     return {
       items,
       meta: { page, pageSize, totalItems, totalPages },
     };
+  }
+
+  async remove(userId: UserId, intervalId: TrackingIntervalId): Promise<void> {
+    const row = await this.prisma.trackingInterval.findUnique({
+      where: { id: intervalId },
+      include: {
+        tracking: {
+          include: {
+            intervals: true,
+            project: { include: { sheet: true } },
+          },
+        },
+      },
+    });
+    if (!row || row.tracking.userId !== userId) {
+      throw new NotFoundException("Interval not found");
+    }
+    if (row.endedAt == null) {
+      throw new BadRequestException("Cannot delete an open interval");
+    }
+
+    const trackingId = row.trackingId;
+    const spreadsheetId = row.tracking.project.sheet?.spreadsheetId;
+    const remaining = row.tracking.intervals.filter((i) => i.id !== row.id);
+    const isLast = remaining.length === 0;
+
+    await this.prisma.$transaction(async (tx) => {
+      if (isLast) {
+        await tx.tracking.delete({ where: { id: trackingId } });
+        return;
+      }
+      await tx.trackingInterval.delete({ where: { id: row.id } });
+      const startedAt = remaining.reduce(
+        (min, i) => (i.startedAt < min ? i.startedAt : min),
+        remaining[0]!.startedAt,
+      );
+      const closedEnds = remaining
+        .map((i) => i.endedAt)
+        .filter((d): d is Date => d != null);
+      const stoppedAt =
+        row.tracking.stoppedAt == null
+          ? null
+          : closedEnds.reduce(
+              (max, d) => (d > max ? d : max),
+              closedEnds[0] ?? row.tracking.stoppedAt,
+            );
+      await tx.tracking.update({
+        where: { id: trackingId },
+        data: {
+          startedAt,
+          stoppedAt,
+          ...(row.tracking.stoppedAt != null ? { isSynced: false } : {}),
+        },
+      });
+    });
+
+    try {
+      this.dayFeed.publish(userId, {
+        op: "remove",
+        intervalId: asTrackingIntervalId(row.id),
+      });
+    } catch {
+      // feed nie cofa commit
+    }
+
+    if (isLast) {
+      if (spreadsheetId) {
+        await this.queue.enqueueSheetsDeleteRow(trackingId, spreadsheetId);
+      }
+      return;
+    }
+    if (row.tracking.stoppedAt != null && spreadsheetId) {
+      await this.queue.enqueueSheetsUpdateRow(trackingId);
+    }
   }
 }

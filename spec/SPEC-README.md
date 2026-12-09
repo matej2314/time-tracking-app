@@ -1,7 +1,7 @@
 ---
-wersja: 18
+wersja: 19
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-08
+data_modyfikacji: 2026-12-09
 ---
 
 # SPEC — spis
@@ -32,7 +32,7 @@ Motyw light/dark wyłącznie w menu użytkownika (switch + etykieta wartości; w
 
 Dzienny agregat `GET /statistics/day` (moduł `statistics`), zwijane „Statystyki dzienne” oraz zwijane „Interwały dobowe” na `/home` — normy w `SPEC-KOMUNIKACJA.md` (F-1, F-14), `SPEC-FRONTEND.md` (F-1, F-10).
 
-Ręczne dodawanie / usuwanie interwałów dnia na `/home` (`POST /tracking/manual`, `DELETE /intervals/:intervalId`; bez Task w create) — normy w `SPEC-KOMUNIKACJA.md` (F-1, F-5, F-7), `SPEC-FRONTEND.md` (F-10), `SPEC-PERSISTENCE.md` (F-6a), `SPEC-SHEETS.md` (F-3), `SPEC-TESTY.md`.
+Ręczne dodawanie / usuwanie interwałów dnia na `/home` (`POST /tracking/manual` z `from`/`to`; `DELETE /intervals/:intervalId` tylko zamknięty Interval; bez Task w create) — normy w `SPEC-KOMUNIKACJA.md` (F-1, F-5, F-7), `SPEC-FRONTEND.md` (F-10), `SPEC-PERSISTENCE.md` (F-6a), `SPEC-SHEETS.md` (F-3), `SPEC-TESTY.md`.
 
 ## Spis obszarów
 

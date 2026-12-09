@@ -1,7 +1,7 @@
 ---
-wersja: 10
+wersja: 11
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-08
+data_modyfikacji: 2026-12-09
 ---
 
 # Słownik — Time Tracking App
@@ -16,9 +16,9 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | **googleRefreshToken** | Pole na User: **zaszyfrowany** (odwracalnie) refresh token OAuth Google Sheets; nullable do podłączenia OAuth. **Nie** jest hashem hasła (`passwordHash`) ani loginem Google do UI. |
 | **Sesja (auth)** | Stan runtime zalogowania (JWT / cookie). Istnieje, gdy użytkownik jest zalogowany — **nie** mylić z trackingiem. |
 | **Tracking / sesja trackingu** | Encja sesji pracy nad jednym projektem: od `start` do `stop`, z ciągami intervali `work` / `pause`. Powstaje też przy **ręcznym dodaniu** zamkniętej sesji (`POST /tracking/manual`) — nadal pełnoprawny Tracking w SSOT, nie „osierocony” Interval poza sesją. |
-| **Ręczne dodanie sesji** | Utworzenie zatrzymanego Tracking + jednego zamkniętego Interval `work` z podanymi czasami (bieżąca doba lokalna) z `/home` — omija lifecycle start→stop; ten sam sync Sheets (`sync-row`) co po `stop`. |
+| **Ręczne dodanie sesji** | Utworzenie zatrzymanego Tracking + jednego zamkniętego Interval `work` z podanymi czasami oraz granicami doby lokalnej klienta (`from` / `to`) z `/home` — omija lifecycle start→stop; ten sam sync Sheets (`sync-row`) co po `stop`. |
 | **Task** | Zadanie w ramach projektu: `taskId`, `taskName` (wymagane), `taskDescription` (opcjonalne, nullable). Project → wiele Task; Interval `work` może wskazywać opcjonalnie jeden Task (`taskId` **nullable**). Soft delete (np. `deletedAt`): rekord zostaje w DB; soft-deleted **nie** pojawia się w selectcie przy `start`; powiązane intervale **zachowują** `taskId` (historia w DB). Projekt **bez** tasków jest dozwolony. Scope: przez Project (właściciel = `userId` projektu). |
-| **Interval** | Trwały rekord w DB: odcinek `work` albo `pause` w ramach jednego trackingu. Log sesji (praca–przerwa–praca…). Przy `work` opcjonalne `taskId` (nullable) → Task projektu. Soft delete taska / delete projektu **nie** nulluje `taskId` „dla porządku”. Usunięcie z feedu `/home` = `DELETE /intervals/:intervalId` (nie mylić z delete całej sesji Tracking na `/summary`). |
+| **Interval** | Trwały rekord w DB: odcinek `work` albo `pause` w ramach jednego trackingu. Log sesji (praca–przerwa–praca…). Przy `work` opcjonalne `taskId` (nullable) → Task projektu. Soft delete taska / delete projektu **nie** nulluje `taskId` „dla porządku”. Usunięcie z feedu `/home` = `DELETE /intervals/:intervalId` wyłącznie dla **zamkniętego** Interval (`endedAt` ustawione); otwarty → odrzucenie (nie mylić z delete całej sesji Tracking na `/summary`). |
 | **Segment** | Bieżący odcinek licznika **w UI** (praca lub pauza). Resetuje się przy pause/resume; **nie** jest osobną encją DB. |
 | **IntervalType** | `'work' \| 'pause'` — typ intervala (i prezentacji segmentu). |
 | **Employer (pracodawca / zleceniodawca)** | Encja opisująca, **dla kogo** idzie projekt. Dwa rodzaje: (1) **zwykły rekord** — CRUD użytkownika przez `/employers`; (2) **systemowy `self`** — jeden rekord per `userId`, tworzony przez system (np. lazy przy pierwszym create z flagą `self`); użytkownik **nie** tworzy / nie usuwa / nie edytuje go przez CRUD. W UI i Sheets systemowy `self` ma stałą etykietę **„projekt własny”**. **Zmiana względem:** „`self` = zwykły rekord CRUD / konwencja nazwy”. |

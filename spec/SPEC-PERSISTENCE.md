@@ -1,7 +1,7 @@
 ---
-wersja: 8
+wersja: 9
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-08
+data_modyfikacji: 2026-12-09
 ---
 
 # SPEC — Persistence
@@ -38,9 +38,11 @@ F-5. Czasy utrwalane w DB w **UTC** (reprezentacja ISO-8601 na granicach API).
 
 F-6. Gwarancja **co najwyżej jednej aktywnej sesji trackingu na użytkownika** jest egzekwowana także na poziomie DB (np. partial unique), nie tylko w aplikacji — limit **per user**, nie globalny na instancję.
 
-F-6a. Ręczne create zamkniętej sesji (`POST /tracking/manual`): w **jednej transakcji** Tracking z ustawionym `stoppedAt` + dokładnie jeden zamknięty Interval `work` (`startedAt` / `stoppedAt` = podane czasy). **Bez** orphan Interval poza Tracking. Delete Interval (`DELETE /intervals/:intervalId`): usunięcie rekordu Interval; jeśli to ostatni w sesji → usunięcie Tracking (cascade intervali wg modelu); jeśli zostają inne → przeliczenie pól sesji (`startedAt` / `stoppedAt` / czas pracy) w tej samej transakcji. Brak osobnego magazynu „manual interval”.
+F-6a. Ręczne create zamkniętej sesji (`POST /tracking/manual`): w **jednej transakcji** Tracking z ustawionym `stoppedAt` + dokładnie jeden zamknięty Interval `work` (`startedAt` / `endedAt` = podane czasy sesji). **Bez** orphan Interval poza Tracking. Delete Interval (`DELETE /intervals/:intervalId`): **tylko** Interval z ustawionym `endedAt` — otwarty (`endedAt == null`) **nie** jest usuwany tą ścieżką; usunięcie rekordu zamkniętego Interval; jeśli to ostatni w sesji → usunięcie Tracking (cascade intervali wg modelu); jeśli zostają inne → przeliczenie pól sesji (`startedAt` / `stoppedAt` / czas pracy) w tej samej transakcji. Brak osobnego magazynu „manual interval”.
 
 **Zmiana względem:** model bez ścieżki zapisu zamkniętej sesji poza lifecycle start→stop oraz bez delete na poziomie Interval. Obowiązuje F-6a wg `docs/data_flow.md` (3b / 3c) / `docs/dictionary.md`.
+
+**Zmiana względem:** F-6a bez jawnego ograniczenia delete do zamkniętych Interval. Obowiązuje: otwarty Interval poza zakresem `DELETE /intervals/:intervalId`.
 
 F-7. Encja Sheet ma status **`active` | `archived`**. `active` = powiązany projekt istnieje; `archived` = orphan po delete projektu (brak żywego powiązania projektu). Delete projektu: dane trackingu/intervali wg dotychczasowego modelu (intervale i `taskId` zostają); Taski projektu → soft delete; Sheet → **`archived`**; **bez** wymagania usunięcia Spreadsheet Google.
 

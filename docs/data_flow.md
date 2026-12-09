@@ -1,7 +1,7 @@
 ---
-wersja: 10
+wersja: 11
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-08
+data_modyfikacji: 2026-12-09
 ---
 
 # Przepływy danych — Time Tracking App
@@ -169,8 +169,8 @@ UI (po SSE) → BFF → GET /statistics/day (refetch agregatu)
 
 | Krok | Reguła |
 |------|--------|
-| Body | `projectId` + `startedAt` / `stoppedAt` (ISO UTC); **bez** `taskId` w tym zakresie |
-| Walidacja | oba czasy w bieżącej dobie lokalnej; `startedAt` **wcześniejszy** niż `stoppedAt`; overlap z istniejącym interwałem użytkownika → odrzucenie walidacyjne |
+| Body | `projectId` + `startedAt` / `stoppedAt` + **`from` / `to`** (granice bieżącej doby lokalnej klienta, jak feed/stats); **bez** `taskId` w tym zakresie |
+| Walidacja | `from` **wcześniejszy** niż `to`; oba czasy sesji ∈ `[from, to]`; `startedAt` **wcześniejszy** niż `stoppedAt`; overlap z istniejącym interwałem użytkownika → odrzucenie walidacyjne |
 | Aktywna sesja | jak drugi `start` → **403** + envelope |
 | DB | transakcja: Tracking z `stoppedAt` + jeden zamknięty Interval `work`; `isSynced=false` gdy sync dotyczy |
 | Sheets | ten sam `sheets.sync-row` co po stopie (gdy arkusz podpięty); fail-soft — błąd Google nie cofa DB |
@@ -187,7 +187,7 @@ UI (po SSE) → BFF → GET /statistics/day (refetch agregatu)
 | Ostatni Interval w sesji | Usunięcie Interval + Tracking | `sheets.delete-row` `{ trackingId }` | emisja day-feed → refetch stats |
 | Zostają inne Intervale | Usunięcie Interval; przeliczenie `startedAt` / `stoppedAt` / czasu pracy sesji Tracking | `sheets.update-row` `{ trackingId }` | emisja day-feed → refetch stats |
 
-Ownership: tylko Interval należący do `userId` właściciela. Fail-soft jak przy mutacjach Tracking: błąd Google **nie** cofa DB. Lookup wiersza Sheets nadal po `Tracking.id`.
+Ownership: tylko Interval należący do `userId` właściciela. **Otwarty** Interval (`endedAt == null`, np. aktywna sesja) → **odrzucenie walidacyjne** (bez mutacji DB / enqueue / feed). Fail-soft jak przy mutacjach Tracking: błąd Google **nie** cofa DB. Lookup wiersza Sheets nadal po `Tracking.id`. Brak Sheet na projekcie → commit DB OK, **bez** enqueue update/delete-row.
 
 ---
 

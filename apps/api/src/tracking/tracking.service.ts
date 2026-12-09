@@ -163,6 +163,92 @@ export class TrackingService {
     return this.toSession(updated);
   }
 
+  async manual(
+    userId: UserId,
+    input: {
+      projectId: ProjectId;
+      startedAt: Date;
+      stoppedAt: Date;
+      dayFrom: Date;
+      dayTo: Date;
+    },
+  ): Promise<TrackingSession> {
+    const project = await this.prisma.project.findFirst({
+      where: { id: input.projectId, userId },
+    });
+    if (!project) {
+      throw new NotFoundException("Project not found");
+    }
+
+    const active = await this.findActiveRaw(userId);
+    if (active) {
+      throw new ForbiddenException({
+        statusCode: 403,
+        message: "Active tracking session already exists",
+        code: "ACTIVE_SESSION_EXISTS",
+      });
+    }
+
+    if (!(input.startedAt.getTime() < input.stoppedAt.getTime())) {
+      throw new BadRequestException("startedAt must be before stoppedAt");
+    }
+    const fromMs = input.dayFrom.getTime();
+    const toMs = input.dayTo.getTime();
+    if (Number.isNaN(fromMs) || Number.isNaN(toMs) || !(fromMs < toMs)) {
+      throw new BadRequestException("from must be before to");
+    }
+    const startMs = input.startedAt.getTime();
+    const stopMs = input.stoppedAt.getTime();
+    if (
+      startMs < fromMs ||
+      stopMs > toMs ||
+      startMs > toMs ||
+      stopMs < fromMs
+    ) {
+      throw new BadRequestException(
+        "startedAt/stoppedAt must fall within the local day window",
+      );
+    }
+
+    const overlap = await this.prisma.trackingInterval.findFirst({
+      where: {
+        tracking: { userId },
+        startedAt: { lt: input.stoppedAt },
+        OR: [{ endedAt: null }, { endedAt: { gt: input.startedAt } }],
+      },
+    });
+    if (overlap) {
+      throw new BadRequestException("Interval overlaps an existing interval");
+    }
+
+    const tracking = await this.prisma.tracking.create({
+      data: {
+        userId,
+        projectId: input.projectId,
+        startedAt: input.startedAt,
+        stoppedAt: input.stoppedAt,
+        isSynced: false,
+        intervals: {
+          create: [
+            {
+              type: "work",
+              startedAt: input.startedAt,
+              endedAt: input.stoppedAt,
+            },
+          ],
+        },
+      },
+      include: { intervals: true },
+    });
+
+    const work = tracking.intervals[0];
+    if (work) {
+      await this.publishClosedIntervalBestEffort(userId, work.id);
+    }
+    await this.queue.enqueueSheetsSync(tracking.id);
+    return this.toSession(tracking);
+  }
+
   async getActive(userId: UserId): Promise<TrackingSession | null> {
     const active = await this.findActiveRaw(userId);
     return active ? this.toSession(active) : null;
