@@ -1,7 +1,7 @@
 ---
-wersja: 3
+wersja: 4
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-08
+data_modyfikacji: 2026-12-09
 ---
 
 # Architektura katalogów i plików — Time Tracking App
@@ -117,7 +117,7 @@ time-tracking-app/
 - **`apps/api/src/logging/`** — moduł logowania (zastępuje luźny logger w root `src`).
 - **`apps/api/src/config/`** — `ConfigModule` i walidacja env procesu api.
 - **`apps/api/src/common/`** — wspólny obiekt błędu, `APP_GUARD`, helpery procesu.
-- **`apps/api/src/statistics/`** — odczyt agregatu `GET /statistics/day` (bez własnych tabel).
+- **`apps/api/src/statistics/`** — odczyty agregatów `GET /statistics/day` oraz `GET /statistics/summary` (bez własnych tabel; bez nowego drzewa katalogów).
 - **`apps/api/src/day-feed/`** — hub / kontroler SSE feedu dnia.
 - **`apps/worker/src/sheets/`** — handlery jobów + adaptery (`mock` → Google).
 - **`apps/worker/src/sync/`** — sweeper / odzyskiwanie niesynchronizowanych stopów.

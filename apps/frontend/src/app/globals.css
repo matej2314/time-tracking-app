@@ -49,6 +49,7 @@
 
 /* Tokeny z docs/mockups/pages/c/style.css (ciepły tool + terracotta) */
 :root {
+  color-scheme: light;
   --background: #f7f7f5;
   --foreground: #1a1a1a;
   --card: #ffffff;
@@ -84,6 +85,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: #141413;
   --foreground: #f2f2ef;
   --card: #1c1c1a;

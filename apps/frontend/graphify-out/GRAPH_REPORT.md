@@ -1,17 +1,17 @@
-# Graph Report - frontend  (2026-12-08)
+# Graph Report - frontend  (2026-12-09)
 
 ## Corpus Check
-- 80 files · ~37,253 words
+- 89 files · ~39,296 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .ttf 3, (none) 2, .dev 1)
 
 ## Summary
-- 413 nodes · 886 edges · 19 communities (17 shown, 1 thin omitted)
+- 445 nodes · 1002 edges · 18 communities (16 shown, 1 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 2 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ffd35de9`
+- Built from commit: `4e26c6fc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,7 +19,7 @@
 - cookieHeaderFrom
 - projects-panel.tsx
 - package.json
-- export-panel.tsx
+- react
 - use-day-feed.ts
 - dropdown-menu.tsx
 - components.json
@@ -27,25 +27,24 @@
 - apiFetch
 - compilerOptions
 - app/layout.tsx
-- tracking-panel.tsx
-- dependencies
-- @playwright/test
+- day-feed-list.tsx
+- helpers.ts
 - sheets/callback/route.ts
 - E2E (Playwright)
 - Kryteria sukcesu v1 — dowody
 - postcss.config.mjs
 
 ## God Nodes (most connected - your core abstractions)
-1. `cookieHeaderFrom()` - 57 edges
-2. `proxyToApi()` - 52 edges
-3. `react` - 29 edges
-4. `apiFetch()` - 29 edges
+1. `cookieHeaderFrom()` - 63 edges
+2. `proxyToApi()` - 58 edges
+3. `apiFetch()` - 36 edges
+4. `react` - 32 edges
 5. `compilerOptions` - 17 edges
-6. `cn` - 11 edges
-7. `Button()` - 11 edges
-8. `ProjectsPanel()` - 11 edges
-9. `useDayFeed()` - 11 edges
-10. `bindSource()` - 11 edges
+6. `zod` - 13 edges
+7. `Button()` - 13 edges
+8. `sonner` - 12 edges
+9. `cn` - 11 edges
+10. `ProjectsPanel()` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `HomePage()` --calls--> `proxyToApi()`  [EXTRACTED]
@@ -62,31 +61,31 @@
 ## Import Cycles
 - None detected.
 
-## Communities (19 total, 1 thin omitted)
+## Communities (18 total, 1 thin omitted)
 
 ### Community 0 - "cookieHeaderFrom"
-Cohesion: 0.06
-Nodes (58): zod, GET(), redirectRelative(), GET(), LoginBody, POST(), POST(), GET() (+50 more)
+Cohesion: 0.05
+Nodes (63): zod, GET(), redirectRelative(), GET(), LoginBody, POST(), POST(), GET() (+55 more)
 
 ### Community 1 - "projects-panel.tsx"
 Cohesion: 0.08
-Nodes (27): cn, lucide-react, react, sonner, GoogleSignInLink(), GoogleSignInLinkProps, AuthTab, LoginForm() (+19 more)
+Nodes (23): cn, lucide-react, sonner, GoogleSignInLink(), GoogleSignInLinkProps, AuthTab, LoginForm(), LoginFormProps (+15 more)
 
 ### Community 2 - "package.json"
-Cohesion: 0.07
-Nodes (29): devDependencies, @playwright/test, tailwindcss, @tailwindcss/postcss, @types/node, @types/react, @types/react-dom, typescript (+21 more)
+Cohesion: 0.05
+Nodes (43): dependencies, @base-ui/react, class-variance-authority, cn, @iconify/react, lucide-react, next, react (+35 more)
 
-### Community 3 - "export-panel.tsx"
-Cohesion: 0.12
-Nodes (20): nextConfig, next, metadata, metadata, AppLayout(), loginFromMeBody(), metadata, metadata (+12 more)
+### Community 3 - "react"
+Cohesion: 0.11
+Nodes (24): nextConfig, next, react, metadata, metadata, metadata, metadata, asIntervals() (+16 more)
 
 ### Community 4 - "use-day-feed.ts"
-Cohesion: 0.19
-Nodes (20): isInLocalDay(), localDayBounds(), DayFeedList(), formatClock(), formatDuration(), DayFeedListItem, DayFeedUpsertEvent, loadDaySnapshot() (+12 more)
+Cohesion: 0.21
+Nodes (19): isInLocalDay(), localDayBounds(), DayFeedClientEvent, DayFeedListItem, DayFeedRemoveEvent, DayFeedUpsertEvent, loadDaySnapshot(), isIntervalType() (+11 more)
 
 ### Community 5 - "dropdown-menu.tsx"
-Cohesion: 0.11
-Nodes (10): @iconify/react, AppShell(), logout(), UserMenu(), NAV, buttonVariants, DropdownMenu(), DropdownMenuContent() (+2 more)
+Cohesion: 0.10
+Nodes (12): AppLayout(), loginFromMeBody(), metadata, AppShell(), logout(), UserMenu(), NAV, buttonVariants (+4 more)
 
 ### Community 6 - "components.json"
 Cohesion: 0.09
@@ -97,28 +96,24 @@ Cohesion: 0.14
 Nodes (16): Table(), TableBody(), TableCell(), TableHead(), TableHeader(), TableRow(), buildQuery(), errorMessage() (+8 more)
 
 ### Community 8 - "apiFetch"
-Cohesion: 0.19
-Nodes (20): EmployersPanel(), createEmployer(), deleteEmployer(), handleOpenChange(), refresh(), resetForm(), errorMessage(), displayEmployerName() (+12 more)
+Cohesion: 0.18
+Nodes (21): EmployersPanel(), createEmployer(), deleteEmployer(), handleOpenChange(), refresh(), resetForm(), errorMessage(), displayEmployerName() (+13 more)
 
 ### Community 9 - "compilerOptions"
 Cohesion: 0.10
 Nodes (20): compilerOptions, allowJs, baseUrl, esModuleInterop, incremental, isolatedModules, jsx, lib (+12 more)
 
 ### Community 10 - "app/layout.tsx"
-Cohesion: 0.21
-Nodes (14): RootLayout(), sora, sourceSans, viewport, readCookieRaw(), readDomTheme(), ThemeMenuSwitch(), applyTheme() (+6 more)
+Cohesion: 0.19
+Nodes (15): RootLayout(), sora, sourceSans, viewport, readCookieRaw(), readDomTheme(), ThemeMenuSwitch(), applyTheme() (+7 more)
 
-### Community 11 - "tracking-panel.tsx"
-Cohesion: 0.27
-Nodes (12): HomePage(), metadata, formatDuration(), segmentLabel(), sessionWithDateIntervals(), TrackingPanel(), call(), projectsFromBody() (+4 more)
+### Community 11 - "day-feed-list.tsx"
+Cohesion: 0.13
+Nodes (24): @iconify/react, HomePage(), metadata, Collapse(), confirmDelete(), DayFeedList(), errorMessage(), formatClock() (+16 more)
 
-### Community 12 - "dependencies"
-Cohesion: 0.14
-Nodes (14): dependencies, @base-ui/react, class-variance-authority, cn, @iconify/react, lucide-react, next, react (+6 more)
-
-### Community 13 - "@playwright/test"
-Cohesion: 0.29
-Nodes (3): E2E_USER, loginAsDemo(), @playwright/test
+### Community 13 - "helpers.ts"
+Cohesion: 0.24
+Nodes (6): E2E_USER, expandDailyStats(), expandDayFeed(), loginAsDemo(), stopIfActive(), @playwright/test
 
 ### Community 14 - "sheets/callback/route.ts"
 Cohesion: 0.36
@@ -133,24 +128,24 @@ Cohesion: 0.50
 Nodes (3): Komendy bramki jakości (lokalnie / CI bez Google), Kryteria sukcesu v1 — dowody, Poza zakresem (świadomie — nie rozszerzać)
 
 ## Knowledge Gaps
-- **128 isolated node(s):** `$schema`, `style`, `rsc`, `tsx`, `config` (+123 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 167 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **133 isolated node(s):** `$schema`, `style`, `rsc`, `tsx`, `config` (+128 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 172 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `projects-panel.tsx` to `cookieHeaderFrom`, `package.json`, `export-panel.tsx`, `use-day-feed.ts`, `dropdown-menu.tsx`, `summary-panel.tsx`, `app/layout.tsx`, `tracking-panel.tsx`?**
-  _High betweenness centrality (0.246) - this node is a cross-community bridge._
-- **Why does `cookieHeaderFrom()` connect `cookieHeaderFrom` to `tracking-panel.tsx`, `export-panel.tsx`, `sheets/callback/route.ts`?**
-  _High betweenness centrality (0.098) - this node is a cross-community bridge._
-- **Why does `proxyToApi()` connect `cookieHeaderFrom` to `tracking-panel.tsx`, `export-panel.tsx`, `sheets/callback/route.ts`?**
-  _High betweenness centrality (0.080) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `projects-panel.tsx`, `package.json`, `use-day-feed.ts`, `dropdown-menu.tsx`, `summary-panel.tsx`, `app/layout.tsx`, `day-feed-list.tsx`?**
+  _High betweenness centrality (0.237) - this node is a cross-community bridge._
+- **Why does `cookieHeaderFrom()` connect `cookieHeaderFrom` to `day-feed-list.tsx`, `react`, `dropdown-menu.tsx`, `sheets/callback/route.ts`?**
+  _High betweenness centrality (0.100) - this node is a cross-community bridge._
+- **Why does `proxyToApi()` connect `cookieHeaderFrom` to `day-feed-list.tsx`, `react`, `dropdown-menu.tsx`, `sheets/callback/route.ts`?**
+  _High betweenness centrality (0.084) - this node is a cross-community bridge._
 - **What connects `$schema`, `style`, `rsc` to the rest of the system?**
-  _128 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _133 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `cookieHeaderFrom` be split into smaller, more focused modules?**
-  _Cohesion score 0.06265432098765432 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05399625768511093 - nodes in this community are weakly interconnected._
 - **Should `projects-panel.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.07581453634085213 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08235294117647059 - nodes in this community are weakly interconnected._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.045454545454545456 - nodes in this community are weakly interconnected._

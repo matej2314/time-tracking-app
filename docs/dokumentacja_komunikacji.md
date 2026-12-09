@@ -1,5 +1,5 @@
 ---
-wersja: 16
+wersja: 17
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-09
 ---
@@ -12,7 +12,7 @@ Normatywny kontrakt I/O systemu z otoczeniem. Architektura *dlaczego* — w `arc
 
 | Powierzchnia | Zakres | Świadomie poza |
 |--------------|--------|----------------|
-| **HTTP API (Nest)** | Auth, tracking, CRUD, intervals, mutacje Tracking, statistics (agregat dnia), sheets list/delete, export xlsx, SSE feed dnia, OAuth Sheets, health, metrics; klienci: BFF + MCP | Osobne API „tylko MCP”; pełny widok `/stats` w tym etapie |
+| **HTTP API (Nest)** | Auth, tracking, CRUD, intervals, mutacje Tracking, statistics (`day` + `summary`), sheets list/delete, export xlsx, SSE feed dnia, OAuth Sheets, health, metrics; klienci: BFF + MCP | Osobne API „tylko MCP”; pełny widok `/stats` w tym etapie |
 | **BFF (Next `app/api`)** | Proxy + walidacja Zod → API | Reguły domenowe |
 | **Kolejka pg-boss** | Joby Sheets api → worker | Publiczny broker dla trzecich stron |
 | **Google Sheets API** | Adapter worker → Google | SSOT; sync pauz jako wierszy rozliczeniowych |
@@ -164,10 +164,9 @@ Delete projektu → **bez** enqueue delete spreadsheet; efekt uboczny = Sheet �
 | Metoda | Ścieżka | Opis |
 |--------|---------|------|
 | `GET` | `/statistics/day` | agregat **bieżącej doby lokalnej** zalogowanego użytkownika (ta sama semantyka doby co feed dnia): suma czasu `work`, suma czasu `pause`, lista per projekt (nazwa + suma `work`); **bez** liczby interwałów; auth cookie/Bearer; izolacja per `userId`; agregacja z istniejących interwałów w DB (bez osobnego magazynu) |
+| `GET` | `/statistics/summary` | agregat **całej** historii zalogowanego użytkownika (wszystkie projekty; **bez** query `from` / `to` / filtrów listy): suma czasu `work`, suma czasu `pause`, lista per projekt (nazwa + suma `work`); **bez** liczby interwałów; auth cookie/Bearer; izolacja per `userId`; agregacja z istniejących interwałów w DB (bez osobnego magazynu) |
 
-Ten etap = tylko endpoint dzienny. Dalsze endpointy `/statistics/*` (np. pod przyszły `/stats`) możliwe później bez zmiany SSOT historii.
-
-**Zmiana względem:** publiczny kontrakt bez modułu `statistics`. Obowiązuje `GET /statistics/day` wg powyżej; UI nie wylicza sum wyłącznie z listy feedu.
+**Zmiana względem:** „ten etap = tylko endpoint dzienny”. Obowiązuje `GET /statistics/day` **oraz** `GET /statistics/summary` wg powyżej; dalsze `/statistics/*` i trasa `/stats` nadal poza tym etapem. UI `/home` nie wylicza sum z feedu; UI `/summary` nie sumuje wierszy tabeli ani stron — czyta gotowy agregat `summary`.
 
 ### Integracja Sheets (OAuth)
 
@@ -192,7 +191,7 @@ Szczegóły ścieżek start/callback doprecyzowuje implementacja przy zachowaniu
 - Rola: przekazać cookie / odpowiedź z Nest; **podstawowa walidacja Zod** wejścia.
 - Przy rejestracji: BFF sprawdza zgodność hasło / powtórzone hasło przed proxy; może lustrzać politykę złożoności hasła z `auth_security.md` (jak mismatch); API = SoT odrzucenia. API dostaje tylko e-mail + hasło (bez pola confirm).
 - **Nie** implementuje reguł trackingu, max 1 sesji ani syncu Sheets.
-- Ścieżki lustrzane względem API (auth, tracking w tym `POST /tracking/manual`, employers, projects, intervals w tym `DELETE /intervals/:intervalId`, statistics, sheets, export, …). SSE: proxy lub bezpośrednie podłączenie UI do API zgodnie z ograniczeniami EventSource / cookie — bez reguł domenowych w BFF. Odczyt dziennego agregatu: cienkie proxy BFF → `GET /statistics/day`. Ręczne create / delete interwału: Zod + proxy; **zero** reguł syncu Sheets w BFF.
+- Ścieżki lustrzane względem API (auth, tracking w tym `POST /tracking/manual`, employers, projects, intervals w tym `DELETE /intervals/:intervalId`, statistics, sheets, export, …). SSE: proxy lub bezpośrednie podłączenie UI do API zgodnie z ograniczeniami EventSource / cookie — bez reguł domenowych w BFF. Odczyty agregatów: cienkie proxy BFF → `GET /statistics/day` oraz BFF → `GET /statistics/summary`. Ręczne create / delete interwału: Zod + proxy; **zero** reguł syncu Sheets w BFF.
 
 ---
 
@@ -238,4 +237,5 @@ Sheets ≠ źródło prawdy. Niepowodzenie syncu / update / delete wiersza nie c
 3. Podsumowanie UI czyta **`GET /intervals`**, nie Sheets; mutacje sesji przez `PATCH`/`DELETE /tracking/:trackingId`.
 4. Feed dnia na `/home` przez **SSE** (`GET /events/day-feed`), bez pollingu jako kanonu; ręczne create / delete interwału dnia → te same mutacje HTTP (`POST /tracking/manual`, `DELETE /intervals/:intervalId`) + emisja feedu.
 5. Statystyki dzienne na `/home` z **`GET /statistics/day`** (BFF → API); UI nie sumuje feedu lokalnie; po zdarzeniu SSE — ponowny odczyt agregatu.
-6. Format dat w arkuszach może być prezentacyjny; kontrakt API pozostaje UTC ISO-8601.
+6. Statystyki na `/summary` z **`GET /statistics/summary`** (BFF → API); UI nie sumuje tabeli / stron; agregat niezależny od filtrów listy.
+7. Format dat w arkuszach może być prezentacyjny; kontrakt API pozostaje UTC ISO-8601.

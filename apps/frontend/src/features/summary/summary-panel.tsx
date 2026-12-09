@@ -8,9 +8,16 @@ import {
   type ReactElement,
 } from "react";
 import { toast } from "sonner";
+import { DatePicker } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -27,6 +34,8 @@ import type {
 import type { IntervalsListResult } from "@/features/summary/summary.types";
 
 const PAGE_SIZES = [10, 25, 50, 100] as const;
+const FILTER_ALL = "__all__";
+const triggerClassName = "h-11 w-full md:h-8";
 
 type PageSize = (typeof PAGE_SIZES)[number];
 
@@ -83,8 +92,13 @@ function buildQuery(filters: Filters, page: number): string {
   return qs.toString();
 }
 
-const selectClassName =
-  "h-11 w-full min-w-0 rounded-[var(--radius)] border border-border bg-card px-3.5 text-base text-foreground disabled:opacity-50 md:h-auto md:py-2.5 md:text-[0.95rem]";
+function asFilterValue(id: string): string {
+  return id === "" ? FILTER_ALL : id;
+}
+
+function fromFilterValue(value: string): string {
+  return value === FILTER_ALL ? "" : value;
+}
 
 export function SummaryPanel({
   initialEmployers,
@@ -151,6 +165,29 @@ export function SummaryPanel({
   }
 
   const totalPages = Math.max(1, result.meta.totalPages);
+  const projectItems = [
+    { value: FILTER_ALL, label: "Wszystkie" },
+    ...projects.map((project) => ({
+      value: project.id,
+      label: project.name,
+    })),
+  ];
+  const employerItems = [
+    { value: FILTER_ALL, label: "Wszystkie" },
+    ...employers.map((employer) => ({
+      value: employer.id,
+      label: employer.name,
+    })),
+  ];
+  const typeItems = [
+    { value: FILTER_ALL, label: "wszystkie" },
+    { value: "work", label: "work" },
+    { value: "pause", label: "pause" },
+  ];
+  const pageSizeItems = PAGE_SIZES.map((size) => ({
+    value: String(size),
+    label: String(size),
+  }));
 
   return (
     <div className="w-full">
@@ -161,107 +198,144 @@ export function SummaryPanel({
       <div className="mt-4 grid grid-cols-1 gap-3 sm:max-md:grid-cols-2 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
         <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
           <Label htmlFor="summary-project">Projekt</Label>
-          <select
-            id="summary-project"
-            data-testid="summary-project"
-            className={selectClassName}
-            value={filters.projectId}
-            onChange={(ev) => onFilterChange("projectId", ev.target.value)}
+          <Select
+            value={asFilterValue(filters.projectId)}
+            onValueChange={(value) => {
+              if (typeof value === "string") {
+                onFilterChange("projectId", fromFilterValue(value));
+              }
+            }}
+            items={projectItems}
             disabled={loading}
           >
-            <option value="">Wszystkie</option>
-            {projects.map((project) => (
-              <option key={project.id} value={project.id}>
-                {project.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              id="summary-project"
+              data-testid="summary-project"
+              className={triggerClassName}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={FILTER_ALL}>Wszystkie</SelectItem>
+              {projects.map((project) => (
+                <SelectItem key={project.id} value={project.id}>
+                  {project.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
           <Label htmlFor="summary-employer">Pracodawca</Label>
-          <select
-            id="summary-employer"
-            data-testid="summary-employer"
-            className={selectClassName}
-            value={filters.employerId}
-            onChange={(ev) => onFilterChange("employerId", ev.target.value)}
+          <Select
+            value={asFilterValue(filters.employerId)}
+            onValueChange={(value) => {
+              if (typeof value === "string") {
+                onFilterChange("employerId", fromFilterValue(value));
+              }
+            }}
+            items={employerItems}
             disabled={loading}
           >
-            <option value="">Wszystkie</option>
-            {employers.map((employer) => (
-              <option key={employer.id} value={employer.id}>
-                {employer.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              id="summary-employer"
+              data-testid="summary-employer"
+              className={triggerClassName}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={FILTER_ALL}>Wszystkie</SelectItem>
+              {employers.map((employer) => (
+                <SelectItem key={employer.id} value={employer.id}>
+                  {employer.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
           <Label htmlFor="summary-type">Typ</Label>
-          <select
-            id="summary-type"
-            data-testid="summary-type"
-            className={selectClassName}
-            value={filters.type}
-            onChange={(ev) =>
-              onFilterChange("type", ev.target.value as Filters["type"])
-            }
+          <Select
+            value={asFilterValue(filters.type)}
+            onValueChange={(value) => {
+              if (typeof value !== "string") return;
+              const next = fromFilterValue(value);
+              if (next === "" || next === "work" || next === "pause") {
+                onFilterChange("type", next);
+              }
+            }}
+            items={typeItems}
             disabled={loading}
           >
-            <option value="">wszystkie</option>
-            <option value="work">work</option>
-            <option value="pause">pause</option>
-          </select>
+            <SelectTrigger
+              id="summary-type"
+              data-testid="summary-type"
+              className={triggerClassName}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={FILTER_ALL}>wszystkie</SelectItem>
+              <SelectItem value="work">work</SelectItem>
+              <SelectItem value="pause">pause</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
           <Label htmlFor="summary-from">Od</Label>
-          <Input
+          <DatePicker
             id="summary-from"
             data-testid="summary-from"
-            type="date"
-            className="h-11 md:h-8"
             value={filters.from}
-            onChange={(ev) => onFilterChange("from", ev.target.value)}
+            onChange={(next) => onFilterChange("from", next)}
             disabled={loading}
           />
         </div>
 
         <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
           <Label htmlFor="summary-to">Do</Label>
-          <Input
+          <DatePicker
             id="summary-to"
             data-testid="summary-to"
-            type="date"
-            className="h-11 md:h-8"
             value={filters.to}
-            onChange={(ev) => onFilterChange("to", ev.target.value)}
+            onChange={(next) => onFilterChange("to", next)}
             disabled={loading}
           />
         </div>
 
         <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
           <Label htmlFor="summary-page-size">pageSize</Label>
-          <select
-            id="summary-page-size"
-            data-testid="summary-page-size"
-            className={selectClassName}
-            value={filters.pageSize}
-            onChange={(ev) =>
-              onFilterChange(
-                "pageSize",
-                Number(ev.target.value) as PageSize,
-              )
-            }
+          <Select
+            value={String(filters.pageSize)}
+            onValueChange={(value) => {
+              if (typeof value !== "string") return;
+              const size = Number(value);
+              if ((PAGE_SIZES as readonly number[]).includes(size)) {
+                onFilterChange("pageSize", size as PageSize);
+              }
+            }}
+            items={pageSizeItems}
             disabled={loading}
           >
-            {PAGE_SIZES.map((size) => (
-              <option key={size} value={size}>
-                {size}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              id="summary-page-size"
+              data-testid="summary-page-size"
+              className={triggerClassName}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {PAGE_SIZES.map((size) => (
+                <SelectItem key={size} value={String(size)}>
+                  {size}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 

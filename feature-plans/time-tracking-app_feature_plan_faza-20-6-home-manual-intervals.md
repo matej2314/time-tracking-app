@@ -886,7 +886,7 @@ Mapowanie: major 20.6.4–20.6.6.
 
 ### KROK 1 — Modal Dodaj + obsługa `remove` w feedzie
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Dialog Dodaj wg `docs/frontend_ux.md`; feed rozumie `remove` — major 20.6.4.
 
@@ -1108,7 +1108,7 @@ Nagłówek sekcji: obok tytułu button **Dodaj** (nie toggle’uje collapse). Pr
 
 ### KROK 2 — Usuń na wierszu + confirm
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Confirm jak `/sheets` — major 20.6.5, `SPEC-FRONTEND` F-10 / F-15. Button tylko dla **zamkniętego** interwału (`endedAt != null`); API i tak odrzuca otwarty (FAZA 2).
 
@@ -1157,7 +1157,7 @@ Nie usuwaj wiersza lokalnie przed SSE — po sukcesie HTTP i tak przyjdzie `remo
 
 ### KROK 3 — Spójność stats / SSE / brak regresji timer i `/summary`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** major 20.6.6 — bez nowego kanału stats.
 

@@ -2,8 +2,14 @@
 
 import { Icon } from "@iconify/react";
 import { useState, type ReactElement } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { Collapse } from "@/components/ui/collapse";
+import { CONFIRM_TOASTER_ID } from "@/components/ui/sonner";
+import { AddIntervalDialog } from "@/features/day-feed/add-interval-dialog";
 import type { DayFeedListItem } from "@/features/day-feed/day-feed.types";
+import type { TrackingProjectOption } from "@/features/tracking/tracking.types";
+import { apiFetch } from "@/lib/api-fetch";
 import { cn } from "@/lib/utils";
 
 function formatDuration(ms: number): string {
@@ -23,14 +29,55 @@ function formatClock(iso: string): string {
   });
 }
 
+function errorMessage(body: unknown, status: number): string {
+  if (
+    typeof body === "object" &&
+    body !== null &&
+    "message" in body &&
+    typeof (body as { message: unknown }).message === "string"
+  ) {
+    return (body as { message: string }).message;
+  }
+  return `Błąd ${status}`;
+}
+
+function confirmDelete(item: DayFeedListItem): void {
+  toast(`Czy na pewno chcesz usunąć ten interwał?`, {
+    id: `confirm-delete-interval-${item.id}`,
+    toasterId: CONFIRM_TOASTER_ID,
+    duration: Infinity,
+    action: {
+      label: "Usuń",
+      onClick: () => {
+        void (async () => {
+          const res = await apiFetch(`/api/intervals/${item.id}`, {
+            method: "DELETE",
+          });
+          if (!res.ok && res.status !== 204) {
+            toast.error(
+              errorMessage(await res.json().catch(() => null), res.status),
+            );
+            return;
+          }
+          toast.success("Usunięto interwał.");
+        })();
+      },
+    },
+    cancel: { label: "Anuluj", onClick: () => undefined },
+  });
+}
+
 export function DayFeedList({
   items,
   loading,
+  projects,
 }: {
   items: DayFeedListItem[];
   loading: boolean;
+  projects: TrackingProjectOption[];
 }): ReactElement {
   const [open, setOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
 
   return (
     <section
@@ -58,11 +105,29 @@ export function DayFeedList({
         />
       </button>
 
+      <AddIntervalDialog
+        open={addOpen}
+        onOpenChange={setAddOpen}
+        projects={projects}
+      />
+
       <Collapse open={open}>
         <div data-testid="day-feed-body" className="mt-3">
           <p className="text-sm text-muted-foreground">
             Interwały bieżącej doby · wszystkie projekty
           </p>
+          <div className="mt-3 flex justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="day-feed-add"
+              disabled={projects.length === 0}
+              onClick={() => setAddOpen(true)}
+            >
+              Dodaj
+            </Button>
+          </div>
 
           {loading ? (
             <p
@@ -84,9 +149,9 @@ export function DayFeedList({
                 <li
                   key={item.id}
                   data-testid="day-feed-item"
-                  className="flex flex-col gap-0.5 py-3 sm:flex-row sm:items-baseline sm:justify-between"
+                  className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-[0.95rem] text-foreground">
                       {item.projectName}
                       <span className="text-muted-foreground">
@@ -99,8 +164,21 @@ export function DayFeedList({
                       {formatClock(item.startedAt)}–{formatClock(item.endedAt)}
                     </div>
                   </div>
-                  <div className="font-(family-name:--font-display) text-sm tabular-nums text-foreground">
-                    {formatDuration(item.durationMs)}
+                  <div className="flex items-center gap-3 self-end sm:self-auto">
+                    <div className="font-(family-name:--font-display) text-sm tabular-nums text-foreground">
+                      {formatDuration(item.durationMs)}
+                    </div>
+                    {item.endedAt ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        data-testid={`day-feed-delete-${item.id}`}
+                        onClick={() => confirmDelete(item)}
+                      >
+                        Usuń
+                      </Button>
+                    ) : null}
                   </div>
                 </li>
               ))}

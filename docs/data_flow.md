@@ -1,5 +1,5 @@
 ---
-wersja: 11
+wersja: 12
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-09
 ---
@@ -15,7 +15,8 @@ UI ──BFF──► API ──enqueue──► Worker ──SheetsPort──�
  │            │                 │
  │            └──── PostgreSQL (SSOT) ────┘
  ├── SSE ◄── API (feed dnia /home)
- └── BFF ──► GET /statistics/day (agregat doby /home)
+ ├── BFF ──► GET /statistics/day (agregat doby /home)
+ └── BFF ──► GET /statistics/summary (agregat całej historii /summary)
 ```
 
 ---
@@ -261,6 +262,19 @@ UI → BFF → GET /statistics/day → API (moduł statistics) → DB (agregacja
 
 ---
 
+## 6a″. Statystyki na `/summary` (agregat całej historii)
+
+```text
+UI (/summary) → BFF → GET /statistics/summary → API (moduł statistics) → DB (agregacja wszystkich zamkniętych interwałów użytkownika)
+```
+
+- Zakres: **cała** historia zalogowanego użytkownika (wszystkie projekty); **bez** query zakresu dat i **bez** powiązania z filtrami / paginacją tabeli `/summary`.
+- Kształt odpowiedzi jak przy dziennym: suma `work`, suma `pause`, lista per projekt (nazwa + suma `work`); bez liczby interwałów.
+- UI **nie** sumuje wierszy listy `GET /intervals` ani stron paginacji — czyta gotowy agregat.
+- Osobny od przepływu 6a′ / SSE refetch na `/home` — bez mieszania transportów.
+
+---
+
 ## 6b. Eksport `.xlsx` (on-demand)
 
 ```text
@@ -301,4 +315,5 @@ Osobny mechanizm od loginu hasłem; **nie** zastępuje Google login UI. Właści
 - Sync pauz jako osobnych wierszy rozliczeniowych w Sheets.
 - Polling / WebSocket jako kanon feedu dnia.
 - Sumowanie feedu dnia wyłącznie po stronie UI zamiast `GET /statistics/day`.
+- Sumowanie tabeli `/summary` / stron paginacji zamiast `GET /statistics/summary`.
 - Trwały magazyn plików eksportu.

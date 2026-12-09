@@ -546,6 +546,8 @@
 
 **Opis:** Edit/delete sesji Tracking z `/summary` oraz update/delete wiersza w Sheets po ukrytym `Tracking.id`. Odniesienie: Faza 2 / Krok 2.4, Faza 3 / Krok 3.3, Faza 4 / Krok 4.4 (`WYKONANY`) — rozszerzenie, bez przepisywania historii. Kontrakt: `docs/dokumentacja_komunikacji.md`, `docs/sheets_integracja.md`, `docs/frontend_ux.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-SHEETS.md`, `SPEC-FRONTEND.md`.
 
+**Uwaga po Fazie 20.6:** faza **pozostaje** `ODŁOŻONA` — UI `/summary` oraz `PATCH`/`DELETE /tracking` nietknięte. Joby/port `sheets.update-row` / `sheets.delete-row` + ukryte `Tracking.id` (zakres Kroku 9.2) zaspokojone **wariantem A** w Fazie 20.6; Krok 9.2 nie wraca do osobnej implementacji.
+
 **DoD (faza):**
 
 - API `PATCH`/`DELETE /tracking/:trackingId` mutuje DB, potem enqueue update/delete-row; fail-soft jak przy sync po stop.
@@ -563,9 +565,9 @@
 
 ### Krok 9.2 — Joby i port: update + delete wiersza
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
-**Opis:** `sheets.update-row` / `sheets.delete-row`; operacje portu `updateSessionRow` / `deleteSessionRow`; szablon z niewidocznym `Tracking.id` dla lookupu. Odniesienie: Faza 3 / Krok 3.3 (`WYKONANY`).
+**Opis:** `sheets.update-row` / `sheets.delete-row`; operacje portu `updateSessionRow` / `deleteSessionRow`; szablon z niewidocznym `Tracking.id` dla lookupu. Odniesienie: Faza 3 / Krok 3.3 (`WYKONANY`). **Dostarczone wariantem A w Fazie 20.6** (bez osobnej sesji Fazy 9); faza nadal `ODŁOŻONA` z powodu Kroku 9.1 / 9.3.
 
 **DoD (krok):**
 
@@ -1175,7 +1177,7 @@
 
 ## Faza 20.6 — Ręczne dodawanie / usuwanie interwałów dnia na `/home`
 
-**Status:** `W_TRAKCIE`
+**Status:** `WYKONANY`
 
 **Opis:** Uzupełnienie zapomnianego czasu pracy w bieżącej dobie lokalnej (zamknięty Tracking + jeden zamknięty Interval `work`) oraz usuwanie interwału z feedu „Interwały dobowe” z sync Sheets i odświeżeniem statystyk dnia — **bez** Task w formularzu create (Task = Faza 21). Ta faza **rozszerza** historię `WYKONANY` — **bez** przepisywania: Faza 9 (mutacje Tracking / wiersze Sheets), Faza 10 (feed / SSE), Faza 20.5 (stats). Kolejność przed Fazą 21: bezpieczniejszy zakres przy aktywnym użyciu produktu w ciągu dnia, zanim wejdą Taski. Kontrakt: `docs/` (koncepcja, frontend_ux, komunikacja, data_flow, dictionary, sheets_integracja) oraz `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md`.
 
@@ -1218,7 +1220,7 @@
 
 ### Krok 20.6.4 — UI `/home`: modal Dodaj
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** W bloku „Interwały dobowe”: button Dodaj → Dialog; select projekt (must); data dnia lokalnego informacyjna, nieedytowalna; timepickery start/end; podgląd czasu; walidacja `start < end` + kompletność godzin; toast + rytm zamknięcia jak katalog; **bez** Task. Odniesienie: Faza 10 / 20.5 (`WYKONANY`) — rozszerzenie UX feedu, nie przepisanie layoutu stats.
 
@@ -1228,7 +1230,7 @@
 
 ### Krok 20.6.5 — UI `/home`: Usuń na wierszu + confirm
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Button Usuń tylko na wierszu **zamkniętego** interwału → modal potwierdzenia (wzorzec `/sheets`); otwarty odcinek bez Usuń (API i tak odrzuca — krok 20.6.2); sukces → toast; lista / stats przez SSE + refetch. Odniesienie: wzorzec delete sheets (`WYKONANY`) + Faza 10 feed.
 
@@ -1238,7 +1240,7 @@
 
 ### Krok 20.6.6 — Spójność stats / SSE / brak regresji timer i `/summary`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Po create/delete — istniejący refetch `GET /statistics/day` po zdarzeniu feedu; brak regresji lifecycle timer (start/pause/resume/stop) ani mutacji Tracking na `/summary`. Odniesienie: Faza 20.5 (`WYKONANY`) — ten sam kanał odświeżenia agregatu.
 
@@ -1324,6 +1326,51 @@
 
 ---
 
+## Faza 22 — Statystyki na `/summary`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Rozszerzenie powierzchni `statistics` i UX agregatów względem **Faza 20.5** (`WYKONANY` — bez przepisywania historii dziennego bloku na `/home`): zwijany blok **„Statystyki”** na `/summary` (pod filtrami) z odczytem `GET /statistics/summary` (agregat **całej** historii użytkownika, wszystkie projekty; kształt jak day; niezależny od filtrów listy). Kontrakt po legalizacji: `docs/frontend_ux.md`, `docs/dokumentacja_komunikacji.md`, `docs/data_flow.md`, `docs/dictionary.md`, `docs/dokumentacja_koncepcyjna.md`, `docs/architektura.md`, `SPEC-KOMUNIKACJA.md` (F-1, F-15), `SPEC-FRONTEND.md` (F-1, F-4).
+
+**DoD (faza):**
+
+- `GET /statistics/summary` w module `statistics`: suma `work` / `pause` + per projekt tylko `work`; cała historia; auth + izolacja `userId`; bez migracji / nowych tabel; bez regresji `GET /statistics/day`.
+- BFF: cienkie proxy odczytu summary.
+- UI `/summary`: blok pod filtrami, nagłówek „Statystyki”, hide empty, niezależność od filtrów listy; **bez** lokalnego sumowania tabeli.
+- **Bez** trasy `/stats` w tej fazie; brak regresji bloku „Statystyki dzienne” na `/home`.
+
+### Krok 22.1 — API: `GET /statistics/summary`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** W istniejącym module Nest `statistics` dodać `GET /statistics/summary` — agregat całej historii zalogowanego użytkownika (bez query zakresu). Odpowiedź jak day: suma `work`, suma `pause`, lista per projekt (nazwa + suma `work`); bez liczby interwałów. Odniesienie: Faza 20.5 (`WYKONANY`) — nowy odczyt w tym samym module, nie przepisanie `GET /statistics/day`.
+
+**DoD (krok):**
+
+- Endpoint chroniony (cookie/Bearer), izolacja per `userId`; zakres = cała historia; brak nowych tabel; `day` bez regresji.
+
+### Krok 22.2 — BFF: cienkie proxy odczytu summary
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Lustrzana ścieżka BFF → `GET /statistics/summary` (Zod + proxy; bez reguł domenowych). Odniesienie: Krok 20.5.2 (`WYKONANY`) — ten sam wzorzec proxy dla nowego odczytu.
+
+**DoD (krok):**
+
+- UI może odczytać agregat summary przez BFF; BFF nie sumuje ani nie filtruje domenowo.
+
+### Krok 22.3 — UI `/summary`: zwijany blok „Statystyki”
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Na `/summary` układ: filtry → blok „Statystyki” → tabela / paginacja. Blok domyślnie zwinięty (nagłówek + strzałka); etykiety jak dzienne; ukrycie przy pustej historii; dane z BFF/`GET /statistics/summary`; agregat niezależny od filtrów / paginacji listy. Odniesienie: Faza 20.5 / Krok 20.5.3 (`WYKONANY`) — ten sam wzorzec collapse/etykiet na innej trasie; **nie** przepisanie historii `/home`.
+
+**DoD (krok):**
+
+- Blok widoczny przy ≥1 interwale historii; domyślnie zwinięty; metryki z API; bez sumowania tabeli; bez zależności od filtrów; brak trasy `/stats`; brak regresji „Statystyk dziennych”.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -1331,10 +1378,11 @@
 | Zakres / sukces v1 | `dokumentacja_koncepcyjna.md` | — |
 | Granice / katalogi / brand (w tym `TaskId`) / obs / compose | `architektura.md`, `architektura_katalogi_pliki.md`, `brand_types.md`, `observability.md`, `deployment.md` | `SPEC-GRANICE.md` |
 | Persistence (Task + soft delete; nullable employer / systemowy `self`) | `architektura.md`, koncepcja, `dictionary.md`, `sheets_integracja.md` | `SPEC-PERSISTENCE.md` |
-| I/O / przepływy (start/`taskId`, resume, nested taski, PATCH pełny, tytuł arkusza, `GET /statistics/day`) | `dokumentacja_komunikacji.md`, `data_flow.md` | `SPEC-KOMUNIKACJA.md` |
+| I/O / przepływy (start/`taskId`, resume, nested taski, PATCH pełny, tytuł arkusza, `GET /statistics/day`, `GET /statistics/summary`) | `dokumentacja_komunikacji.md`, `data_flow.md` | `SPEC-KOMUNIKACJA.md` |
 | Auth (login/hasło, Google login production, `GET /auth/me`, Sheets credentials) | `auth_security.md` | `SPEC-BEZPIECZENSTWO.md` |
 | Sheets (kolumna Task / etykieta pracodawcy / tytuł po rename) | `sheets_integracja.md`, `data_flow.md` | `SPEC-SHEETS.md` |
-| Frontend (Edytuj projekt + taski; select taska przy starcie; statystyki dzienne na `/home`) | `frontend_ux.md` | `SPEC-FRONTEND.md` |
+| Frontend (Edytuj projekt + taski; select taska przy starcie; statystyki dzienne na `/home`; Statystyki na `/summary`) | `frontend_ux.md` | `SPEC-FRONTEND.md` |
 | Statystyki dzienne (`statistics`, blok na `/home`) | `architektura.md`, `dictionary.md`, komunikacja, data_flow, frontend_ux | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
+| Statystyki na `/summary` (`GET /statistics/summary`) | frontend_ux, komunikacja, data_flow, dictionary, koncepcja, architektura | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Ręczne interwały dnia (`/home`, Faza 20.6) | koncepcja, frontend_ux, komunikacja, data_flow, dictionary, sheets_integracja | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md` |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

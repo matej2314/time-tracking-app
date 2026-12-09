@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { isInLocalDay, localDayBounds } from "@/features/day-feed/day-bounds";
 import type {
+  DayFeedClientEvent,
   DayFeedListItem,
-  DayFeedUpsertEvent,
 } from "@/features/day-feed/day-feed.types";
 import { loadDaySnapshot } from "@/features/day-feed/load-day-snapshot";
 import { parseDayFeedItem } from "@/features/day-feed/parse-day-feed-item";
@@ -26,11 +26,17 @@ function mergeUpsert(
   );
 }
 
-function parseEvent(data: string): DayFeedUpsertEvent | null {
+function parseEvent(data: string): DayFeedClientEvent | null {
   try {
     const raw: unknown = JSON.parse(data);
     if (typeof raw !== "object" || raw === null) return null;
     const obj = raw as Record<string, unknown>;
+    if (obj.op === "remove") {
+      if (typeof obj.intervalId !== "string" || obj.intervalId.length === 0) {
+        return null;
+      }
+      return { op: "remove", intervalId: obj.intervalId };
+    }
     if (obj.op !== "upsert") return null;
     const interval = parseDayFeedItem(obj.interval);
     if (interval == null) return null;
@@ -101,8 +107,13 @@ export function useDayFeed(): {
         if (parsed == null) return;
         setError(null);
         const bounds = localDayBounds();
-        const inDay = isInLocalDay(parsed.interval, bounds);
         setDayKey(bounds.dayKey);
+        if (parsed.op === "remove") {
+          setItems((prev) => prev.filter((x) => x.id !== parsed.intervalId));
+          setRevision((n) => n + 1);
+          return;
+        }
+        const inDay = isInLocalDay(parsed.interval, bounds);
         setItems((prev) => {
           const kept = prev.filter((x) => isInLocalDay(x, bounds));
           if (!inDay) return kept;

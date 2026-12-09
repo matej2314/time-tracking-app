@@ -1,7 +1,7 @@
 ---
-wersja: 13
+wersja: 14
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-08
+data_modyfikacji: 2026-12-09
 ---
 
 # Dokumentacja koncepcyjna — Time Tracking App
@@ -38,7 +38,7 @@ Stan wyjściowy repozytorium to działający monorepo (api, worker, frontend, Po
 - Czas pracy sesji = suma intervali pracy; czasy w DB w ISO-8601 UTC; UI i arkusze — formatowanie prezentacyjne.
 - Encje i relacje: użytkownik, pracodawca, projekt, **task**, arkusz (sheet), tracking, tracking interval. Project → wiele Task (projekt bez tasków dozwolony); Interval → opcjonalnie jeden Task (`taskId` nullable). Soft delete taska zachowuje rekord i powiązania historii; hard delete / nullowanie `taskId` „dla porządku” — poza produktem.
 - Interwały z typem **`work` | `pause`**: tabela intervali jest logiem sesji (praca–przerwa–praca…); typ zapisywany wraz z rekordem. Historia intervali (w tym powiązanie z taskiem) = SSOT w DB — brak Sheets nie degraduje historii.
-- Widok podsumowania pracy: tabela (projekt, pracodawca, typ interwału, czas, data) z filtrami (projekt, pracodawca, typ, dzień lub przedział dat); **edycja i usuwanie sesji Tracking** z efektem w DB oraz w wierszu Sheets (lookup po niewidocznym `Tracking.id`). Bez obowiązkowego pola / filtra Task w UI `/summary`, feedzie `/home` ani `/export` w tej legalizacji.
+- Widok podsumowania pracy (`/summary`): filtry (projekt, pracodawca, typ, dzień lub przedział dat) → zwijany blok **„Statystyki”** (agregat **całej** historii, wszystkie projekty, z API — niezależny od filtrów listy) → tabela (projekt, pracodawca, typ interwału, czas, data); **edycja i usuwanie sesji Tracking** z efektem w DB oraz w wierszu Sheets (lookup po niewidocznym `Tracking.id`). Bez obowiązkowego pola / filtra Task w UI `/summary`, feedzie `/home` ani `/export` w tej legalizacji. Blok „Statystyki” **nie** zastępuje tabeli historii ani przyszłego `/stats`.
 - `/home`: pod selectem Projekt — opcjonalny select aktywnych tasków przy starcie; między selectem a interwałami — zwijany blok **„Statystyki dzienne”** (etykiety UI: „Czas pracy” / „Przerwy” / „Projekty”; agregat z API, nie z lokalnego sumowania feedu); poniżej — zwijany blok **„Interwały dobowe”** (live lista interwałów bieżącej doby lokalnej, wszystkie projekty, newest-first, transport **SSE**, bez pollingu; domyślnie zwinięty). Z bloku „Interwały dobowe”: **ręczne dodanie** zamkniętej sesji pracy (Tracking + jeden zamknięty Interval `work` w bieżącej dobie lokalnej — gdy użytkownik zapomniał timera) oraz **usunięcie** interwału z listy (z konsekwencjami dla sesji / Sheets / agregatu dnia). Ręczny wpis = pełnoprawny Tracking w SSOT (DB); sync Sheets fail-soft i odświeżenie stats jak po stopie / mutacjach dnia. **Poza tym etapem:** Task w formularzu dodawania; wpisy poza bieżącą dobą lokalną. Blok statystyk nie zastępuje `/summary` ani przyszłego pełnego widoku `/stats` (poza tym etapem).
 - Widok `/export`: ręczne generowanie pliku **`.xlsx` on-demand** z filtrami łączonymi (projekt / pracodawca / zakres dat) — fallback względem syncu Sheets.
 - Widok `/sheets`: lista arkuszy ze statusem `active` / `archived`; delete wg semantyki statusu (patrz Sheets).
@@ -75,7 +75,7 @@ Bez osobnych „feature’ów produktowych”, ale jako oczekiwany stan kodu:
 | Google Sheets jako źródło prawdy | Poza produktem |
 | Eksport w formatach innych niż `.xlsx` | Poza pierwszą kompletną wersją |
 | Polling / WebSocket jako kanon feedu `/home` | Poza produktem (kanon = SSE) |
-| Pełny widok `/stats` (wykresy, filtry historii) | Poza tym etapem — na `/home` tylko zwijane statystyki dzienne |
+| Pełny widok `/stats` (wykresy, filtry historii) | Poza tym etapem — na `/home` zwijane „Statystyki dzienne”; na `/summary` zwijane „Statystyki” (cała historia) |
 
 ## Główne założenia
 
@@ -105,7 +105,7 @@ Szczegóły pojęć: `dictionary.md`. Struktura systemu: `architektura.md`. Auth
 
 - Użytkownik prowadzi sesję start → pause → resume → stop; w DB powstaje ciąg intervali `work`/`pause`; UI pokazuje licznik segmentowy zgodnie z regułami.
 - Po stop wiersz trafia do prawdziwego arkusza Google projektu (OAuth Sheets działa end-to-end); po edycji/usunięciu sesji z `/summary` wiersz w Sheets jest aktualizowany / usuwany (po ukrytym `Tracking.id`).
-- Widok podsumowania filtruje historię po projekcie, pracodawcy, typie interwału i dacie; umożliwia edycję i usuwanie sesji Tracking.
+- Widok podsumowania filtruje historię po projekcie, pracodawcy, typie interwału i dacie; umożliwia edycję i usuwanie sesji Tracking; przy ≥1 interwale w historii — zwijany blok „Statystyki” z gotowym agregatem całej historii (bez sumowania tabeli / zależności od filtrów).
 - Na `/home` przy ≥1 interwale doby — zwijany blok „Statystyki dzienne” z gotowym agregatem API (bez lokalnego sumowania feedu); pod nim zwijany blok „Interwały dobowe” z live listą (wszystkie projekty, newest-first, SSE); użytkownik może **dodać** zamknięty czas pracy bieżącej doby i **usunąć** interwał z listy — Sheets i agregat dnia zachowują się jak dla sesji z timera.
 - `/export` generuje `.xlsx` on-demand z filtrami; `/sheets` pokazuje statusy i pozwala usunąć arkusz wg semantyki `active`/`archived`.
 - Delete projektu archiwizuje Sheet (`archived`) bez usuwania Spreadsheet w Google.

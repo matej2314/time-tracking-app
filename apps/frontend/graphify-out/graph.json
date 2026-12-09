@@ -134,32 +134,6 @@
       "source_location": "L41"
     },
     {
-      "id": "src_features_sheets_sheets_types_catalogsheet",
-      "label": "CatalogSheet",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "catalogsheet",
-      "source_file": "src/features/sheets/sheets.types.ts",
-      "source_location": "L3"
-    },
-    {
-      "id": "src_features_sheets_sheets_types_sheetstatus",
-      "label": "SheetStatus",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "sheetstatus",
-      "source_file": "src/features/sheets/sheets.types.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "src_lib_theme_theme",
       "label": "Theme",
       "_callable": true,
@@ -179,7 +153,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 11,
-      "community_name": "tracking-panel.tsx",
+      "community_name": "day-feed-list.tsx",
       "file_type": "code",
       "norm_label": "trackingaction",
       "source_file": "src/features/tracking/tracking.types.ts",
@@ -192,7 +166,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 11,
-      "community_name": "tracking-panel.tsx",
+      "community_name": "day-feed-list.tsx",
       "file_type": "code",
       "norm_label": "trackingprojectoption",
       "source_file": "src/features/tracking/tracking.types.ts",
@@ -231,7 +205,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "catalogemployer",
       "source_file": "src/features/catalog/catalog.types.ts",
@@ -244,7 +218,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "catalogproject",
       "source_file": "src/features/catalog/catalog.types.ts",
@@ -257,11 +231,50 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "filters",
       "source_file": "src/features/export/export-panel.tsx",
       "source_location": "L14"
+    },
+    {
+      "id": "src_features_sheets_sheets_types_catalogsheet",
+      "label": "CatalogSheet",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "catalogsheet",
+      "source_file": "src/features/sheets/sheets.types.ts",
+      "source_location": "L3"
+    },
+    {
+      "id": "src_features_sheets_sheets_types_sheetstatus",
+      "label": "SheetStatus",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "sheetstatus",
+      "source_file": "src/features/sheets/sheets.types.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_features_day_feed_day_feed_types_dayfeedclientevent",
+      "label": "DayFeedClientEvent",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "use-day-feed.ts",
+      "file_type": "code",
+      "norm_label": "dayfeedclientevent",
+      "source_file": "src/features/day-feed/day-feed.types.ts",
+      "source_location": "L24"
     },
     {
       "id": "src_features_day_feed_day_feed_types_dayfeedlistitem",
@@ -275,6 +288,19 @@
       "norm_label": "dayfeedlistitem",
       "source_file": "src/features/day-feed/day-feed.types.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "src_features_day_feed_day_feed_types_dayfeedremoveevent",
+      "label": "DayFeedRemoveEvent",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "use-day-feed.ts",
+      "file_type": "code",
+      "norm_label": "dayfeedremoveevent",
+      "source_file": "src/features/day-feed/day-feed.types.ts",
+      "source_location": "L19"
     },
     {
       "id": "src_features_day_feed_day_feed_types_dayfeedupsertevent",
@@ -558,6 +584,18 @@
       "source_location": "L6"
     },
     {
+      "id": "src_app_api_intervals_intervalid_route_delete",
+      "label": "DELETE()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "delete()",
+      "source_file": "src/app/api/intervals/[intervalId]/route.ts",
+      "source_location": "L9"
+    },
+    {
       "id": "src_app_api_intervals_route_get",
       "label": "GET()",
       "_callable": true,
@@ -642,6 +680,18 @@
       "source_location": "L8"
     },
     {
+      "id": "src_app_api_statistics_day_route_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "src/app/api/statistics/day/route.ts",
+      "source_location": "L12"
+    },
+    {
       "id": "src_app_api_tracking_action_route_post",
       "label": "POST()",
       "_callable": true,
@@ -664,6 +714,18 @@
       "norm_label": "get()",
       "source_file": "src/app/api/tracking/active/route.ts",
       "source_location": "L6"
+    },
+    {
+      "id": "src_app_api_tracking_manual_route_post",
+      "label": "POST()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "post()",
+      "source_file": "src/app/api/tracking/manual/route.ts",
+      "source_location": "L15"
     },
     {
       "id": "src_app_app_employers_page_employerspage",
@@ -1247,11 +1309,143 @@
       "_callable": true,
       "_origin": "ast",
       "community": 11,
-      "community_name": "tracking-panel.tsx",
+      "community_name": "day-feed-list.tsx",
       "file_type": "code",
       "norm_label": "homepage()",
       "source_file": "src/app/(app)/home/page.tsx",
       "source_location": "L19"
+    },
+    {
+      "id": "src_components_ui_collapse_collapse",
+      "label": "Collapse()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "day-feed-list.tsx",
+      "file_type": "code",
+      "norm_label": "collapse()",
+      "source_file": "src/components/ui/collapse.tsx",
+      "source_location": "L5"
+    },
+    {
+      "id": "src_features_day_feed_day_feed_list_confirmdelete",
+      "label": "confirmDelete()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "day-feed-list.tsx",
+      "file_type": "code",
+      "norm_label": "confirmdelete()",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L44"
+    },
+    {
+      "id": "src_features_day_feed_day_feed_list_dayfeedlist",
+      "label": "DayFeedList()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "day-feed-list.tsx",
+      "file_type": "code",
+      "norm_label": "dayfeedlist()",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L70"
+    },
+    {
+      "id": "src_features_day_feed_day_feed_list_errormessage",
+      "label": "errorMessage()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "day-feed-list.tsx",
+      "file_type": "code",
+      "norm_label": "errormessage()",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L32"
+    },
+    {
+      "id": "src_features_day_feed_day_feed_list_formatclock",
+      "label": "formatClock()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "day-feed-list.tsx",
+      "file_type": "code",
+      "norm_label": "formatclock()",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L23"
+    },
+    {
+      "id": "src_features_day_feed_day_feed_list_formatduration",
+      "label": "formatDuration()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "day-feed-list.tsx",
+      "file_type": "code",
+      "norm_label": "formatduration()",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L15"
+    },
+    {
+      "id": "src_features_day_stats_daily_stats_block_dailystatsblock",
+      "label": "DailyStatsBlock()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "day-feed-list.tsx",
+      "file_type": "code",
+      "norm_label": "dailystatsblock()",
+      "source_file": "src/features/day-stats/daily-stats-block.tsx",
+      "source_location": "L18"
+    },
+    {
+      "id": "src_features_day_stats_daily_stats_block_formatduration",
+      "label": "formatDuration()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "day-feed-list.tsx",
+      "file_type": "code",
+      "norm_label": "formatduration()",
+      "source_file": "src/features/day-stats/daily-stats-block.tsx",
+      "source_location": "L10"
+    },
+    {
+      "id": "src_features_day_stats_load_day_statistics_loaddaystatistics",
+      "label": "loadDayStatistics()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "day-feed-list.tsx",
+      "file_type": "code",
+      "norm_label": "loaddaystatistics()",
+      "source_file": "src/features/day-stats/load-day-statistics.ts",
+      "source_location": "L6"
+    },
+    {
+      "id": "src_features_day_stats_parse_day_statistics_isrecord",
+      "label": "isRecord()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "day-feed-list.tsx",
+      "file_type": "code",
+      "norm_label": "isrecord()",
+      "source_file": "src/features/day-stats/parse-day-statistics.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "src_features_day_stats_parse_day_statistics_parsedaystatistics",
+      "label": "parseDayStatistics()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "day-feed-list.tsx",
+      "file_type": "code",
+      "norm_label": "parsedaystatistics()",
+      "source_file": "src/features/day-stats/parse-day-statistics.ts",
+      "source_location": "L11"
     },
     {
       "id": "src_features_tracking_tracking_panel_formatduration",
@@ -1259,11 +1453,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 11,
-      "community_name": "tracking-panel.tsx",
+      "community_name": "day-feed-list.tsx",
       "file_type": "code",
       "norm_label": "formatduration()",
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L19"
+      "source_location": "L21"
     },
     {
       "id": "src_features_tracking_tracking_panel_segmentlabel",
@@ -1271,11 +1465,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 11,
-      "community_name": "tracking-panel.tsx",
+      "community_name": "day-feed-list.tsx",
       "file_type": "code",
       "norm_label": "segmentlabel()",
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L50"
+      "source_location": "L52"
     },
     {
       "id": "src_features_tracking_tracking_panel_sessionwithdateintervals",
@@ -1283,11 +1477,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 11,
-      "community_name": "tracking-panel.tsx",
+      "community_name": "day-feed-list.tsx",
       "file_type": "code",
       "norm_label": "sessionwithdateintervals()",
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L27"
+      "source_location": "L29"
     },
     {
       "id": "src_features_tracking_tracking_panel_trackingpanel",
@@ -1295,11 +1489,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 11,
-      "community_name": "tracking-panel.tsx",
+      "community_name": "day-feed-list.tsx",
       "file_type": "code",
       "norm_label": "trackingpanel()",
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L60"
+      "source_location": "L62"
     },
     {
       "id": "src_features_tracking_tracking_panel_trackingpanel_call",
@@ -1307,11 +1501,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 11,
-      "community_name": "tracking-panel.tsx",
+      "community_name": "day-feed-list.tsx",
       "file_type": "code",
       "norm_label": "call()",
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L104"
+      "source_location": "L106"
     },
     {
       "id": "src_features_tracking_tracking_parse_projectsfrombody",
@@ -1319,7 +1513,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 11,
-      "community_name": "tracking-panel.tsx",
+      "community_name": "day-feed-list.tsx",
       "file_type": "code",
       "norm_label": "projectsfrombody()",
       "source_file": "src/features/tracking/tracking-parse.ts",
@@ -1331,7 +1525,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 11,
-      "community_name": "tracking-panel.tsx",
+      "community_name": "day-feed-list.tsx",
       "file_type": "code",
       "norm_label": "sessionfromactive()",
       "source_file": "src/features/tracking/tracking-parse.ts",
@@ -1343,11 +1537,35 @@
       "_callable": true,
       "_origin": "ast",
       "community": 11,
-      "community_name": "tracking-panel.tsx",
+      "community_name": "day-feed-list.tsx",
       "file_type": "code",
       "norm_label": "sessionfrombody()",
       "source_file": "src/features/tracking/tracking-parse.ts",
       "source_location": "L8"
+    },
+    {
+      "id": "e2e_helpers_expanddailystats",
+      "label": "expandDailyStats()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "helpers.ts",
+      "file_type": "code",
+      "norm_label": "expanddailystats()",
+      "source_file": "e2e/helpers.ts",
+      "source_location": "L23"
+    },
+    {
+      "id": "e2e_helpers_expanddayfeed",
+      "label": "expandDayFeed()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "helpers.ts",
+      "file_type": "code",
+      "norm_label": "expanddayfeed()",
+      "source_file": "e2e/helpers.ts",
+      "source_location": "L18"
     },
     {
       "id": "e2e_helpers_loginasdemo",
@@ -1355,11 +1573,23 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "@playwright/test",
+      "community_name": "helpers.ts",
       "file_type": "code",
       "norm_label": "loginasdemo()",
       "source_file": "e2e/helpers.ts",
       "source_location": "L9"
+    },
+    {
+      "id": "e2e_helpers_stopifactive",
+      "label": "stopIfActive()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "helpers.ts",
+      "file_type": "code",
+      "norm_label": "stopifactive()",
+      "source_file": "e2e/helpers.ts",
+      "source_location": "L29"
     },
     {
       "id": "e2e_project_crud_smoke_spec_deleteprojectrow",
@@ -1367,7 +1597,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "@playwright/test",
+      "community_name": "helpers.ts",
       "file_type": "code",
       "norm_label": "deleteprojectrow()",
       "source_file": "e2e/project-crud-smoke.spec.ts",
@@ -1446,36 +1676,12 @@
       "source_location": "L3"
     },
     {
-      "id": "src_app_app_layout_applayout",
-      "label": "AppLayout()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "export-panel.tsx",
-      "file_type": "code",
-      "norm_label": "applayout()",
-      "source_file": "src/app/(app)/layout.tsx",
-      "source_location": "L24"
-    },
-    {
-      "id": "src_app_app_layout_loginfrommebody",
-      "label": "loginFromMeBody()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "export-panel.tsx",
-      "file_type": "code",
-      "norm_label": "loginfrommebody()",
-      "source_file": "src/app/(app)/layout.tsx",
-      "source_location": "L16"
-    },
-    {
       "id": "src_app_app_summary_page_asintervals",
       "label": "asIntervals()",
       "_callable": true,
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "asintervals()",
       "source_file": "src/app/(app)/summary/page.tsx",
@@ -1487,7 +1693,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "summarypage()",
       "source_file": "src/app/(app)/summary/page.tsx",
@@ -1499,7 +1705,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "buildquery()",
       "source_file": "src/features/export/export-panel.tsx",
@@ -1511,7 +1717,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "downloadfilename()",
       "source_file": "src/features/export/export-panel.tsx",
@@ -1523,7 +1729,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "errormessage()",
       "source_file": "src/features/export/export-panel.tsx",
@@ -1535,7 +1741,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "exportpanel()",
       "source_file": "src/features/export/export-panel.tsx",
@@ -1547,11 +1753,47 @@
       "_callable": true,
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "download()",
       "source_file": "src/features/export/export-panel.tsx",
       "source_location": "L72"
+    },
+    {
+      "id": "src_features_sheets_sheets_panel_errormessage",
+      "label": "errorMessage()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "errormessage()",
+      "source_file": "src/features/sheets/sheets-panel.tsx",
+      "source_location": "L11"
+    },
+    {
+      "id": "src_features_sheets_sheets_panel_sheetspanel",
+      "label": "SheetsPanel()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "sheetspanel()",
+      "source_file": "src/features/sheets/sheets-panel.tsx",
+      "source_location": "L23"
+    },
+    {
+      "id": "src_features_sheets_sheets_panel_sheetspanel_deletesheet",
+      "label": "deleteSheet()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "deletesheet()",
+      "source_file": "src/features/sheets/sheets-panel.tsx",
+      "source_location": "L35"
     },
     {
       "id": "src_features_day_feed_day_bounds_isinlocalday",
@@ -1576,42 +1818,6 @@
       "norm_label": "localdaybounds()",
       "source_file": "src/features/day-feed/day-bounds.ts",
       "source_location": "L2"
-    },
-    {
-      "id": "src_features_day_feed_day_feed_list_dayfeedlist",
-      "label": "DayFeedList()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "use-day-feed.ts",
-      "file_type": "code",
-      "norm_label": "dayfeedlist()",
-      "source_file": "src/features/day-feed/day-feed-list.tsx",
-      "source_location": "L23"
-    },
-    {
-      "id": "src_features_day_feed_day_feed_list_formatclock",
-      "label": "formatClock()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "use-day-feed.ts",
-      "file_type": "code",
-      "norm_label": "formatclock()",
-      "source_file": "src/features/day-feed/day-feed-list.tsx",
-      "source_location": "L14"
-    },
-    {
-      "id": "src_features_day_feed_day_feed_list_formatduration",
-      "label": "formatDuration()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "use-day-feed.ts",
-      "file_type": "code",
-      "norm_label": "formatduration()",
-      "source_file": "src/features/day-feed/day-feed-list.tsx",
-      "source_location": "L6"
     },
     {
       "id": "src_features_day_feed_load_day_snapshot_loaddaysnapshot",
@@ -1683,7 +1889,7 @@
       "file_type": "code",
       "norm_label": "usedayfeed()",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L43"
+      "source_location": "L49"
     },
     {
       "id": "src_features_day_feed_use_day_feed_usedayfeed_applysnapshot",
@@ -1695,7 +1901,7 @@
       "file_type": "code",
       "norm_label": "applysnapshot()",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L71"
+      "source_location": "L79"
     },
     {
       "id": "src_features_day_feed_use_day_feed_usedayfeed_bindsource",
@@ -1707,7 +1913,7 @@
       "file_type": "code",
       "norm_label": "bindsource()",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L83"
+      "source_location": "L92"
     },
     {
       "id": "src_features_day_feed_use_day_feed_usedayfeed_boot",
@@ -1719,7 +1925,7 @@
       "file_type": "code",
       "norm_label": "boot()",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L136"
+      "source_location": "L151"
     },
     {
       "id": "src_features_day_feed_use_day_feed_usedayfeed_clearsoftfailtimer",
@@ -1731,7 +1937,7 @@
       "file_type": "code",
       "norm_label": "clearsoftfailtimer()",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L64"
+      "source_location": "L72"
     },
     {
       "id": "src_lib_api_fetch_refreshsession",
@@ -1768,6 +1974,30 @@
       "norm_label": "shouldrefreshon401()",
       "source_file": "src/lib/api-fetch.ts",
       "source_location": "L41"
+    },
+    {
+      "id": "src_app_app_layout_applayout",
+      "label": "AppLayout()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "dropdown-menu.tsx",
+      "file_type": "code",
+      "norm_label": "applayout()",
+      "source_file": "src/app/(app)/layout.tsx",
+      "source_location": "L24"
+    },
+    {
+      "id": "src_app_app_layout_loginfrommebody",
+      "label": "loginFromMeBody()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "dropdown-menu.tsx",
+      "file_type": "code",
+      "norm_label": "loginfrommebody()",
+      "source_file": "src/app/(app)/layout.tsx",
+      "source_location": "L16"
     },
     {
       "id": "src_components_app_shell_appshell",
@@ -2370,7 +2600,43 @@
       "source_location": "L152"
     },
     {
-      "id": "src_features_sheets_sheets_panel_errormessage",
+      "id": "src_features_day_feed_add_interval_dialog_addintervaldialog",
+      "label": "AddIntervalDialog()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "apiFetch",
+      "file_type": "code",
+      "norm_label": "addintervaldialog()",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "src_features_day_feed_add_interval_dialog_addintervaldialog_onsubmit",
+      "label": "onSubmit()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "apiFetch",
+      "file_type": "code",
+      "norm_label": "onsubmit()",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L68"
+    },
+    {
+      "id": "src_features_day_feed_add_interval_dialog_combinelocaldaytime",
+      "label": "combineLocalDayTime()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "apiFetch",
+      "file_type": "code",
+      "norm_label": "combinelocaldaytime()",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L32"
+    },
+    {
+      "id": "src_features_day_feed_add_interval_dialog_errormessage",
       "label": "errorMessage()",
       "_callable": true,
       "_origin": "ast",
@@ -2378,32 +2644,8 @@
       "community_name": "apiFetch",
       "file_type": "code",
       "norm_label": "errormessage()",
-      "source_file": "src/features/sheets/sheets-panel.tsx",
-      "source_location": "L11"
-    },
-    {
-      "id": "src_features_sheets_sheets_panel_sheetspanel",
-      "label": "SheetsPanel()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "apiFetch",
-      "file_type": "code",
-      "norm_label": "sheetspanel()",
-      "source_file": "src/features/sheets/sheets-panel.tsx",
-      "source_location": "L23"
-    },
-    {
-      "id": "src_features_sheets_sheets_panel_sheetspanel_deletesheet",
-      "label": "deleteSheet()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "apiFetch",
-      "file_type": "code",
-      "norm_label": "deletesheet()",
-      "source_file": "src/features/sheets/sheets-panel.tsx",
-      "source_location": "L35"
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L20"
     },
     {
       "id": "src_lib_api_fetch_apifetch",
@@ -2649,6 +2891,28 @@
       "source_location": "L1"
     },
     {
+      "id": "src_app_api_intervals_intervalid_route",
+      "label": "[intervalId]/route.ts",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "[intervalid]/route.ts",
+      "source_file": "src/app/api/intervals/[intervalId]/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_app_api_intervals_intervalid_route_intervalid",
+      "label": "IntervalId",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "intervalid",
+      "source_file": "src/app/api/intervals/[intervalId]/route.ts",
+      "source_location": "L7"
+    },
+    {
       "id": "src_app_api_intervals_route",
       "label": "intervals/route.ts",
       "_origin": "ast",
@@ -2748,6 +3012,28 @@
       "source_location": "L1"
     },
     {
+      "id": "src_app_api_statistics_day_route",
+      "label": "day/route.ts",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "day/route.ts",
+      "source_file": "src/app/api/statistics/day/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_app_api_statistics_day_route_daystatisticsquery",
+      "label": "DayStatisticsQuery",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "daystatisticsquery",
+      "source_file": "src/app/api/statistics/day/route.ts",
+      "source_location": "L7"
+    },
+    {
       "id": "src_app_api_tracking_action_route",
       "label": "[action]/route.ts",
       "_origin": "ast",
@@ -2792,26 +3078,26 @@
       "source_location": "L1"
     },
     {
-      "id": "src_app_app_sheets_page",
-      "label": "sheets/page.tsx",
+      "id": "src_app_api_tracking_manual_route",
+      "label": "manual/route.ts",
       "_origin": "ast",
       "community": 0,
       "community_name": "cookieHeaderFrom",
       "file_type": "code",
-      "norm_label": "sheets/page.tsx",
-      "source_file": "src/app/(app)/sheets/page.tsx",
+      "norm_label": "manual/route.ts",
+      "source_file": "src/app/api/tracking/manual/route.ts",
       "source_location": "L1"
     },
     {
-      "id": "src_app_app_sheets_page_metadata",
-      "label": "metadata",
+      "id": "src_app_api_tracking_manual_route_manualbody",
+      "label": "ManualBody",
       "_origin": "ast",
       "community": 0,
       "community_name": "cookieHeaderFrom",
       "file_type": "code",
-      "norm_label": "metadata",
-      "source_file": "src/app/(app)/sheets/page.tsx",
-      "source_location": "L10"
+      "norm_label": "manualbody",
+      "source_file": "src/app/api/tracking/manual/route.ts",
+      "source_location": "L7"
     },
     {
       "id": "src_lib_api",
@@ -2822,17 +3108,6 @@
       "file_type": "code",
       "norm_label": "api.ts",
       "source_file": "src/lib/api.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_lib_cookies",
-      "label": "cookies.ts",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "cookieHeaderFrom",
-      "file_type": "code",
-      "norm_label": "cookies.ts",
-      "source_file": "src/lib/cookies.ts",
       "source_location": "L1"
     },
     {
@@ -2946,28 +3221,6 @@
       "source_location": "L1"
     },
     {
-      "id": "src_components_ui_sonner",
-      "label": "sonner.tsx",
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "sonner.tsx",
-      "source_file": "src/components/ui/sonner.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_components_ui_sonner_confirm_toaster_id",
-      "label": "CONFIRM_TOASTER_ID",
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "confirm_toaster_id",
-      "source_file": "src/components/ui/sonner.tsx",
-      "source_location": "L14"
-    },
-    {
       "id": "src_components_ui_switch",
       "label": "switch.tsx",
       "_origin": "ast",
@@ -3001,25 +3254,14 @@
       "source_location": "L1"
     },
     {
-      "id": "src_features_sheets_sheets_panel",
-      "label": "sheets-panel.tsx",
+      "id": "src_features_day_feed_add_interval_dialog",
+      "label": "add-interval-dialog.tsx",
       "_origin": "ast",
       "community": 1,
       "community_name": "projects-panel.tsx",
       "file_type": "code",
-      "norm_label": "sheets-panel.tsx",
-      "source_file": "src/features/sheets/sheets-panel.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_features_sheets_sheets_types",
-      "label": "sheets.types.ts",
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "sheets.types.ts",
-      "source_file": "src/features/sheets/sheets.types.ts",
+      "norm_label": "add-interval-dialog.tsx",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
       "source_location": "L1"
     },
     {
@@ -3054,17 +3296,6 @@
       "norm_label": "lucide-react",
       "source_file": "package.json",
       "source_location": "L18"
-    },
-    {
-      "id": "ref_react",
-      "label": "react",
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "projects-panel.tsx",
-      "file_type": "concept",
-      "norm_label": "react",
-      "source_file": "package.json",
-      "source_location": "L20"
     },
     {
       "id": "ref_sonner",
@@ -3133,6 +3364,28 @@
       "source_location": "L1"
     },
     {
+      "id": "src_components_ui_sonner",
+      "label": "sonner.tsx",
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "app/layout.tsx",
+      "file_type": "code",
+      "norm_label": "sonner.tsx",
+      "source_file": "src/components/ui/sonner.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_components_ui_sonner_confirm_toaster_id",
+      "label": "CONFIRM_TOASTER_ID",
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "app/layout.tsx",
+      "file_type": "code",
+      "norm_label": "confirm_toaster_id",
+      "source_file": "src/components/ui/sonner.tsx",
+      "source_location": "L14"
+    },
+    {
       "id": "src_lib_theme",
       "label": "theme.ts",
       "_origin": "ast",
@@ -3159,7 +3412,7 @@
       "label": "home/page.tsx",
       "_origin": "ast",
       "community": 11,
-      "community_name": "tracking-panel.tsx",
+      "community_name": "day-feed-list.tsx",
       "file_type": "code",
       "norm_label": "home/page.tsx",
       "source_file": "src/app/(app)/home/page.tsx",
@@ -3170,18 +3423,73 @@
       "label": "metadata",
       "_origin": "ast",
       "community": 11,
-      "community_name": "tracking-panel.tsx",
+      "community_name": "day-feed-list.tsx",
       "file_type": "code",
       "norm_label": "metadata",
       "source_file": "src/app/(app)/home/page.tsx",
       "source_location": "L13"
     },
     {
+      "id": "src_components_ui_collapse",
+      "label": "collapse.tsx",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "day-feed-list.tsx",
+      "file_type": "code",
+      "norm_label": "collapse.tsx",
+      "source_file": "src/components/ui/collapse.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_features_day_feed_day_feed_list",
+      "label": "day-feed-list.tsx",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "day-feed-list.tsx",
+      "file_type": "code",
+      "norm_label": "day-feed-list.tsx",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_features_day_stats_daily_stats_block",
+      "label": "daily-stats-block.tsx",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "day-feed-list.tsx",
+      "file_type": "code",
+      "norm_label": "daily-stats-block.tsx",
+      "source_file": "src/features/day-stats/daily-stats-block.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_features_day_stats_load_day_statistics",
+      "label": "load-day-statistics.ts",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "day-feed-list.tsx",
+      "file_type": "code",
+      "norm_label": "load-day-statistics.ts",
+      "source_file": "src/features/day-stats/load-day-statistics.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_features_day_stats_parse_day_statistics",
+      "label": "parse-day-statistics.ts",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "day-feed-list.tsx",
+      "file_type": "code",
+      "norm_label": "parse-day-statistics.ts",
+      "source_file": "src/features/day-stats/parse-day-statistics.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "src_features_tracking_tracking_panel",
       "label": "tracking-panel.tsx",
       "_origin": "ast",
       "community": 11,
-      "community_name": "tracking-panel.tsx",
+      "community_name": "day-feed-list.tsx",
       "file_type": "code",
       "norm_label": "tracking-panel.tsx",
       "source_file": "src/features/tracking/tracking-panel.tsx",
@@ -3192,7 +3500,7 @@
       "label": "tracking-parse.ts",
       "_origin": "ast",
       "community": 11,
-      "community_name": "tracking-panel.tsx",
+      "community_name": "day-feed-list.tsx",
       "file_type": "code",
       "norm_label": "tracking-parse.ts",
       "source_file": "src/features/tracking/tracking-parse.ts",
@@ -3203,172 +3511,29 @@
       "label": "tracking.types.ts",
       "_origin": "ast",
       "community": 11,
-      "community_name": "tracking-panel.tsx",
+      "community_name": "day-feed-list.tsx",
       "file_type": "code",
       "norm_label": "tracking.types.ts",
       "source_file": "src/features/tracking/tracking.types.ts",
       "source_location": "L1"
     },
     {
-      "id": "package_dependencies",
-      "label": "dependencies",
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "dependencies",
-      "source_file": "package.json",
-      "source_location": "L12"
-    },
-    {
-      "id": "package_dependencies_base_ui_react",
-      "label": "@base-ui/react",
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "@base-ui/react",
-      "source_file": "package.json",
-      "source_location": "L13"
-    },
-    {
-      "id": "package_dependencies_class_variance_authority",
-      "label": "class-variance-authority",
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "class-variance-authority",
-      "source_file": "package.json",
-      "source_location": "L16"
-    },
-    {
-      "id": "package_dependencies_cn",
-      "label": "cn",
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "cn",
-      "source_file": "package.json",
-      "source_location": "L17"
-    },
-    {
-      "id": "package_dependencies_iconify_react",
+      "id": "ref_iconify_react",
       "label": "@iconify/react",
       "_origin": "ast",
-      "community": 12,
-      "community_name": "dependencies",
-      "file_type": "code",
+      "community": 11,
+      "community_name": "day-feed-list.tsx",
+      "file_type": "concept",
       "norm_label": "@iconify/react",
       "source_file": "package.json",
       "source_location": "L14"
-    },
-    {
-      "id": "package_dependencies_lucide_react",
-      "label": "lucide-react",
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "lucide-react",
-      "source_file": "package.json",
-      "source_location": "L18"
-    },
-    {
-      "id": "package_dependencies_next",
-      "label": "next",
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "next",
-      "source_file": "package.json",
-      "source_location": "L19"
-    },
-    {
-      "id": "package_dependencies_react",
-      "label": "react",
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "react",
-      "source_file": "package.json",
-      "source_location": "L20"
-    },
-    {
-      "id": "package_dependencies_react_dom",
-      "label": "react-dom",
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "react-dom",
-      "source_file": "package.json",
-      "source_location": "L21"
-    },
-    {
-      "id": "package_dependencies_shadcn",
-      "label": "shadcn",
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "shadcn",
-      "source_file": "package.json",
-      "source_location": "L22"
-    },
-    {
-      "id": "package_dependencies_sonner",
-      "label": "sonner",
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "sonner",
-      "source_file": "package.json",
-      "source_location": "L23"
-    },
-    {
-      "id": "package_dependencies_time_tracking_shared",
-      "label": "@time-tracking/shared",
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "@time-tracking/shared",
-      "source_file": "package.json",
-      "source_location": "L15"
-    },
-    {
-      "id": "package_dependencies_tw_animate_css",
-      "label": "tw-animate-css",
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "tw-animate-css",
-      "source_file": "package.json",
-      "source_location": "L24"
-    },
-    {
-      "id": "package_dependencies_zod",
-      "label": "zod",
-      "_origin": "ast",
-      "community": 12,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "zod",
-      "source_file": "package.json",
-      "source_location": "L25"
     },
     {
       "id": "test",
       "label": "@playwright/test",
       "_origin": "ast",
       "community": 13,
-      "community_name": "@playwright/test",
+      "community_name": "helpers.ts",
       "confidence": "EXTRACTED",
       "file_type": "code",
       "norm_label": "@playwright/test",
@@ -3379,7 +3544,7 @@
       "label": "critical-path.spec.ts",
       "_origin": "ast",
       "community": 13,
-      "community_name": "@playwright/test",
+      "community_name": "helpers.ts",
       "file_type": "code",
       "norm_label": "critical-path.spec.ts",
       "source_file": "e2e/critical-path.spec.ts",
@@ -3390,7 +3555,7 @@
       "label": "helpers.ts",
       "_origin": "ast",
       "community": 13,
-      "community_name": "@playwright/test",
+      "community_name": "helpers.ts",
       "file_type": "code",
       "norm_label": "helpers.ts",
       "source_file": "e2e/helpers.ts",
@@ -3401,18 +3566,29 @@
       "label": "E2E_USER",
       "_origin": "ast",
       "community": 13,
-      "community_name": "@playwright/test",
+      "community_name": "helpers.ts",
       "file_type": "code",
       "norm_label": "e2e_user",
       "source_file": "e2e/helpers.ts",
       "source_location": "L4"
     },
     {
+      "id": "e2e_home_day_panels_spec",
+      "label": "home-day-panels.spec.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "helpers.ts",
+      "file_type": "code",
+      "norm_label": "home-day-panels.spec.ts",
+      "source_file": "e2e/home-day-panels.spec.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "e2e_project_crud_smoke_spec",
       "label": "project-crud-smoke.spec.ts",
       "_origin": "ast",
       "community": 13,
-      "community_name": "@playwright/test",
+      "community_name": "helpers.ts",
       "file_type": "code",
       "norm_label": "project-crud-smoke.spec.ts",
       "source_file": "e2e/project-crud-smoke.spec.ts",
@@ -3423,7 +3599,7 @@
       "label": "register-inactive.spec.ts",
       "_origin": "ast",
       "community": 13,
-      "community_name": "@playwright/test",
+      "community_name": "helpers.ts",
       "file_type": "code",
       "norm_label": "register-inactive.spec.ts",
       "source_file": "e2e/register-inactive.spec.ts",
@@ -3434,7 +3610,7 @@
       "label": "playwright.config.ts",
       "_origin": "ast",
       "community": 13,
-      "community_name": "@playwright/test",
+      "community_name": "helpers.ts",
       "file_type": "code",
       "norm_label": "playwright.config.ts",
       "source_file": "playwright.config.ts",
@@ -3445,7 +3621,7 @@
       "label": "@playwright/test",
       "_origin": "ast",
       "community": 13,
-      "community_name": "@playwright/test",
+      "community_name": "helpers.ts",
       "file_type": "concept",
       "norm_label": "@playwright/test",
       "source_file": "package.json",
@@ -3635,6 +3811,160 @@
       "norm_label": "package.json",
       "source_file": "package.json",
       "source_location": "L1"
+    },
+    {
+      "id": "package_dependencies",
+      "label": "dependencies",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "dependencies",
+      "source_file": "package.json",
+      "source_location": "L12"
+    },
+    {
+      "id": "package_dependencies_base_ui_react",
+      "label": "@base-ui/react",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "@base-ui/react",
+      "source_file": "package.json",
+      "source_location": "L13"
+    },
+    {
+      "id": "package_dependencies_class_variance_authority",
+      "label": "class-variance-authority",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "class-variance-authority",
+      "source_file": "package.json",
+      "source_location": "L16"
+    },
+    {
+      "id": "package_dependencies_cn",
+      "label": "cn",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "cn",
+      "source_file": "package.json",
+      "source_location": "L17"
+    },
+    {
+      "id": "package_dependencies_iconify_react",
+      "label": "@iconify/react",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "@iconify/react",
+      "source_file": "package.json",
+      "source_location": "L14"
+    },
+    {
+      "id": "package_dependencies_lucide_react",
+      "label": "lucide-react",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "lucide-react",
+      "source_file": "package.json",
+      "source_location": "L18"
+    },
+    {
+      "id": "package_dependencies_next",
+      "label": "next",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "next",
+      "source_file": "package.json",
+      "source_location": "L19"
+    },
+    {
+      "id": "package_dependencies_react",
+      "label": "react",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "react",
+      "source_file": "package.json",
+      "source_location": "L20"
+    },
+    {
+      "id": "package_dependencies_react_dom",
+      "label": "react-dom",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "react-dom",
+      "source_file": "package.json",
+      "source_location": "L21"
+    },
+    {
+      "id": "package_dependencies_shadcn",
+      "label": "shadcn",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "shadcn",
+      "source_file": "package.json",
+      "source_location": "L22"
+    },
+    {
+      "id": "package_dependencies_sonner",
+      "label": "sonner",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "sonner",
+      "source_file": "package.json",
+      "source_location": "L23"
+    },
+    {
+      "id": "package_dependencies_time_tracking_shared",
+      "label": "@time-tracking/shared",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "@time-tracking/shared",
+      "source_file": "package.json",
+      "source_location": "L15"
+    },
+    {
+      "id": "package_dependencies_tw_animate_css",
+      "label": "tw-animate-css",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "tw-animate-css",
+      "source_file": "package.json",
+      "source_location": "L24"
+    },
+    {
+      "id": "package_dependencies_zod",
+      "label": "zod",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "zod",
+      "source_file": "package.json",
+      "source_location": "L25"
     },
     {
       "id": "package_devdependencies",
@@ -3960,7 +4290,7 @@
       "label": "next.config.ts",
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "next.config.ts",
       "source_file": "next.config.ts",
@@ -3971,7 +4301,7 @@
       "label": "nextConfig",
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "nextconfig",
       "source_file": "next.config.ts",
@@ -3982,7 +4312,7 @@
       "label": "employers/page.tsx",
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "employers/page.tsx",
       "source_file": "src/app/(app)/employers/page.tsx",
@@ -3993,7 +4323,7 @@
       "label": "metadata",
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "metadata",
       "source_file": "src/app/(app)/employers/page.tsx",
@@ -4004,7 +4334,7 @@
       "label": "export/page.tsx",
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "export/page.tsx",
       "source_file": "src/app/(app)/export/page.tsx",
@@ -4015,40 +4345,18 @@
       "label": "metadata",
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "metadata",
       "source_file": "src/app/(app)/export/page.tsx",
       "source_location": "L13"
     },
     {
-      "id": "src_app_app_layout",
-      "label": "(app)/layout.tsx",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "export-panel.tsx",
-      "file_type": "code",
-      "norm_label": "(app)/layout.tsx",
-      "source_file": "src/app/(app)/layout.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_app_app_layout_metadata",
-      "label": "metadata",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "export-panel.tsx",
-      "file_type": "code",
-      "norm_label": "metadata",
-      "source_file": "src/app/(app)/layout.tsx",
-      "source_location": "L9"
-    },
-    {
       "id": "src_app_app_projects_page",
       "label": "projects/page.tsx",
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "projects/page.tsx",
       "source_file": "src/app/(app)/projects/page.tsx",
@@ -4059,18 +4367,40 @@
       "label": "metadata",
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "metadata",
       "source_file": "src/app/(app)/projects/page.tsx",
       "source_location": "L13"
     },
     {
+      "id": "src_app_app_sheets_page",
+      "label": "sheets/page.tsx",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "sheets/page.tsx",
+      "source_file": "src/app/(app)/sheets/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_app_app_sheets_page_metadata",
+      "label": "metadata",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "metadata",
+      "source_file": "src/app/(app)/sheets/page.tsx",
+      "source_location": "L10"
+    },
+    {
       "id": "src_app_app_summary_page",
       "label": "summary/page.tsx",
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "summary/page.tsx",
       "source_file": "src/app/(app)/summary/page.tsx",
@@ -4081,7 +4411,7 @@
       "label": "EMPTY_INTERVALS",
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "empty_intervals",
       "source_file": "src/app/(app)/summary/page.tsx",
@@ -4092,7 +4422,7 @@
       "label": "metadata",
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "metadata",
       "source_file": "src/app/(app)/summary/page.tsx",
@@ -4103,7 +4433,7 @@
       "label": "catalog.types.ts",
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "catalog.types.ts",
       "source_file": "src/features/catalog/catalog.types.ts",
@@ -4114,10 +4444,43 @@
       "label": "export-panel.tsx",
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "code",
       "norm_label": "export-panel.tsx",
       "source_file": "src/features/export/export-panel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_features_sheets_sheets_panel",
+      "label": "sheets-panel.tsx",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "sheets-panel.tsx",
+      "source_file": "src/features/sheets/sheets-panel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_features_sheets_sheets_types",
+      "label": "sheets.types.ts",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "sheets.types.ts",
+      "source_file": "src/features/sheets/sheets.types.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_lib_cookies",
+      "label": "cookies.ts",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "cookies.ts",
+      "source_file": "src/lib/cookies.ts",
       "source_location": "L1"
     },
     {
@@ -4125,11 +4488,22 @@
       "label": "next",
       "_origin": "ast",
       "community": 3,
-      "community_name": "export-panel.tsx",
+      "community_name": "react",
       "file_type": "concept",
       "norm_label": "next",
       "source_file": "package.json",
       "source_location": "L19"
+    },
+    {
+      "id": "ref_react",
+      "label": "react",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "react",
+      "file_type": "concept",
+      "norm_label": "react",
+      "source_file": "package.json",
+      "source_location": "L20"
     },
     {
       "id": "src_features_day_feed_day_bounds",
@@ -4140,17 +4514,6 @@
       "file_type": "code",
       "norm_label": "day-bounds.ts",
       "source_file": "src/features/day-feed/day-bounds.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_features_day_feed_day_feed_list",
-      "label": "day-feed-list.tsx",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "use-day-feed.ts",
-      "file_type": "code",
-      "norm_label": "day-feed-list.tsx",
-      "source_file": "src/features/day-feed/day-feed-list.tsx",
       "source_location": "L1"
     },
     {
@@ -4209,6 +4572,28 @@
       "source_location": "L1"
     },
     {
+      "id": "src_app_app_layout",
+      "label": "(app)/layout.tsx",
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "dropdown-menu.tsx",
+      "file_type": "code",
+      "norm_label": "(app)/layout.tsx",
+      "source_file": "src/app/(app)/layout.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_app_app_layout_metadata",
+      "label": "metadata",
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "dropdown-menu.tsx",
+      "file_type": "code",
+      "norm_label": "metadata",
+      "source_file": "src/app/(app)/layout.tsx",
+      "source_location": "L9"
+    },
+    {
       "id": "src_components_app_shell",
       "label": "app-shell.tsx",
       "_origin": "ast",
@@ -4251,17 +4636,6 @@
       "norm_label": "dropdown-menu.tsx",
       "source_file": "src/components/ui/dropdown-menu.tsx",
       "source_location": "L1"
-    },
-    {
-      "id": "ref_iconify_react",
-      "label": "@iconify/react",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "dropdown-menu.tsx",
-      "file_type": "concept",
-      "norm_label": "@iconify/react",
-      "source_file": "package.json",
-      "source_location": "L14"
     },
     {
       "id": "components",
@@ -5239,6 +5613,30 @@
       "weight": 1.0
     },
     {
+      "source": "src_app_api_intervals_intervalid_route_delete",
+      "target": "src_lib_api_proxytoapi",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/api/intervals/[intervalId]/route.ts",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_intervals_intervalid_route_delete",
+      "target": "src_lib_cookies_cookieheaderfrom",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/api/intervals/[intervalId]/route.ts",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
       "source": "src_app_api_intervals_route_get",
       "target": "src_lib_api_proxytoapi",
       "relation": "calls",
@@ -5407,6 +5805,30 @@
       "weight": 1.0
     },
     {
+      "source": "src_app_api_statistics_day_route_get",
+      "target": "src_lib_api_proxytoapi",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/api/statistics/day/route.ts",
+      "source_location": "L28",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_statistics_day_route_get",
+      "target": "src_lib_cookies_cookieheaderfrom",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/api/statistics/day/route.ts",
+      "source_location": "L29",
+      "weight": 1.0
+    },
+    {
       "source": "src_app_api_tracking_action_route_post",
       "target": "src_lib_api_proxytoapi",
       "relation": "calls",
@@ -5452,6 +5874,30 @@
       "context": "call",
       "source_file": "src/app/api/tracking/active/route.ts",
       "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_tracking_manual_route_post",
+      "target": "src_lib_api_proxytoapi",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/api/tracking/manual/route.ts",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_tracking_manual_route_post",
+      "target": "src_lib_cookies_cookieheaderfrom",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/app/api/tracking/manual/route.ts",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -6115,15 +6561,87 @@
       "weight": 1.0
     },
     {
-      "source": "src_features_day_feed_day_feed_list_dayfeedlist",
-      "target": "src_features_day_feed_use_day_feed_usedayfeed",
+      "source": "src_features_day_feed_add_interval_dialog_addintervaldialog",
+      "target": "src_features_day_feed_day_bounds_localdaybounds",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L49",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog_addintervaldialog",
+      "target": "src_features_day_feed_add_interval_dialog_combinelocaldaytime",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L55",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog_addintervaldialog",
+      "target": "src_lib_api_fetch_apifetch",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L73",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog_addintervaldialog_onsubmit",
+      "target": "src_lib_api_fetch_apifetch",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L73",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog_addintervaldialog_onsubmit",
+      "target": "src_features_day_feed_add_interval_dialog_errormessage",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L85",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list_confirmdelete",
+      "target": "src_lib_api_fetch_apifetch",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/day-feed/day-feed-list.tsx",
-      "source_location": "L24",
+      "source_location": "L53",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list_confirmdelete",
+      "target": "src_features_day_feed_day_feed_list_errormessage",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L58",
       "weight": 1.0
     },
     {
@@ -6135,7 +6653,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/day-feed/day-feed-list.tsx",
-      "source_location": "L71",
+      "source_location": "L164",
       "weight": 1.0
     },
     {
@@ -6147,7 +6665,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/day-feed/day-feed-list.tsx",
-      "source_location": "L75",
+      "source_location": "L169",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list_dayfeedlist",
+      "target": "src_features_day_feed_day_feed_list_confirmdelete",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L177",
       "weight": 1.0
     },
     {
@@ -6207,7 +6737,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L35",
+      "source_location": "L41",
       "weight": 1.0
     },
     {
@@ -6219,7 +6749,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L101",
+      "source_location": "L116",
       "weight": 1.0
     },
     {
@@ -6231,7 +6761,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L115",
+      "source_location": "L130",
       "weight": 1.0
     },
     {
@@ -6243,7 +6773,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L52",
+      "source_location": "L59",
       "weight": 1.0
     },
     {
@@ -6255,7 +6785,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L73",
+      "source_location": "L81",
       "weight": 1.0
     },
     {
@@ -6267,12 +6797,12 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L73",
+      "source_location": "L81",
       "weight": 1.0
     },
     {
       "source": "src_features_day_feed_use_day_feed_usedayfeed_bindsource",
-      "target": "src_features_day_feed_day_bounds_localdaybounds",
+      "target": "src_features_day_feed_use_day_feed_usedayfeed_applysnapshot",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -6284,19 +6814,7 @@
     },
     {
       "source": "src_features_day_feed_use_day_feed_usedayfeed_bindsource",
-      "target": "src_features_day_feed_day_bounds_isinlocalday",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L101",
-      "weight": 1.0
-    },
-    {
-      "source": "src_features_day_feed_use_day_feed_usedayfeed_bindsource",
-      "target": "src_features_day_feed_use_day_feed_mergeupsert",
+      "target": "src_features_day_feed_use_day_feed_parseevent",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -6308,6 +6826,42 @@
     },
     {
       "source": "src_features_day_feed_use_day_feed_usedayfeed_bindsource",
+      "target": "src_features_day_feed_day_bounds_localdaybounds",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/day-feed/use-day-feed.ts",
+      "source_location": "L109",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_use_day_feed_usedayfeed_bindsource",
+      "target": "src_features_day_feed_day_bounds_isinlocalday",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/day-feed/use-day-feed.ts",
+      "source_location": "L116",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_use_day_feed_usedayfeed_bindsource",
+      "target": "src_features_day_feed_use_day_feed_mergeupsert",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/day-feed/use-day-feed.ts",
+      "source_location": "L120",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_use_day_feed_usedayfeed_bindsource",
       "target": "src_lib_api_fetch_refreshsession",
       "relation": "calls",
       "_origin": "ast",
@@ -6315,7 +6869,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L115",
+      "source_location": "L130",
       "weight": 1.0
     },
     {
@@ -6327,7 +6881,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L121",
+      "source_location": "L136",
       "weight": 1.0
     },
     {
@@ -6339,31 +6893,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L86",
-      "weight": 1.0
-    },
-    {
-      "source": "src_features_day_feed_use_day_feed_usedayfeed_bindsource",
-      "target": "src_features_day_feed_use_day_feed_usedayfeed_applysnapshot",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L91",
-      "weight": 1.0
-    },
-    {
-      "source": "src_features_day_feed_use_day_feed_usedayfeed_bindsource",
-      "target": "src_features_day_feed_use_day_feed_parseevent",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L97",
+      "source_location": "L95",
       "weight": 1.0
     },
     {
@@ -6375,7 +6905,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L139",
+      "source_location": "L154",
       "weight": 1.0
     },
     {
@@ -6387,7 +6917,79 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L150",
+      "source_location": "L165",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_daily_stats_block_dailystatsblock",
+      "target": "src_features_day_stats_load_day_statistics_loaddaystatistics",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/day-stats/daily-stats-block.tsx",
+      "source_location": "L41",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_daily_stats_block_dailystatsblock",
+      "target": "src_features_day_stats_daily_stats_block_formatduration",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/day-stats/daily-stats-block.tsx",
+      "source_location": "L96",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_load_day_statistics_loaddaystatistics",
+      "target": "src_lib_api_fetch_apifetch",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/day-stats/load-day-statistics.ts",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_load_day_statistics_loaddaystatistics",
+      "target": "src_features_day_stats_parse_day_statistics_parsedaystatistics",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/day-stats/load-day-statistics.ts",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_load_day_statistics_loaddaystatistics",
+      "target": "src_features_day_feed_day_bounds_localdaybounds",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/day-stats/load-day-statistics.ts",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_parse_day_statistics_parsedaystatistics",
+      "target": "src_features_day_stats_parse_day_statistics_isrecord",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/day-stats/parse-day-statistics.ts",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
@@ -6555,7 +7157,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L105",
+      "source_location": "L107",
       "weight": 1.0
     },
     {
@@ -6567,7 +7169,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L124",
+      "source_location": "L126",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_tracking_tracking_panel_trackingpanel",
+      "target": "src_features_day_feed_use_day_feed_usedayfeed",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/tracking/tracking-panel.tsx",
+      "source_location": "L144",
       "weight": 1.0
     },
     {
@@ -6579,7 +7193,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L150",
+      "source_location": "L153",
       "weight": 1.0
     },
     {
@@ -6591,7 +7205,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L156",
+      "source_location": "L159",
       "weight": 1.0
     },
     {
@@ -6603,7 +7217,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L94",
+      "source_location": "L96",
       "weight": 1.0
     },
     {
@@ -6615,7 +7229,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L105",
+      "source_location": "L107",
       "weight": 1.0
     },
     {
@@ -6627,7 +7241,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L124",
+      "source_location": "L126",
       "weight": 1.0
     },
     {
@@ -6799,6 +7413,18 @@
       "weight": 1.0
     },
     {
+      "source": "src_features_day_feed_add_interval_dialog_addintervaldialog",
+      "target": "src_features_day_feed_add_interval_dialog_addintervaldialog_onsubmit",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L68",
+      "weight": 1.0
+    },
+    {
       "source": "src_features_day_feed_use_day_feed_usedayfeed",
       "target": "src_features_day_feed_use_day_feed_usedayfeed_boot",
       "relation": "contains",
@@ -6807,7 +7433,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L136",
+      "source_location": "L151",
       "weight": 1.0
     },
     {
@@ -6819,7 +7445,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L64",
+      "source_location": "L72",
       "weight": 1.0
     },
     {
@@ -6867,7 +7493,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L104",
+      "source_location": "L106",
       "weight": 1.0
     },
     {
@@ -6879,6 +7505,54 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "e2e/critical-path.spec.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "e2e_home_day_panels_spec",
+      "target": "e2e_helpers_expanddailystats",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "e2e/home-day-panels.spec.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "e2e_home_day_panels_spec",
+      "target": "e2e_helpers_expanddayfeed",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "e2e/home-day-panels.spec.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "e2e_home_day_panels_spec",
+      "target": "e2e_helpers_loginasdemo",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "e2e/home-day-panels.spec.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "e2e_home_day_panels_spec",
+      "target": "e2e_helpers_stopifactive",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "e2e/home-day-panels.spec.ts",
       "source_location": "L2",
       "weight": 1.0
     },
@@ -7495,6 +8169,30 @@
       "weight": 1.0
     },
     {
+      "source": "src_app_api_intervals_intervalid_route",
+      "target": "src_lib_api_proxytoapi",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/api/intervals/[intervalId]/route.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_intervals_intervalid_route",
+      "target": "src_lib_cookies_cookieheaderfrom",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/api/intervals/[intervalId]/route.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
       "source": "src_app_api_intervals_route",
       "target": "src_lib_api_proxytoapi",
       "relation": "imports",
@@ -7615,6 +8313,30 @@
       "weight": 1.0
     },
     {
+      "source": "src_app_api_statistics_day_route",
+      "target": "src_lib_api_proxytoapi",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/api/statistics/day/route.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_statistics_day_route",
+      "target": "src_lib_cookies_cookieheaderfrom",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/api/statistics/day/route.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
       "source": "src_app_api_tracking_action_route",
       "target": "src_lib_api_proxytoapi",
       "relation": "imports",
@@ -7660,6 +8382,30 @@
       "context": "import",
       "source_file": "src/app/api/tracking/active/route.ts",
       "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_tracking_manual_route",
+      "target": "src_lib_api_proxytoapi",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/api/tracking/manual/route.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_tracking_manual_route",
+      "target": "src_lib_cookies_cookieheaderfrom",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/api/tracking/manual/route.ts",
+      "source_location": "L5",
       "weight": 1.0
     },
     {
@@ -8671,15 +9417,207 @@
       "weight": 1.0
     },
     {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_components_ui_label_label",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_features_day_feed_day_bounds_localdaybounds",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_lib_api_fetch_apifetch",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_features_tracking_tracking_types_trackingprojectoption",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_components_ui_button_button",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_components_ui_dialog_dialog",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_components_ui_dialog_dialogcontent",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_components_ui_dialog_dialogfooter",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_components_ui_dialog_dialogheader",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_components_ui_dialog_dialogtitle",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
       "source": "src_features_day_feed_day_feed_list",
-      "target": "src_features_day_feed_use_day_feed_usedayfeed",
+      "target": "src_features_day_feed_day_feed_types_dayfeedlistitem",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/features/day-feed/day-feed-list.tsx",
-      "source_location": "L4",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list",
+      "target": "src_features_tracking_tracking_types_trackingprojectoption",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list",
+      "target": "src_lib_api_fetch_apifetch",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list",
+      "target": "src_components_ui_button_button",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list",
+      "target": "src_components_ui_collapse_collapse",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list",
+      "target": "src_components_ui_sonner_confirm_toaster_id",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list",
+      "target": "src_features_day_feed_add_interval_dialog_addintervaldialog",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L9",
       "weight": 1.0
     },
     {
@@ -8816,7 +9754,7 @@
     },
     {
       "source": "src_features_day_feed_use_day_feed",
-      "target": "src_features_day_feed_day_feed_types_dayfeedlistitem",
+      "target": "src_features_day_feed_day_feed_types_dayfeedclientevent",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -8828,7 +9766,7 @@
     },
     {
       "source": "src_features_day_feed_use_day_feed",
-      "target": "src_features_day_feed_day_feed_types_dayfeedupsertevent",
+      "target": "src_features_day_feed_day_feed_types_dayfeedlistitem",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -8836,6 +9774,66 @@
       "context": "import",
       "source_file": "src/features/day-feed/use-day-feed.ts",
       "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_daily_stats_block",
+      "target": "src_components_ui_collapse_collapse",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-stats/daily-stats-block.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_daily_stats_block",
+      "target": "src_features_day_stats_load_day_statistics_loaddaystatistics",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-stats/daily-stats-block.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_load_day_statistics",
+      "target": "src_features_day_feed_day_bounds_localdaybounds",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-stats/load-day-statistics.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_load_day_statistics",
+      "target": "src_features_day_stats_parse_day_statistics_parsedaystatistics",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-stats/load-day-statistics.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_load_day_statistics",
+      "target": "src_lib_api_fetch_apifetch",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-stats/load-day-statistics.ts",
+      "source_location": "L3",
       "weight": 1.0
     },
     {
@@ -9128,7 +10126,7 @@
     },
     {
       "source": "src_features_tracking_tracking_panel",
-      "target": "src_features_day_feed_day_feed_list_dayfeedlist",
+      "target": "src_features_day_stats_daily_stats_block_dailystatsblock",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9140,7 +10138,7 @@
     },
     {
       "source": "src_features_tracking_tracking_panel",
-      "target": "src_features_tracking_tracking_parse_sessionfrombody",
+      "target": "src_features_day_feed_day_feed_list_dayfeedlist",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9152,7 +10150,7 @@
     },
     {
       "source": "src_features_tracking_tracking_panel",
-      "target": "src_lib_api_fetch_apifetch",
+      "target": "src_features_day_feed_use_day_feed_usedayfeed",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9164,7 +10162,7 @@
     },
     {
       "source": "src_features_tracking_tracking_panel",
-      "target": "src_features_tracking_tracking_types_trackingaction",
+      "target": "src_features_tracking_tracking_parse_sessionfrombody",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9176,6 +10174,30 @@
     },
     {
       "source": "src_features_tracking_tracking_panel",
+      "target": "src_lib_api_fetch_apifetch",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/tracking/tracking-panel.tsx",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_tracking_tracking_panel",
+      "target": "src_features_tracking_tracking_types_trackingaction",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/tracking/tracking-panel.tsx",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_tracking_tracking_panel",
       "target": "src_features_tracking_tracking_types_trackingprojectoption",
       "relation": "imports",
       "_origin": "ast",
@@ -9183,7 +10205,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L14",
+      "source_location": "L16",
       "weight": 1.0
     },
     {
@@ -9244,6 +10266,30 @@
       "context": "import",
       "source_file": "e2e/helpers.ts",
       "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "e2e_home_day_panels_spec",
+      "target": "ref_playwright_test",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "e2e/home-day-panels.spec.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "e2e_home_day_panels_spec",
+      "target": "e2e_helpers",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "e2e/home-day-panels.spec.ts",
+      "source_location": "L2",
       "weight": 1.0
     },
     {
@@ -9692,6 +10738,42 @@
       "weight": 1.0
     },
     {
+      "source": "src_app_api_intervals_intervalid_route",
+      "target": "ref_zod",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/api/intervals/[intervalId]/route.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_intervals_intervalid_route",
+      "target": "src_lib_api",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/api/intervals/[intervalId]/route.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_intervals_intervalid_route",
+      "target": "src_lib_cookies",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/api/intervals/[intervalId]/route.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
       "source": "src_app_api_intervals_route",
       "target": "ref_zod",
       "relation": "imports_from",
@@ -9848,6 +10930,42 @@
       "weight": 1.0
     },
     {
+      "source": "src_app_api_statistics_day_route",
+      "target": "ref_zod",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/api/statistics/day/route.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_statistics_day_route",
+      "target": "src_lib_api",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/api/statistics/day/route.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_statistics_day_route",
+      "target": "src_lib_cookies",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/api/statistics/day/route.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
       "source": "src_app_api_tracking_action_route",
       "target": "ref_zod",
       "relation": "imports_from",
@@ -9905,6 +11023,42 @@
       "context": "import",
       "source_file": "src/app/api/tracking/active/route.ts",
       "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_tracking_manual_route",
+      "target": "ref_zod",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/api/tracking/manual/route.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_tracking_manual_route",
+      "target": "src_lib_api",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/api/tracking/manual/route.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_tracking_manual_route",
+      "target": "src_lib_cookies",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/app/api/tracking/manual/route.ts",
+      "source_location": "L5",
       "weight": 1.0
     },
     {
@@ -10784,6 +11938,31 @@
       "weight": 1.0
     },
     {
+      "source": "src_components_ui_collapse",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/ui/collapse.tsx",
+      "source_location": "L1",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_ui_collapse",
+      "target": "src_lib_utils",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/components/ui/collapse.tsx",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
       "source": "src_components_ui_dialog",
       "target": "ref_react",
       "relation": "imports_from",
@@ -11278,6 +12457,165 @@
       "weight": 1.0
     },
     {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_components_ui_label",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_features_day_feed_day_bounds",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_lib_api_fetch",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_features_tracking_tracking_types",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L16",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "ref_sonner",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_components_ui_button",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_components_ui_dialog",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list",
+      "target": "src_features_day_feed_day_feed_types",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L10",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list",
+      "target": "src_features_tracking_tracking_types",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L11",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list",
+      "target": "src_lib_api_fetch",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list",
+      "target": "src_lib_utils",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list",
+      "target": "ref_iconify_react",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
       "source": "src_features_day_feed_day_feed_list",
       "target": "ref_react",
       "relation": "imports_from",
@@ -11286,20 +12624,67 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/features/day-feed/day-feed-list.tsx",
-      "source_location": "L3",
-      "type_only": true,
+      "source_location": "L4",
       "weight": 1.0
     },
     {
       "source": "src_features_day_feed_day_feed_list",
-      "target": "src_features_day_feed_use_day_feed",
+      "target": "ref_sonner",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/features/day-feed/day-feed-list.tsx",
-      "source_location": "L4",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list",
+      "target": "src_components_ui_button",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list",
+      "target": "src_components_ui_collapse",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list",
+      "target": "src_components_ui_sonner",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list",
+      "target": "src_features_day_feed_add_interval_dialog",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L9",
       "weight": 1.0
     },
     {
@@ -11447,6 +12832,102 @@
       "source_file": "src/features/day-feed/use-day-feed.ts",
       "source_location": "L6",
       "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_daily_stats_block",
+      "target": "ref_iconify_react",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-stats/daily-stats-block.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_daily_stats_block",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-stats/daily-stats-block.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_daily_stats_block",
+      "target": "src_components_ui_collapse",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-stats/daily-stats-block.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_daily_stats_block",
+      "target": "src_features_day_stats_load_day_statistics",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-stats/daily-stats-block.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_daily_stats_block",
+      "target": "src_lib_utils",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-stats/daily-stats-block.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_load_day_statistics",
+      "target": "src_features_day_feed_day_bounds",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-stats/load-day-statistics.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_load_day_statistics",
+      "target": "src_features_day_stats_parse_day_statistics",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-stats/load-day-statistics.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_load_day_statistics",
+      "target": "src_lib_api_fetch",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/day-stats/load-day-statistics.ts",
+      "source_location": "L3",
       "weight": 1.0
     },
     {
@@ -11731,7 +13212,7 @@
     },
     {
       "source": "src_features_tracking_tracking_panel",
-      "target": "src_features_day_feed_day_feed_list",
+      "target": "src_features_day_stats_daily_stats_block",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11743,7 +13224,7 @@
     },
     {
       "source": "src_features_tracking_tracking_panel",
-      "target": "src_features_tracking_tracking_parse",
+      "target": "src_features_day_feed_day_feed_list",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11755,7 +13236,7 @@
     },
     {
       "source": "src_features_tracking_tracking_panel",
-      "target": "src_lib_api_fetch",
+      "target": "src_features_day_feed_use_day_feed",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11767,7 +13248,7 @@
     },
     {
       "source": "src_features_tracking_tracking_panel",
-      "target": "src_features_tracking_tracking_types",
+      "target": "src_features_tracking_tracking_parse",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11775,6 +13256,30 @@
       "context": "import",
       "source_file": "src/features/tracking/tracking-panel.tsx",
       "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_tracking_tracking_panel",
+      "target": "src_lib_api_fetch",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/tracking/tracking-panel.tsx",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_tracking_tracking_panel",
+      "target": "src_features_tracking_tracking_types",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/features/tracking/tracking-panel.tsx",
+      "source_location": "L16",
       "type_only": true,
       "weight": 1.0
     },
@@ -12068,6 +13573,39 @@
       "confidence_score": 1.0,
       "source_file": "components.json",
       "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "e2e_helpers",
+      "target": "e2e_helpers_expanddayfeed",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "e2e/helpers.ts",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "e2e_helpers",
+      "target": "e2e_helpers_expanddailystats",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "e2e/helpers.ts",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "e2e_helpers",
+      "target": "e2e_helpers_stopifactive",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "e2e/helpers.ts",
+      "source_location": "L29",
       "weight": 1.0
     },
     {
@@ -12885,6 +14423,28 @@
       "weight": 1.0
     },
     {
+      "source": "src_app_api_intervals_intervalid_route",
+      "target": "src_app_api_intervals_intervalid_route_intervalid",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/app/api/intervals/[intervalId]/route.ts",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_intervals_intervalid_route",
+      "target": "src_app_api_intervals_intervalid_route_delete",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/app/api/intervals/[intervalId]/route.ts",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
       "source": "src_app_api_intervals_route",
       "target": "src_app_api_intervals_route_get",
       "relation": "contains",
@@ -13028,6 +14588,28 @@
       "weight": 1.0
     },
     {
+      "source": "src_app_api_statistics_day_route",
+      "target": "src_app_api_statistics_day_route_get",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/app/api/statistics/day/route.ts",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_statistics_day_route",
+      "target": "src_app_api_statistics_day_route_daystatisticsquery",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/app/api/statistics/day/route.ts",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
       "source": "src_app_api_tracking_action_route",
       "target": "src_app_api_tracking_action_route_post",
       "relation": "contains",
@@ -13069,6 +14651,28 @@
       "confidence_score": 1.0,
       "source_file": "src/app/api/tracking/active/route.ts",
       "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_tracking_manual_route",
+      "target": "src_app_api_tracking_manual_route_post",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/app/api/tracking/manual/route.ts",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "src_app_api_tracking_manual_route",
+      "target": "src_app_api_tracking_manual_route_manualbody",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/app/api/tracking/manual/route.ts",
+      "source_location": "L7",
       "weight": 1.0
     },
     {
@@ -13508,6 +15112,17 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/ui/button.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_ui_collapse",
+      "target": "src_components_ui_collapse_collapse",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/ui/collapse.tsx",
       "source_location": "L5",
       "weight": 1.0
     },
@@ -14205,6 +15820,39 @@
       "weight": 1.0
     },
     {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_features_day_feed_add_interval_dialog_errormessage",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_features_day_feed_add_interval_dialog_combinelocaldaytime",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L32",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_add_interval_dialog",
+      "target": "src_features_day_feed_add_interval_dialog_addintervaldialog",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/features/day-feed/add-interval-dialog.tsx",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
       "source": "src_features_day_feed_day_bounds",
       "target": "src_features_day_feed_day_bounds_localdaybounds",
       "relation": "contains",
@@ -14228,18 +15876,18 @@
     },
     {
       "source": "src_features_day_feed_day_feed_list",
-      "target": "src_features_day_feed_day_feed_list_formatclock",
+      "target": "src_features_day_feed_day_feed_list_formatduration",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/features/day-feed/day-feed-list.tsx",
-      "source_location": "L14",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
       "source": "src_features_day_feed_day_feed_list",
-      "target": "src_features_day_feed_day_feed_list_dayfeedlist",
+      "target": "src_features_day_feed_day_feed_list_formatclock",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -14250,13 +15898,35 @@
     },
     {
       "source": "src_features_day_feed_day_feed_list",
-      "target": "src_features_day_feed_day_feed_list_formatduration",
+      "target": "src_features_day_feed_day_feed_list_errormessage",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/features/day-feed/day-feed-list.tsx",
-      "source_location": "L6",
+      "source_location": "L32",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list",
+      "target": "src_features_day_feed_day_feed_list_confirmdelete",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L44",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_list",
+      "target": "src_features_day_feed_day_feed_list_dayfeedlist",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L70",
       "weight": 1.0
     },
     {
@@ -14279,6 +15949,28 @@
       "confidence_score": 1.0,
       "source_file": "src/features/day-feed/day-feed.types.ts",
       "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_types",
+      "target": "src_features_day_feed_day_feed_types_dayfeedremoveevent",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/features/day-feed/day-feed.types.ts",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_feed_day_feed_types",
+      "target": "src_features_day_feed_day_feed_types_dayfeedclientevent",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/features/day-feed/day-feed.types.ts",
+      "source_location": "L24",
       "weight": 1.0
     },
     {
@@ -14344,7 +16036,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L43",
+      "source_location": "L49",
       "weight": 1.0
     },
     {
@@ -14355,7 +16047,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L71",
+      "source_location": "L79",
       "weight": 1.0
     },
     {
@@ -14366,7 +16058,62 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/features/day-feed/use-day-feed.ts",
-      "source_location": "L83",
+      "source_location": "L92",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_daily_stats_block",
+      "target": "src_features_day_stats_daily_stats_block_formatduration",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/features/day-stats/daily-stats-block.tsx",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_daily_stats_block",
+      "target": "src_features_day_stats_daily_stats_block_dailystatsblock",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/features/day-stats/daily-stats-block.tsx",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_load_day_statistics",
+      "target": "src_features_day_stats_load_day_statistics_loaddaystatistics",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/features/day-stats/load-day-statistics.ts",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_parse_day_statistics",
+      "target": "src_features_day_stats_parse_day_statistics_parsedaystatistics",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/features/day-stats/parse-day-statistics.ts",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "src_features_day_stats_parse_day_statistics",
+      "target": "src_features_day_stats_parse_day_statistics_isrecord",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/features/day-stats/parse-day-statistics.ts",
+      "source_location": "L7",
       "weight": 1.0
     },
     {
@@ -14586,7 +16333,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L19",
+      "source_location": "L21",
       "weight": 1.0
     },
     {
@@ -14597,7 +16344,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L27",
+      "source_location": "L29",
       "weight": 1.0
     },
     {
@@ -14608,7 +16355,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L50",
+      "source_location": "L52",
       "weight": 1.0
     },
     {
@@ -14619,7 +16366,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/features/tracking/tracking-panel.tsx",
-      "source_location": "L60",
+      "source_location": "L62",
       "weight": 1.0
     },
     {
@@ -15152,5 +16899,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "ffd35de90751fca5e489abac7abec533d5d545cc"
+  "built_at_commit": "4e26c6fcc57fff9ed2bfd2bc4fff58f626d63c77"
 }

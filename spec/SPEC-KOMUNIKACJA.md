@@ -1,5 +1,5 @@
 ---
-wersja: 16
+wersja: 17
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-09
 ---
@@ -12,7 +12,7 @@ Norma implementacji powierzchni z `docs/dokumentacja_komunikacji.md` oraz orkies
 
 ## Wymagania
 
-F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/login`, `GET /auth/google`, `GET /auth/google/callback`, `/auth/refresh`, `/auth/logout`, **`GET /auth/me`**), tracking (w tym `POST /tracking/manual`, `PATCH` / `DELETE /tracking/:trackingId`), CRUD employers/projects, `GET /intervals`, **`DELETE /intervals/:intervalId`**, **`GET /statistics/day`**, `GET /sheets`, `DELETE /sheets/:sheetId`, `GET /export`, `GET /events/day-feed` (SSE), OAuth Sheets (Connect) pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`. Google login (`/auth/google*`) **tylko** `NODE_ENV=production`; sukces callback → cookies `tt_*`; przy Google path także zapis `User.googleRefreshToken`. OAuth Sheets `/integrations/sheets/*` pozostaje dla ścieżki hasłowej. `GET /auth/me` wymaga sesji cookie **lub** Bearer i zwraca `{ user: { id, login } }` (bez sekretów).
+F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/login`, `GET /auth/google`, `GET /auth/google/callback`, `/auth/refresh`, `/auth/logout`, **`GET /auth/me`**), tracking (w tym `POST /tracking/manual`, `PATCH` / `DELETE /tracking/:trackingId`), CRUD employers/projects, `GET /intervals`, **`DELETE /intervals/:intervalId`**, **`GET /statistics/day`**, **`GET /statistics/summary`**, `GET /sheets`, `DELETE /sheets/:sheetId`, `GET /export`, `GET /events/day-feed` (SSE), OAuth Sheets (Connect) pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`. Google login (`/auth/google*`) **tylko** `NODE_ENV=production`; sukces callback → cookies `tt_*`; przy Google path także zapis `User.googleRefreshToken`. OAuth Sheets `/integrations/sheets/*` pozostaje dla ścieżki hasłowej. `GET /auth/me` wymaga sesji cookie **lub** Bearer i zwraca `{ user: { id, login } }` (bez sekretów).
 
 **Tracking — Task:** `POST /tracking/start` body: `projectId` + opcjonalne `taskId` (`taskId` musi należeć do projektu i **nie** być soft-deleted). `POST /tracking/resume` **dziedziczy** `taskId` z ostatniego zamkniętego `work` tej sesji; **bez** body wyboru taska. Zgodne z `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md`.
 
@@ -31,6 +31,8 @@ Zmiana względem: wcześniejsze F-1 bez mutacji Tracking, sheets list/delete, ex
 **Zmiana względem:** wymagany employer w create; **`PATCH /projects` bez nowej semantyki `self`**; brak Task. Obowiązuje: opcjonalne `employerId` + `self`; PATCH z pełną semantyką create + nested soft delete tasków; opcjonalny `taskId` przy starcie i dziedziczenie przy resume.
 
 **Zmiana względem:** F-1 bez modułu / endpointu `statistics`. Obowiązuje `GET /statistics/day` (agregat bieżącej doby lokalnej) wg `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md`.
+
+**Zmiana względem:** F-1 z samym `GET /statistics/day`. Obowiązuje także `GET /statistics/summary` (agregat całej historii) wg `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md` (sekcja 6a″).
 
 **Zmiana względem:** F-1 z mutacjami tylko przez lifecycle start/pause/resume/stop oraz `PATCH`/`DELETE /tracking/:trackingId`. Obowiązuje także `POST /tracking/manual` i `DELETE /intervals/:intervalId` wg powyżej.
 
@@ -66,9 +68,13 @@ F-12. `GET /events/day-feed` dostarcza SSE feedu dnia (bieżąca doba lokalna, w
 
 F-13. `GET /export` generuje `.xlsx` on-demand z filtrami łączonymi `projectId` / `employerId` / zakres dat; bez trwałego magazynu pliku; inne formaty pliku poza zakresem v1.
 
-F-14. `GET /statistics/day` zwraca agregat **bieżącej doby lokalnej** zalogowanego użytkownika (ta sama semantyka doby co feed dnia / F-12): suma czasu `work`, suma czasu `pause`, lista per projekt (nazwa + suma `work`); **bez** liczby interwałów. Auth cookie lub Bearer; izolacja per `userId`. Agregacja z istniejących interwałów w DB — **bez** osobnego magazynu. BFF: cienkie proxy (lustrzana ścieżka); UI **nie** wylicza sum wyłącznie z listy feedu. Ten etap = tylko endpoint dzienny; dalsze `/statistics/*` możliwe później.
+F-14. `GET /statistics/day` zwraca agregat **bieżącej doby lokalnej** zalogowanego użytkownika (ta sama semantyka doby co feed dnia / F-12): suma czasu `work`, suma czasu `pause`, lista per projekt (nazwa + suma `work`); **bez** liczby interwałów. Auth cookie lub Bearer; izolacja per `userId`. Agregacja z istniejących interwałów w DB — **bez** osobnego magazynu. BFF: cienkie proxy (lustrzana ścieżka); UI **nie** wylicza sum wyłącznie z listy feedu.
 
 **Zmiana względem:** brak normy dziennego agregatu `statistics`. Obowiązuje F-14 wg `docs/dokumentacja_komunikacji.md` i `docs/data_flow.md` (sekcja 6a′).
+
+F-15. `GET /statistics/summary` zwraca agregat **całej** historii zalogowanego użytkownika (wszystkie projekty; **bez** query `from` / `to` / filtrów listy `/summary`): suma czasu `work`, suma czasu `pause`, lista per projekt (nazwa + suma `work`); **bez** liczby interwałów. Auth cookie lub Bearer; izolacja per `userId`. Agregacja z istniejących interwałów w DB — **bez** osobnego magazynu. BFF: cienkie proxy; UI `/summary` **nie** sumuje wierszy tabeli ani stron paginacji.
+
+**Zmiana względem:** F-14 / „ten etap = tylko endpoint dzienny”. Obowiązuje `day` **oraz** `summary` (F-14 + F-15); dalsze `/statistics/*` i trasa `/stats` nadal poza tym etapem — wg `docs/dokumentacja_komunikacji.md` i `docs/data_flow.md` (sekcja 6a″).
 
 ## Norma implementacji
 
@@ -77,7 +83,7 @@ F-14. `GET /statistics/day` zwraca agregat **bieżącej doby lokalnej** zalogowa
 - Controllery Nest cienkie; mapowanie wyjątków domenowych → envelope w jednym filterze / warstwie HTTP.
 - Pause/resume/stop/start jako akcje na zasobie trackingu; start z opcjonalnym `taskId`; resume z dziedziczeniem; `POST /tracking/manual` dla zamkniętej sesji z `/home`; `PATCH`/`DELETE /tracking/:trackingId` dla mutacji z `/summary`; `DELETE /intervals/:intervalId` dla delete z feedu.
 - Filtry i paginacja `GET /intervals` egzekwowane w api (query → zapytanie DB), nie w BFF jako „biznes”.
-- Agregat `GET /statistics/day` wyliczany w api (moduł `statistics`) z interwałów DB; BFF tylko proxy.
+- Agregaty `GET /statistics/day` oraz `GET /statistics/summary` wyliczane w api (moduł `statistics`) z interwałów DB; BFF tylko proxy.
 - OAuth Sheets Connect izolowany od login/hasło UI (prefiks `/integrations/sheets/*`); Google login UI pod `/auth/google*` (production-only) — osobna ścieżka od Connect.
 - Orkiestracja stop/manual/sync/sweeper i mutacji wierszy zgodna z `docs/data_flow.md` (kolejność commit → enqueue; fail-soft na Sheets; payload wiersza z DB obejmuje **nazwę taska** sesji).
 - Delete projektu: Sheet → `archived`; soft delete tasków; **bez** enqueue delete spreadsheet.
@@ -102,6 +108,7 @@ F-14. `GET /statistics/day` zwraca agregat **bieżącej doby lokalnej** zalogowa
 - Wystawiać HTTP endpointu „uruchom sweeper” jako część kontraktu produktu v1.
 - Uznawać polling za kanon feedu dnia na `/home`.
 - Wymagać od UI sumowania feedu dnia zamiast odczytu `GET /statistics/day`.
+- Wymagać od UI sumowania tabeli `/summary` / stron paginacji zamiast odczytu `GET /statistics/summary`.
 
 ### Zatwierdzony stack (obszar)
 
@@ -134,6 +141,7 @@ F-14. `GET /statistics/day` zwraca agregat **bieżącej doby lokalnej** zalogowa
 - [ ] `GET /export` zwraca `.xlsx`; inne formaty nie są częścią kontraktu v1.
 - [ ] Feed dnia używa SSE (`GET /events/day-feed`), nie pollingu jako kanonu.
 - [ ] `GET /statistics/day` (cookie lub Bearer) zwraca sumy `work`/`pause` + listę per projekt dla `work` w zakresie bieżącej doby lokalnej; bez sesji → 401; izolacja per `userId`; BFF proxy bez reguł domenowych.
+- [ ] `GET /statistics/summary` (cookie lub Bearer) zwraca sumy `work`/`pause` + listę per projekt dla `work` w zakresie **całej** historii użytkownika (bez query zakresu); bez sesji → 401; izolacja per `userId`; BFF proxy bez reguł domenowych.
 - [ ] Register z hasłem poniżej polityki → błąd walidacji (envelope), nie 409; 409 tylko przy kolizji e-mail/login.
 - [ ] `GET /auth/me` z ważną sesją (cookie lub Bearer) → `{ user: { id, login } }`; bez sesji → 401 + envelope; odpowiedź bez haseł / tokenów.
 
@@ -146,4 +154,4 @@ F-14. `GET /statistics/day` zwraca agregat **bieżącej doby lokalnej** zalogowa
 - Webhooki, CLI, wersjonowanie `/api/v1` (brak prefiksu wersji w v1, o ile docs nie zmienią).
 - WebSocket / polling jako kanon feedu `/home`.
 - Formaty eksportu inne niż `.xlsx`.
-- Trasa `/stats`, zaawansowane query / filtry historii oraz dalsze endpointy `/statistics/*` poza dziennym `GET /statistics/day` w tym etapie.
+- Trasa `/stats`, zaawansowane query / filtry na `GET /statistics/summary` oraz dalsze endpointy `/statistics/*` poza `day` + `summary` w tym etapie.

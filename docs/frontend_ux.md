@@ -1,5 +1,5 @@
 ---
-wersja: 20
+wersja: 21
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-09
 ---
@@ -16,7 +16,7 @@ Warstwa UI i doświadczenie użytkownika. Granice BFF: `dokumentacja_komunikacji
 | `/home` | Tracking — start/pause/resume/stop, licznik segmentowy; select Projekt/(Task); zwijane „Statystyki dzienne”; zwijane „Interwały dobowe” (SSE) |
 | `/employers` | Katalog + CRUD pracodawców |
 | `/projects` | Katalog + CRUD projektów (create + **Edytuj** w tym samym Dialogu) |
-| `/summary` | Podsumowanie sesji/intervali: tabela, filtry zaawansowane, paginacja; edycja + delete sesji Tracking |
+| `/summary` | Podsumowanie: filtry → zwijane „Statystyki” (cała historia) → tabela / paginacja; edycja + delete sesji Tracking |
 | `/export` | Ręczne generowanie eksportu `.xlsx` (filtry łączone) |
 | `/sheets` | Lista arkuszy ze statusem `active`/`archived` + delete |
 
@@ -49,7 +49,8 @@ Szablon: `{Widok} = Tracking App`. Wyjątek: `/home` → stały `Tracking - Trac
   - **Usuń (interwał z listy):** button **Usuń** tylko na wierszu **zamkniętego** interwału → modal potwierdzenia (wzorzec jak delete na `/sheets`); otwarty odcinek (aktywna sesja) **bez** Usuń / API i tak odrzuca delete; sukces → toast; lista i stats przez SSE + refetch agregatu — **bez** lokalnego sumowania feedu.
   - **Zmiana względem:** feed dnia zawsze rozwinięty pod tytułem „Dzisiaj”. Obowiązuje zwijany blok „Interwały dobowe” + etykiety „Czas pracy” / „Przerwy” / „Projekty” w statystykach.
   - **Zmiana względem:** feed / lista dnia tylko do odczytu, bez mutacji z `/home`. Obowiązuje Dodaj + Usuń przy „Interwały dobowe” wg powyżej.
-- **Podsumowanie:** dane z `GET /intervals` (BFF → API); filtry (projekt, pracodawca, typ, zakres dat) + `page` / `pageSize` z wyborem rozmiaru strony w UI. Operacje **edycja** i **delete** na sesji Tracking (`startedAt` / `stoppedAt`; bez zmiany projektu sesji). Bez obowiązkowego pola / filtra Task w UI `/summary`. Feed `/home` i blok statystyk dziennych **nie** zastępują pełnego podsumowania.
+- **Podsumowanie (`/summary`):** układ: filtry → zwijany blok **„Statystyki”** → tabela / paginacja. Dane listy z `GET /intervals` (BFF → API); filtry (projekt, pracodawca, typ, zakres dat) + `page` / `pageSize` z wyborem rozmiaru strony w UI. Operacje **edycja** i **delete** na sesji Tracking (`startedAt` / `stoppedAt`; bez zmiany projektu sesji). Bez obowiązkowego pola / filtra Task w UI `/summary`. **Statystyki** (agregat całej historii): domyślnie **zwinięte** (nagłówek + strzałka; ten sam wzorzec co „Statystyki dzienne”); etykiety: **„Czas pracy”** / **„Przerwy”** / **„Projekty”** (per projekt tylko `work`); źródło: BFF → `GET /statistics/summary` — UI **nie** sumuje wierszy tabeli ani stron paginacji; agregat obejmuje **wszystkie** projekty użytkownika i jest **niezależny** od filtrów / paginacji listy. Cały blok **ukryty**, gdy użytkownik nie ma żadnego interwału w historii (≥1 ⇒ blok dostępny). **Nie** mylić ze „Statystykami dziennymi” na `/home`; **bez** wymogu trasy `/stats` (poza tym etapem). Feed `/home` i blok statystyk dziennych **nie** zastępują tabeli historii ani bloku „Statystyki” na `/summary`.
+  - **Zmiana względem:** `/summary` = tylko filtry + tabela / paginacja bez bloku agregatu. Obowiązuje zwijane „Statystyki” pod filtrami wg powyżej.
 - **`/export`:** wybór filtrów (`projectId` / `employerId` / zakres dat) + ręczne wygenerowanie pliku **`.xlsx`** on-demand.
 - **`/sheets`:** lista arkuszy ze statusem; delete: `active` = odpięcie + usunięcie Spreadsheet + metadane (projekt/trackingi zostają); `archived` = tylko Spreadsheet + metadane, bez weryfikacji projektu.
 - **Create / edit katalogu (`/employers`, `/projects`):** nad listą button **Dodaj** (toggle otwórz/zamknij modal). Formularz create wyłącznie w modalu (Dialog shadcn); submit **Zapisz**. Sukces: **toast** → pauza 0,5–0,7 s → auto-zamknięcie modala → refresh listy/stanu widoku. Błąd: toast, modal zostaje otwarty. Zamknięcie bez zapisu: **Anuluj** / **×** / klik w overlay; przy zamknięciu reset stanu formularza.

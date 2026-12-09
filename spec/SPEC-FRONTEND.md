@@ -1,5 +1,5 @@
 ---
-wersja: 20
+wersja: 21
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-09
 ---
@@ -12,17 +12,21 @@ Norma implementacji UI wg `docs/frontend_ux.md` (design system + zachowania UX).
 
 ## Wymagania
 
-F-1. Trasy App Router: `/` (login), `/home` (tracking + zwijane „Statystyki dzienne” + zwijane „Interwały dobowe”), `/employers`, `/projects`, `/summary` (podsumowanie + mutacje Tracking), `/export`, `/sheets`.
+F-1. Trasy App Router: `/` (login), `/home` (tracking + zwijane „Statystyki dzienne” + zwijane „Interwały dobowe”), `/employers`, `/projects`, `/summary` (filtry + zwijane „Statystyki” + tabela / paginacja + mutacje Tracking), `/export`, `/sheets`.
 
 Zmiana względem: wcześniejsze F-1 z zestawem `/`, `/home`, `/employers`, `/projects`, `/summary` bez `/export` i `/sheets` oraz bez feedu/mutacji na tych trasach.
 
 **Zmiana względem:** F-1 z `/home` = tracking + feed bez bloku statystyk. Obowiązuje zwijane „Statystyki dzienne” na `/home` wg `docs/frontend_ux.md` (bez trasy `/stats` w tym etapie).
 
+**Zmiana względem:** F-1 z `/summary` bez bloku agregatu. Obowiązuje zwijane „Statystyki” pod filtrami wg F-4 / `docs/frontend_ux.md`.
+
 F-2. BFF wyłącznie w `app/api`: Zod + proxy; **zero** reguł domenowych trackingu / syncu.
 
 F-3. Licznik na `/home` jest **segmentowy** (reset przy pause/resume); suma sesji nie jest głównym timerem; układ **timer-first** jak w DS v1 (`docs/frontend_ux.md`).
 
-F-4. `/summary` korzysta z `GET /intervals` z filtrami oraz `page` / `pageSize` (wybór rozmiaru strony w UI) oraz eksponuje **edycję** i **delete** sesji Tracking (`startedAt` / `stoppedAt`; bez zmiany projektu sesji).
+F-4. `/summary`: układ **filtry → zwijany blok „Statystyki” → tabela / paginacja**. Lista z `GET /intervals` (filtry + `page` / `pageSize` z wyborem rozmiaru strony w UI); **edycja** i **delete** sesji Tracking (`startedAt` / `stoppedAt`; bez zmiany projektu sesji). **Statystyki:** domyślnie **zwinięte** (nagłówek + strzałka); etykiety **„Czas pracy”** / **„Przerwy”** / **„Projekty”** (per projekt tylko `work`); dane z BFF → `GET /statistics/summary`; UI **nie** sumuje wierszy listy ani stron; agregat **niezależny** od filtrów / paginacji; cały blok **ukryty** przy pustej historii użytkownika (≥1 interwał ⇒ blok dostępny). **Nie** mylić z F-10 („Statystyki dzienne” na `/home`); **bez** wymogu trasy `/stats`.
+
+**Zmiana względem:** F-4 = tylko filtry + tabela / mutacje bez bloku agregatu; F-10 wyłącznie na `/home`. Obowiązuje zwijane „Statystyki” na `/summary` wg `docs/frontend_ux.md`.
 
 F-5. Dark mode (light/dark) przez **switch w menu użytkownika** (F-18) — nie osobnym toggle w top barze; tokeny CSS spójne dla obu motywów; persystencja bez zmian: `localStorage` (`tt-theme`) + class `dark` na `html`.
 
@@ -107,6 +111,7 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - Create / edit katalogu: Dialog z `components/ui`; bez inline create/edit na stronie; `/projects` Edytuj = ten sam modal co create (prefill).
 - Interwały dobowe (feed dnia): EventSource / SSE zgodnie z `SPEC-KOMUNIKACJA.md`; collapse lokalny w sesji widoku; bez pollingu jako kanonu; Dodaj = Dialog + timepickery; Usuń = confirm jak `/sheets`.
 - Statystyki dzienne: odczyt agregatu przez BFF; collapse lokalny w sesji widoku; refetch po zdarzeniu SSE (także po ręcznym create/delete).
+- Statystyki na `/summary`: odczyt `GET /statistics/summary` przez BFF; collapse lokalny; niezależne od filtrów listy; ukrycie przy pustej historii.
 - Start trackingu: opcjonalny select aktywnych tasków; resume bez wyboru taska.
 
 ### Wolno
@@ -132,7 +137,8 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - Ustawiać sesję / cookies po samym sukcesie rejestracji — wymagane osobne logowanie.
 - Uznawać polling za kanon feedu dnia na `/home`.
 - Sumować feed dnia lokalnie zamiast odczytu `GET /statistics/day` dla bloku „Statystyki dzienne”.
-- Wprowadzać trasę `/stats` jako wymóg tego etapu (F-10 = tylko blok na `/home`).
+- Sumować wiersze tabeli `/summary` / strony paginacji zamiast odczytu `GET /statistics/summary` dla bloku „Statystyki”.
+- Wprowadzać trasę `/stats` jako wymóg tego etapu (F-10 = blok dzienny na `/home`; F-4 = blok „Statystyki” na `/summary`).
 - Oferować eksport w formatach innych niż `.xlsx` jako część v1.
 - Traktować Google login jako jedyny sposób logowania w production (F-14 wymaga fallbacku formularza).
 - Pokazywać CTA Google login w non-production.
@@ -151,7 +157,7 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 
 - [ ] Zalogowany user nawiguje `/home` ↔ `/employers` ↔ `/projects` ↔ `/summary` ↔ `/export` ↔ `/sheets`.
 - [ ] Pause/resume resetuje widoczny licznik segmentu; `/home` ma dominantę timera wg DS v1, zwijany blok „Statystyki dzienne” (ukryty przy pustej dobie; metryki z BFF/`GET /statistics/day`; refetch po SSE) oraz zwijany blok „Interwały dobowe” (SSE, newest-first, wszystkie projekty bieżącej doby; domyślnie zwinięty).
-- [ ] `/summary` zmienia stronę i `pageSize` z widocznym efektem na liście (API paginuje); edycja/delete Tracking są dostępne.
+- [ ] `/summary` zmienia stronę i `pageSize` z widocznym efektem na liście (API paginuje); edycja/delete Tracking są dostępne; pod filtrami zwijany blok „Statystyki” (domyślnie zwinięty; ukryty przy pustej historii; metryki z BFF/`GET /statistics/summary`; bez sumowania tabeli; niezależny od filtrów); etykiety „Czas pracy” / „Przerwy” / „Projekty”.
 - [ ] `/export` generuje `.xlsx` z wybranymi filtrami; `/sheets` pokazuje statusy i delete.
 - [ ] Switch motywu w menu użytkownika przełącza tokeny na `html` / root (w tym primary terracotta light/dark); off = `dark`, on = `light`; etykieta wartości pod switchem.
 - [ ] BFF nie zawiera logiki max-1-sesji ani enqueue Sheets.
@@ -162,7 +168,8 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - [ ] Modal create/edit `/projects`: switch „projekt własny”; select z „bez pracodawcy” na końcu; pracodawca nieobowiązkowy; etykieta „projekt własny” dla systemowego `self`.
 - [ ] `/home`: opcjonalny select aktywnych tasków przy starcie (nie blokuje startu bez wyboru); resume bez UI taska; układ timer → select → statystyki → interwały dobowe; oba bloki domyślnie zwinięte.
 - [ ] Blok „Interwały dobowe”: Dodaj → Dialog (projekt must, data informacyjna, timepickery, podgląd czasu); walidacja blokuje `start >= end` / puste godziny; bez Task w formularzu; Usuń tylko zamknięty → confirm jak sheets; po sukcesie lista i stats odzwierciedlają zmianę bez lokalnego sumowania feedu.
-- [ ] Blok „Statystyki dzienne” nie sumuje feedu lokalnie; przy braku interwałów doby jest ukryty; etykiety „Czas pracy” / „Przerwy” / „Projekty”.
+- [ ] Blok „Statystyki dzienne” nie sumuje feedu lokalnie; przy braku interwałów doby jest ukryty; etykiety „Czas pracy” / „Przerwy” / „Projekty”; brak regresji względem bloku „Statystyki” na `/summary`.
+- [ ] Blok „Statystyki” na `/summary` nie sumuje listy lokalnie; przy braku interwałów w historii jest ukryty; nie zależy od filtrów tabeli.
 - [ ] Typowe sukcesy/błędy paneli (auth, tracking, katalog, summary, export, sheets, ręczne Dodaj/Usuń dnia) idą przez toast Sonner; loading/empty pozostają lokalne.
 - [ ] W production formularz rejestracji (e-mail, hasło, powtórzone hasło) jest aktywny; komunikuje politykę hasła (12–32 + klasy); po sukcesie UI na `/` bez sesji.
 - [ ] Submit register z hasłem poniżej polityki nie udaje sukcesu (toast / odrzucenie); hint polityki pozostaje inline.

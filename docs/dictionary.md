@@ -1,5 +1,5 @@
 ---
-wersja: 11
+wersja: 12
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-09
 ---
@@ -29,7 +29,8 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | **Czas pracy sesji** | Suma zamkniętych (i domkniętego przy stop) intervali typu `work`; pauzy nie wchodzą do sumy rozliczeniowej. |
 | **isSynced** | Flaga na trackingu po stop: czy wynik sesji został dostarczony do Sheets. `false` → kolejka / sweeper. |
 | **Feed dnia / Interwały dobowe** | Lista interwałów **bieżącej doby lokalnej** na `/home` (wszystkie projekty); kolejność: najnowszy zakończony na górze; UI: zwijany blok **„Interwały dobowe”** (domyślnie zwinięty); transport SSE. |
-| **Statystyki dzienne** | Zwijany blok na `/home` (między selectem a „Interwały dobowe”): gotowy agregat bieżącej doby lokalnej z API (`GET /statistics/day`); etykiety UI: **„Czas pracy”** (`work`), **„Przerwy”** (`pause`), **„Projekty”** (per projekt tylko `work`). **Nie** zastępuje podsumowania (`/summary`) ani przyszłego pełnego widoku `/stats`. |
+| **Statystyki dzienne** | Zwijany blok na `/home` (między selectem a „Interwały dobowe”): gotowy agregat bieżącej doby lokalnej z API (`GET /statistics/day`); etykiety UI: **„Czas pracy”** (`work`), **„Przerwy”** (`pause`), **„Projekty”** (per projekt tylko `work`). **Nie** zastępuje bloku **„Statystyki”** na `/summary` ani przyszłego pełnego widoku `/stats`. |
+| **Statystyki** | Zwijany blok na `/summary` (pod filtrami, nad tabelą): gotowy agregat **całej** historii użytkownika z API (`GET /statistics/summary`); te same etykiety UI co dzienne; **niezależny** od filtrów / paginacji listy. **Nie** mylić ze **Statystykami dziennymi** ani z przyszłym `/stats`. |
 | **Eksport `.xlsx`** | Ręczne, on-demand generowanie pliku z DB (filtry łączone); **nie** jest automatycznym syncem Sheets. |
 
 ## Techniczne / integracje
@@ -70,6 +71,7 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | BFF | API (miejsce reguł domenowych) |
 | SSE (feed dnia) | Polling / WebSocket |
 | Feed dnia (lista interwałów) | Statystyki dzienne (agregat API na `/home`) |
-| Statystyki dzienne (`/home`) | Podsumowanie (`/summary`) / przyszły `/stats` |
+| Statystyki dzienne (`/home`, `GET /statistics/day`) | Statystyki (`/summary`, `GET /statistics/summary`) |
+| Statystyki (`/summary`) | Tabela historii `/summary` / przyszły `/stats` |
 | Delete Interval (`DELETE /intervals/:intervalId`, feed `/home`) | Delete Tracking (`DELETE /tracking/:trackingId`, `/summary`) |
 | Ręczne dodanie zamkniętej sesji (`POST /tracking/manual`) | Osierocony Interval poza Tracking |

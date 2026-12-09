@@ -2,14 +2,32 @@
 
 import { useState, type ReactElement } from "react";
 import { toast } from "sonner";
+import { DatePicker } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { apiFetch } from "@/lib/api-fetch";
 import type {
   CatalogEmployer,
   CatalogProject,
 } from "@/features/catalog/catalog.types";
+
+const FILTER_ALL = "__all__";
+const triggerClassName = "h-11 w-full md:h-8";
+
+function asFilterValue(id: string): string {
+  return id === "" ? FILTER_ALL : id;
+}
+
+function fromFilterValue(value: string): string {
+  return value === FILTER_ALL ? "" : value;
+}
 
 type Filters = {
   projectId: string;
@@ -49,9 +67,6 @@ function downloadFileName(
   return `${safe || "intervals-export"}.xlsx`;
 }
 
-const selectClassName =
-  "h-11 w-full min-w-0 rounded-[var(--radius)] border border-border bg-card px-3.5 text-base text-foreground disabled:opacity-50 md:h-auto md:py-2.5 md:text-[0.95rem]";
-
 export function ExportPanel({
   initialEmployers,
   initialProjects,
@@ -68,6 +83,20 @@ export function ExportPanel({
     to: "",
   });
   const [loading, setLoading] = useState(false);
+  const projectItems = [
+    { value: FILTER_ALL, label: "Wszystkie" },
+    ...projects.map((project) => ({
+      value: project.id,
+      label: project.name,
+    })),
+  ];
+  const employerItems = [
+    { value: FILTER_ALL, label: "Wszystkie" },
+    ...employers.map((employer) => ({
+      value: employer.id,
+      label: employer.name,
+    })),
+  ];
 
   async function download(): Promise<void> {
     setLoading(true);
@@ -102,56 +131,78 @@ export function ExportPanel({
       <div className="mt-4 grid grid-cols-1 gap-3 sm:max-md:grid-cols-2 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
         <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
           <Label htmlFor="export-project">Projekt</Label>
-          <select
-            id="export-project"
-            data-testid="export-project"
-            className={selectClassName}
-            value={filters.projectId}
-            onChange={(ev) =>
-              setFilters((f) => ({ ...f, projectId: ev.target.value }))
-            }
+          <Select
+            value={asFilterValue(filters.projectId)}
+            onValueChange={(value) => {
+              if (typeof value === "string") {
+                setFilters((f) => ({
+                  ...f,
+                  projectId: fromFilterValue(value),
+                }));
+              }
+            }}
+            items={projectItems}
             disabled={loading}
           >
-            <option value="">Wszystkie</option>
-            {projects.map((project) => (
-              <option key={project.id} value={project.id}>
-                {project.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              id="export-project"
+              data-testid="export-project"
+              className={triggerClassName}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={FILTER_ALL}>Wszystkie</SelectItem>
+              {projects.map((project) => (
+                <SelectItem key={project.id} value={project.id}>
+                  {project.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
           <Label htmlFor="export-employer">Pracodawca</Label>
-          <select
-            id="export-employer"
-            data-testid="export-employer"
-            className={selectClassName}
-            value={filters.employerId}
-            onChange={(ev) =>
-              setFilters((f) => ({ ...f, employerId: ev.target.value }))
-            }
+          <Select
+            value={asFilterValue(filters.employerId)}
+            onValueChange={(value) => {
+              if (typeof value === "string") {
+                setFilters((f) => ({
+                  ...f,
+                  employerId: fromFilterValue(value),
+                }));
+              }
+            }}
+            items={employerItems}
             disabled={loading}
           >
-            <option value="">Wszystkie</option>
-            {employers.map((employer) => (
-              <option key={employer.id} value={employer.id}>
-                {employer.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              id="export-employer"
+              data-testid="export-employer"
+              className={triggerClassName}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={FILTER_ALL}>Wszystkie</SelectItem>
+              {employers.map((employer) => (
+                <SelectItem key={employer.id} value={employer.id}>
+                  {employer.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
           <Label htmlFor="export-from">Od</Label>
-          <Input
+          <DatePicker
             id="export-from"
             data-testid="export-from"
-            type="date"
-            className="h-11 md:h-8"
             value={filters.from}
-            onChange={(ev) =>
-              setFilters((f) => ({ ...f, from: ev.target.value }))
+            onChange={(next) =>
+              setFilters((f) => ({ ...f, from: next }))
             }
             disabled={loading}
           />
@@ -159,14 +210,12 @@ export function ExportPanel({
 
         <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
           <Label htmlFor="export-to">Do</Label>
-          <Input
+          <DatePicker
             id="export-to"
             data-testid="export-to"
-            type="date"
-            className="h-11 md:h-8"
             value={filters.to}
-            onChange={(ev) =>
-              setFilters((f) => ({ ...f, to: ev.target.value }))
+            onChange={(next) =>
+              setFilters((f) => ({ ...f, to: next }))
             }
             disabled={loading}
           />

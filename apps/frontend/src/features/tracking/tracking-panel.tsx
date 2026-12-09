@@ -8,6 +8,13 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { DailyStatsBlock } from "@/features/day-stats/daily-stats-block";
 import { DayFeedList } from "@/features/day-feed/day-feed-list";
 import { useDayFeed } from "@/features/day-feed/use-day-feed";
@@ -17,6 +24,8 @@ import type {
   TrackingAction,
   TrackingProjectOption,
 } from "@/features/tracking/tracking.types";
+
+const PROJECT_EMPTY = "__none__";
 
 function formatDuration(ms: number): string {
   const totalSec = Math.floor(ms / 1000);
@@ -154,7 +163,7 @@ export function TrackingPanel({
         </div>
         <div
           data-testid="tracking-timer"
-          className="my-2 font-(family-name:--font-display) text-[clamp(2.25rem,11vw,4rem)] tabular-nums"
+          className="my-2 font-heading text-[clamp(2.25rem,11vw,4rem)] tabular-nums"
         >
           {formatDuration(displayMs)}
         </div>
@@ -203,23 +212,42 @@ export function TrackingPanel({
 
       <div className="mt-5 flex flex-col gap-1.5 text-[0.95rem]">
         <Label htmlFor="tracking-project">Projekt</Label>
-        <select
-          id="tracking-project"
-          data-testid="tracking-project"
-          className="h-11 w-full min-w-0 rounded-(--radius) border border-border bg-card px-3.5 text-base text-foreground disabled:opacity-50 md:h-auto md:py-2.5 md:text-[0.95rem]"
-          value={projectId}
-          disabled={projectLocked}
-          onChange={(e) => setProjectId(e.target.value)}
+        <Select
+          value={projectId === "" ? PROJECT_EMPTY : projectId}
+          onValueChange={(value) => {
+            if (typeof value === "string" && value !== PROJECT_EMPTY) {
+              setProjectId(value);
+            }
+          }}
+          items={
+            projects.length === 0
+              ? [{ value: PROJECT_EMPTY, label: "Brak projektów" }]
+              : projects.map((p) => ({
+                value: p.id,
+                label: `${p.name} (${p.employerName === "" ? "—" : p.employerName})`,
+              }))
+          }
+          disabled={projectLocked || projects.length === 0}
         >
-          {projects.length === 0 ? (
-            <option value="">Brak projektów</option>
-          ) : null}
-          {projects.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name} ({p.employerName === "" ? "—" : p.employerName})
-            </option>
-          ))}
-        </select>
+          <SelectTrigger
+            id="tracking-project"
+            data-testid="tracking-project"
+            className="h-11 w-full md:h-8"
+          >
+            <SelectValue placeholder="Wybierz projekt" />
+          </SelectTrigger>
+          <SelectContent>
+            {projects.length === 0 ? (
+              <SelectItem value={PROJECT_EMPTY}>Brak projektów</SelectItem>
+            ) : (
+              projects.map((p) => (
+                <SelectItem key={p.id} value={p.id}>
+                  {p.name} ({p.employerName === "" ? "—" : p.employerName})
+                </SelectItem>
+              ))
+            )}
+          </SelectContent>
+        </Select>
       </div>
 
       <DailyStatsBlock
@@ -228,7 +256,11 @@ export function TrackingPanel({
         dayKey={dayFeed.dayKey}
       />
 
-      <DayFeedList items={dayFeed.items} loading={dayFeed.loading} />
+      <DayFeedList
+        items={dayFeed.items}
+        loading={dayFeed.loading}
+        projects={projects}
+      />
     </div>
   );
 }

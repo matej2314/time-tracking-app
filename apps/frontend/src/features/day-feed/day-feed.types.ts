@@ -15,3 +15,10 @@ export type DayFeedUpsertEvent = {
   op: "upsert";
   interval: DayFeedListItem;
 };
+
+export type DayFeedRemoveEvent = {
+  op: "remove";
+  intervalId: string;
+};
+
+export type DayFeedClientEvent = DayFeedUpsertEvent | DayFeedRemoveEvent;
