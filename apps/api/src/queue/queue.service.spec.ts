@@ -51,6 +51,18 @@ describe("memory_queue_update_and_delete_row_jobs", () => {
   });
 });
 
+describe("memory_queue_update_spreadsheet_title_jobs", () => {
+  it("drains update-spreadsheet-title payloads", async () => {
+    process.env.QUEUE_DRIVER = "memory";
+    const queue = new QueueService();
+    await queue.onModuleInit();
+    await queue.enqueueSheetsUpdateSpreadsheetTitle("proj-1");
+    expect(queue.drainMemoryUpdateSpreadsheetTitleJobs()).toEqual([
+      { projectId: "proj-1" },
+    ]);
+  });
+});
+
 describe("queue_sync_send_uses_sheets_job_retry", () => {
   it("passes SHEETS_JOB_RETRY options to boss.send", async () => {
     const prev = process.env.QUEUE_DRIVER;

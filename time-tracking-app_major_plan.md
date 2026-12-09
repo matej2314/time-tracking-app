@@ -1405,7 +1405,7 @@
 
 ### Krok 21.6 — Sheets: tytuł Spreadsheet przy zmianie nazwy projektu
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Po `PATCH /projects/:id` ze **zmianą** `name` i Sheet `active` — enqueue `sheets.update-spreadsheet-title` `{ projectId }`; worker przez `SheetsPort.updateSpreadsheetTitle` ustawia tytuł Google = nazwa z DB. Fail-soft (brak credentiala / błąd Google nie cofa PATCH). **Świadome odłożenie:** bez rewrite kolumny nazwy projektu w istniejących wierszach; bez ożywiania Fazy 9. Odniesienie: Faza 3 / create tytułu (`WYKONANY`), Faza 18 / PATCH (`WYKONANY`) — nowy efekt uboczny, nie mutacja Tracking.
 

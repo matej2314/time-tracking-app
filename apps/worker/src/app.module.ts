@@ -11,6 +11,7 @@ import { DeleteSpreadsheetHandler } from "./sheets/delete-spreadsheet.handler";
 import { createSheetsAdapter } from "./sheets/sheets-adapter.factory";
 import { SHEETS_PORT } from "./sheets/sheets.tokens";
 import { UpdateRowHandler } from "./sheets/update-row.handler";
+import { UpdateSpreadsheetTitleHandler } from "./sheets/update-spreadsheet-title.handler";
 import { SyncRowHandler } from "./sync/sync-row.handler";
 import { SyncSweeper } from "./sync/sync-sweeper";
 
@@ -35,6 +36,7 @@ import { SyncSweeper } from "./sync/sync-sweeper";
     DeleteSpreadsheetHandler,
     UpdateRowHandler,
     DeleteRowHandler,
+    UpdateSpreadsheetTitleHandler,
     BossService,
   ],
 })

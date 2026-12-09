@@ -300,4 +300,29 @@ describe("google_sheets_adapter", () => {
       adapter.deleteSpreadsheet({ spreadsheetId: "already-gone" }, ownerAuth),
     ).resolves.toBeUndefined();
   });
+
+  it("updateSpreadsheetTitle batchUpdates properties.title", async () => {
+    const { GoogleSheetsAdapter } = await import("./google-sheets.adapter");
+    const adapter = new GoogleSheetsAdapter();
+    await adapter.updateSpreadsheetTitle(
+      { spreadsheetId: "sheet-1", title: "Renamed" },
+      ownerAuth,
+    );
+    expect(lastRefreshToken).toBe("refresh");
+    expect(batchUpdateMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        spreadsheetId: "sheet-1",
+        requestBody: {
+          requests: [
+            {
+              updateSpreadsheetProperties: {
+                properties: { title: "Renamed" },
+                fields: "title",
+              },
+            },
+          ],
+        },
+      }),
+    );
+  });
 });

@@ -120,9 +120,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/queue/queue.service.ts": {
-    "mtime": 1796818737.3280122,
-    "seen": 1796824282.919508,
-    "ast_hash": "115cdad6170c8c5740fe3b7333ffc2e6",
+    "mtime": 1796827106.1460404,
+    "seen": 1796827168.8479867,
+    "ast_hash": "76f02bd765cbf2a301714a5196f50ce2",
     "semantic_hash": ""
   },
   "apps/api/src/tracking/dto/start-tracking.dto.ts": {
@@ -288,15 +288,15 @@
     "semantic_hash": ""
   },
   "apps/worker/src/app.module.ts": {
-    "mtime": 1796818737.3326333,
-    "seen": 1796824282.9220111,
-    "ast_hash": "33d5bb9ad5dfc0cb1d3436afc21beab2",
+    "mtime": 1796827122.3299167,
+    "seen": 1796827168.8511996,
+    "ast_hash": "63bc7d95f4f1fd25a8788db987070522",
     "semantic_hash": ""
   },
   "apps/worker/src/boss/boss.service.ts": {
-    "mtime": 1796818737.3328202,
-    "seen": 1796824282.9220116,
-    "ast_hash": "85ac3bfb9262244c845f2747e501c9a9",
+    "mtime": 1796827119.3559394,
+    "seen": 1796827168.8512008,
+    "ast_hash": "1d77bf3b297082c41b5022c943da88ef",
     "semantic_hash": ""
   },
   "apps/worker/src/main.ts": {
@@ -312,9 +312,9 @@
     "semantic_hash": ""
   },
   "apps/worker/src/sheets/mock-sheets.adapter.ts": {
-    "mtime": 1796818737.3339558,
-    "seen": 1796824282.9223204,
-    "ast_hash": "88ea5e656a415df1c9df6d1ba94ccafe",
+    "mtime": 1796827088.1961775,
+    "seen": 1796827168.8515935,
+    "ast_hash": "40a54bb49ec2e1327ab9daf67919abf9",
     "semantic_hash": ""
   },
   "apps/worker/src/sheets/sheets.tokens.ts": {
@@ -384,9 +384,9 @@
     "semantic_hash": ""
   },
   "packages/shared/src/index.ts": {
-    "mtime": 1796818737.348123,
-    "seen": 1796824282.9228172,
-    "ast_hash": "d60f3941b530ae58e2a7f3ebf78108cc",
+    "mtime": 1796827081.6712272,
+    "seen": 1796827168.8522592,
+    "ast_hash": "63e92fc52c5824d12bf13c0f4cd5d1ed",
     "semantic_hash": ""
   },
   "packages/shared/tsconfig.json": {
@@ -504,21 +504,21 @@
     "semantic_hash": ""
   },
   "apps/api/src/projects/projects.service.spec.ts": {
-    "mtime": 1796730298.611078,
-    "seen": 1796731539.3071437,
-    "ast_hash": "c17e0b7b4df7ed2ad37931fb17340ebb",
+    "mtime": 1796827134.1218266,
+    "seen": 1796827168.8479598,
+    "ast_hash": "b085f8ecc4e1512e08b216b896ee6406",
     "semantic_hash": ""
   },
   "apps/api/src/projects/projects.service.ts": {
-    "mtime": 1796730298.6111777,
-    "seen": 1796731539.3071444,
-    "ast_hash": "ed1af76b2510c8c0adeba49dd22198ba",
+    "mtime": 1796827109.987011,
+    "seen": 1796827168.8479614,
+    "ast_hash": "92927d89f1f8c2bb66582d25f1624fb0",
     "semantic_hash": ""
   },
   "apps/api/src/queue/queue.service.spec.ts": {
-    "mtime": 1796818737.3278718,
-    "seen": 1796824282.919507,
-    "ast_hash": "25f2389e89d8f6c593bed6b1eb9e1e40",
+    "mtime": 1796827136.7608066,
+    "seen": 1796827168.847986,
+    "ast_hash": "00adb67da87032a6012106009380e9aa",
     "semantic_hash": ""
   },
   "apps/api/src/tracking/tracking.service.spec.ts": {
@@ -672,8 +672,8 @@
     "semantic_hash": ""
   },
   "docs/data_flow.md": {
-    "mtime": 1796824236.1003134,
-    "seen": 1796824282.923275,
+    "mtime": 1796825265.672839,
+    "seen": 1796827168.8527522,
     "ast_hash": "59dc1198806bb9c4ce63a084fbe74592",
     "semantic_hash": ""
   },
@@ -690,8 +690,8 @@
     "semantic_hash": ""
   },
   "docs/dokumentacja_komunikacji.md": {
-    "mtime": 1796824292.6298568,
-    "seen": 1796824703.774062,
+    "mtime": 1796825265.6729395,
+    "seen": 1796827168.8527877,
     "ast_hash": "83d9d47e65ddaf19de1e77f5843b952d",
     "semantic_hash": ""
   },
@@ -708,8 +708,8 @@
     "semantic_hash": ""
   },
   "docs/testy.md": {
-    "mtime": 1796824292.6255322,
-    "seen": 1796824703.7742677,
+    "mtime": 1796825265.6730442,
+    "seen": 1796827168.8529596,
     "ast_hash": "2b97b4a4bcbce9f4f91664d9106c2323",
     "semantic_hash": ""
   },
@@ -762,8 +762,8 @@
     "semantic_hash": ""
   },
   "docs/sheets_integracja.md": {
-    "mtime": 1796824234.137329,
-    "seen": 1796824282.9234319,
+    "mtime": 1796825265.6730056,
+    "seen": 1796827168.852959,
     "ast_hash": "d7e99c9f1161313ff714983a45f3c0e9",
     "semantic_hash": ""
   },
@@ -780,14 +780,14 @@
     "semantic_hash": ""
   },
   "spec/SPEC-README.md": {
-    "mtime": 1796824292.6255322,
-    "seen": 1796824703.7748976,
+    "mtime": 1796825265.6818452,
+    "seen": 1796827168.8535697,
     "ast_hash": "14abbca2cb182d2fa7bc4c1f0f87a4b7",
     "semantic_hash": ""
   },
   "spec/SPEC-SHEETS.md": {
-    "mtime": 1796824292.6255322,
-    "seen": 1796824703.7748988,
+    "mtime": 1796825265.6819158,
+    "seen": 1796827168.8535705,
     "ast_hash": "41b3ade956a60a68fd8f4c3ba4f989c9",
     "semantic_hash": ""
   },
@@ -870,15 +870,15 @@
     "semantic_hash": ""
   },
   "packages/shared/src/sheets/index.ts": {
-    "mtime": 1796818737.3484385,
-    "seen": 1796824282.9229553,
-    "ast_hash": "dd2d47eba7eb2d0787f3b33d4e891e0f",
+    "mtime": 1796827079.8912408,
+    "seen": 1796827168.8523993,
+    "ast_hash": "fba803e7f5f013a3501c373578de1071",
     "semantic_hash": ""
   },
   "time-tracking-app_major_plan.md": {
-    "mtime": 1796824292.6255322,
-    "seen": 1796824703.7749176,
-    "ast_hash": "1c39225821b788103d6b357f933c89bd",
+    "mtime": 1796825265.6822662,
+    "seen": 1796827168.8535888,
+    "ast_hash": "4a352d32bf4675fdb249d42c739b627d",
     "semantic_hash": ""
   },
   "apps/api/test/integration/setup-env.cjs": {
@@ -996,15 +996,15 @@
     "semantic_hash": ""
   },
   "apps/worker/src/sheets/google-sheets.adapter.spec.ts": {
-    "mtime": 1796824689.3536525,
-    "seen": 1796824703.7727556,
-    "ast_hash": "35bdceb7d0324170bde52dd51b135088",
+    "mtime": 1796827146.81173,
+    "seen": 1796827168.8515918,
+    "ast_hash": "2241bacf30f81b282868d77a109449d8",
     "semantic_hash": ""
   },
   "apps/worker/src/sheets/google-sheets.adapter.ts": {
-    "mtime": 1796824682.7777057,
-    "seen": 1796824703.7727573,
-    "ast_hash": "1985a8cfba75fcc5dec2e1ee8e597eb4",
+    "mtime": 1796827092.0554016,
+    "seen": 1796827168.8515928,
+    "ast_hash": "d6e3407132e5b8e1d7c360f803ad645c",
     "semantic_hash": ""
   },
   "apps/worker/src/sheets/sheet-display.spec.ts": {
@@ -1752,9 +1752,9 @@
     "semantic_hash": ""
   },
   "feature-plans/time-tracking-app_feature_plan_faza-21-task-project-edit-sheets.md": {
-    "mtime": 1796737906.7435954,
-    "seen": 1796740447.5349798,
-    "ast_hash": "12d6d6dc787a7c045e96d30c664db3e2",
+    "mtime": 1796827071.5940073,
+    "seen": 1796827168.852983,
+    "ast_hash": "73828ac1d436e69678d3e6024cf9fe7a",
     "semantic_hash": ""
   },
   "feature-plans/wykonany/time-tracking-app_feature_plan_faza-20-theme-menu-dropdown.md": {
@@ -1949,10 +1949,22 @@
     "ast_hash": "babb34f70f2a5f4bc89bf6abcf87c098",
     "semantic_hash": ""
   },
-  "feature-plans/time-tracking-app_feature_plan_faza-20-8-sheets-append-via-update.md": {
-    "mtime": 1796824693.3216205,
-    "seen": 1796824703.774292,
-    "ast_hash": "0dfeadd6f0ac42600c86759c77d8ee91",
+  "apps/worker/src/sheets/update-spreadsheet-title.handler.spec.ts": {
+    "mtime": 1796827144.3407488,
+    "seen": 1796827168.8518028,
+    "ast_hash": "4ae915edfeee1edac7a2e5810c84a035",
+    "semantic_hash": ""
+  },
+  "apps/worker/src/sheets/update-spreadsheet-title.handler.ts": {
+    "mtime": 1796827095.0923913,
+    "seen": 1796827168.851804,
+    "ast_hash": "d8212668e6f78cf518d0e130f1842cde",
+    "semantic_hash": ""
+  },
+  "feature-plans/wykonany/time-tracking-app_feature_plan_faza-20-8-sheets-append-via-update.md": {
+    "mtime": 1796825265.6731071,
+    "seen": 1796827168.8533068,
+    "ast_hash": "d5f117a0746f19444de7494bcd7b803d",
     "semantic_hash": ""
   }
 }

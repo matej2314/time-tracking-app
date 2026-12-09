@@ -101,7 +101,7 @@ export class ProjectsService {
       githubUrl?: string | null;
     },
   ): Promise<ProjectView> {
-    await this.findOwned(userId, id);
+    const previous = await this.findOwned(userId, id);
 
     const employerTouched =
       input.self === true ||
@@ -130,6 +130,23 @@ export class ProjectsService {
       },
       include: { employer: true },
     });
+
+    const nameChanged =
+      input.name !== undefined && input.name !== previous.name;
+    if (nameChanged) {
+      const activeSheet = await this.prisma.sheet.findFirst({
+        where: { projectId: id, status: "active" },
+      });
+      if (activeSheet) {
+        const jobId = await this.queue.enqueueSheetsUpdateSpreadsheetTitle(
+          project.id,
+        );
+        this.logger.log(
+          `Project renamed id=${project.id} name=${project.name} — sheets title jobId=${jobId ?? "null"}`,
+        );
+      }
+    }
+
     return toView(project, project.employer);
   }
 

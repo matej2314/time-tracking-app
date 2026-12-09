@@ -27,6 +27,12 @@ export type DeleteSpreadsheetInput = {
   projectId?: ProjectId;
 };
 
+/** Title = current project name from DB — not branded ProjectId. */
+export type UpdateSpreadsheetTitleInput = {
+  spreadsheetId: string;
+  title: string;
+};
+
 export type SheetsGoogleAuth = {
   refreshToken: string;
 };
@@ -61,6 +67,10 @@ export interface SheetsPort {
     input: DeleteSpreadsheetInput,
     auth?: SheetsGoogleAuth,
   ): Promise<void>;
+  updateSpreadsheetTitle(
+    input: UpdateSpreadsheetTitleInput,
+    auth?: SheetsGoogleAuth,
+  ): Promise<void>;
 }
 
 export const SHEETS_SYNC_QUEUE = "sheets.sync-row" as const;
@@ -68,6 +78,9 @@ export const SHEETS_CREATE_QUEUE = "sheets.create-spreadsheet" as const;
 export const SHEETS_DELETE_QUEUE = "sheets.delete-spreadsheet" as const;
 export const SHEETS_UPDATE_QUEUE = "sheets.update-row" as const;
 export const SHEETS_DELETE_ROW_QUEUE = "sheets.delete-row" as const;
+/** Distinct from SHEETS_UPDATE_QUEUE (session row). */
+export const SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE =
+  "sheets.update-spreadsheet-title" as const;
 
 /** PoC defaults for pg-boss create/delete/sync jobs. */
 export const SHEETS_JOB_RETRY = {
@@ -98,4 +111,8 @@ export type SheetsUpdateRowJobPayload = {
 export type SheetsDeleteRowJobPayload = {
   trackingId: string;
   spreadsheetId: string;
+};
+
+export type SheetsUpdateSpreadsheetTitleJobPayload = {
+  projectId: string;
 };

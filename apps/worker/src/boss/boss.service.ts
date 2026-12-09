@@ -12,16 +12,19 @@ import {
   SHEETS_JOB_RETRY,
   SHEETS_SYNC_QUEUE,
   SHEETS_UPDATE_QUEUE,
+  SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE,
   type SheetsCreateJobPayload,
   type SheetsDeleteJobPayload,
   type SheetsDeleteRowJobPayload,
   type SheetsSyncJobPayload,
   type SheetsUpdateRowJobPayload,
+  type SheetsUpdateSpreadsheetTitleJobPayload,
 } from "@time-tracking/shared";
 import { CreateSpreadsheetHandler } from "../sheets/create-spreadsheet.handler";
 import { DeleteRowHandler } from "../sheets/delete-row.handler";
 import { DeleteSpreadsheetHandler } from "../sheets/delete-spreadsheet.handler";
 import { UpdateRowHandler } from "../sheets/update-row.handler";
+import { UpdateSpreadsheetTitleHandler } from "../sheets/update-spreadsheet-title.handler";
 import { SyncRowHandler } from "../sync/sync-row.handler";
 import { SyncSweeper } from "../sync/sync-sweeper";
 
@@ -39,6 +42,7 @@ export class BossService implements OnModuleInit, OnModuleDestroy {
     private readonly deleteSheet: DeleteSpreadsheetHandler,
     private readonly updateRow: UpdateRowHandler,
     private readonly deleteRow: DeleteRowHandler,
+    private readonly updateSpreadsheetTitle: UpdateSpreadsheetTitleHandler,
     private readonly sweeper: SyncSweeper,
   ) {}
 
@@ -69,6 +73,10 @@ export class BossService implements OnModuleInit, OnModuleDestroy {
     });
     await boss.createQueue(SHEETS_DELETE_ROW_QUEUE, {
       name: SHEETS_DELETE_ROW_QUEUE,
+      ...SHEETS_JOB_RETRY,
+    });
+    await boss.createQueue(SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE, {
+      name: SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE,
       ...SHEETS_JOB_RETRY,
     });
 
@@ -152,11 +160,27 @@ export class BossService implements OnModuleInit, OnModuleDestroy {
         throw err;
       }
     });
+    await boss.work(SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE, async ([job]) => {
+      if (!job) return;
+      const data = job.data as SheetsUpdateSpreadsheetTitleJobPayload;
+      this.logger.log(
+        `Received ${SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE} jobId=${job.id} projectId=${data.projectId}`,
+      );
+      try {
+        await this.updateSpreadsheetTitle.handle(data);
+      } catch (err: unknown) {
+        this.logger.error(
+          `Failed ${SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE} jobId=${job.id} projectId=${data.projectId}: ${err instanceof Error ? err.message : String(err)}`,
+          err instanceof Error ? err.stack : undefined,
+        );
+        throw err;
+      }
+    });
 
     this.boss = boss;
     this.startSweeper();
     this.logger.log(
-      `Listening on ${SHEETS_SYNC_QUEUE}, ${SHEETS_CREATE_QUEUE}, ${SHEETS_DELETE_QUEUE}, ${SHEETS_UPDATE_QUEUE}, ${SHEETS_DELETE_ROW_QUEUE}`,
+      `Listening on ${SHEETS_SYNC_QUEUE}, ${SHEETS_CREATE_QUEUE}, ${SHEETS_DELETE_QUEUE}, ${SHEETS_UPDATE_QUEUE}, ${SHEETS_DELETE_ROW_QUEUE}, ${SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE}`,
     );
     this.logGoogleCredentialPresence();
   }

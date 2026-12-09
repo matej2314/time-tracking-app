@@ -401,7 +401,7 @@ PATCH accepts self/employer like create; /projects reuses the create dialog for 
 
 ### KROK 1 — Shared: port `updateSpreadsheetTitle` + kolejka
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Kontrakt joba i portu pod major **21.6**. `SPEC-SHEETS` F-5a; `SPEC-KOMUNIKACJA` F-5; `docs/sheets_integracja.md`.
 
@@ -425,7 +425,7 @@ PATCH accepts self/employer like create; /projects reuses the create dialog for 
 
 ### KROK 2 — API enqueue + worker (mock + Google)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Po udanym `update` projektu: jeśli `name` faktycznie się zmieniło **i** istnieje Sheet `active` → enqueue. Worker ustawia tytuł. Fail-soft. Major 21.6.
 
@@ -460,7 +460,7 @@ PATCH accepts self/employer like create; /projects reuses the create dialog for 
 
 ### KROK 3 — Testy unit (+ opcjonalnie integracja)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Dowód enqueue i handlera. `SPEC-TESTY`; bez E2E Google live.
 

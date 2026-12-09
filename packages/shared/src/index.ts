@@ -35,6 +35,7 @@ export {
   SHEETS_JOB_RETRY,
   SHEETS_SYNC_QUEUE,
   SHEETS_UPDATE_QUEUE,
+  SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE,
 } from "./sheets";
 export type {
   AppendSessionRowInput,
@@ -49,7 +50,9 @@ export type {
   SheetsPort,
   SheetsSyncJobPayload,
   SheetsUpdateRowJobPayload,
+  SheetsUpdateSpreadsheetTitleJobPayload,
   UpdateSessionRowInput,
+  UpdateSpreadsheetTitleInput,
 } from "./sheets";
 
 export type { DayFeedEvent, DayFeedInterval } from "./day-feed";

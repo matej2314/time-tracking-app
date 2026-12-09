@@ -12,11 +12,13 @@ import {
   SHEETS_JOB_RETRY,
   SHEETS_SYNC_QUEUE,
   SHEETS_UPDATE_QUEUE,
+  SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE,
   type SheetsCreateJobPayload,
   type SheetsDeleteJobPayload,
   type SheetsDeleteRowJobPayload,
   type SheetsSyncJobPayload,
   type SheetsUpdateRowJobPayload,
+  type SheetsUpdateSpreadsheetTitleJobPayload,
 } from "@time-tracking/shared";
 
 type MemoryJob =
@@ -27,6 +29,10 @@ type MemoryJob =
   | {
       queue: typeof SHEETS_DELETE_ROW_QUEUE;
       payload: SheetsDeleteRowJobPayload;
+    }
+  | {
+      queue: typeof SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE;
+      payload: SheetsUpdateSpreadsheetTitleJobPayload;
     };
 
 @Injectable()
@@ -70,6 +76,10 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     });
     await boss.createQueue(SHEETS_DELETE_ROW_QUEUE, {
       name: SHEETS_DELETE_ROW_QUEUE,
+      ...SHEETS_JOB_RETRY,
+    });
+    await boss.createQueue(SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE, {
+      name: SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE,
       ...SHEETS_JOB_RETRY,
     });
     this.boss = boss;
@@ -140,19 +150,35 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     return jobId;
   }
 
+  async enqueueSheetsUpdateSpreadsheetTitle(
+    projectId: string,
+  ): Promise<string | null> {
+    const payload: SheetsUpdateSpreadsheetTitleJobPayload = { projectId };
+    const jobId = await this.send(
+      SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE,
+      payload,
+    );
+    this.logger.log(
+      `Enqueued ${SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE} jobId=${jobId ?? "null"} projectId=${projectId}`,
+    );
+    return jobId;
+  }
+
   private async send(
     queue:
       | typeof SHEETS_SYNC_QUEUE
       | typeof SHEETS_CREATE_QUEUE
       | typeof SHEETS_DELETE_QUEUE
       | typeof SHEETS_UPDATE_QUEUE
-      | typeof SHEETS_DELETE_ROW_QUEUE,
+      | typeof SHEETS_DELETE_ROW_QUEUE
+      | typeof SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE,
     payload:
       | SheetsSyncJobPayload
       | SheetsCreateJobPayload
       | SheetsDeleteJobPayload
       | SheetsUpdateRowJobPayload
-      | SheetsDeleteRowJobPayload,
+      | SheetsDeleteRowJobPayload
+      | SheetsUpdateSpreadsheetTitleJobPayload,
   ): Promise<string | null> {
     if (this.useMemory || !this.boss) {
       this.memoryJobs.push({ queue, payload } as MemoryJob);
@@ -231,6 +257,22 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     const rest: MemoryJob[] = [];
     for (const job of this.memoryJobs) {
       if (job.queue === SHEETS_DELETE_ROW_QUEUE) {
+        matched.push(job.payload);
+      } else {
+        rest.push(job);
+      }
+    }
+    this.memoryJobs.length = 0;
+    this.memoryJobs.push(...rest);
+    return matched;
+  }
+
+  /** Test helper — memory driver only. */
+  drainMemoryUpdateSpreadsheetTitleJobs(): SheetsUpdateSpreadsheetTitleJobPayload[] {
+    const matched: SheetsUpdateSpreadsheetTitleJobPayload[] = [];
+    const rest: MemoryJob[] = [];
+    for (const job of this.memoryJobs) {
+      if (job.queue === SHEETS_UPDATE_SPREADSHEET_TITLE_QUEUE) {
         matched.push(job.payload);
       } else {
         rest.push(job);

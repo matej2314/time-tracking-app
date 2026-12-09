@@ -10,6 +10,7 @@ import type {
   SheetsGoogleAuth,
   SheetsPort,
   UpdateSessionRowInput,
+  UpdateSpreadsheetTitleInput,
 } from "@time-tracking/shared";
 
 @Injectable()
@@ -194,6 +195,32 @@ export class GoogleSheetsAdapter implements SheetsPort {
     }
     this.logger.log(
       `Google deleteSpreadsheet ok project=${input.projectId ?? "n/a"} spreadsheetId=${input.spreadsheetId}`,
+    );
+  }
+
+  async updateSpreadsheetTitle(
+    input: UpdateSpreadsheetTitleInput,
+    auth?: SheetsGoogleAuth,
+  ): Promise<void> {
+    const sheets = this.sheetsClient(auth);
+    this.logger.log(
+      `Google updateSpreadsheetTitle request spreadsheetId=${input.spreadsheetId} title=${input.title}`,
+    );
+    await sheets.spreadsheets.batchUpdate({
+      spreadsheetId: input.spreadsheetId,
+      requestBody: {
+        requests: [
+          {
+            updateSpreadsheetProperties: {
+              properties: { title: input.title },
+              fields: "title",
+            },
+          },
+        ],
+      },
+    });
+    this.logger.log(
+      `Google updateSpreadsheetTitle ok spreadsheetId=${input.spreadsheetId}`,
     );
   }
 

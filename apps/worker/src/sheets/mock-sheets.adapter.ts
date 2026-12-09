@@ -8,6 +8,7 @@ import type {
   SheetsGoogleAuth,
   SheetsPort,
   UpdateSessionRowInput,
+  UpdateSpreadsheetTitleInput,
 } from "@time-tracking/shared";
 
 @Injectable()
@@ -18,6 +19,8 @@ export class MockSheetsAdapter implements SheetsPort {
   readonly deletedRows: DeleteSessionRowInput[] = [];
   readonly created: CreateSpreadsheetResult[] = [];
   readonly deleted: DeleteSpreadsheetInput[] = [];
+  /** spreadsheetId → last title set via updateSpreadsheetTitle */
+  readonly titles = new Map<string, string>();
   failCreateTimes = 0;
 
   async appendSessionRow(
@@ -96,6 +99,16 @@ export class MockSheetsAdapter implements SheetsPort {
     this.deleted.push(input);
     this.logger.log(
       `MockSheets delete project=${input.projectId ?? "n/a"} sheet=${input.spreadsheetId}`,
+    );
+  }
+
+  async updateSpreadsheetTitle(
+    input: UpdateSpreadsheetTitleInput,
+    _auth?: SheetsGoogleAuth,
+  ): Promise<void> {
+    this.titles.set(input.spreadsheetId, input.title);
+    this.logger.log(
+      `MockSheets updateSpreadsheetTitle sheet=${input.spreadsheetId} title=${input.title}`,
     );
   }
 }

@@ -57,6 +57,7 @@ function createHarness() {
 
   const createJobs: string[] = [];
   const deleteJobs: Array<{ projectId: string; spreadsheetId: string }> = [];
+  const titleJobs: string[] = [];
 
   const prisma = {
     employer: {
@@ -201,6 +202,12 @@ function createHarness() {
       }),
     },
     sheet: {
+      findFirst: jest.fn(
+        async ({ where }: { where: { projectId: string; status: "active" } }) =>
+          sheets.find(
+            (s) => s.projectId === where.projectId && s.status === where.status,
+          ) ?? null,
+      ),
       update: jest.fn(
         async ({
           where,
@@ -248,6 +255,10 @@ function createHarness() {
         return `delete-${deleteJobs.length}`;
       },
     ),
+    enqueueSheetsUpdateSpreadsheetTitle: jest.fn(async (projectId: string) => {
+      titleJobs.push(projectId);
+      return `title-${titleJobs.length}`;
+    }),
   };
 
   const service = new ProjectsService(prisma as never, queue as never);
@@ -258,6 +269,7 @@ function createHarness() {
     employers,
     createJobs,
     deleteJobs,
+    titleJobs,
     activeByProject,
     queue,
     prisma,
@@ -441,5 +453,56 @@ describe("project_update_name", () => {
       name: "New",
     });
     expect(updated.name).toBe("New");
+  });
+});
+
+describe("project_update_name_enqueues_spreadsheet_title", () => {
+  it("enqueues title job when name changes and Sheet active", async () => {
+    const { service, projects, sheets, titleJobs, queue } = createHarness();
+    const created = await service.create("user-1", { name: "Old" });
+    const row = projects.find((p) => p.id === created.id);
+    if (!row) throw new Error("missing project");
+    const sheet: SheetRow = {
+      id: "44444444-4444-4444-8444-444444444450",
+      status: "active",
+      projectId: created.id,
+      projectName: "Old",
+      spreadsheetId: "ss-title-1",
+    };
+    sheets.push(sheet);
+    row.sheet = sheet;
+
+    await service.update("user-1", created.id, { name: "New" });
+    expect(titleJobs).toEqual([created.id]);
+    expect(queue.enqueueSheetsUpdateSpreadsheetTitle).toHaveBeenCalledWith(
+      created.id,
+    );
+  });
+
+  it("skips enqueue when name is unchanged", async () => {
+    const { service, projects, sheets, titleJobs, queue } = createHarness();
+    const created = await service.create("user-1", { name: "Same" });
+    const row = projects.find((p) => p.id === created.id);
+    if (!row) throw new Error("missing project");
+    sheets.push({
+      id: "44444444-4444-4444-8444-444444444451",
+      status: "active",
+      projectId: created.id,
+      projectName: "Same",
+      spreadsheetId: "ss-title-2",
+    });
+    row.sheet = sheets[0] ?? null;
+
+    await service.update("user-1", created.id, { name: "Same" });
+    expect(titleJobs).toEqual([]);
+    expect(queue.enqueueSheetsUpdateSpreadsheetTitle).not.toHaveBeenCalled();
+  });
+
+  it("skips enqueue when no active Sheet", async () => {
+    const { service, titleJobs, queue } = createHarness();
+    const created = await service.create("user-1", { name: "Old" });
+    await service.update("user-1", created.id, { name: "New" });
+    expect(titleJobs).toEqual([]);
+    expect(queue.enqueueSheetsUpdateSpreadsheetTitle).not.toHaveBeenCalled();
   });
 });
