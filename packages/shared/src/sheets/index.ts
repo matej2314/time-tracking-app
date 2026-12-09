@@ -31,10 +31,26 @@ export type SheetsGoogleAuth = {
   refreshToken: string;
 };
 
+/** Same row shape as append — lookup by hidden Tracking.id. */
+export type UpdateSessionRowInput = AppendSessionRowInput;
+
+export type DeleteSessionRowInput = {
+  trackingId: TrackingId;
+  spreadsheetId: string;
+};
+
 /** Port for Sheets adapters — Google implementation comes after PoC. */
 export interface SheetsPort {
   appendSessionRow(
     input: AppendSessionRowInput,
+    auth?: SheetsGoogleAuth,
+  ): Promise<void>;
+  updateSessionRow(
+    input: UpdateSessionRowInput,
+    auth?: SheetsGoogleAuth,
+  ): Promise<void>;
+  deleteSessionRow(
+    input: DeleteSessionRowInput,
     auth?: SheetsGoogleAuth,
   ): Promise<void>;
   createSpreadsheet(
@@ -50,6 +66,8 @@ export interface SheetsPort {
 export const SHEETS_SYNC_QUEUE = "sheets.sync-row" as const;
 export const SHEETS_CREATE_QUEUE = "sheets.create-spreadsheet" as const;
 export const SHEETS_DELETE_QUEUE = "sheets.delete-spreadsheet" as const;
+export const SHEETS_UPDATE_QUEUE = "sheets.update-row" as const;
+export const SHEETS_DELETE_ROW_QUEUE = "sheets.delete-row" as const;
 
 /** PoC defaults for pg-boss create/delete/sync jobs. */
 export const SHEETS_JOB_RETRY = {
@@ -71,4 +89,13 @@ export type SheetsDeleteJobPayload = {
   spreadsheetId: string;
   userId: string;
   projectId?: string;
+};
+
+export type SheetsUpdateRowJobPayload = {
+  trackingId: string;
+};
+
+export type SheetsDeleteRowJobPayload = {
+  trackingId: string;
+  spreadsheetId: string;
 };

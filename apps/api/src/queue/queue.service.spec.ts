@@ -35,6 +35,22 @@ describe("memory_queue_create_and_delete_jobs", () => {
   });
 });
 
+describe("memory_queue_update_and_delete_row_jobs", () => {
+  it("drains update-row and delete-row payloads", async () => {
+    process.env.QUEUE_DRIVER = "memory";
+    const queue = new QueueService();
+    await queue.onModuleInit();
+    await queue.enqueueSheetsUpdateRow("tracking-1");
+    await queue.enqueueSheetsDeleteRow("tracking-1", "ss-1");
+    expect(queue.drainMemoryUpdateRowJobs()).toEqual([
+      { trackingId: "tracking-1" },
+    ]);
+    expect(queue.drainMemoryDeleteRowJobs()).toEqual([
+      { trackingId: "tracking-1", spreadsheetId: "ss-1" },
+    ]);
+  });
+});
+
 describe("queue_sync_send_uses_sheets_job_retry", () => {
   it("passes SHEETS_JOB_RETRY options to boss.send", async () => {
     const prev = process.env.QUEUE_DRIVER;

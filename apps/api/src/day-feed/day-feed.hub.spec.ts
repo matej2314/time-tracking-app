@@ -13,7 +13,7 @@ import { DayFeedHub } from "./day-feed.hub";
 const userA = asUserId("00000000-0000-4000-8000-0000000000a1");
 const userB = asUserId("00000000-0000-4000-8000-0000000000b2");
 
-function sampleEvent(): DayFeedEvent {
+function sampleUpsert(): Extract<DayFeedEvent, { op: "upsert" }> {
   return {
     op: "upsert",
     interval: {
@@ -35,10 +35,10 @@ describe("day_feed_hub_filters_by_user", () => {
   it("delivers event only to matching user stream", async () => {
     const hub = new DayFeedHub();
     const nextA = firstValueFrom(hub.stream(userA).pipe(take(1)));
-    const eventA = sampleEvent();
+    const eventA = sampleUpsert();
     const eventB: DayFeedEvent = {
-      ...sampleEvent(),
-      interval: { ...sampleEvent().interval, projectName: "other-user" },
+      ...sampleUpsert(),
+      interval: { ...sampleUpsert().interval, projectName: "other-user" },
     };
     hub.publish(userB, eventB);
     hub.publish(userA, eventA);

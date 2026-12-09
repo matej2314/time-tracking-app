@@ -37,7 +37,7 @@ Mapowanie: zależność major 20.6.2 (enqueue) + wariant A względem Fazy 9.2; s
 
 ### KROK 1 — Shared: typy portu + kolejki/payloady + day-feed `remove`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Kontrakt jobów/portu update/delete wiersza oraz event `remove` w feedzie — `SPEC-SHEETS` F-3/F-4 (id), `SPEC-KOMUNIKACJA` F-5.
 
@@ -159,7 +159,7 @@ Dopisz eksporty: `SHEETS_UPDATE_QUEUE`, `SHEETS_DELETE_ROW_QUEUE`, typy `UpdateS
 
 ### KROK 2 — Adaptery mock/Google: szablon + update/delete wiersza
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Ukryte `Tracking.id` w kolumnie A; lookup update/delete — `SPEC-SHEETS` F-4 (bez Task). Kolumna Task = Faza 21.
 
@@ -313,7 +313,7 @@ private async findRowIndexByTrackingId(
 
 ### KROK 3 — Handlery workera + QueueService enqueue
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Worker obsługuje `sheets.update-row` / `sheets.delete-row`; API może enqueue’ować.
 

@@ -20,8 +20,7 @@ export type DayFeedInterval = {
   durationMs: number;
 };
 
-/** Faza 10: tylko upsert. `remove` dojdzie z mutacjami Tracking (Faza 9). */
-export type DayFeedEvent = {
-  op: "upsert";
-  interval: DayFeedInterval;
-};
+/** Upsert zamkniętego interwału; remove po `DELETE /intervals/:intervalId`. */
+export type DayFeedEvent =
+  | { op: "upsert"; interval: DayFeedInterval }
+  | { op: "remove"; intervalId: TrackingIntervalId };

@@ -75,6 +75,8 @@ describe("delete_spreadsheet_calls_adapter_without_db", () => {
         {
           createSpreadsheet: jest.fn(),
           appendSessionRow: jest.fn(),
+          updateSessionRow: jest.fn(),
+          deleteSessionRow: jest.fn(),
           deleteSpreadsheet,
         } as never,
       );

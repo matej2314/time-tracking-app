@@ -120,6 +120,8 @@ describe("worker_create_spreadsheet_persists_sheet_via_mock", () => {
         {
           createSpreadsheet,
           appendSessionRow: jest.fn(),
+          updateSessionRow: jest.fn(),
+          deleteSessionRow: jest.fn(),
           deleteSpreadsheet: jest.fn(),
         } as never,
       );
@@ -159,6 +161,8 @@ describe("worker_create_spreadsheet_persists_sheet_via_mock", () => {
         {
           createSpreadsheet,
           appendSessionRow: jest.fn(),
+          updateSessionRow: jest.fn(),
+          deleteSessionRow: jest.fn(),
           deleteSpreadsheet: jest.fn(),
         } as never,
       );
@@ -188,6 +192,8 @@ describe("create_spreadsheet_missing_project_drops_job", () => {
       {
         createSpreadsheet,
         appendSessionRow: jest.fn(),
+        updateSessionRow: jest.fn(),
+        deleteSessionRow: jest.fn(),
         deleteSpreadsheet: jest.fn(),
       } as never,
     );
@@ -224,6 +230,8 @@ describe("create_spreadsheet_existing_sheet_skips_create", () => {
       {
         createSpreadsheet,
         appendSessionRow: jest.fn(),
+        updateSessionRow: jest.fn(),
+        deleteSessionRow: jest.fn(),
         deleteSpreadsheet: jest.fn(),
       } as never,
     );

@@ -3,15 +3,19 @@ import type {
   AppendSessionRowInput,
   CreateSpreadsheetInput,
   CreateSpreadsheetResult,
+  DeleteSessionRowInput,
   DeleteSpreadsheetInput,
   SheetsGoogleAuth,
   SheetsPort,
+  UpdateSessionRowInput,
 } from "@time-tracking/shared";
 
 @Injectable()
 export class MockSheetsAdapter implements SheetsPort {
   private readonly logger = new Logger(MockSheetsAdapter.name);
   readonly appended: AppendSessionRowInput[] = [];
+  readonly updated: UpdateSessionRowInput[] = [];
+  readonly deletedRows: DeleteSessionRowInput[] = [];
   readonly created: CreateSpreadsheetResult[] = [];
   readonly deleted: DeleteSpreadsheetInput[] = [];
   failCreateTimes = 0;
@@ -23,6 +27,45 @@ export class MockSheetsAdapter implements SheetsPort {
     this.appended.push(input);
     this.logger.log(
       `MockSheets append tracking=${input.trackingId} sheet=${input.spreadsheetId} durationMs=${input.workDurationMs}`,
+    );
+  }
+
+  async updateSessionRow(
+    input: UpdateSessionRowInput,
+    _auth?: SheetsGoogleAuth,
+  ): Promise<void> {
+    const idx = this.appended.findIndex(
+      (r) =>
+        r.trackingId === input.trackingId &&
+        r.spreadsheetId === input.spreadsheetId,
+    );
+    if (idx >= 0) {
+      this.appended[idx] = input;
+    } else {
+      this.appended.push(input);
+    }
+    this.updated.push(input);
+    this.logger.log(
+      `MockSheets update tracking=${input.trackingId} sheet=${input.spreadsheetId}`,
+    );
+  }
+
+  async deleteSessionRow(
+    input: DeleteSessionRowInput,
+    _auth?: SheetsGoogleAuth,
+  ): Promise<void> {
+    const next = this.appended.filter(
+      (r) =>
+        !(
+          r.trackingId === input.trackingId &&
+          r.spreadsheetId === input.spreadsheetId
+        ),
+    );
+    this.appended.length = 0;
+    this.appended.push(...next);
+    this.deletedRows.push(input);
+    this.logger.log(
+      `MockSheets delete-row tracking=${input.trackingId} sheet=${input.spreadsheetId}`,
     );
   }
 

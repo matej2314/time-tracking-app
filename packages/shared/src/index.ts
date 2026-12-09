@@ -31,19 +31,25 @@ export type {
 export {
   SHEETS_CREATE_QUEUE,
   SHEETS_DELETE_QUEUE,
+  SHEETS_DELETE_ROW_QUEUE,
   SHEETS_JOB_RETRY,
   SHEETS_SYNC_QUEUE,
+  SHEETS_UPDATE_QUEUE,
 } from "./sheets";
 export type {
   AppendSessionRowInput,
   CreateSpreadsheetInput,
   CreateSpreadsheetResult,
+  DeleteSessionRowInput,
   DeleteSpreadsheetInput,
   SheetsCreateJobPayload,
   SheetsDeleteJobPayload,
+  SheetsDeleteRowJobPayload,
   SheetsGoogleAuth,
   SheetsPort,
   SheetsSyncJobPayload,
+  SheetsUpdateRowJobPayload,
+  UpdateSessionRowInput,
 } from "./sheets";
 
 export type { DayFeedEvent, DayFeedInterval } from "./day-feed";

@@ -5,9 +5,11 @@ import type {
   AppendSessionRowInput,
   CreateSpreadsheetInput,
   CreateSpreadsheetResult,
+  DeleteSessionRowInput,
   DeleteSpreadsheetInput,
   SheetsGoogleAuth,
   SheetsPort,
+  UpdateSessionRowInput,
 } from "@time-tracking/shared";
 
 @Injectable()
@@ -24,15 +26,86 @@ export class GoogleSheetsAdapter implements SheetsPort {
     );
     const response = await sheets.spreadsheets.values.append({
       spreadsheetId: input.spreadsheetId,
-      range: "A:E",
+      range: "A:F",
       valueInputOption: "USER_ENTERED",
       requestBody: {
-        values: [sessionRowValues(input)],
+        values: [sessionRowValues({ ...input, trackingId: input.trackingId })],
       },
     });
     this.logger.log(
       `Google append response tracking=${input.trackingId} updatedRange=${response.data.updates?.updatedRange ?? "n/a"} updatedRows=${response.data.updates?.updatedRows ?? "n/a"}`,
     );
+  }
+
+  async updateSessionRow(
+    input: UpdateSessionRowInput,
+    auth?: SheetsGoogleAuth,
+  ): Promise<void> {
+    const sheets = this.sheetsClient(auth);
+    const rowIndex = await this.findRowIndexByTrackingId(
+      sheets,
+      input.spreadsheetId,
+      input.trackingId,
+    );
+    if (rowIndex === null) {
+      await this.appendSessionRow(input, auth);
+      return;
+    }
+    const range = `A${rowIndex + 1}:F${rowIndex + 1}`;
+    this.logger.log(
+      `Google updateSessionRow request tracking=${input.trackingId} spreadsheetId=${input.spreadsheetId} range=${range}`,
+    );
+    await sheets.spreadsheets.values.update({
+      spreadsheetId: input.spreadsheetId,
+      range,
+      valueInputOption: "USER_ENTERED",
+      requestBody: {
+        values: [sessionRowValues({ ...input, trackingId: input.trackingId })],
+      },
+    });
+  }
+
+  async deleteSessionRow(
+    input: DeleteSessionRowInput,
+    auth?: SheetsGoogleAuth,
+  ): Promise<void> {
+    const sheets = this.sheetsClient(auth);
+    const rowIndex = await this.findRowIndexByTrackingId(
+      sheets,
+      input.spreadsheetId,
+      input.trackingId,
+    );
+    if (rowIndex === null) {
+      this.logger.log(
+        `Google deleteSessionRow skip — tracking=${input.trackingId} not found in spreadsheetId=${input.spreadsheetId}`,
+      );
+      return;
+    }
+    const meta = await sheets.spreadsheets.get({
+      spreadsheetId: input.spreadsheetId,
+      fields: "sheets.properties.sheetId",
+    });
+    const sheetId = meta.data.sheets?.[0]?.properties?.sheetId ?? 0;
+    this.logger.log(
+      `Google deleteSessionRow request tracking=${input.trackingId} spreadsheetId=${input.spreadsheetId} rowIndex=${rowIndex} sheetId=${sheetId}`,
+    );
+    await sheets.spreadsheets.batchUpdate({
+      spreadsheetId: input.spreadsheetId,
+      requestBody: {
+        requests: [
+          {
+            deleteDimension: {
+              range: {
+                sheetId,
+                dimension: "ROWS",
+                startIndex: rowIndex,
+                endIndex: rowIndex + 1,
+              },
+            },
+          },
+        ],
+      },
+    });
   }
 
   async createSpreadsheet(
@@ -58,7 +131,7 @@ export class GoogleSheetsAdapter implements SheetsPort {
     }
     const header = await sheets.spreadsheets.values.update({
       spreadsheetId,
-      range: "A1:E1",
+      range: "A1:F1",
       valueInputOption: "USER_ENTERED",
       requestBody: {
         values: [[...SHEET_HEADER_ROW]],
@@ -66,6 +139,29 @@ export class GoogleSheetsAdapter implements SheetsPort {
     });
     this.logger.log(
       `Google header update response spreadsheetId=${spreadsheetId} updatedCells=${header.data.updatedCells ?? "n/a"}`,
+    );
+    const sheetId = created.data.sheets?.[0]?.properties?.sheetId ?? 0;
+    await sheets.spreadsheets.batchUpdate({
+      spreadsheetId,
+      requestBody: {
+        requests: [
+          {
+            updateDimensionProperties: {
+              range: {
+                sheetId,
+                dimension: "COLUMNS",
+                startIndex: 0,
+                endIndex: 1,
+              },
+              properties: { hiddenByUser: true },
+              fields: "hiddenByUser",
+            },
+          },
+        ],
+      },
+    });
+    this.logger.log(
+      `Google hide Tracking.id column spreadsheetId=${spreadsheetId} sheetId=${sheetId}`,
     );
     return { spreadsheetId, spreadsheetUrl };
   }
@@ -93,6 +189,22 @@ export class GoogleSheetsAdapter implements SheetsPort {
     this.logger.log(
       `Google deleteSpreadsheet ok project=${input.projectId ?? "n/a"} spreadsheetId=${input.spreadsheetId}`,
     );
+  }
+
+  private async findRowIndexByTrackingId(
+    sheets: ReturnType<GoogleSheetsAdapter["sheetsClient"]>,
+    spreadsheetId: string,
+    trackingId: string,
+  ): Promise<number | null> {
+    const res = await sheets.spreadsheets.values.get({
+      spreadsheetId,
+      range: "A:A",
+    });
+    const rows = res.data.values ?? [];
+    for (let i = 1; i < rows.length; i += 1) {
+      if (rows[i]?.[0] === trackingId) return i;
+    }
+    return null;
   }
 
   /** Use googleapis' OAuth2 — matches sheets/drive auth typings (v166). */

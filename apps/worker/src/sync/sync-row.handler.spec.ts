@@ -221,6 +221,8 @@ describe("worker_sync_row_calls_mock_adapter_and_marks_synced", () => {
         {
           appendSessionRow,
           createSpreadsheet: jest.fn(),
+          updateSessionRow: jest.fn(),
+          deleteSessionRow: jest.fn(),
           deleteSpreadsheet: jest.fn(),
         } as never,
       );
@@ -270,6 +272,8 @@ describe("worker_sync_row_calls_mock_adapter_and_marks_synced", () => {
         {
           appendSessionRow,
           createSpreadsheet: jest.fn(),
+          updateSessionRow: jest.fn(),
+          deleteSessionRow: jest.fn(),
           deleteSpreadsheet: jest.fn(),
         } as never,
       );
@@ -295,6 +299,8 @@ describe("sync_row_missing_tracking_drops_job", () => {
       {
         appendSessionRow,
         createSpreadsheet: jest.fn(),
+        updateSessionRow: jest.fn(),
+        deleteSessionRow: jest.fn(),
         deleteSpreadsheet: jest.fn(),
       } as never,
     );
@@ -339,6 +345,8 @@ describe("sync_row_not_stopped_throws", () => {
       {
         appendSessionRow,
         createSpreadsheet: jest.fn(),
+        updateSessionRow: jest.fn(),
+        deleteSessionRow: jest.fn(),
         deleteSpreadsheet: jest.fn(),
       } as never,
     );
@@ -380,6 +388,8 @@ describe("sync_row_missing_sheet_throws", () => {
       {
         appendSessionRow,
         createSpreadsheet: jest.fn(),
+        updateSessionRow: jest.fn(),
+        deleteSessionRow: jest.fn(),
         deleteSpreadsheet: jest.fn(),
       } as never,
     );
@@ -438,6 +448,8 @@ describe("sync_row_adapter_failure_leaves_isSynced_false", () => {
           throw new Error("Google unavailable");
         }),
         createSpreadsheet: jest.fn(),
+        updateSessionRow: jest.fn(),
+        deleteSessionRow: jest.fn(),
         deleteSpreadsheet: jest.fn(),
       } as never,
     );

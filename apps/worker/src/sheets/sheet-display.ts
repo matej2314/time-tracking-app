@@ -1,6 +1,8 @@
 export const SHEETS_DISPLAY_TZ = "Europe/Warsaw" as const;
 
+/** Kolumna A = Tracking.id (ukryta w Google); B–F prezentacja. Task = Faza 21. */
 export const SHEET_HEADER_ROW = [
+  "Tracking.id",
   "Nazwa projektu",
   "Nazwa pracodawcy",
   "Start",
@@ -30,6 +32,7 @@ export function formatWorkDuration(ms: number): string {
 }
 
 export function sessionRowValues(input: {
+  trackingId: string;
   projectName: string;
   employerName: string;
   startedAt: string;
@@ -37,6 +40,7 @@ export function sessionRowValues(input: {
   workDurationMs: number;
 }): string[] {
   return [
+    input.trackingId,
     input.projectName,
     input.employerName,
     formatSheetsDateTime(input.startedAt),

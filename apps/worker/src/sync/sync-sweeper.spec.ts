@@ -189,6 +189,8 @@ describe("sweeper_skips_already_synced", () => {
       {
         appendSessionRow,
         createSpreadsheet: jest.fn(),
+        updateSessionRow: jest.fn(),
+        deleteSessionRow: jest.fn(),
         deleteSpreadsheet: jest.fn(),
       } as never,
     );

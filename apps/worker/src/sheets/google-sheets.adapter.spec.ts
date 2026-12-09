@@ -7,9 +7,17 @@ const createMock = jest.fn(async () => ({
   data: {
     spreadsheetId: "sheet-created",
     spreadsheetUrl: "https://example.invalid/s/sheet-created",
+    sheets: [{ properties: { sheetId: 0 } }],
   },
 }));
 const updateMock = jest.fn(async () => ({ data: {} }));
+const getValuesMock = jest.fn(async () => ({
+  data: { values: [] as string[][] },
+}));
+const getSpreadsheetMock = jest.fn(async () => ({
+  data: { sheets: [{ properties: { sheetId: 42 } }] },
+}));
+const batchUpdateMock = jest.fn(async () => ({ data: {} }));
 const deleteMock = jest.fn(async () => ({ data: {} }));
 
 let lastRefreshToken: string | undefined;
@@ -26,9 +34,12 @@ jest.unstable_mockModule("googleapis", () => ({
     sheets: () => ({
       spreadsheets: {
         create: createMock,
+        get: getSpreadsheetMock,
+        batchUpdate: batchUpdateMock,
         values: {
           append: appendMock,
           update: updateMock,
+          get: getValuesMock,
         },
       },
     }),
@@ -41,12 +52,28 @@ jest.unstable_mockModule("googleapis", () => ({
 }));
 
 const ownerAuth = { refreshToken: "refresh" };
+const trackingId = asTrackingId("55555555-5555-4555-8555-555555555555");
+const projectId = asProjectId("33333333-3333-4333-8333-333333333333");
+
+const sampleRow = {
+  trackingId,
+  projectId,
+  spreadsheetId: "sheet-1",
+  projectName: "Demo",
+  employerName: "Acme",
+  startedAt: "2026-01-01T10:00:00.000Z",
+  stoppedAt: "2026-01-01T11:00:00.000Z",
+  workDurationMs: 3_600_000,
+};
 
 describe("google_sheets_adapter", () => {
   beforeEach(() => {
     appendMock.mockClear();
     createMock.mockClear();
     updateMock.mockClear();
+    getValuesMock.mockClear();
+    getSpreadsheetMock.mockClear();
+    batchUpdateMock.mockClear();
     deleteMock.mockClear();
     process.env.GOOGLE_CLIENT_ID = "client";
     process.env.GOOGLE_CLIENT_SECRET = "secret";
@@ -54,12 +81,12 @@ describe("google_sheets_adapter", () => {
     lastRefreshToken = undefined;
   });
 
-  it("createSpreadsheet uses per-call auth refresh token", async () => {
+  it("createSpreadsheet uses A1:F1 header, hides column A, uses per-call auth", async () => {
     const { GoogleSheetsAdapter } = await import("./google-sheets.adapter");
     const adapter = new GoogleSheetsAdapter();
     const result = await adapter.createSpreadsheet(
       {
-        projectId: asProjectId("33333333-3333-4333-8333-333333333333"),
+        projectId,
         projectName: "Demo",
       },
       ownerAuth,
@@ -71,8 +98,29 @@ describe("google_sheets_adapter", () => {
     expect(updateMock).toHaveBeenCalledWith(
       expect.objectContaining({
         spreadsheetId: "sheet-created",
-        range: "A1:E1",
+        range: "A1:F1",
         requestBody: { values: [[...SHEET_HEADER_ROW]] },
+      }),
+    );
+    expect(batchUpdateMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        spreadsheetId: "sheet-created",
+        requestBody: {
+          requests: [
+            {
+              updateDimensionProperties: {
+                range: {
+                  sheetId: 0,
+                  dimension: "COLUMNS",
+                  startIndex: 0,
+                  endIndex: 1,
+                },
+                properties: { hiddenByUser: true },
+                fields: "hiddenByUser",
+              },
+            },
+          ],
+        },
       }),
     );
   });
@@ -82,40 +130,115 @@ describe("google_sheets_adapter", () => {
     const adapter = new GoogleSheetsAdapter();
     await expect(
       adapter.createSpreadsheet({
-        projectId: asProjectId("33333333-3333-4333-8333-333333333333"),
+        projectId,
         projectName: "Demo",
       }),
     ).rejects.toThrow(/owner googleRefreshToken/);
   });
 
-  it("appendSessionRow sends presentation columns not raw duration ms", async () => {
+  it("appendSessionRow sends six columns with trackingId first", async () => {
     const { GoogleSheetsAdapter } = await import("./google-sheets.adapter");
     const adapter = new GoogleSheetsAdapter();
-    await adapter.appendSessionRow(
-      {
-        trackingId: asTrackingId("55555555-5555-4555-8555-555555555555"),
-        projectId: asProjectId("33333333-3333-4333-8333-333333333333"),
-        spreadsheetId: "sheet-1",
-        projectName: "Demo",
-        employerName: "Acme",
-        startedAt: "2026-01-01T10:00:00.000Z",
-        stoppedAt: "2026-01-01T11:00:00.000Z",
-        workDurationMs: 3_600_000,
-      },
-      ownerAuth,
-    );
+    await adapter.appendSessionRow(sampleRow, ownerAuth);
 
     expect(appendMock).toHaveBeenCalled();
     expect(lastRefreshToken).toBe("refresh");
     const call = appendMock.mock.calls[0]?.[0] as {
+      range: string;
       requestBody: { values: string[][] };
     };
+    expect(call.range).toBe("A:F");
     const row = call.requestBody.values[0]!;
-    expect(row).toHaveLength(5);
-    expect(row[0]).toBe("Demo");
-    expect(row[1]).toBe("Acme");
-    expect(row[4]).toBe("01:00:00");
-    expect(row[4]).not.toBe("3600000");
+    expect(row).toHaveLength(6);
+    expect(row[0]).toBe(trackingId);
+    expect(row[1]).toBe("Demo");
+    expect(row[2]).toBe("Acme");
+    expect(row[5]).toBe("01:00:00");
+    expect(row[5]).not.toBe("3600000");
+  });
+
+  it("updateSessionRow updates existing row by Tracking.id", async () => {
+    getValuesMock.mockResolvedValueOnce({
+      data: {
+        values: [["Tracking.id"], [trackingId], ["other-id"]],
+      },
+    });
+    const { GoogleSheetsAdapter } = await import("./google-sheets.adapter");
+    const adapter = new GoogleSheetsAdapter();
+    await adapter.updateSessionRow(sampleRow, ownerAuth);
+
+    expect(updateMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        spreadsheetId: "sheet-1",
+        range: "A2:F2",
+      }),
+    );
+    expect(appendMock).not.toHaveBeenCalled();
+  });
+
+  it("updateSessionRow appends when Tracking.id is missing", async () => {
+    getValuesMock.mockResolvedValueOnce({
+      data: { values: [["Tracking.id"]] },
+    });
+    const { GoogleSheetsAdapter } = await import("./google-sheets.adapter");
+    const adapter = new GoogleSheetsAdapter();
+    await adapter.updateSessionRow(sampleRow, ownerAuth);
+
+    expect(appendMock).toHaveBeenCalled();
+    expect(updateMock).not.toHaveBeenCalled();
+  });
+
+  it("deleteSessionRow deletes row by Tracking.id", async () => {
+    getValuesMock.mockResolvedValueOnce({
+      data: {
+        values: [["Tracking.id"], ["other"], [trackingId]],
+      },
+    });
+    const { GoogleSheetsAdapter } = await import("./google-sheets.adapter");
+    const adapter = new GoogleSheetsAdapter();
+    await adapter.deleteSessionRow(
+      { trackingId, spreadsheetId: "sheet-1" },
+      ownerAuth,
+    );
+
+    expect(getSpreadsheetMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        spreadsheetId: "sheet-1",
+        fields: "sheets.properties.sheetId",
+      }),
+    );
+    expect(batchUpdateMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        spreadsheetId: "sheet-1",
+        requestBody: {
+          requests: [
+            {
+              deleteDimension: {
+                range: {
+                  sheetId: 42,
+                  dimension: "ROWS",
+                  startIndex: 2,
+                  endIndex: 3,
+                },
+              },
+            },
+          ],
+        },
+      }),
+    );
+  });
+
+  it("deleteSessionRow is no-op when Tracking.id is missing", async () => {
+    getValuesMock.mockResolvedValueOnce({
+      data: { values: [["Tracking.id"]] },
+    });
+    const { GoogleSheetsAdapter } = await import("./google-sheets.adapter");
+    const adapter = new GoogleSheetsAdapter();
+    await adapter.deleteSessionRow(
+      { trackingId, spreadsheetId: "sheet-1" },
+      ownerAuth,
+    );
+    expect(batchUpdateMock).not.toHaveBeenCalled();
   });
 
   it("deleteSpreadsheet calls drive.files.delete", async () => {
@@ -123,7 +246,7 @@ describe("google_sheets_adapter", () => {
     const adapter = new GoogleSheetsAdapter();
     await adapter.deleteSpreadsheet(
       {
-        projectId: asProjectId("33333333-3333-4333-8333-333333333333"),
+        projectId,
         spreadsheetId: "sheet-1",
       },
       ownerAuth,

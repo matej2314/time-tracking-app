@@ -8,17 +8,26 @@ import PgBoss from "pg-boss";
 import {
   SHEETS_CREATE_QUEUE,
   SHEETS_DELETE_QUEUE,
+  SHEETS_DELETE_ROW_QUEUE,
   SHEETS_JOB_RETRY,
   SHEETS_SYNC_QUEUE,
+  SHEETS_UPDATE_QUEUE,
   type SheetsCreateJobPayload,
   type SheetsDeleteJobPayload,
+  type SheetsDeleteRowJobPayload,
   type SheetsSyncJobPayload,
+  type SheetsUpdateRowJobPayload,
 } from "@time-tracking/shared";
 
 type MemoryJob =
   | { queue: typeof SHEETS_SYNC_QUEUE; payload: SheetsSyncJobPayload }
   | { queue: typeof SHEETS_CREATE_QUEUE; payload: SheetsCreateJobPayload }
-  | { queue: typeof SHEETS_DELETE_QUEUE; payload: SheetsDeleteJobPayload };
+  | { queue: typeof SHEETS_DELETE_QUEUE; payload: SheetsDeleteJobPayload }
+  | { queue: typeof SHEETS_UPDATE_QUEUE; payload: SheetsUpdateRowJobPayload }
+  | {
+      queue: typeof SHEETS_DELETE_ROW_QUEUE;
+      payload: SheetsDeleteRowJobPayload;
+    };
 
 @Injectable()
 export class QueueService implements OnModuleInit, OnModuleDestroy {
@@ -53,6 +62,14 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     });
     await boss.createQueue(SHEETS_DELETE_QUEUE, {
       name: SHEETS_DELETE_QUEUE,
+      ...SHEETS_JOB_RETRY,
+    });
+    await boss.createQueue(SHEETS_UPDATE_QUEUE, {
+      name: SHEETS_UPDATE_QUEUE,
+      ...SHEETS_JOB_RETRY,
+    });
+    await boss.createQueue(SHEETS_DELETE_ROW_QUEUE, {
+      name: SHEETS_DELETE_ROW_QUEUE,
       ...SHEETS_JOB_RETRY,
     });
     this.boss = boss;
@@ -102,15 +119,40 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     return jobId;
   }
 
+  async enqueueSheetsUpdateRow(trackingId: string): Promise<string | null> {
+    const payload: SheetsUpdateRowJobPayload = { trackingId };
+    const jobId = await this.send(SHEETS_UPDATE_QUEUE, payload);
+    this.logger.log(
+      `Enqueued ${SHEETS_UPDATE_QUEUE} jobId=${jobId ?? "null"} trackingId=${trackingId}`,
+    );
+    return jobId;
+  }
+
+  async enqueueSheetsDeleteRow(
+    trackingId: string,
+    spreadsheetId: string,
+  ): Promise<string | null> {
+    const payload: SheetsDeleteRowJobPayload = { trackingId, spreadsheetId };
+    const jobId = await this.send(SHEETS_DELETE_ROW_QUEUE, payload);
+    this.logger.log(
+      `Enqueued ${SHEETS_DELETE_ROW_QUEUE} jobId=${jobId ?? "null"} trackingId=${trackingId}`,
+    );
+    return jobId;
+  }
+
   private async send(
     queue:
       | typeof SHEETS_SYNC_QUEUE
       | typeof SHEETS_CREATE_QUEUE
-      | typeof SHEETS_DELETE_QUEUE,
+      | typeof SHEETS_DELETE_QUEUE
+      | typeof SHEETS_UPDATE_QUEUE
+      | typeof SHEETS_DELETE_ROW_QUEUE,
     payload:
       | SheetsSyncJobPayload
       | SheetsCreateJobPayload
-      | SheetsDeleteJobPayload,
+      | SheetsDeleteJobPayload
+      | SheetsUpdateRowJobPayload
+      | SheetsDeleteRowJobPayload,
   ): Promise<string | null> {
     if (this.useMemory || !this.boss) {
       this.memoryJobs.push({ queue, payload } as MemoryJob);
@@ -157,6 +199,38 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     const rest: MemoryJob[] = [];
     for (const job of this.memoryJobs) {
       if (job.queue === SHEETS_DELETE_QUEUE) {
+        matched.push(job.payload);
+      } else {
+        rest.push(job);
+      }
+    }
+    this.memoryJobs.length = 0;
+    this.memoryJobs.push(...rest);
+    return matched;
+  }
+
+  /** Test helper — memory driver only. */
+  drainMemoryUpdateRowJobs(): SheetsUpdateRowJobPayload[] {
+    const matched: SheetsUpdateRowJobPayload[] = [];
+    const rest: MemoryJob[] = [];
+    for (const job of this.memoryJobs) {
+      if (job.queue === SHEETS_UPDATE_QUEUE) {
+        matched.push(job.payload);
+      } else {
+        rest.push(job);
+      }
+    }
+    this.memoryJobs.length = 0;
+    this.memoryJobs.push(...rest);
+    return matched;
+  }
+
+  /** Test helper — memory driver only. */
+  drainMemoryDeleteRowJobs(): SheetsDeleteRowJobPayload[] {
+    const matched: SheetsDeleteRowJobPayload[] = [];
+    const rest: MemoryJob[] = [];
+    for (const job of this.memoryJobs) {
+      if (job.queue === SHEETS_DELETE_ROW_QUEUE) {
         matched.push(job.payload);
       } else {
         rest.push(job);

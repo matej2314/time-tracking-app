@@ -6,9 +6,11 @@ import { rootEnvFilePaths } from "./config/root-env-paths";
 import { MetricsModule } from "./metrics/metrics.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { CreateSpreadsheetHandler } from "./sheets/create-spreadsheet.handler";
+import { DeleteRowHandler } from "./sheets/delete-row.handler";
 import { DeleteSpreadsheetHandler } from "./sheets/delete-spreadsheet.handler";
 import { createSheetsAdapter } from "./sheets/sheets-adapter.factory";
 import { SHEETS_PORT } from "./sheets/sheets.tokens";
+import { UpdateRowHandler } from "./sheets/update-row.handler";
 import { SyncRowHandler } from "./sync/sync-row.handler";
 import { SyncSweeper } from "./sync/sync-sweeper";
 
@@ -31,8 +33,9 @@ import { SyncSweeper } from "./sync/sync-sweeper";
     SyncSweeper,
     CreateSpreadsheetHandler,
     DeleteSpreadsheetHandler,
+    UpdateRowHandler,
+    DeleteRowHandler,
     BossService,
   ],
 })
 export class AppModule {}
-
