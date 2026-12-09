@@ -1,5 +1,5 @@
 ---
-wersja: 12
+wersja: 13
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-09
 ---
@@ -179,14 +179,20 @@ UI (po SSE) → BFF → GET /statistics/day (refetch agregatu)
 
 ---
 
-## 3c. Usunięcie interwału z feedu (`DELETE /intervals/:intervalId`)
+## 3c. Usunięcie interwału (`DELETE /intervals/:intervalId`)
 
-Źródło: `/home` — button Usuń na wierszu „Interwały dobowe” (nie mylić z `DELETE /tracking/:trackingId` na `/summary`).
+Źródło UI: button **Usuń** na wierszu **zamkniętego** Interval — z `/home` („Interwały dobowe”) **albo** z `/summary` (tabela historii). Semantyka HTTP **bez** nowego endpointu. Nie mylić z `DELETE /tracking/:trackingId` (cała sesja Tracking — Faza 9).
 
-| Przypadek | DB (commit najpierw) | Kolejka | Feed / stats |
-|-----------|----------------------|---------|--------------|
-| Ostatni Interval w sesji | Usunięcie Interval + Tracking | `sheets.delete-row` `{ trackingId }` | emisja day-feed → refetch stats |
-| Zostają inne Intervale | Usunięcie Interval; przeliczenie `startedAt` / `stoppedAt` / czasu pracy sesji Tracking | `sheets.update-row` `{ trackingId }` | emisja day-feed → refetch stats |
+```text
+UI (/home lub /summary) → BFF → DELETE /intervals/:intervalId → API → DB (+ enqueue update/delete-row)
+UI /home (po sukcesie, gdy dotyczy doby) → SSE day-feed → refetch GET /statistics/day
+UI /summary (po sukcesie) → refresh GET /intervals + refetch GET /statistics/summary
+```
+
+| Przypadek | DB (commit najpierw) | Kolejka | Po sukcesie |
+|-----------|----------------------|---------|-------------|
+| Ostatni Interval w sesji | Usunięcie Interval + Tracking | `sheets.delete-row` `{ trackingId }` | `/home`: emisja day-feed → refetch stats dnia; `/summary`: refresh listy + refetch „Statystyk” |
+| Zostają inne Intervale | Usunięcie Interval; przeliczenie `startedAt` / `stoppedAt` / czasu pracy sesji Tracking | `sheets.update-row` `{ trackingId }` | j.w. |
 
 Ownership: tylko Interval należący do `userId` właściciela. **Otwarty** Interval (`endedAt == null`, np. aktywna sesja) → **odrzucenie walidacyjne** (bez mutacji DB / enqueue / feed). Fail-soft jak przy mutacjach Tracking: błąd Google **nie** cofa DB. Lookup wiersza Sheets nadal po `Tracking.id`. Brak Sheet na projekcie → commit DB OK, **bez** enqueue update/delete-row.
 

@@ -40,7 +40,8 @@ test.describe("critical path", () => {
     await expect(page).toHaveURL(/\/summary/);
     await expect(page.getByTestId("summary-table")).toBeVisible();
 
-    await page.getByTestId("summary-type").selectOption("work");
+    await page.getByTestId("summary-type").click();
+    await page.getByRole("option", { name: "work" }).click();
     await expect(page.getByText("Brak intervali")).toHaveCount(0);
     await expect(
       page

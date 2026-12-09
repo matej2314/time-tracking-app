@@ -23,7 +23,11 @@ function isEmptyAggregate(stats: DayStatistics): boolean {
   );
 }
 
-export function SummaryStatsBlock(): ReactElement | null {
+export function SummaryStatsBlock({
+  revision,
+}: {
+  revision: number;
+}): ReactElement | null {
   const [open, setOpen] = useState(false);
   const [stats, setStats] = useState<DayStatistics | null>(null);
   const [ready, setReady] = useState(false);
@@ -35,7 +39,7 @@ export function SummaryStatsBlock(): ReactElement | null {
         const next = await loadSummaryStatistics();
         if (!cancelled) setStats(next);
       } catch {
-        // hide block on first-load failure (no last-good yet)
+        // first load: leave stats null → hide; refetch: keep last-good
       } finally {
         if (!cancelled) setReady(true);
       }
@@ -43,7 +47,7 @@ export function SummaryStatsBlock(): ReactElement | null {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [revision]);
 
   if (!ready || stats == null || isEmptyAggregate(stats)) return null;
 

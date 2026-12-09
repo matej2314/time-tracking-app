@@ -1250,6 +1250,50 @@
 
 ---
 
+## Faza 20.7 — Usuń Interval z tabeli `/summary`
+
+**Status:** `WYKONANY`
+
+**Opis:** Powierzchnia UI **Usuń** zamkniętego Interval na `/summary` (modal potwierdzenia, toast, refresh listy `GET /intervals` + refetch bloku „Statystyki” `GET /statistics/summary`) — **reuse** istniejącego `DELETE /intervals/:intervalId` (BFF + Nest z Fazy 20.6); **bez** nowego endpointu; **bez** edit/delete Tracking. **Odniesienie:** Faza 20.6 (`WYKONANY`) — rozszerzenie powierzchni UI / triggera, nie przepisanie API delete Interval ani historii Kroku 20.6.5; Faza 9 (`ODŁOŻONA`) — mutacje Tracking **nie** są częścią 20.7; Faza 22 / kontrakt Statystyk — refetch po delete, bez przepisywania historii bloku. Kontrakt: `docs/` (frontend_ux, koncepcja, dictionary, data_flow, komunikacja) oraz `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md`.
+
+**DoD (faza):**
+
+- Na `/summary` Usuń widoczny tylko na zamkniętym Interval; otwarty bez Usuń; modal + toast jak `/home` / `/sheets`.
+- Po sukcesie: lista i „Statystyki” spójne (refresh + refetch); **bez** lokalnego sumowania tabeli.
+- Brak nowego API; brak regresji Usuń na `/home` / timer / Statystyki; Faza 9 nadal `ODŁOŻONA` (treść nietknięta).
+
+### Krok 20.7.1 — UI `/summary`: Usuń + modal (tylko zamknięte)
+
+**Status:** `WYKONANY`
+
+**Opis:** Button Usuń na wierszu zamkniętego Interval w tabeli `/summary` → modal potwierdzenia; otwarty wiersz bez Usuń; wywołanie BFF → `DELETE /intervals/:intervalId`. Odniesienie: Faza 20.6 / Krok 20.6.5 (`WYKONANY`) — ten sam wzorzec UX, inna trasa.
+
+**DoD (krok):**
+
+- Usuń tylko zamknięty; potwierdzenie wymagane; błąd → toast, lista bez cichego blanku.
+
+### Krok 20.7.2 — Po sukcesie: refresh listy + refetch Statystyk
+
+**Status:** `WYKONANY`
+
+**Opis:** Po udanym delete: toast → odświeżenie `GET /intervals` (bieżące filtry/paginacja) + refetch `GET /statistics/summary` dla bloku „Statystyki”. Odniesienie: Faza 22 (`WYKONANY` / kontrakt Statystyk) — ten sam endpoint agregatu; bez zmiany semantyki zakresu.
+
+**DoD (krok):**
+
+- Lista i Statystyki odzwierciedlają usunięcie bez lokalnego sumowania tabeli.
+
+### Krok 20.7.3 — Brak regresji `/home` / timer / Statystyki
+
+**Status:** `WYKONANY`
+
+**Opis:** Smoke: Usuń na „Interwały dobowe”, lifecycle timer, blok „Statystyki” / „Statystyki dzienne” działają jak przed fazą. Odniesienie: Faza 20.6 / Krok 20.6.6 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Brak regresji Usuń na `/home`, timera i obu bloków agregatu.
+
+---
+
 ## Faza 21 — Task + edycja projektu + kolumna Task w Sheets
 
 **Status:** `NIE_ROZPOCZĘTY`
@@ -1385,4 +1429,6 @@
 | Statystyki dzienne (`statistics`, blok na `/home`) | `architektura.md`, `dictionary.md`, komunikacja, data_flow, frontend_ux | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Statystyki na `/summary` (`GET /statistics/summary`) | frontend_ux, komunikacja, data_flow, dictionary, koncepcja, architektura | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Ręczne interwały dnia (`/home`, Faza 20.6) | koncepcja, frontend_ux, komunikacja, data_flow, dictionary, sheets_integracja | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md` |
+| Usuń Interval z `/summary` (`DELETE /intervals/:intervalId`, Faza 20.7) | frontend_ux, koncepcja, dictionary, data_flow, komunikacja | `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md` |
+| Mutacje Tracking z `/summary` (Faza 9, `ODŁOŻONA`) | frontend_ux, komunikacja, sheets_integracja | `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-SHEETS.md` |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

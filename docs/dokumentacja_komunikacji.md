@@ -1,5 +1,5 @@
 ---
-wersja: 17
+wersja: 18
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-09
 ---
@@ -91,7 +91,7 @@ Pause/resume to operacje na sesji, nie osobne zasoby REST. Mutacje `PATCH`/`DELE
 | Metoda | Ścieżka | Opis |
 |--------|---------|------|
 | `GET` | `/intervals` | log intervali z filtrami, **paginacją** i wyborem rozmiaru strony |
-| `DELETE` | `/intervals/:intervalId` | usunięcie wskazanego **zamkniętego** Interval (scoped do właściciela `userId`); otwarty (`endedAt == null`) → błąd walidacji; jeśli to **ostatni** interval w sesji Tracking → kasuje Tracking + enqueue `sheets.delete-row`; jeśli w sesji zostają inne intervale → przeliczenie `startedAt` / `stoppedAt` / czasu pracy sesji + enqueue `sheets.update-row`; brak Sheet → DB OK bez joba; po commitcie — emisja day-feed |
+| `DELETE` | `/intervals/:intervalId` | usunięcie wskazanego **zamkniętego** Interval (scoped do właściciela `userId`); trigger UI: `/home` **lub** `/summary` (bez nowego zasobu); otwarty (`endedAt == null`) → błąd walidacji; jeśli to **ostatni** interval w sesji Tracking → kasuje Tracking + enqueue `sheets.delete-row`; jeśli w sesji zostają inne intervale → przeliczenie `startedAt` / `stoppedAt` / czasu pracy sesji + enqueue `sheets.update-row`; brak Sheet → DB OK bez joba; po commitcie — emisja day-feed (gdy dotyczy bieżącej doby) |
 
 **Query (filtry):**
 
@@ -234,8 +234,8 @@ Sheets ≠ źródło prawdy. Niepowodzenie syncu / update / delete wiersza nie c
 
 1. UI polega na cookie sesyjnych przez BFF; MCP na `Authorization: Bearer`.
 2. Drugi `start` przy aktywnej sesji → **403** + envelope z komunikatem.
-3. Podsumowanie UI czyta **`GET /intervals`**, nie Sheets; mutacje sesji przez `PATCH`/`DELETE /tracking/:trackingId`.
-4. Feed dnia na `/home` przez **SSE** (`GET /events/day-feed`), bez pollingu jako kanonu; ręczne create / delete interwału dnia → te same mutacje HTTP (`POST /tracking/manual`, `DELETE /intervals/:intervalId`) + emisja feedu.
+3. Podsumowanie UI czyta **`GET /intervals`**, nie Sheets; **Usuń Interval** z tabeli → `DELETE /intervals/:intervalId` (ten sam kontrakt co z `/home`); po sukcesie refresh listy + refetch `GET /statistics/summary`. Mutacje całej sesji Tracking (`PATCH`/`DELETE /tracking/:trackingId`) — Faza 9.
+4. Feed dnia na `/home` przez **SSE** (`GET /events/day-feed`), bez pollingu jako kanonu; ręczne create / delete interwału → te same mutacje HTTP (`POST /tracking/manual`, `DELETE /intervals/:intervalId`) + emisja feedu; delete Interval wołany także z UI `/summary`.
 5. Statystyki dzienne na `/home` z **`GET /statistics/day`** (BFF → API); UI nie sumuje feedu lokalnie; po zdarzeniu SSE — ponowny odczyt agregatu.
-6. Statystyki na `/summary` z **`GET /statistics/summary`** (BFF → API); UI nie sumuje tabeli / stron; agregat niezależny od filtrów listy.
+6. Statystyki na `/summary` z **`GET /statistics/summary`** (BFF → API); UI nie sumuje tabeli / stron; agregat niezależny od filtrów listy; po Usuń Interval — refetch tego agregatu.
 7. Format dat w arkuszach może być prezentacyjny; kontrakt API pozostaje UTC ISO-8601.

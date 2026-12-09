@@ -1,5 +1,5 @@
 ---
-wersja: 5
+wersja: 6
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-09
 ---
@@ -18,7 +18,7 @@ F-2. Integracja API (Jest + DB, kolejka memory) pozostaje w api; nowe scenariusz
 
 **Zmiana względem:** F-2 bez scenariusza odrzucenia delete otwartego Interval. Obowiązuje ten scenariusz przy wdrożonym zakresie ręcznych interwałów.
 
-F-3. E2E v1 używa **Playwright** i obejmuje co najmniej: login → start/pause/resume/stop → podsumowanie. Dozwolony smoke paneli `/home` (zwijane „Statystyki dzienne” + „Interwały dobowe”; opcjonalnie Dodaj / Usuń) oraz smoke bloku „Statystyki” na `/summary` obok ścieżki krytycznej — bez zastępowania jej.
+F-3. E2E v1 używa **Playwright** i obejmuje co najmniej: login → start/pause/resume/stop → podsumowanie. Dozwolony smoke paneli `/home` (zwijane „Statystyki dzienne” + „Interwały dobowe”; opcjonalnie Dodaj / Usuń), smoke bloku „Statystyki” na `/summary` oraz opcjonalny smoke **Usuń Interval** na `/summary` obok ścieżki krytycznej — bez zastępowania jej.
 
 F-4. Frontend **nie** wymaga osobnego suite unit/component w v1.
 

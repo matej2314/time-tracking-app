@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { CONFIRM_TOASTER_ID } from "@/components/ui/sonner";
 import {
   Table,
   TableBody,
@@ -32,7 +33,10 @@ import type {
   CatalogProject,
 } from "@/features/catalog/catalog.types";
 import { SummaryStatsBlock } from "@/features/summary/summary-stats-block";
-import type { IntervalsListResult } from "@/features/summary/summary.types";
+import type {
+  IntervalListItem,
+  IntervalsListResult,
+} from "@/features/summary/summary.types";
 
 const PAGE_SIZES = [10, 25, 50, 100] as const;
 const FILTER_ALL = "__all__";
@@ -101,6 +105,36 @@ function fromFilterValue(value: string): string {
   return value === FILTER_ALL ? "" : value;
 }
 
+function confirmDeleteInterval(
+  item: IntervalListItem,
+  onDeleted: () => void,
+): void {
+  toast(`Czy na pewno chcesz usunąć ten interwał?`, {
+    id: `confirm-delete-summary-interval-${item.id}`,
+    toasterId: CONFIRM_TOASTER_ID,
+    duration: Infinity,
+    action: {
+      label: "Usuń",
+      onClick: () => {
+        void (async () => {
+          const res = await apiFetch(`/api/intervals/${item.id}`, {
+            method: "DELETE",
+          });
+          if (!res.ok && res.status !== 204) {
+            toast.error(
+              errorMessage(await res.json().catch(() => null), res.status),
+            );
+            return;
+          }
+          toast.success("Usunięto interwał.");
+          onDeleted();
+        })();
+      },
+    },
+    cancel: { label: "Anuluj", onClick: () => undefined },
+  });
+}
+
 export function SummaryPanel({
   initialEmployers,
   initialProjects,
@@ -123,6 +157,7 @@ export function SummaryPanel({
   });
   const [page, setPage] = useState(initialIntervals.meta.page);
   const [loading, setLoading] = useState(false);
+  const [statsRevision, setStatsRevision] = useState(0);
   const loadSeq = useRef(0);
 
   const load = useCallback(
@@ -340,7 +375,7 @@ export function SummaryPanel({
         </div>
       </div>
 
-      <SummaryStatsBlock />
+      <SummaryStatsBlock revision={statsRevision} />
 
       <ul className="mt-4 flex flex-col gap-2 md:hidden">
         {result.items.length === 0 ? (
@@ -365,6 +400,25 @@ export function SummaryPanel({
                 {item.employerName === "" ? "—" : item.employerName} ·{" "}
                 {item.type} · {formatStartDateTime(item.startedAt)}
               </p>
+              {item.endedAt ? (
+                <div className="mt-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    data-testid={`summary-delete-${item.id}-mobile`}
+                    disabled={loading}
+                    onClick={() =>
+                      confirmDeleteInterval(item, () => {
+                        void load(filters, page);
+                        setStatsRevision((n) => n + 1);
+                      })
+                    }
+                  >
+                    Usuń
+                  </Button>
+                </div>
+              ) : null}
             </li>
           ))
         )}
@@ -379,12 +433,13 @@ export function SummaryPanel({
               <TableHead>Typ</TableHead>
               <TableHead>Czas</TableHead>
               <TableHead>Start</TableHead>
+              <TableHead />
             </TableRow>
           </TableHeader>
           <TableBody>
             {result.items.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-muted-foreground">
+                <TableCell colSpan={6} className="text-muted-foreground">
                   Brak intervali
                 </TableCell>
               </TableRow>
@@ -398,6 +453,25 @@ export function SummaryPanel({
                   <TableCell>{item.type}</TableCell>
                   <TableCell>{formatDuration(item.durationMs)}</TableCell>
                   <TableCell>{formatStartDateTime(item.startedAt)}</TableCell>
+                  <TableCell className="text-right">
+                    {item.endedAt ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        data-testid={`summary-delete-${item.id}-desktop`}
+                        disabled={loading}
+                        onClick={() =>
+                          confirmDeleteInterval(item, () => {
+                            void load(filters, page);
+                            setStatsRevision((n) => n + 1);
+                          })
+                        }
+                      >
+                        Usuń
+                      </Button>
+                    ) : null}
+                  </TableCell>
                 </TableRow>
               ))
             )}

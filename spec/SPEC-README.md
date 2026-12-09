@@ -1,5 +1,5 @@
 ---
-wersja: 20
+wersja: 21
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-09
 ---
@@ -36,6 +36,8 @@ Agregat całej historii `GET /statistics/summary` oraz zwijane „Statystyki” 
 
 Ręczne dodawanie / usuwanie interwałów dnia na `/home` (`POST /tracking/manual` z `from`/`to`; `DELETE /intervals/:intervalId` tylko zamknięty Interval; bez Task w create) — normy w `SPEC-KOMUNIKACJA.md` (F-1, F-5, F-7), `SPEC-FRONTEND.md` (F-10), `SPEC-PERSISTENCE.md` (F-6a), `SPEC-SHEETS.md` (F-3), `SPEC-TESTY.md`.
 
+Usuń zamkniętego Interval z tabeli `/summary` (ten sam `DELETE /intervals/:intervalId`; modal + toast; refresh listy + refetch „Statystyk”; **bez** nowego endpointu) — normy w `SPEC-FRONTEND.md` (F-1, F-4, F-15), `SPEC-KOMUNIKACJA.md` (F-1). Edit/delete Tracking (`PATCH`/`DELETE /tracking`) nadal Faza 9 — osobno.
+
 ## Spis obszarów
 
 | SPEC | Docs (główne) | Zakres normy |
@@ -46,7 +48,7 @@ Ręczne dodawanie / usuwanie interwałów dnia na `/home` (`POST /tracking/manua
 | `SPEC-TESTY.md` | `testy.md` | Jest, integracja, Playwright E2E; scenariusze ręczne create/delete interwału dnia |
 | `SPEC-BEZPIECZENSTWO.md` | `auth_security.md` | Cookie JWT, Google login production, `GET /auth/me`, API key Bearer, OAuth Sheets / `googleRefreshToken` w DB, register production bez limitu |
 | `SPEC-SHEETS.md` | `sheets_integracja.md` | Port (append/update/delete wiersza), joby (w tym trigger sync po manual create; update/delete-row po delete Interval), credentials per właściciel (Connect **lub** Google login), szablon z ukrytym `Tracking.id` + kolumna Task (`taskName`), statusy, delete spreadsheet tylko z `/sheets`; kolumna pracodawcy: „projekt własny” vs puste przy `null` |
-| `SPEC-FRONTEND.md` | `frontend_ux.md` (mockupy: wzór startowy / podpowiedź) | Trasy (w tym `/export`, `/sheets`), zwijane **statystyki dzienne** + zwijane **Interwały dobowe** (SSE; Dodaj / Usuń) na `/home`, zwijane **Statystyki** na `/summary`, opcjonalny select taska przy starcie, mutacje `/summary`, DS (terracotta), dark mode przez switch w menu użytkownika (pozycje dropdown do prawej), BFF, create/**Edytuj** katalogu w modalu + toast Sonner (opcjonalne `githubUrl` / `stack`; switch „projekt własny”; pracodawca nieobowiązkowy; taski + soft delete), show/hide hasła, rejestracja + CTA Google login (production); shell — klikalne logo + menu użytkownika (Klucze API disabled) |
+| `SPEC-FRONTEND.md` | `frontend_ux.md` (mockupy: wzór startowy / podpowiedź) | Trasy (w tym `/export`, `/sheets`), zwijane **statystyki dzienne** + zwijane **Interwały dobowe** (SSE; Dodaj / Usuń) na `/home`, zwijane **Statystyki** + **Usuń Interval** na `/summary`, opcjonalny select taska przy starcie, DS (terracotta), dark mode przez switch w menu użytkownika (pozycje dropdown do prawej), BFF, create/**Edytuj** katalogu w modalu + toast Sonner (opcjonalne `githubUrl` / `stack`; switch „projekt własny”; pracodawca nieobowiązkowy; taski + soft delete), show/hide hasła, rejestracja + CTA Google login (production); shell — klikalne logo + menu użytkownika (Klucze API disabled) |
 
 ## Docs bez osobnego SPEC
 
