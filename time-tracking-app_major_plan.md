@@ -1328,7 +1328,7 @@
 
 ## Faza 22 — Statystyki na `/summary`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Rozszerzenie powierzchni `statistics` i UX agregatów względem **Faza 20.5** (`WYKONANY` — bez przepisywania historii dziennego bloku na `/home`): zwijany blok **„Statystyki”** na `/summary` (pod filtrami) z odczytem `GET /statistics/summary` (agregat **całej** historii użytkownika, wszystkie projekty; kształt jak day; niezależny od filtrów listy). Kontrakt po legalizacji: `docs/frontend_ux.md`, `docs/dokumentacja_komunikacji.md`, `docs/data_flow.md`, `docs/dictionary.md`, `docs/dokumentacja_koncepcyjna.md`, `docs/architektura.md`, `SPEC-KOMUNIKACJA.md` (F-1, F-15), `SPEC-FRONTEND.md` (F-1, F-4).
 
@@ -1341,7 +1341,7 @@
 
 ### Krok 22.1 — API: `GET /statistics/summary`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** W istniejącym module Nest `statistics` dodać `GET /statistics/summary` — agregat całej historii zalogowanego użytkownika (bez query zakresu). Odpowiedź jak day: suma `work`, suma `pause`, lista per projekt (nazwa + suma `work`); bez liczby interwałów. Odniesienie: Faza 20.5 (`WYKONANY`) — nowy odczyt w tym samym module, nie przepisanie `GET /statistics/day`.
 
@@ -1351,7 +1351,7 @@
 
 ### Krok 22.2 — BFF: cienkie proxy odczytu summary
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Lustrzana ścieżka BFF → `GET /statistics/summary` (Zod + proxy; bez reguł domenowych). Odniesienie: Krok 20.5.2 (`WYKONANY`) — ten sam wzorzec proxy dla nowego odczytu.
 
@@ -1361,7 +1361,7 @@
 
 ### Krok 22.3 — UI `/summary`: zwijany blok „Statystyki”
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Na `/summary` układ: filtry → blok „Statystyki” → tabela / paginacja. Blok domyślnie zwinięty (nagłówek + strzałka); etykiety jak dzienne; ukrycie przy pustej historii; dane z BFF/`GET /statistics/summary`; agregat niezależny od filtrów / paginacji listy. Odniesienie: Faza 20.5 / Krok 20.5.3 (`WYKONANY`) — ten sam wzorzec collapse/etykiet na innej trasie; **nie** przepisanie historii `/home`.
 

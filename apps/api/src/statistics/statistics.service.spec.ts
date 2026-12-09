@@ -81,3 +81,63 @@ describe("StatisticsService.day", () => {
     );
   });
 });
+
+describe("StatisticsService.summary", () => {
+  it("sums all closed intervals for user without date window", async () => {
+    const findMany = jest.fn(async () => [
+      {
+        type: "work" as const,
+        startedAt: new Date("2026-01-01T10:00:00.000Z"),
+        endedAt: new Date("2026-01-01T11:00:00.000Z"),
+        tracking: {
+          projectId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          project: { name: "Alpha" },
+        },
+      },
+      {
+        type: "pause" as const,
+        startedAt: new Date("2026-02-01T11:00:00.000Z"),
+        endedAt: new Date("2026-02-01T11:30:00.000Z"),
+        tracking: {
+          projectId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          project: { name: "Alpha" },
+        },
+      },
+    ]);
+    const service = new StatisticsService({
+      trackingInterval: { findMany },
+    } as never);
+
+    const result = await service.summary(userId);
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          endedAt: { not: null },
+          tracking: { userId },
+        },
+      }),
+    );
+    expect(result.workDurationMs).toBe(3_600_000);
+    expect(result.pauseDurationMs).toBe(1_800_000);
+    expect(result.projects).toEqual([
+      {
+        projectId: asProjectId("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"),
+        projectName: "Alpha",
+        workDurationMs: 3_600_000,
+      },
+    ]);
+  });
+
+  it("returns zeros when user has no closed intervals", async () => {
+    const findMany = jest.fn(async () => []);
+    const service = new StatisticsService({
+      trackingInterval: { findMany },
+    } as never);
+    await expect(service.summary(userId)).resolves.toEqual({
+      workDurationMs: 0,
+      pauseDurationMs: 0,
+      projects: [],
+    });
+  });
+});

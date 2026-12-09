@@ -31,6 +31,7 @@ import type {
   CatalogEmployer,
   CatalogProject,
 } from "@/features/catalog/catalog.types";
+import { SummaryStatsBlock } from "@/features/summary/summary-stats-block";
 import type { IntervalsListResult } from "@/features/summary/summary.types";
 
 const PAGE_SIZES = [10, 25, 50, 100] as const;
@@ -338,6 +339,8 @@ export function SummaryPanel({
           </Select>
         </div>
       </div>
+
+      <SummaryStatsBlock />
 
       <ul className="mt-4 flex flex-col gap-2 md:hidden">
         {result.items.length === 0 ? (

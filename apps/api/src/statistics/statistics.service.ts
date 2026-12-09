@@ -7,15 +7,21 @@ import {
 } from "@time-tracking/shared";
 import { PrismaService } from "../prisma/prisma.service";
 
+type IntervalAggRow = {
+  type: "work" | "pause";
+  startedAt: Date;
+  endedAt: Date | null;
+  tracking: {
+    projectId: string;
+    project: { name: string };
+  };
+};
+
 @Injectable()
 export class StatisticsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async day(
-    userId: UserId,
-    from: Date,
-    to: Date,
-  ): Promise<DayStatistics> {
+  async day(userId: UserId, from: Date, to: Date): Promise<DayStatistics> {
     if (!(from.getTime() <= to.getTime())) {
       throw new BadRequestException("`from` must be <= `to`");
     }
@@ -36,6 +42,26 @@ export class StatisticsService {
       },
     });
 
+    return this.aggregateClosed(rows);
+  }
+
+  async summary(userId: UserId): Promise<DayStatistics> {
+    const rows = await this.prisma.trackingInterval.findMany({
+      where: {
+        endedAt: { not: null },
+        tracking: { userId },
+      },
+      include: {
+        tracking: {
+          include: { project: true },
+        },
+      },
+    });
+
+    return this.aggregateClosed(rows);
+  }
+
+  private aggregateClosed(rows: IntervalAggRow[]): DayStatistics {
     let workDurationMs = 0;
     let pauseDurationMs = 0;
     const byProject = new Map<
@@ -46,7 +72,10 @@ export class StatisticsService {
     for (const row of rows) {
       const endedAt = row.endedAt;
       if (endedAt == null) continue;
-      const durationMs = Math.max(0, endedAt.getTime() - row.startedAt.getTime());
+      const durationMs = Math.max(
+        0,
+        endedAt.getTime() - row.startedAt.getTime(),
+      );
       if (row.type === "work") {
         workDurationMs += durationMs;
         const projectId = row.tracking.projectId;

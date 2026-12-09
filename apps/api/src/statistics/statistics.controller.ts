@@ -22,4 +22,9 @@ export class StatisticsController {
       new Date(query.to),
     );
   }
+
+  @Get("summary")
+  summary(@CurrentUser() user: AuthUser): Promise<DayStatistics> {
+    return this.statistics.summary(user.id);
+  }
 }
