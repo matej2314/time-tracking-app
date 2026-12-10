@@ -1,7 +1,7 @@
 ---
-wersja: 6
+wersja: 7
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-09
+data_modyfikacji: 2026-12-10
 ---
 
 # SPEC — Testy
@@ -41,6 +41,7 @@ F-7. Testy workera / syncu w CI nie zależą od żywego Google API — mock / st
 - Memory driver kolejki w integracji i unitach.
 - Mock `SheetsPort` w workerze i w E2E (brak asercji prawdziwego arkusza).
 - Smoke CRUD projektu w Playwright obok ścieżki trackingu.
+- Scenariusz Playwright modalu „Zadania” na `/projects`: dodanie zadania do istniejącego projektu, zmiana nazwy zapisanego zadania, usunięcie zadania z potwierdzeniem; regresja: brak sekcji zadań w modalu edycji projektu. Smoke CRUD projektu pozostaje bez zmian.
 - Smoke paneli `/home` (collapse + treść po stopie) w Playwright obok ścieżki krytycznej.
 - Dokładanie plików `*.spec.ts` / katalogu e2e Playwright bez ruszania zielonych testów.
 

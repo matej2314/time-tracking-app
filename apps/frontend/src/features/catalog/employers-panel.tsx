@@ -134,7 +134,7 @@ export function EmployersPanel({
   return (
     <div className="w-full">
       <h1 className="font-(family-name:--font-display) text-3xl font-semibold tracking-tight">
-        Employers
+        Pracodawcy
       </h1>
       <div className="mt-4 flex justify-end">
         <Button

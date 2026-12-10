@@ -1,7 +1,7 @@
 ---
-wersja: 18
+wersja: 19
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-09
+data_modyfikacji: 2026-12-10
 ---
 
 # SPEC — Komunikacja / I/O
@@ -22,7 +22,7 @@ F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/
 
 **Zmiana względem:** F-1 sugerujące Usuń Interval wyłącznie z feedu `/home`. Obowiązuje ten sam `DELETE /intervals/:intervalId` także z UI `/summary`; **bez** wymogu nowego endpointu ani `DELETE /tracking` dla tej legalizacji.
 
-**Projects — Task + PATCH:** Body create (`POST /projects`): **nazwa** wymagana; **`employerId` opcjonalne**; flaga **`self`** (boolean, domyślnie `false`); opcjonalne **`stack`** oraz **`githubUrl`** (walidacja poprawnego URL; **bez** wymogu domeny `github.com`; brak / puste → `null`); opcjonalne nested **`tasks[]`** (`taskName` wymagane, `taskDescription` opcjonalne). Przy `self: true` API wiąże systemowy Employer `self` użytkownika (weryfikacja; obcy / zbędny `employerId` odrzucany lub ignorowany zgodnie z tą normą). Brak employerа → `employerId = null`. Projekt bez tasków dozwolony. **`PATCH /projects/:id`:** pełna parzystość z create (w tym `self` / employer + nested taski); usunięcie taska z listy = **soft delete** (Interval zachowuje `taskId`). Odczyt tasków: GET projektu / listy. Osobne endpointy CRUD Task poza projektem: **poza zakresem**.
+**Projects — Task + PATCH:** Body create (`POST /projects`): **nazwa** wymagana; **`employerId` opcjonalne**; flaga **`self`** (boolean, domyślnie `false`); opcjonalne **`stack`** oraz **`githubUrl`** (walidacja poprawnego URL; **bez** wymogu domeny `github.com`; brak / puste → `null`); opcjonalne nested **`tasks[]`** (`taskName` wymagane, `taskDescription` opcjonalne). Przy `self: true` API wiąże systemowy Employer `self` użytkownika (weryfikacja; obcy / zbędny `employerId` odrzucany lub ignorowany zgodnie z tą normą). Brak employerа → `employerId = null`. Projekt bez tasków dozwolony. **`PATCH /projects/:id`:** parzystość pól z create (w tym `self` / employer + opcjonalne nested `tasks[]`). Semantyka `tasks` w body: **pominięcie** pola → zadania projektu **nietknięte** (brak synchronizacji listy); body z **samym** `tasks[]` → poprawne, synchronizuje listę, **nie** modyfikuje metadanych projektu; usunięcie taska z listy w `tasks[]` = **soft delete** (Interval zachowuje `taskId`). Odczyt tasków: GET projektu / listy. Osobne endpointy CRUD Task poza zasobem projektu: **poza zakresem** — powierzchnie UI (w tym modal „Zadania”) używają istniejącego `PATCH` (bez nowych endpointów).
 
 Zmiana względem: wcześniejsze F-1 bez mutacji Tracking, sheets list/delete, export i SSE oraz bez Google login pod `/auth/*`.
 
@@ -30,7 +30,7 @@ Zmiana względem: wcześniejsze F-1 bez mutacji Tracking, sheets list/delete, ex
 
 **Zmiana względem:** F-1 bez opcjonalnych pól katalogu projektu w body. Obowiązuje opcjonalne `stack` / `githubUrl` przy CRUD projects.
 
-**Zmiana względem:** wymagany employer w create; **`PATCH /projects` bez nowej semantyki `self`**; brak Task. Obowiązuje: opcjonalne `employerId` + `self`; PATCH z pełną semantyką create + nested soft delete tasków; opcjonalny `taskId` przy starcie i dziedziczenie przy resume.
+**Zmiana względem:** wymagany employer w create; **`PATCH /projects` bez nowej semantyki `self`**; brak Task. Obowiązuje: opcjonalne `employerId` + `self`; PATCH z semantyką create + opcjonalna synchronizacja `tasks[]` (pominięcie = bez zmian zadań; sam `tasks[]` = bez zmian metadanych); opcjonalny `taskId` przy starcie i dziedziczenie przy resume.
 
 **Zmiana względem:** F-1 bez modułu / endpointu `statistics`. Obowiązuje `GET /statistics/day` (agregat bieżącej doby lokalnej) wg `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md`.
 
@@ -123,8 +123,9 @@ F-15. `GET /statistics/summary` zwraca agregat **całej** historii zalogowanego 
 ## Kryteria akceptacji
 
 - [ ] Dokumentowane ścieżki auth/tracking/CRUD/intervals/statistics/sheets/export/SSE/health/metrics istnieją lub mają jawny plan dojścia spójny z tym SPEC przy lukach względem stanu wyjściowego.
-- [ ] Body `POST`/`PATCH /projects` przyjmuje opcjonalne `stack` i `githubUrl` (URL bez limitu domeny); puste / brak → brak URL w persistence; opcjonalne nested `tasks[]`; soft delete przy usunięciu z listy w PATCH.
-- [ ] `POST /projects`: `employerId` opcjonalne; `self: true` wiąże systemowy `self`; brak employerа → `null`; `PATCH /projects` z pełną semantyką create (w tym `self` / employer + taski).
+- [ ] Body `POST`/`PATCH /projects` przyjmuje opcjonalne `stack` i `githubUrl` (URL bez limitu domeny); puste / brak → brak URL w persistence; opcjonalne nested `tasks[]`; soft delete przy usunięciu z listy w `tasks[]` w PATCH.
+- [ ] `POST /projects`: `employerId` opcjonalne; `self: true` wiąże systemowy `self`; brak employerа → `null`; `PATCH /projects` z semantyką create (w tym `self` / employer).
+- [ ] `PATCH /projects/:id` bez pola `tasks` → zadania nietknięte; `PATCH` z samym `tasks[]` → synchronizacja listy bez zmiany metadanych.
 - [ ] `POST /tracking/start` przyjmuje opcjonalne `taskId` (walidacja: projekt + nie soft-deleted); `resume` dziedziczy `taskId` bez body wyboru.
 - [ ] `POST /tracking/manual`: body `projectId` + czasy + `from`/`to` bez `taskId`; guardy aktywna sesja / overlap / `from < to` / okno doby / `start < end`; po sukcesie enqueue `sync-row` + emisja day-feed.
 - [ ] `DELETE /intervals/:intervalId`: ownership; otwarty → 400; ostatni → delete Tracking + `delete-row`; inaczej przeliczenie + `update-row`; brak Sheet → bez joba; emisja day-feed; BFF = Zod + proxy; wywołanie z UI `/home` **lub** `/summary` — **bez** nowego zasobu.

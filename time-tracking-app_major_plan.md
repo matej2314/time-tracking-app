@@ -1484,6 +1484,62 @@
 
 ---
 
+## Faza 24 — Modal „Zadania” na `/projects` (rozdzielenie od Edytuj)
+
+**Status:** `WYKONANY`
+
+**Opis:** Rozdzielenie dwóch czynności na widoku `/projects`: zadania startowe zostają w modalu **nowego** projektu; zarządzanie zadaniami istniejącego projektu przenosi się do osobnego Dialogu **„Zadania”** (zapis natychmiastowy per wiersz przez istniejący `PATCH /projects/:id` z samym `tasks[]`). Modal **Edytuj** traci sekcję zadań i nie wysyła `tasks` w `PATCH`. **Odniesienie:** Faza 21 („Task + edycja projektu + kolumna Task w Sheets”, `WYKONANY`) — refaktor powierzchni UI zarządzania taskami na `/projects`, **nie** przepisanie historii Fazy 21; Faza 6 („Create katalogu w modalu”, `WYKONANY`) — rytm toast → pauza → auto-zamknięcie pozostaje dla create/Edytuj/usuń, z jawnym wyjątkiem dla modalu „Zadania”. **Bez** nowych endpointów HTTP; **bez** zmian wspólnego komponentu Dialogu (układ przez klasy z zewnątrz). Kontrakt: `docs/frontend_ux.md`, `docs/dokumentacja_komunikacji.md`, `SPEC-FRONTEND.md` (F-8 / F-8a), `SPEC-KOMUNIKACJA.md`, `SPEC-TESTY.md`.
+
+**DoD (faza):**
+
+- Create `/projects`: sekcja zadań startowych z przewijaniem i widoczną stopką; Enter / pusty wiersz wg kontraktu docs/SPEC.
+- Modal Edytuj bez sekcji zadań; `PATCH` bez `tasks`.
+- Modal „Zadania”: trigger z licznikiem na wierszu listy; zapis per wiersz; modal zostaje otwarty po zapisie; newest-first; soft delete z potwierdzeniem.
+- Regresja E2E obejmuje nową powierzchnię oraz brak zadań w Edytuj; smoke CRUD projektu bez regresji.
+- Żaden element `WYKONANY` / `OSIĄGNIĘTY` wcześniejszych faz nie został przepisany.
+
+### Krok 24.1 — UI create `/projects`: przewijanie, Enter, pusty wiersz
+
+**Status:** `WYKONANY`
+
+**Opis:** W modalu nowego projektu utrzymać sekcję zadań startowych; lista we własnym obszarze przewijania ze stopką zawsze widoczną; Enter w otwartej sekcji dodaje wiersz i fokus; pusty wiersz przy zapisie odrzucany po cichu. Odniesienie: Faza 21 / Krok 21.3 oraz Faza 6 (`WYKONANY`) — doprecyzowanie UX create, nie przepisanie historii.
+
+**DoD (krok):**
+
+- Create zachowuje nested `tasks[]`; przewijanie + stopka, Enter i pusty wiersz zgodne z docs/SPEC.
+
+### Krok 24.2 — Modal „Zadania” + zapis natychmiastowy
+
+**Status:** `WYKONANY`
+
+**Opis:** Osobny Dialog „Zadania”: zapis per wiersz (`PATCH` z samym `tasks[]`); modal otwarty po zapisie; newest-first; nowy wiersz na górze; przyciski wiersza (Usuń stale / Zapisz przy dirty); edycja nazwy i opisu; usunięcie z potwierdzeniem + soft delete. Modal Edytuj bez sekcji zadań. Odniesienie: Faza 21 / Krok 21.3 (`WYKONANY`) — przeniesienie zarządzania taskami z Edytuj do osobnego Dialogu.
+
+**DoD (krok):**
+
+- Zarządzanie zadaniami istniejącego projektu wyłącznie w „Zadania”; Edytuj bez `tasks` w body.
+
+### Krok 24.3 — Przycisk z licznikiem na wierszu listy
+
+**Status:** `WYKONANY`
+
+**Opis:** Na wierszu listy `/projects` przycisk z licznikiem aktywnych zadań otwiera modal „Zadania”; dane z istniejącej odpowiedzi listy. Odniesienie: Faza 21 (`WYKONANY`) — nowy trigger UI bez nowych endpointów listy.
+
+**DoD (krok):**
+
+- Licznik widoczny i otwiera Dialog; bez osobnej trasy.
+
+### Krok 24.4 — Regresja E2E modalu „Zadania”
+
+**Status:** `WYKONANY`
+
+**Opis:** Playwright: dodanie zadania, zmiana nazwy zapisanego, usunięcie z potwierdzeniem; regresja braku sekcji zadań w Edytuj. Smoke CRUD projektu bez zmian zakresu. Odniesienie: `SPEC-TESTY.md`; Faza 21 (`WYKONANY`) — rozszerzenie pokrycia UI, nie przepisanie smoke CRUD.
+
+**DoD (krok):**
+
+- Scenariusz „Zadania” w suite; brak regresji create/Edytuj metadanych.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |

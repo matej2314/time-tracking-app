@@ -1,7 +1,7 @@
 ---
-wersja: 19
+wersja: 20
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-09
+data_modyfikacji: 2026-12-10
 ---
 
 # Dokumentacja komunikacji — Time Tracking App
@@ -132,9 +132,13 @@ Semantyka powiązania z pracodawcą przy create:
 
 BFF przy włączonym switchu „projekt własny” ustawia `self: true` (cienkie mapowanie UI→flaga; bez resolve ID w BFF).
 
-**Body update projektu (`PATCH /projects/:id`):** pełna parzystość z create — nazwa, `self` / employer, `stack`, `githubUrl` **oraz** nested zarządzanie taskami. Usunięcie taska z listy w body = **soft delete** (rekord zostaje; Interval zachowuje `taskId`). Odczyt tasków: z GET projektu / listy. Osobne endpointy CRUD Task poza projektem: **poza zakresem**.
+**Body update projektu (`PATCH /projects/:id`):** parzystość pól z create — nazwa, `self` / employer, `stack`, `githubUrl` oraz opcjonalne nested `tasks[]`. Semantyka pól w body:
+- **Pominięcie** pola `tasks` → zadania projektu **nietknięte** (brak synchronizacji listy).
+- Body zawierające **wyłącznie** `tasks[]` → poprawne; synchronizuje listę zadań, **nie** modyfikuje metadanych projektu.
+- Usunięcie taska z listy w `tasks[]` = **soft delete** (rekord zostaje; Interval zachowuje `taskId`).
+Odczyt tasków: z GET projektu / listy. Osobne endpointy CRUD Task poza zasobem projektu: **poza zakresem** — powierzchnie UI (w tym modal „Zadania”) korzystają z istniejącego `PATCH`.
 
-**Zmiana względem:** „pola wymagane (nazwa, employer)” oraz „`PATCH /projects` bez nowej semantyki `self`”. Obowiązuje: nazwa wymagana; pracodawca opcjonalny; `self: true` = projekt własny; PATCH z pełną semantyką create + nested soft delete tasków.
+**Zmiana względem:** „pola wymagane (nazwa, employer)” oraz „`PATCH /projects` bez nowej semantyki `self`”. Obowiązuje: nazwa wymagana; pracodawca opcjonalny; `self: true` = projekt własny; PATCH z semantyką create + opcjonalna synchronizacja `tasks[]` (pominięcie = bez zmian zadań; sam `tasks[]` = bez zmian metadanych).
 
 Create projektu → efekt uboczny: enqueue **create spreadsheet**.  
 `PATCH /projects/:id` przy **rzeczywistej** zmianie nazwy i Sheet `active` → efekt uboczny: enqueue **`sheets.update-spreadsheet-title`** (tytuł Spreadsheet = nowa nazwa). **Bez** enqueue przy samym PATCH bez zmiany `name` / bez Sheet `active`. **Bez** aktualizacji komórek nazwy projektu w już zapisanych wierszach.  

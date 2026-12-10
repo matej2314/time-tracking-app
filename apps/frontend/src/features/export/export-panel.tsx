@@ -127,7 +127,7 @@ export function ExportPanel({
   return (
     <div className="w-full">
       <h1 className="font-heading text-3xl font-semibold tracking-tight">
-        Export
+        Eksport
       </h1>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:max-md:grid-cols-2 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">

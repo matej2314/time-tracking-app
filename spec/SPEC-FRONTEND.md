@@ -1,5 +1,5 @@
 ---
-wersja: 23
+wersja: 24
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-10
 ---
@@ -44,15 +44,21 @@ Zmiana względem: wcześniejsze F-6 „neutralny tool” / zakaz cream+terracott
 
 F-7. Docelowo kod UI obszarowy w `features/<obszar>/` zgodnie z `architektura_katalogi_pliki.md`.
 
-F-8. Create / **edit** na `/employers` i `/projects`: nad listą button **Dodaj** (toggle modala); formularz wyłącznie w Dialog (shadcn); submit **Zapisz**. Sukces: **toast** (Sonner) → pauza 0,5–0,7 s → zamknięcie modala → refresh stanu widoku. Błąd: toast, modal otwarty. Zamknięcie bez zapisu: **Anuluj** / **×** / klik w overlay; reset formularza przy zamknięciu. Na `/projects`: button **Edytuj** → **ten sam** Dialog co create, **wypełniony**; Zapisz → `PATCH`; Anuluj/×/overlay → bez zapisu; rytm toast jak create. Modal create/edit **`/projects`** zawiera: nazwa (wymagana); switch **„projekt własny”**; select pracodawcy (**opcjonalny**) z pozycją systemową UI **„bez pracodawcy”** na końcu listy; **stack (opcjonalnie)**; **`githubUrl` (opcjonalnie)** — URL repozytorium; puste nie blokuje submit; **sekcja tasków** (dodawanie w create i edit; usunięcie z listy = **soft delete**, nie hard delete). Przy switch = true: select ukryty lub wyłączony; submit → BFF z `self: true`. Prezentacja: systemowy `self` → etykieta **„projekt własny”** we wszystkich widokach produktu z F-1 / powiązanych listach; `null` → puste / „—”. Bez osobnego ekranu edit poza modalem; bez wymogu wyświetlania `githubUrl` / listy tasków na wierszu listy poza modalem.
+F-8. Create / **edit** na `/employers` i `/projects`: nad listą button **Dodaj** (toggle modala); formularz wyłącznie w Dialog (shadcn); submit **Zapisz**. Sukces (create / Edytuj / usuwanie projektu): **toast** (Sonner) → pauza 0,5–0,7 s → zamknięcie modala → refresh stanu widoku. Błąd: toast, modal otwarty. Zamknięcie bez zapisu: **Anuluj** / **×** / klik w overlay; reset formularza przy zamknięciu. Na `/projects`: button **Edytuj** → **ten sam** Dialog co create, **wypełniony** (metadane); Zapisz → `PATCH` **bez** pola `tasks`; Anuluj/×/overlay → bez zapisu; rytm toast jak create. Modal create/edit **`/projects`** (metadane): nazwa (wymagana); switch **„projekt własny”**; select pracodawcy (**opcjonalny**) z pozycją systemową UI **„bez pracodawcy”** na końcu listy; **stack (opcjonalnie)**; **`githubUrl` (opcjonalnie)** — URL repozytorium; puste nie blokuje submit. **Sekcja zadań startowych** — wyłącznie w modalu **create** (nested `tasks[]` w `POST`); lista we własnym obszarze przewijania; stopka modala zawsze widoczna. Enter w otwartej sekcji zadań: dodaje wiersz i ustawia fokus; sekcja zwinięta / Enter poza sekcją: zapis formularza. Pusty wiersz zadania przy zapisie create: odrzucany po cichu. Modal **Edytuj** **nie** zawiera sekcji zadań. Przy switch = true: select ukryty lub wyłączony; submit → BFF z `self: true`. Prezentacja: systemowy `self` → etykieta **„projekt własny”** we wszystkich widokach produktu z F-1 / powiązanych listach; `null` → puste / „—”. Bez osobnego ekranu edit poza modalem; bez wymogu wyświetlania `githubUrl` na wierszu listy poza modalem.
 
-**Zmiana względem:** F-8 z „message pod inputem” przy sukcesie/błędzie create. Obowiązuje toast Sonner + ta sama pauza przed close (wg `docs/frontend_ux.md`).
+**F-8a. Modal „Zadania” na `/projects`:** osobny Dialog z `components/ui` (nie osobna trasa ani ekran). Trigger: przycisk z **licznikiem aktywnych zadań** na wierszu listy (dane z istniejącej odpowiedzi listy). Zarządzanie zadaniami istniejącego projektu wyłącznie tu. Zapis natychmiastowy per wiersz: `PATCH /projects/:id` z samym `tasks[]` (pełna docelowa lista). Po zapisie modal **zostaje otwarty** (wyjątek od rytmu toast → pauza → auto-zamknięcie). Newest-first (odwrócenie w UI; kolejność API bez zmian). Nowy wiersz na górze; „Usuń” na niezapisanym = odrzut lokalny bez API. Przyciski wiersza: „Usuń” stale w tej samej pozycji; „Zapisz” tylko przy niezapisanych zmianach. Zapisane zadanie: nazwa i opis edytowalne w wierszu. Usunięcie zapisanego: potwierdzenie toastem (wzorzec usuwania projektu), potem soft delete; bez licznika powiązanych wpisów czasu i bez cofania. Wspólny komponent Dialogu **nietknięty** — różnice układu przez klasy z zewnątrz.
+
+**Zmiana względem:** F-8 z „message pod inputem” przy sukcesie/błędzie create. Obowiązuje toast Sonner + ta sama pauza przed close dla create / Edytuj / usuń (wg `docs/frontend_ux.md`).
 
 **Zmiana względem:** F-8 bez wymienionych pól katalogu create `/projects`. Obowiązuje create z możliwością podania opcjonalnego `githubUrl` (i `stack`) wg `docs/frontend_ux.md`.
 
 **Zmiana względem:** pracodawca wymagany w modalu. Obowiązuje: pracodawca nieobowiązkowy + switch „projekt własny” + etykieta prezentacji wg `docs/frontend_ux.md`.
 
-**Zmiana względem:** „bez ekranu edit w tej iteracji” / create-only. Obowiązuje Edytuj w tym samym modalu + taski (soft delete) wg `docs/frontend_ux.md`.
+**Zmiana względem:** „bez ekranu edit w tej iteracji” / create-only. Obowiązuje Edytuj w tym samym modalu (metadane) wg `docs/frontend_ux.md`.
+
+**Zmiana względem:** „sekcja tasków — dodawanie w create i edit”. Obowiązuje: zadania startowe tylko w create; zarządzanie zadaniami istniejącego projektu w modalu „Zadania” (F-8a); Edytuj bez sekcji zadań i bez `tasks` w `PATCH`.
+
+**Zmiana względem:** rytm „toast → pauza → auto-zamknięcie” jako reguła bez wyjątków. Obowiązuje ten rytm dla create / Edytuj / usuwania projektu; wyjątek — modal „Zadania” zostaje otwarty po zapisie wiersza.
 
 F-9. Formularz rejestracji (e-mail, hasło, powtórzone hasło) **aktywny w production**; po sukcesie UI na `/` bez sesji (wymóg osobnego logowania — hasłem lub Google). W non-production rejestracja nieaktywna / niedostępna. UI register **komunikuje i egzekwuje** politykę hasła z `docs/auth_security.md` / `SPEC-BEZPIECZENSTWO.md` F-8 (12–32, cyfra, `A-Z`, specjalny z listy); hint polityki zostaje **statyczny inline**; naruszenia / mismatch / błąd API → toast (F-15), nie zastępują hintu; submit niespełniający polityki nie udaje sukcesu. Formularz login: **bez** nowych reguł złożoności.
 
@@ -114,7 +120,7 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - Shell: slim top bar z nav do sześciu widoków + menu użytkownika (logo F-17, dropdown F-18 z switchem motywu; DS v1); bez osobnego toggle motywu w top barze.
 - Komunikat błędu aktywnej sesji mapowany z envelope API (403).
 - Układ i tokeny kolorów **zgodne** z DS w `docs/frontend_ux.md` — nie równoległy zestaw barw „na oko”.
-- Create / edit katalogu: Dialog z `components/ui`; bez inline create/edit na stronie; `/projects` Edytuj = ten sam modal co create (prefill).
+- Create / edit katalogu: Dialog z `components/ui`; bez inline create/edit na stronie; `/projects` Edytuj = ten sam modal co create (prefill metadanych); zadania istniejącego projektu = osobny Dialog „Zadania” (F-8a).
 - Interwały dobowe (feed dnia): EventSource / SSE zgodnie z `SPEC-KOMUNIKACJA.md`; collapse lokalny w sesji widoku; bez pollingu jako kanonu; Dodaj = Dialog + timepickery; Usuń = confirm jak `/sheets`.
 - Statystyki dzienne: odczyt agregatu przez BFF; collapse lokalny w sesji widoku; refetch po zdarzeniu SSE (także po ręcznym create/delete).
 - Statystyki na `/summary`: odczyt `GET /statistics/summary` przez BFF; collapse lokalny; niezależne od filtrów listy; ukrycie przy pustej historii; refetch po Usuń Interval (F-4).
@@ -140,6 +146,8 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - Wymagać unit testów komponentów jako bramki v1 (`docs/testy.md`).
 - Wdrażać fioletowego gradientu AI ani drugiego accentu konkurującego z terracotta v1.
 - Trzymać formularz create employers/projects jako inline na stronie zamiast w modalu (F-8).
+- Zmieniać wspólny komponent Dialogu w `components/ui` wyłącznie pod układ modalu „Zadania” / create `/projects` (różnice tylko klasami przekazanymi z zewnątrz — F-8a).
+- Zarządzać zadaniami istniejącego projektu poza Dialogiem „Zadania” (osobna trasa, ekran lub sekcja w modalu Edytuj — F-8 / F-8a).
 - Wracać do message pod inputem jako kanonu create katalogu ani ephemeralnego feedbacku sukcesu/błędu po F-8 / F-15.
 - Traktować disabled submit rejestracji jako kanon produktu w production (F-9).
 - Ustawiać sesję / cookies po samym sukcesie rejestracji — wymagane osobne logowanie.
@@ -172,10 +180,11 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - [ ] Switch motywu w menu użytkownika przełącza tokeny na `html` / root (w tym primary terracotta light/dark); off = `dark`, on = `light`; etykieta wartości pod switchem.
 - [ ] BFF nie zawiera logiki max-1-sesji ani enqueue Sheets.
 - [ ] Tokeny primary / tła są zgodne z tabelą w `docs/frontend_ux.md`, nie z domyślnym szablonem shadcn „purple”.
-- [ ] Na `/employers` i `/projects`: **Dodaj** otwiera/zamyka modal; create/edit tylko w Dialog; **Zapisz**; sukces: toast + pauza 0,5–0,7 s + close + refresh; błąd: toast, modal otwarty; Anuluj/×/overlay zamyka bez zapisu i resetuje formularz.
-- [ ] `/projects`: **Edytuj** otwiera ten sam Dialog wypełniony; Zapisz → PATCH; zamknięcie bez zapisu.
-- [ ] Modal create/edit `/projects` ma opcjonalne pola `stack` i `githubUrl`; puste `githubUrl` nie blokuje submit; sekcja tasków (dodawanie; usunięcie = soft delete w UI).
+- [ ] Na `/employers` i `/projects`: **Dodaj** otwiera/zamyka modal; create/edit tylko w Dialog; **Zapisz**; sukces (create / Edytuj / usuń): toast + pauza 0,5–0,7 s + close + refresh; błąd: toast, modal otwarty; Anuluj/×/overlay zamyka bez zapisu i resetuje formularz.
+- [ ] `/projects`: **Edytuj** otwiera ten sam Dialog wypełniony (metadane); Zapisz → PATCH bez `tasks`; zamknięcie bez zapisu; **brak** sekcji zadań w modalu Edytuj.
+- [ ] Modal create `/projects`: opcjonalne `stack` / `githubUrl`; puste `githubUrl` nie blokuje submit; sekcja zadań startowych z przewijaniem i widoczną stopką; Enter w sekcji dodaje wiersz; pusty wiersz przy zapisie odrzucany po cichu.
 - [ ] Modal create/edit `/projects`: switch „projekt własny”; select z „bez pracodawcy” na końcu; pracodawca nieobowiązkowy; etykieta „projekt własny” dla systemowego `self`.
+- [ ] `/projects`: przycisk z licznikiem aktywnych zadań na wierszu otwiera Dialog „Zadania”; zapis per wiersz (`PATCH` z samym `tasks[]`); modal zostaje otwarty po zapisie; newest-first; nowy wiersz na górze; „Zapisz” tylko przy dirty; usunięcie zapisanego z potwierdzeniem toastem + soft delete.
 - [ ] `/home`: opcjonalny select aktywnych tasków przy starcie (nie blokuje startu bez wyboru); resume bez UI taska; układ timer → select → statystyki → interwały dobowe; oba bloki domyślnie zwinięte.
 - [ ] Linia kontekstu pod licznikiem: bez taska → `projekt · status {status}` (lub samo `status {status}`); z wybranym `taskId` → `projekt · task · status {status}`; przy running/paused nazwa taska nadal z `taskId` stanu panelu (bez odczytu z payloadu sesji).
 - [ ] Blok „Interwały dobowe”: Dodaj → Dialog (projekt must, data informacyjna, timepickery, podgląd czasu); walidacja blokuje `start >= end` / puste godziny; bez Task w formularzu; Usuń tylko zamknięty → confirm jak sheets; po sukcesie lista i stats odzwierciedlają zmianę bez lokalnego sumowania feedu.
