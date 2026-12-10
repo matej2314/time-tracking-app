@@ -1,7 +1,7 @@
 ---
-wersja: 22
+wersja: 23
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-09
+data_modyfikacji: 2026-12-10
 ---
 
 # SPEC — Frontend / UX
@@ -24,7 +24,9 @@ Zmiana względem: wcześniejsze F-1 z zestawem `/`, `/home`, `/employers`, `/pro
 
 F-2. BFF wyłącznie w `app/api`: Zod + proxy; **zero** reguł domenowych trackingu / syncu.
 
-F-3. Licznik na `/home` jest **segmentowy** (reset przy pause/resume); suma sesji nie jest głównym timerem; układ **timer-first** jak w DS v1 (`docs/frontend_ux.md`).
+F-3. Licznik na `/home` jest **segmentowy** (reset przy pause/resume); suma sesji nie jest głównym timerem; układ **timer-first** jak w DS v1 (`docs/frontend_ux.md`). W tym samym boxie timera, **pod** cyframi segmentu, linia kontekstu: separator ` · `; status = prefix `status` + stan sesji (`idle` / `running` / `paused` / `stopped`). Bez wybranego taska: `nazwa projektu · status {status}` albo samo `status {status}` (brak projektu). Z wybranym aktywnym taskiem (`taskId` w selectcie / stanie panelu): `nazwa projektu · nazwa taska · status {status}`. Źródło bloku taska = `taskId` w stanie panelu (także gdy select ukryty przy running/paused). **Bez** wymogu odczytu nazwy taska z payloadu sesji / intervali. Etykieta segmentu nad licznikiem bez zmian w tym wymaganiu.
+
+**Zmiana względem:** F-3 / linia pod licznikiem = projekt · status (albo samo status), bez opcjonalnego bloku taska. Obowiązuje wariant z opcjonalną nazwą taska między projektem a statusem wg `docs/frontend_ux.md`.
 
 F-4. `/summary`: układ **filtry → zwijany blok „Statystyki” → tabela / paginacja**. Lista z `GET /intervals` (filtry + `page` / `pageSize` z wyborem rozmiaru strony w UI). **Usuń Interval:** button **Usuń** tylko na wierszu **zamkniętego** Interval → modal potwierdzenia (wzorzec `/home` / `/sheets`); otwarty wiersz **bez** Usuń; ten sam `DELETE /intervals/:intervalId` co F-10 (inna powierzchnia). Sukces → toast → refresh listy + refetch „Statystyk” (`GET /statistics/summary`); błąd → toast, lista bez cichego blanku. **Edycja** i **delete** sesji Tracking (`PATCH`/`DELETE /tracking/:trackingId`) **nie** wchodzą do DoD tego etapu (Faza 9). **Statystyki:** domyślnie **zwinięte** (nagłówek + strzałka); etykiety **„Czas pracy”** / **„Przerwy”** / **„Projekty”** (per projekt tylko `work`); dane z BFF → `GET /statistics/summary`; UI **nie** sumuje wierszy listy ani stron; agregat **niezależny** od filtrów / paginacji; cały blok **ukryty** przy pustej historii użytkownika (≥1 interwał ⇒ blok dostępny). **Nie** mylić z F-10 („Statystyki dzienne” na `/home`); **bez** wymogu trasy `/stats`.
 
@@ -118,6 +120,7 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - Statystyki na `/summary`: odczyt `GET /statistics/summary` przez BFF; collapse lokalny; niezależne od filtrów listy; ukrycie przy pustej historii; refetch po Usuń Interval (F-4).
 - Usuń Interval na `/summary`: ten sam endpoint co F-10; modal + toast; refresh listy — bez wymogu `DELETE /tracking`.
 - Start trackingu: opcjonalny select aktywnych tasków; resume bez wyboru taska.
+- Linia kontekstu pod licznikiem (F-3): opcjonalny blok nazwy taska z `taskId` stanu panelu; bez odczytu taska z payloadu sesji.
 
 ### Wolno
 
@@ -174,6 +177,7 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - [ ] Modal create/edit `/projects` ma opcjonalne pola `stack` i `githubUrl`; puste `githubUrl` nie blokuje submit; sekcja tasków (dodawanie; usunięcie = soft delete w UI).
 - [ ] Modal create/edit `/projects`: switch „projekt własny”; select z „bez pracodawcy” na końcu; pracodawca nieobowiązkowy; etykieta „projekt własny” dla systemowego `self`.
 - [ ] `/home`: opcjonalny select aktywnych tasków przy starcie (nie blokuje startu bez wyboru); resume bez UI taska; układ timer → select → statystyki → interwały dobowe; oba bloki domyślnie zwinięte.
+- [ ] Linia kontekstu pod licznikiem: bez taska → `projekt · status {status}` (lub samo `status {status}`); z wybranym `taskId` → `projekt · task · status {status}`; przy running/paused nazwa taska nadal z `taskId` stanu panelu (bez odczytu z payloadu sesji).
 - [ ] Blok „Interwały dobowe”: Dodaj → Dialog (projekt must, data informacyjna, timepickery, podgląd czasu); walidacja blokuje `start >= end` / puste godziny; bez Task w formularzu; Usuń tylko zamknięty → confirm jak sheets; po sukcesie lista i stats odzwierciedlają zmianę bez lokalnego sumowania feedu.
 - [ ] Blok „Statystyki dzienne” nie sumuje feedu lokalnie; przy braku interwałów doby jest ukryty; etykiety „Czas pracy” / „Przerwy” / „Projekty”; brak regresji względem bloku „Statystyki” na `/summary`.
 - [ ] Blok „Statystyki” na `/summary` nie sumuje listy lokalnie; przy braku interwałów w historii jest ukryty; nie zależy od filtrów tabeli.

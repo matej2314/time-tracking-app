@@ -40,7 +40,9 @@ import type {
 
 const PAGE_SIZES = [10, 25, 50, 100] as const;
 const FILTER_ALL = "__all__";
-const triggerClassName = "h-11 w-full md:h-8";
+const labelClassName = "text-[0.875rem]";
+const triggerClassName = "h-11 w-full text-[1rem] md:h-8";
+const datePickerClassName = "text-[1rem]";
 
 type PageSize = (typeof PAGE_SIZES)[number];
 
@@ -232,8 +234,10 @@ export function SummaryPanel({
       </h1>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:max-md:grid-cols-2 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
-        <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
-          <Label htmlFor="summary-project">Projekt</Label>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Label htmlFor="summary-project" className={labelClassName}>
+            Projekt
+          </Label>
           <Select
             value={asFilterValue(filters.projectId)}
             onValueChange={(value) => {
@@ -262,8 +266,10 @@ export function SummaryPanel({
           </Select>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
-          <Label htmlFor="summary-employer">Pracodawca</Label>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Label htmlFor="summary-employer" className={labelClassName}>
+            Pracodawca
+          </Label>
           <Select
             value={asFilterValue(filters.employerId)}
             onValueChange={(value) => {
@@ -292,8 +298,10 @@ export function SummaryPanel({
           </Select>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
-          <Label htmlFor="summary-type">Typ</Label>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Label htmlFor="summary-type" className={labelClassName}>
+            Typ
+          </Label>
           <Select
             value={asFilterValue(filters.type)}
             onValueChange={(value) => {
@@ -321,30 +329,38 @@ export function SummaryPanel({
           </Select>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
-          <Label htmlFor="summary-from">Od</Label>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Label htmlFor="summary-from" className={labelClassName}>
+            Od
+          </Label>
           <DatePicker
             id="summary-from"
             data-testid="summary-from"
             value={filters.from}
             onChange={(next) => onFilterChange("from", next)}
             disabled={loading}
+            className={datePickerClassName}
           />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
-          <Label htmlFor="summary-to">Do</Label>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Label htmlFor="summary-to" className={labelClassName}>
+            Do
+          </Label>
           <DatePicker
             id="summary-to"
             data-testid="summary-to"
             value={filters.to}
             onChange={(next) => onFilterChange("to", next)}
             disabled={loading}
+            className={datePickerClassName}
           />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
-          <Label htmlFor="summary-page-size">pageSize</Label>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Label htmlFor="summary-page-size" className={labelClassName}>
+            pageSize
+          </Label>
           <Select
             value={String(filters.pageSize)}
             onValueChange={(value) => {

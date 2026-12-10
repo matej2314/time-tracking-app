@@ -110,9 +110,13 @@ export function TrackingPanel({
   );
 
   const selectedProject = projects.find((p) => p.id === projectId);
+  const selectedTasks = selectedProject?.tasks ?? [];
+  const selectedTask = selectedTasks.find((t) => t.id === taskId);
   const statusText = session?.status ?? "idle";
   const projectLine = selectedProject
-    ? `${selectedProject.name} · status ${statusText}`
+    ? selectedTask
+      ? `${selectedProject.name} · ${selectedTask.taskName} · status ${statusText}`
+      : `${selectedProject.name} · status ${statusText}`
     : `status ${statusText}`;
 
   async function call(action: TrackingAction): Promise<void> {
@@ -158,7 +162,6 @@ export function TrackingPanel({
     (session.status === "running" || session.status === "paused");
   const projectLocked =
     session != null && session.status !== "stopped";
-  const selectedTasks = selectedProject?.tasks ?? [];
   const showTaskSelect = canStart && selectedTasks.length > 0;
   const dayFeed = useDayFeed();
 
@@ -177,7 +180,12 @@ export function TrackingPanel({
         >
           {formatDuration(displayMs)}
         </div>
-        <div className="text-muted-foreground">{projectLine}</div>
+        <div
+          data-testid="tracking-context-line"
+          className="text-muted-foreground"
+        >
+          {projectLine}
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">

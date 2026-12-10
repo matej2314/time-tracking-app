@@ -1460,6 +1460,30 @@
 
 ---
 
+## Faza 23 — Linia kontekstu pod licznikiem: opcjonalna nazwa taska
+
+**Status:** `WYKONANY`
+
+**Opis:** UI `/home` — w boxie timera, pod cyframi licznika segmentowego, opcjonalny blok nazwy taska w linii kontekstu: bez taska `projekt · status {status}` (lub samo `status {status}`); z wybranym `taskId` w stanie panelu `projekt · task · status {status}` (także gdy select ukryty przy running/paused). **Bez** zmian API / BFF / persistence / Sheets; **bez** feedu, summary, truncate „na zapas”; **bez** zmiany `segmentLabel` nad licznikiem. **Odniesienie:** Faza 21 / Krok 21.4 (`WYKONANY`) — rozszerzenie prezentacji kontekstu przy już istniejącym opcjonalnym selectcie taska; **nie** przepisanie historii Fazy 21 / 21.4. Kontrakt: `docs/frontend_ux.md`, `SPEC-FRONTEND.md` (F-3).
+
+**DoD (faza):**
+
+- Linia pod licznikiem pokazuje opcjonalną nazwę taska wg kontraktu docs/SPEC (z/bez `taskId` w stanie panelu).
+- Brak regresji selectu taska przy starcie (21.4) oraz brzmienia statusu / separatora.
+- Zero zmian API / BFF / Sheets w tej fazie.
+
+### Krok 23.1 — UI `/home`: opcjonalny blok taska w linii pod licznikiem
+
+**Status:** `WYKONANY`
+
+**Opis:** W panelu trackingu na `/home` rozszerzyć treść linii kontekstu pod licznikiem o nazwę aktywnego taska, gdy w stanie panelu jest wybrany `taskId`; bez taska zachować dotychczasowy układ. Źródło = stan panelu (nie payload sesji). Odniesienie: Faza 21 / Krok 21.4 (`WYKONANY`) — prezentacja, nie nowy wybór taska.
+
+**DoD (krok):**
+
+- Obserwowalne: bez taska / z taskiem (w tym running/paused przy zachowanym `taskId`); separator ` · `; status bez zmiany brzmienia.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -1470,7 +1494,7 @@
 | I/O / przepływy (start/`taskId`, resume, nested taski, PATCH pełny, tytuł arkusza, `GET /statistics/day`, `GET /statistics/summary`) | `dokumentacja_komunikacji.md`, `data_flow.md` | `SPEC-KOMUNIKACJA.md` |
 | Auth (login/hasło, Google login production, `GET /auth/me`, Sheets credentials) | `auth_security.md` | `SPEC-BEZPIECZENSTWO.md` |
 | Sheets (kolumna Task / etykieta pracodawcy / tytuł po rename) | `sheets_integracja.md`, `data_flow.md` | `SPEC-SHEETS.md` |
-| Frontend (Edytuj projekt + taski; select taska przy starcie; statystyki dzienne na `/home`; Statystyki na `/summary`) | `frontend_ux.md` | `SPEC-FRONTEND.md` |
+| Frontend (Edytuj projekt + taski; select taska przy starcie; linia kontekstu pod licznikiem z opcjonalnym taskiem; statystyki dzienne na `/home`; Statystyki na `/summary`) | `frontend_ux.md` | `SPEC-FRONTEND.md` |
 | Statystyki dzienne (`statistics`, blok na `/home`) | `architektura.md`, `dictionary.md`, komunikacja, data_flow, frontend_ux | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Statystyki na `/summary` (`GET /statistics/summary`) | frontend_ux, komunikacja, data_flow, dictionary, koncepcja, architektura | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Ręczne interwały dnia (`/home`, Faza 20.6) | koncepcja, frontend_ux, komunikacja, data_flow, dictionary, sheets_integracja | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md` |

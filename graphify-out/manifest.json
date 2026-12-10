@@ -756,9 +756,9 @@
     "semantic_hash": ""
   },
   "docs/frontend_ux.md": {
-    "mtime": 1796820841.4825544,
-    "seen": 1796824282.923296,
-    "ast_hash": "0920fd1777e2ab676d26f498a4c6149d",
+    "mtime": 1796901871.0650558,
+    "seen": 1796902296.676305,
+    "ast_hash": "d3e66de357117946ebfdfe48484bf13e",
     "semantic_hash": ""
   },
   "docs/sheets_integracja.md": {
@@ -774,9 +774,9 @@
     "semantic_hash": ""
   },
   "spec/SPEC-FRONTEND.md": {
-    "mtime": 1796820841.4825544,
-    "seen": 1796824282.9239197,
-    "ast_hash": "b702e4f7b00dc877995d489f615ac12b",
+    "mtime": 1796901871.065027,
+    "seen": 1796902296.6770551,
+    "ast_hash": "6d4aff2e245788785ae0c98802997861",
     "semantic_hash": ""
   },
   "spec/SPEC-README.md": {
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "time-tracking-app_major_plan.md": {
-    "mtime": 1796827616.478763,
-    "seen": 1796894211.3911386,
-    "ast_hash": "71b701fb6ea52974bf6915dd050a020a",
+    "mtime": 1796901871.065027,
+    "seen": 1796902296.677162,
+    "ast_hash": "43b6ecda12708b1bfc7543240618731a",
     "semantic_hash": ""
   },
   "apps/api/test/integration/setup-env.cjs": {
@@ -1146,9 +1146,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/ui/select.tsx": {
-    "mtime": 1796900118.0830617,
-    "seen": 1796900128.1472602,
-    "ast_hash": "f246e3867621067f357270285646b327",
+    "mtime": 1796900197.7024026,
+    "seen": 1796900967.269844,
+    "ast_hash": "ded5bf26f66f797992279da866f44e7e",
     "semantic_hash": ""
   },
   "apps/frontend/src/components/ui/separator.tsx": {
@@ -1164,9 +1164,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/features/tracking/tracking-panel.tsx": {
-    "mtime": 1796897422.382515,
-    "seen": 1796899741.2169046,
-    "ast_hash": "989070041f7517be371b1d24f91e687a",
+    "mtime": 1796902292.6090338,
+    "seen": 1796902296.674147,
+    "ast_hash": "44976b8334bfe4ff889e27e0e4366e77",
     "semantic_hash": ""
   },
   "apps/frontend/src/features/tracking/tracking.types.ts": {
@@ -1200,9 +1200,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/features/summary/summary-panel.tsx": {
-    "mtime": 1796898574.8591347,
-    "seen": 1796899741.2168546,
-    "ast_hash": "b88ccf4adf046cb29fead711e5378543",
+    "mtime": 1796900973.6327915,
+    "seen": 1796901047.7967303,
+    "ast_hash": "d6b15396112de444b7579a9b12368fbb",
     "semantic_hash": ""
   },
   "apps/frontend/src/features/summary/summary.types.ts": {
@@ -1512,9 +1512,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/features/export/export-panel.tsx": {
-    "mtime": 1796818737.3322635,
-    "seen": 1796824282.9216652,
-    "ast_hash": "93efe1137371d3588327a343b34d78a8",
+    "mtime": 1796901054.0325933,
+    "seen": 1796902296.673991,
+    "ast_hash": "06b5a9109a62aa70ba89a75f25448f2a",
     "semantic_hash": ""
   },
   "feature-plans/wykonany/time-tracking-app_feature_plan_faza-11-export-xlsx.md": {
@@ -1751,12 +1751,6 @@
     "ast_hash": "7881c09c313ffbe48f0612f824dcc9b3",
     "semantic_hash": ""
   },
-  "feature-plans/time-tracking-app_feature_plan_faza-21-task-project-edit-sheets.md": {
-    "mtime": 1796896808.4529977,
-    "seen": 1796897047.6797547,
-    "ast_hash": "749c07ebf70b9d5cfc09873447f24c6a",
-    "semantic_hash": ""
-  },
   "feature-plans/wykonany/time-tracking-app_feature_plan_faza-20-theme-menu-dropdown.md": {
     "mtime": 1796722430.3292797,
     "seen": 1796727165.9470282,
@@ -1971,6 +1965,18 @@
     "mtime": 1796893975.326298,
     "seen": 1796894211.3856251,
     "ast_hash": "d8eeaaad6180635aaf6b1f0f61abfbf4",
+    "semantic_hash": ""
+  },
+  "feature-plans/wykonany/time-tracking-app_feature_plan_faza-21-task-project-edit-sheets.md": {
+    "mtime": 1796896808.4529977,
+    "seen": 1796900967.2733784,
+    "ast_hash": "749c07ebf70b9d5cfc09873447f24c6a",
+    "semantic_hash": ""
+  },
+  "feature-plans/time-tracking-app_feature_plan_faza-23-timer-context-task.md": {
+    "mtime": 1796902293.0075688,
+    "seen": 1796902296.6765,
+    "ast_hash": "191d4d0691efbbc258272e352fe8765a",
     "semantic_hash": ""
   }
 }

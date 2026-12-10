@@ -19,7 +19,9 @@ import type {
 } from "@/features/catalog/catalog.types";
 
 const FILTER_ALL = "__all__";
-const triggerClassName = "h-11 w-full md:h-8";
+const labelClassName = "text-[0.875rem]";
+const triggerClassName = "h-11 w-full text-[1rem] md:h-8";
+const datePickerClassName = "text-[1rem]";
 
 function asFilterValue(id: string): string {
   return id === "" ? FILTER_ALL : id;
@@ -129,8 +131,10 @@ export function ExportPanel({
       </h1>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:max-md:grid-cols-2 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
-        <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
-          <Label htmlFor="export-project">Projekt</Label>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Label htmlFor="export-project" className={labelClassName}>
+            Projekt
+          </Label>
           <Select
             value={asFilterValue(filters.projectId)}
             onValueChange={(value) => {
@@ -162,8 +166,10 @@ export function ExportPanel({
           </Select>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
-          <Label htmlFor="export-employer">Pracodawca</Label>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Label htmlFor="export-employer" className={labelClassName}>
+            Pracodawca
+          </Label>
           <Select
             value={asFilterValue(filters.employerId)}
             onValueChange={(value) => {
@@ -195,8 +201,10 @@ export function ExportPanel({
           </Select>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
-          <Label htmlFor="export-from">Od</Label>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Label htmlFor="export-from" className={labelClassName}>
+            Od
+          </Label>
           <DatePicker
             id="export-from"
             data-testid="export-from"
@@ -205,11 +213,14 @@ export function ExportPanel({
               setFilters((f) => ({ ...f, from: next }))
             }
             disabled={loading}
+            className={datePickerClassName}
           />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-1.5 text-[0.95rem]">
-          <Label htmlFor="export-to">Do</Label>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Label htmlFor="export-to" className={labelClassName}>
+            Do
+          </Label>
           <DatePicker
             id="export-to"
             data-testid="export-to"
@@ -218,6 +229,7 @@ export function ExportPanel({
               setFilters((f) => ({ ...f, to: next }))
             }
             disabled={loading}
+            className={datePickerClassName}
           />
         </div>
       </div>

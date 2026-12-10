@@ -1,7 +1,7 @@
 ---
-wersja: 22
+wersja: 23
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-09
+data_modyfikacji: 2026-12-10
 ---
 
 # Frontend / UX — Time Tracking App
@@ -42,6 +42,8 @@ Szablon: `{Widok} = Tracking App`. Wyjątek: `/home` → stały `Tracking - Trac
 ## Zachowania UX
 
 - **Licznik segmentowy:** przy pause/resume reset od ~0 (bieżący segment); nie pokazuje sumy sesji jako głównego timera.
+- **Linia kontekstu pod licznikiem (`/home`):** w tym samym boxie timera, pod cyframi segmentu. Separator ` · `. Status: prefix `status` + stan sesji (`idle` / `running` / `paused` / `stopped`) — bez zmiany brzmienia. Bez wybranego taska: `nazwa projektu · status {status}`; gdy brak projektu: samo `status {status}`. Z wybranym aktywnym taskiem projektu (`taskId` w selectcie / stanie panelu): `nazwa projektu · nazwa taska · status {status}`. Źródło bloku taska = wybrany `taskId` w stanie panelu (także gdy select jest ukryty podczas running/paused — wybór sprzed startu). **Bez** wymogu odczytu nazwy taska z payloadu sesji / intervali. Etykieta segmentu nad licznikiem (`segmentLabel`) bez zmian w tym kontrakcie.
+  - **Zmiana względem:** linia pod licznikiem = projekt · status (albo samo status), bez opcjonalnego bloku taska. Obowiązuje wariant z opcjonalną nazwą taska między projektem a statusem.
 - **Ephemeralny feedback (sukces/błąd):** kanon to **toast Sonner** (shadcn) — auth (login/register), tracking (w tym 403 drugiej sesji), CRUD katalogu, summary, export, sheets. Nie trzymać tych komunikatów jako stałego tekstu pod inputem / w panelu. Loading, empty list i etykiety pól zostają lokalnie w widoku.
 - **Druga aktywna sesja:** API 403 → toast z envelope / `code` (nie stały blok pod timerem jako kanon).
 - **`/home` — tracking + statystyki dzienne + interwały dobowe:** układ: timer → select Projekt/(Task) → blok „Statystyki dzienne” → blok „Interwały dobowe”. Select Projekt steruje startem; przy starcie — **opcjonalny** select aktywnych (nie soft-deleted) tasków wybranego projektu (brak wyboru nie blokuje startu). Resume **bez** UI wyboru taska (dziedziczenie po stronie API). **Statystyki dzienne:** domyślnie **zwinięte** (nagłówek + strzałka; treść po rozwinięciu); etykiety UI: **„Czas pracy”** (suma `work`), **„Przerwy”** (suma `pause`), sekcja **„Projekty”** — wiersze per projekt tylko dla `work` (czytelny czas); dane z `GET /statistics/day` przez BFF — UI **nie** sumuje listy feedu; po zdarzeniu SSE feedu dnia → ponowny odczyt agregatu. Cały blok **ukryty**, gdy w bieżącej dobie lokalnej nie ma żadnego interwału (≥1 interwał ⇒ blok dostępny). **Interwały dobowe:** domyślnie **zwinięte** (ten sam wzorzec nagłówek + strzałka co statystyki); po rozwinięciu — lista interwałów **całej** bieżącej doby lokalnej (**wszystkie** projekty); kolejność **najnowszy zakończony na górze**; aktualizacja przez **SSE** (bez pollingu jako kanonu); nowa doba lokalna = pusta lista. Select Projekt / Task nie filtrują listy. Bez obowiązkowej kolumny / filtra Task. Blok statystyk nie jest trasą `/stats` (poza tym etapem).
@@ -79,7 +81,7 @@ Zmiana względem: wcześniejszy zapis „po akceptacji layoutu obowiązuje waria
 
 Kierunek: **ciepły tool** — ciepłe szarości / off-white + **jeden accent terracotta**; bez marketingowego hero. Gęstość: **comfortable** (tabele i formy z luźniejszym rytmem niż compact).
 
-Układ v1: **slim top bar** (brand/logo + nav + **menu użytkownika**); na `/home` **timer-first** (duży licznik segmentu nad akcjami i wyborem projektu; potem zwijane „Statystyki dzienne”; pod nimi zwijane „Interwały dobowe”).
+Układ v1: **slim top bar** (brand/logo + nav + **menu użytkownika**); na `/home` **timer-first** (duży licznik segmentu z linią kontekstu pod cyframi — projekt · opcjonalnie task · status — nad akcjami i wyborem projektu; potem zwijane „Statystyki dzienne”; pod nimi zwijane „Interwały dobowe”).
 
 **Zmiana względem:** wcześniejszy zapis „brand + nav + theme/logout” z osobnymi buttonami Wyloguj / Połącz z Sheets w top barze oraz toggle motywu poza menu. Obowiązuje: logo + menu użytkownika (dropdown); motyw wyłącznie przez switch w tym menu — **bez** osobnego toggle w top barze.
 
