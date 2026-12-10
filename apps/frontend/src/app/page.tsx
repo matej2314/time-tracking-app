@@ -1,7 +1,14 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import type { ReactElement } from "react";
 import { LoginForm } from "@/components/login-form";
 
-export default function Page(): ReactElement {
+export default async function Page(): Promise<ReactElement> {
+  const jar = await cookies();
+  if (jar.has("tt_access") || jar.has("tt_refresh")) {
+    redirect("/home");
+  }
+
   return (
     <main
       className="grid min-h-dvh place-items-center pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]"

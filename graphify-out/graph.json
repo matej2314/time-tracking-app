@@ -6554,7 +6554,7 @@
       "file_type": "code",
       "norm_label": "page()",
       "source_file": "apps/frontend/src/app/page.tsx",
-      "source_location": "L4"
+      "source_location": "L6"
     },
     {
       "id": "apps_frontend_src_components_ui_button_button",
@@ -13065,7 +13065,7 @@
       "source_location": "L1"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination",
       "label": "time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "_origin": "ast",
       "community": 13,
@@ -13073,11 +13073,11 @@
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L1"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_faza_1_paginacja_listy_arkuszy_sheets",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_faza_1_paginacja_listy_arkuszy_sheets",
       "label": "FAZA 1 \u2014 Paginacja listy arkuszy (`/sheets`)",
       "_origin": "ast",
       "community": 13,
@@ -13085,11 +13085,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "faza 1 \u2014 paginacja listy arkuszy (`/sheets`)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L34"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_1_api_get_sheets_dual_mode",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_1_api_get_sheets_dual_mode",
       "label": "KROK 1 \u2014 API: `GET /sheets` dual-mode",
       "_origin": "ast",
       "community": 13,
@@ -13097,11 +13097,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 1 \u2014 api: `get /sheets` dual-mode",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L38"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_2_bff_forwarding_query_page_pagesize",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_2_bff_forwarding_query_page_pagesize",
       "label": "KROK 2 \u2014 BFF: forwarding query `page`/`pageSize`",
       "_origin": "ast",
       "community": 13,
@@ -13109,11 +13109,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 2 \u2014 bff: forwarding query `page`/`pagesize`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L216"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_3_ui_sheets_select_pagesize_strony",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_3_ui_sheets_select_pagesize_strony",
       "label": "KROK 3 \u2014 UI `/sheets`: select `pageSize` + strony",
       "_origin": "ast",
       "community": 13,
@@ -13121,11 +13121,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 3 \u2014 ui `/sheets`: select `pagesize` + strony",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L292"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_4_regresja_tryb_bez_query_semantyka_delete",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_4_regresja_tryb_bez_query_semantyka_delete",
       "label": "KROK 4 \u2014 Regresja: tryb bez query + semantyka delete",
       "_origin": "ast",
       "community": 13,
@@ -13133,11 +13133,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "krok 4 \u2014 regresja: tryb bez query + semantyka delete",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L571"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_meta",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_meta",
       "label": "Meta",
       "_origin": "ast",
       "community": 13,
@@ -13145,11 +13145,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "meta",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L12"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_nowy_plik_apps_api_src_sheets_dto_list_sheets_query_dto_ts",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_nowy_plik_apps_api_src_sheets_dto_list_sheets_query_dto_ts",
       "label": "Nowy plik \u2014 `apps/api/src/sheets/dto/list-sheets-query.dto.ts`",
       "_origin": "ast",
       "community": 13,
@@ -13157,11 +13157,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "nowy plik \u2014 `apps/api/src/sheets/dto/list-sheets-query.dto.ts`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L53"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_propozycja_commit_message",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_propozycja_commit_message",
       "label": "Propozycja commit message",
       "_origin": "ast",
       "community": 13,
@@ -13169,11 +13169,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "propozycja commit message",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L639"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_api_src_sheets_sheets_controller_ts",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_api_src_sheets_sheets_controller_ts",
       "label": "Refaktor \u2014 `apps/api/src/sheets/sheets.controller.ts`",
       "_origin": "ast",
       "community": 13,
@@ -13181,11 +13181,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 `apps/api/src/sheets/sheets.controller.ts`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L161"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_api_src_sheets_sheets_service_ts",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_api_src_sheets_sheets_service_ts",
       "label": "Refaktor \u2014 `apps/api/src/sheets/sheets.service.ts`",
       "_origin": "ast",
       "community": 13,
@@ -13193,11 +13193,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 `apps/api/src/sheets/sheets.service.ts`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L81"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_frontend_src_app_api_sheets_route_ts",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_frontend_src_app_api_sheets_route_ts",
       "label": "Refaktor \u2014 `apps/frontend/src/app/api/sheets/route.ts`",
       "_origin": "ast",
       "community": 13,
@@ -13205,11 +13205,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 `apps/frontend/src/app/api/sheets/route.ts`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L228"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_frontend_src_app_app_sheets_page_tsx",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_frontend_src_app_app_sheets_page_tsx",
       "label": "Refaktor \u2014 `apps/frontend/src/app/(app)/sheets/page.tsx`",
       "_origin": "ast",
       "community": 13,
@@ -13217,11 +13217,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 `apps/frontend/src/app/(app)/sheets/page.tsx`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L337"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_frontend_src_features_sheets_sheets_panel_tsx",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_frontend_src_features_sheets_sheets_panel_tsx",
       "label": "Refaktor \u2014 `apps/frontend/src/features/sheets/sheets-panel.tsx`",
       "_origin": "ast",
       "community": 13,
@@ -13229,11 +13229,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 `apps/frontend/src/features/sheets/sheets-panel.tsx`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L390"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_frontend_src_features_sheets_sheets_types_ts",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_frontend_src_features_sheets_sheets_types_ts",
       "label": "Refaktor \u2014 `apps/frontend/src/features/sheets/sheets.types.ts`",
       "_origin": "ast",
       "community": 13,
@@ -13241,11 +13241,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "refaktor \u2014 `apps/frontend/src/features/sheets/sheets.types.ts`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L306"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_time_tracking_app_feature_plan_faza_25_paginacja_listy_sheets",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_time_tracking_app_feature_plan_faza_25_paginacja_listy_sheets",
       "label": "Time Tracking App \u2014 feature plan: Faza 25 paginacja listy `/sheets`",
       "_origin": "ast",
       "community": 13,
@@ -13253,11 +13253,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "time tracking app \u2014 feature plan: faza 25 paginacja listy `/sheets`",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L1"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_weryfikacja_wycinka",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_weryfikacja_wycinka",
       "label": "Weryfikacja wycinka",
       "_origin": "ast",
       "community": 13,
@@ -13265,11 +13265,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "weryfikacja wycinka",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L649"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_za\u0142o\u017cenia",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_za\u0142o\u017cenia",
       "label": "Za\u0142o\u017cenia",
       "_origin": "ast",
       "community": 13,
@@ -13277,11 +13277,11 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "za\u0142ozenia",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L23"
     },
     {
-      "id": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_\u015blad_do_major_po_implementacji_poza_t\u0105_sesj\u0105",
+      "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_\u015blad_do_major_po_implementacji_poza_t\u0105_sesj\u0105",
       "label": "\u015alad do major (po implementacji \u2014 poza t\u0105 sesj\u0105)",
       "_origin": "ast",
       "community": 13,
@@ -13289,7 +13289,7 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "slad do major (po implementacji \u2014 poza ta sesja)",
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
       "source_location": "L662"
     },
     {
@@ -34794,7 +34794,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/api/src/sheets/sheets.service.spec.ts",
-      "source_location": "L116",
+      "source_location": "L114",
       "weight": 1.0
     },
     {
@@ -46836,7 +46836,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/app/page.tsx",
-      "source_location": "L2",
+      "source_location": "L4",
       "weight": 1.0
     },
     {
@@ -54521,7 +54521,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/app/page.tsx",
-      "source_location": "L1",
+      "source_location": "L3",
       "type_only": true,
       "weight": 1.0
     },
@@ -54534,7 +54534,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "apps/frontend/src/app/page.tsx",
-      "source_location": "L2",
+      "source_location": "L4",
       "weight": 1.0
     },
     {
@@ -64105,7 +64105,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/app/page.tsx",
-      "source_location": "L4",
+      "source_location": "L6",
       "weight": 1.0
     },
     {
@@ -69507,204 +69507,6 @@
       "confidence_score": 1.0,
       "source_file": "feature-plans/odlozone/time-tracking-app_feature_plan_faza-9-tracking-mutations-summary.md",
       "source_location": "L814",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_time_tracking_app_feature_plan_faza_25_paginacja_listy_sheets",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L1",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_faza_1_paginacja_listy_arkuszy_sheets",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_2_bff_forwarding_query_page_pagesize",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L216",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_faza_1_paginacja_listy_arkuszy_sheets",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_3_ui_sheets_select_pagesize_strony",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L292",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_faza_1_paginacja_listy_arkuszy_sheets",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_1_api_get_sheets_dual_mode",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L38",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_faza_1_paginacja_listy_arkuszy_sheets",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_4_regresja_tryb_bez_query_semantyka_delete",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L571",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_1_api_get_sheets_dual_mode",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_api_src_sheets_sheets_controller_ts",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L161",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_1_api_get_sheets_dual_mode",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_nowy_plik_apps_api_src_sheets_dto_list_sheets_query_dto_ts",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L53",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_1_api_get_sheets_dual_mode",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_api_src_sheets_sheets_service_ts",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L81",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_2_bff_forwarding_query_page_pagesize",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_frontend_src_app_api_sheets_route_ts",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L228",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_3_ui_sheets_select_pagesize_strony",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_frontend_src_features_sheets_sheets_types_ts",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L306",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_3_ui_sheets_select_pagesize_strony",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_frontend_src_app_app_sheets_page_tsx",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L337",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_3_ui_sheets_select_pagesize_strony",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_frontend_src_features_sheets_sheets_panel_tsx",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L390",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_4_regresja_tryb_bez_query_semantyka_delete",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_propozycja_commit_message",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L639",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_time_tracking_app_feature_plan_faza_25_paginacja_listy_sheets",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_meta",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L12",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_time_tracking_app_feature_plan_faza_25_paginacja_listy_sheets",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_za\u0142o\u017cenia",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L23",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_time_tracking_app_feature_plan_faza_25_paginacja_listy_sheets",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_faza_1_paginacja_listy_arkuszy_sheets",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L34",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_time_tracking_app_feature_plan_faza_25_paginacja_listy_sheets",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_weryfikacja_wycinka",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L649",
-      "weight": 1.0
-    },
-    {
-      "source": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_time_tracking_app_feature_plan_faza_25_paginacja_listy_sheets",
-      "target": "feature_plans_time_tracking_app_feature_plan_faza_25_sheets_pagination_\u015blad_do_major_po_implementacji_poza_t\u0105_sesj\u0105",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "feature-plans/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
-      "source_location": "L662",
       "weight": 1.0
     },
     {
@@ -75161,6 +74963,204 @@
       "confidence_score": 1.0,
       "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-24-projects-zadania-modal.md",
       "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_time_tracking_app_feature_plan_faza_25_paginacja_listy_sheets",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_faza_1_paginacja_listy_arkuszy_sheets",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_2_bff_forwarding_query_page_pagesize",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L216",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_faza_1_paginacja_listy_arkuszy_sheets",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_3_ui_sheets_select_pagesize_strony",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L292",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_faza_1_paginacja_listy_arkuszy_sheets",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_1_api_get_sheets_dual_mode",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L38",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_faza_1_paginacja_listy_arkuszy_sheets",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_4_regresja_tryb_bez_query_semantyka_delete",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L571",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_1_api_get_sheets_dual_mode",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_api_src_sheets_sheets_controller_ts",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L161",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_1_api_get_sheets_dual_mode",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_nowy_plik_apps_api_src_sheets_dto_list_sheets_query_dto_ts",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L53",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_1_api_get_sheets_dual_mode",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_api_src_sheets_sheets_service_ts",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L81",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_2_bff_forwarding_query_page_pagesize",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_frontend_src_app_api_sheets_route_ts",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L228",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_3_ui_sheets_select_pagesize_strony",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_frontend_src_features_sheets_sheets_types_ts",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L306",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_3_ui_sheets_select_pagesize_strony",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_frontend_src_app_app_sheets_page_tsx",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L337",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_3_ui_sheets_select_pagesize_strony",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_refaktor_apps_frontend_src_features_sheets_sheets_panel_tsx",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L390",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_krok_4_regresja_tryb_bez_query_semantyka_delete",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_propozycja_commit_message",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L639",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_time_tracking_app_feature_plan_faza_25_paginacja_listy_sheets",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_meta",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_time_tracking_app_feature_plan_faza_25_paginacja_listy_sheets",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_za\u0142o\u017cenia",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_time_tracking_app_feature_plan_faza_25_paginacja_listy_sheets",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_faza_1_paginacja_listy_arkuszy_sheets",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L34",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_time_tracking_app_feature_plan_faza_25_paginacja_listy_sheets",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_weryfikacja_wycinka",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L649",
+      "weight": 1.0
+    },
+    {
+      "source": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_time_tracking_app_feature_plan_faza_25_paginacja_listy_sheets",
+      "target": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_25_sheets_pagination_\u015blad_do_major_po_implementacji_poza_t\u0105_sesj\u0105",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "feature-plans/wykonany/time-tracking-app_feature_plan_faza-25-sheets-pagination.md",
+      "source_location": "L662",
       "weight": 1.0
     },
     {
@@ -84794,7 +84794,7 @@
       "confidence_score": 0.85,
       "context": "argument",
       "source_file": "apps/api/src/sheets/sheets.service.spec.ts",
-      "source_location": "L63",
+      "source_location": "L61",
       "weight": 1.0
     },
     {
@@ -84883,5 +84883,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "258ffa36d418d23e21762d75be0a2fcfb440240c"
+  "built_at_commit": "a4330fdf055cde8c9484b58bbf47e783a815a93d"
 }
