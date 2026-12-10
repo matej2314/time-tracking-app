@@ -3,6 +3,7 @@ import { asSheetId, type SheetId, type UserId } from "@time-tracking/shared";
 import type { Sheet } from "@time-tracking/db";
 import { PrismaService } from "../prisma/prisma.service";
 import { QueueService } from "../queue/queue.service";
+import type { SheetPageSize } from "./dto/list-sheets-query.dto";
 
 export type SheetStatus = "active" | "archived";
 
@@ -17,6 +18,21 @@ export type SheetView = {
   createdAt: string;
 };
 
+export type SheetsListResult = {
+  items: SheetView[];
+  meta: {
+    page: number;
+    pageSize: SheetPageSize;
+    totalItems: number;
+    totalPages: number;
+  };
+};
+
+export type ListSheetsPagination = {
+  page: number;
+  pageSize: SheetPageSize;
+};
+
 type SheetListRow = Sheet & {
   project: { name: string } | null;
 };
@@ -28,13 +44,48 @@ export class SheetsService {
     private readonly queue: QueueService,
   ) {}
 
-  async list(userId: UserId): Promise<SheetView[]> {
-    const rows = await this.prisma.sheet.findMany({
-      where: { userId },
-      include: { project: { select: { name: true } } },
-      orderBy: [{ status: "asc" }, { createdAt: "desc" }],
-    });
-    return rows.map(toView);
+  async list(userId: UserId): Promise<SheetView[]>;
+  async list(
+    userId: UserId,
+    pagination: ListSheetsPagination,
+  ): Promise<SheetsListResult>;
+  async list(
+    userId: UserId,
+    pagination?: ListSheetsPagination,
+  ): Promise<SheetView[] | SheetsListResult> {
+    const where = { userId };
+    const orderBy = [
+      { status: "asc" as const },
+      { createdAt: "desc" as const },
+    ];
+    const include = { project: { select: { name: true } } };
+
+    if (pagination === undefined) {
+      const rows = await this.prisma.sheet.findMany({
+        where,
+        include,
+        orderBy,
+      });
+      return rows.map(toView);
+    }
+
+    const { page, pageSize } = pagination;
+    const [totalItems, rows] = await this.prisma.$transaction([
+      this.prisma.sheet.count({ where }),
+      this.prisma.sheet.findMany({
+        where,
+        include,
+        orderBy,
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+    ]);
+
+    const totalPages = totalItems === 0 ? 0 : Math.ceil(totalItems / pageSize);
+    return {
+      items: rows.map(toView),
+      meta: { page, pageSize, totalItems, totalPages },
+    };
   }
 
   async remove(userId: UserId, sheetId: SheetId): Promise<void> {

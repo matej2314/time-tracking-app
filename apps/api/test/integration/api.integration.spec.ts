@@ -492,6 +492,64 @@ describe("API integration", () => {
     ).toBe(true);
   });
 
+  it("integration_sheets_list_paginated_returns_items_meta", async () => {
+    const cookie = await login();
+    const res = await fetch(`${baseUrl}/sheets?page=1&pageSize=10`, {
+      headers: { cookie },
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      items: unknown[];
+      meta: {
+        page: number;
+        pageSize: number;
+        totalItems: number;
+        totalPages: number;
+      };
+    };
+    expect(Array.isArray(body.items)).toBe(true);
+    expect(body.meta.page).toBe(1);
+    expect(body.meta.pageSize).toBe(10);
+    expect(typeof body.meta.totalItems).toBe("number");
+    expect(typeof body.meta.totalPages).toBe("number");
+  });
+
+  it("integration_sheets_list_only_page_returns_400", async () => {
+    const cookie = await login();
+    const res = await fetch(`${baseUrl}/sheets?page=1`, {
+      headers: { cookie },
+    });
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toMatchObject({
+      statusCode: 400,
+      message: expect.anything(),
+    });
+  });
+
+  it("integration_sheets_list_only_page_size_returns_400", async () => {
+    const cookie = await login();
+    const res = await fetch(`${baseUrl}/sheets?pageSize=10`, {
+      headers: { cookie },
+    });
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toMatchObject({
+      statusCode: 400,
+      message: expect.anything(),
+    });
+  });
+
+  it("integration_sheets_list_invalid_page_size_returns_400", async () => {
+    const cookie = await login();
+    const res = await fetch(`${baseUrl}/sheets?page=1&pageSize=7`, {
+      headers: { cookie },
+    });
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toMatchObject({
+      statusCode: 400,
+      message: expect.anything(),
+    });
+  });
+
   it("integration_sheets_list_without_auth_returns_401", async () => {
     const res = await fetch(`${baseUrl}/sheets`);
     expect(res.status).toBe(401);

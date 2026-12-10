@@ -24,45 +24,49 @@ function createHarness() {
   }> = [];
   const projectFindCalls: unknown[] = [];
 
+  function filteredSorted(where: { userId: string }) {
+    const rows = sheets.filter((s) => s.userId === where.userId);
+    const statusOrder = (s: SheetRow): number =>
+      s.status === "active" ? 0 : 1;
+    return [...rows].sort((a, b) => {
+      const statusDiff = statusOrder(a) - statusOrder(b);
+      if (statusDiff !== 0) return statusDiff;
+      return b.createdAt.getTime() - a.createdAt.getTime();
+    });
+  }
+
+  function withProject(s: SheetRow) {
+    return {
+      ...s,
+      // active: name from live project; archived: orphan — only denormalized projectName
+      project:
+        s.status === "active" && s.projectName ? { name: s.projectName } : null,
+    };
+  }
+
   const prisma = {
     sheet: {
       findMany: jest.fn(
         async ({
           where,
-          orderBy,
+          skip,
+          take,
         }: {
           where: { userId: string };
           include?: { project?: { select: { name: true } } };
           orderBy: Array<Record<string, "asc" | "desc">>;
+          skip?: number;
+          take?: number;
         }) => {
-          const rows = sheets.filter((s) => s.userId === where.userId);
-          const statusOrder = (s: SheetRow): number =>
-            s.status === "active" ? 0 : 1;
-          return [...rows]
-            .sort((a, b) => {
-              for (const clause of orderBy) {
-                if ("status" in clause) {
-                  const diff = statusOrder(a) - statusOrder(b);
-                  if (diff !== 0) return clause.status === "asc" ? diff : -diff;
-                }
-                if ("createdAt" in clause) {
-                  const diff = a.createdAt.getTime() - b.createdAt.getTime();
-                  if (diff !== 0)
-                    return clause.createdAt === "asc" ? diff : -diff;
-                }
-              }
-              return 0;
-            })
-            .map((s) => ({
-              ...s,
-              // active: name from live project; archived: orphan — only denormalized projectName
-              project:
-                s.status === "active" && s.projectName
-                  ? { name: s.projectName }
-                  : null,
-            }));
+          let rows = filteredSorted(where).map(withProject);
+          if (skip !== undefined) rows = rows.slice(skip);
+          if (take !== undefined) rows = rows.slice(0, take);
+          return rows;
         },
       ),
+      count: jest.fn(async ({ where }: { where: { userId: string } }) => {
+        return filteredSorted(where).length;
+      }),
       findFirst: jest.fn(
         async ({ where }: { where: { id: string; userId: string } }) => {
           const row = sheets.find(
@@ -88,6 +92,9 @@ function createHarness() {
         return null;
       }),
     },
+    $transaction: jest.fn(async (ops: Promise<unknown>[]) => {
+      return Promise.all(ops);
+    }),
   };
 
   const queue = {
@@ -168,6 +175,65 @@ describe("sheets_list_returns_active_and_archived_for_owner", () => {
     expect(listed[1]).toMatchObject({
       status: "archived",
       projectName: "Former App",
+    });
+  });
+});
+
+describe("sheets_list_paginated_returns_items_meta", () => {
+  it("returns { items, meta } with skip/take", async () => {
+    const { service, sheets, prisma } = createHarness();
+    const base = new Date("2026-01-01T00:00:00.000Z");
+    for (let i = 0; i < 3; i += 1) {
+      sheets.push({
+        id: `44444444-4444-4444-8444-4444444444${10 + i}`,
+        userId: "user-1",
+        status: "active",
+        spreadsheetId: `ss-${i}`,
+        spreadsheetUrl: `https://example.test/${i}`,
+        projectId: "33333333-3333-4333-8333-333333333333",
+        projectName: `P${i}`,
+        syncedAt: null,
+        createdAt: new Date(base.getTime() + i * 1000),
+      });
+    }
+
+    const result = await service.list("user-1", { page: 1, pageSize: 10 });
+    expect(result.items).toHaveLength(3);
+    expect(result.meta).toEqual({
+      page: 1,
+      pageSize: 10,
+      totalItems: 3,
+      totalPages: 1,
+    });
+    expect(prisma.sheet.count).toHaveBeenCalled();
+    expect(prisma.sheet.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ skip: 0, take: 10 }),
+    );
+  });
+});
+
+describe("sheets_list_paginated_page_out_of_range", () => {
+  it("returns empty items with coherent totalPages", async () => {
+    const { service, sheets } = createHarness();
+    sheets.push({
+      id: "44444444-4444-4444-8444-444444444420",
+      userId: "user-1",
+      status: "active",
+      spreadsheetId: "ss-one",
+      spreadsheetUrl: "https://example.test/one",
+      projectId: null,
+      projectName: "One",
+      syncedAt: null,
+      createdAt: new Date("2026-01-01T00:00:00.000Z"),
+    });
+
+    const result = await service.list("user-1", { page: 99, pageSize: 10 });
+    expect(result.items).toEqual([]);
+    expect(result.meta).toEqual({
+      page: 99,
+      pageSize: 10,
+      totalItems: 1,
+      totalPages: 1,
     });
   });
 });

@@ -1540,6 +1540,61 @@
 
 ---
 
+## Faza 25 — Paginacja listy arkuszy (`/sheets`)
+
+**Status:** `WYKONANY`
+
+**Opis:** Opcjonalna paginacja backendowa istniejącego `GET /sheets` (dual-mode: brak query → pełna tablica; `page`+`pageSize` → `{ items, meta }`) oraz sterowanie nią z UI `/sheets` (select `pageSize` domyślnie 25; wybór strony przy `totalPages > 1`). BFF = cienkie proxy z forwardingiem query. **Bez** nowego endpointu. Semantyka opcjonalności parametrów jest **inna** niż obowiązkowa paginacja `GET /intervals`. **Odniesienie:** Faza 2 / Krok 2.4 (`WYKONANY`) — wzorzec `page`/`pageSize` + meta; Faza 4 / Krok 4.4 (`WYKONANY`) — wzorzec UX selectów na `/summary`; Faza 8 (`WYKONANY`) — powierzchnia `/sheets` list/delete — rozszerzenie, **bez** przepisywania historii. Kontrakt: `docs/dokumentacja_komunikacji.md`, `docs/frontend_ux.md`, `SPEC-KOMUNIKACJA.md` (F-16), `SPEC-FRONTEND.md` (F-12).
+
+**DoD (faza):**
+
+- Bez query API zwraca pełną tablicę; z poprawnymi `page`+`pageSize` — stronę + meta; tylko jeden parametr / niedozwolony `pageSize` → błąd walidacji.
+- UI `/sheets` zmienia stronę / `pageSize` z widocznym efektem na liście; zawsze wysyła query; po Usuń refresh z regułą pustej strony (`page > 1` → zejście o 1).
+- BFF forwarduje `page`/`pageSize` bez logiki biznesowej; delete `active`/`archived` bez regresji semantyki.
+- Żaden element `WYKONANY` / `OSIĄGNIĘTY` wcześniejszych faz nie został przepisany.
+
+### Krok 25.1 — API `GET /sheets` dual-mode
+
+**Status:** `WYKONANY`
+
+**Opis:** Walidacja query `page`/`pageSize`; tryb pełnej listy vs `{ items, meta }`; allowlista `10`/`25`/`50`/`100`; izolacja per `userId`. Odniesienie: Faza 2 / Krok 2.4 (`WYKONANY`) — wzorzec paginacji; Faza 8 / Krok 8.2 (`WYKONANY`) — rozszerzenie `GET /sheets`, nie przepisanie historii.
+
+**DoD (krok):**
+
+- Dual-mode i walidacja zgodne z `SPEC-KOMUNIKACJA.md` F-16 / docs komunikacji.
+
+### Krok 25.2 — BFF forwarding query sheets
+
+**Status:** `WYKONANY`
+
+**Opis:** Lustrzana ścieżka sheets: forward `page`/`pageSize` na `GET /sheets` bez reguł biznesowych paginacji w BFF. Odniesienie: Faza 4 / Krok 4.5 (`WYKONANY`) — cienki BFF.
+
+**DoD (krok):**
+
+- Query dociera do api; BFF bez logiki „biznes” paginacji sheets.
+
+### Krok 25.3 — UI `/sheets`: select `pageSize` + strony
+
+**Status:** `WYKONANY`
+
+**Opis:** Select `pageSize` (domyślnie 25); wybór strony przy wielu stronach (select numeru; prev/next jak `/summary` dozwolone); zawsze query; po Usuń refresh bieżącej strony, przy pustej stronie i `page > 1` → zejście o 1. Odniesienie: Faza 4 / Krok 4.4 (`WYKONANY`) — wzorzec UX; Faza 8 (`WYKONANY`) — rozszerzenie `/sheets`.
+
+**DoD (krok):**
+
+- Kontrolki i refresh po Usuń zgodne z `SPEC-FRONTEND.md` F-12 / `docs/frontend_ux.md`.
+
+### Krok 25.4 — Regresja lista/delete sheets
+
+**Status:** `WYKONANY`
+
+**Opis:** Bez query odpowiedź nadal pełna tablica dla klienta bez parametrów; delete `active`/`archived` bez regresji semantyki. Odniesienie: Faza 8 (`WYKONANY`) — regresja powierzchni list/delete.
+
+**DoD (krok):**
+
+- Tryb bez query i semantyka delete bez regresji względem Fazy 8.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -1557,4 +1612,5 @@
 | Usuń Interval z `/summary` (`DELETE /intervals/:intervalId`, Faza 20.7) | frontend_ux, koncepcja, dictionary, data_flow, komunikacja | `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md` |
 | Zapis nowego wiersza Sheets przez update (Faza 20.8) | `sheets_integracja.md`, `data_flow.md`, `dokumentacja_komunikacji.md`, `testy.md` | `SPEC-SHEETS.md` |
 | Mutacje Tracking z `/summary` (Faza 9, `ODŁOŻONA`) | frontend_ux, komunikacja, sheets_integracja | `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-SHEETS.md` |
+| Paginacja listy `/sheets` (Faza 25; dual-mode `GET /sheets`) | `dokumentacja_komunikacji.md`, `frontend_ux.md` | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

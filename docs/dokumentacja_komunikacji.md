@@ -1,5 +1,5 @@
 ---
-wersja: 20
+wersja: 21
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-10
 ---
@@ -148,8 +148,27 @@ Delete projektu → **bez** enqueue delete spreadsheet; efekt uboczny = Sheet �
 
 | Metoda | Ścieżka | Opis |
 |--------|---------|------|
-| `GET` | `/sheets` | lista metadanych Sheet ze statusem `active` / `archived` |
+| `GET` | `/sheets` | lista metadanych Sheet ze statusem `active` / `archived`; **opcjonalna** paginacja query (dual-mode) |
 | `DELETE` | `/sheets/:sheetId` | delete wg statusu: `active` = odpięcie + Google + metadane; `archived` = tylko Google + metadane (**bez** weryfikacji projektu) |
+
+**Query (paginacja, opcjonalna):**
+
+| Parametr | Opis |
+|----------|------|
+| `page` | numer strony (od 1); poza zakresem — pusta strona / meta spójna z `GET /intervals` |
+| `pageSize` | dozwolone: `10` / `25` / `50` / `100` (ta sama allowlista co intervale) |
+
+**Dual-mode odpowiedzi:**
+
+| Query | Odpowiedź |
+|-------|-----------|
+| Brak `page` **i** `pageSize` | pełna tablica metadanych Sheet jak dotychczas (`SheetView[]`) |
+| Oba obecne (`page` + `pageSize`) | `{ items, meta }` — `meta`: `page`, `pageSize`, `totalItems`, `totalPages` (jak `/intervals`) |
+| Tylko jeden z parametrów | błąd walidacji (bez domyślania drugiego) |
+
+Paginację egzekwuje **api** (query → DB). BFF: cienkie proxy z forwardingiem `page`/`pageSize` — bez reguł biznesowych paginacji w BFF. UI `/sheets` zawsze woła tryb z query (patrz `frontend_ux.md`).
+
+**Zmiana względem:** `GET /sheets` = wyłącznie pełna lista bez query. Obowiązuje dual-mode powyżej; tryb bez parametrów zostaje dla klientów spoza UI `/sheets`.
 
 ### Eksport
 
@@ -195,7 +214,7 @@ Szczegóły ścieżek start/callback doprecyzowuje implementacja przy zachowaniu
 - Rola: przekazać cookie / odpowiedź z Nest; **podstawowa walidacja Zod** wejścia.
 - Przy rejestracji: BFF sprawdza zgodność hasło / powtórzone hasło przed proxy; może lustrzać politykę złożoności hasła z `auth_security.md` (jak mismatch); API = SoT odrzucenia. API dostaje tylko e-mail + hasło (bez pola confirm).
 - **Nie** implementuje reguł trackingu, max 1 sesji ani syncu Sheets.
-- Ścieżki lustrzane względem API (auth, tracking w tym `POST /tracking/manual`, employers, projects, intervals w tym `DELETE /intervals/:intervalId`, statistics, sheets, export, …). SSE: proxy lub bezpośrednie podłączenie UI do API zgodnie z ograniczeniami EventSource / cookie — bez reguł domenowych w BFF. Odczyty agregatów: cienkie proxy BFF → `GET /statistics/day` oraz BFF → `GET /statistics/summary`. Ręczne create / delete interwału: Zod + proxy; **zero** reguł syncu Sheets w BFF.
+- Ścieżki lustrzane względem API (auth, tracking w tym `POST /tracking/manual`, employers, projects, intervals w tym `DELETE /intervals/:intervalId`, statistics, sheets w tym forwarding query `page`/`pageSize` na `GET /sheets`, export, …). SSE: proxy lub bezpośrednie podłączenie UI do API zgodnie z ograniczeniami EventSource / cookie — bez reguł domenowych w BFF. Odczyty agregatów: cienkie proxy BFF → `GET /statistics/day` oraz BFF → `GET /statistics/summary`. Ręczne create / delete interwału: Zod + proxy; **zero** reguł syncu Sheets w BFF. Lista arkuszy: forwarding query paginacji bez logiki biznesowej w BFF.
 
 ---
 

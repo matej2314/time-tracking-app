@@ -1,5 +1,5 @@
 ---
-wersja: 24
+wersja: 25
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-10
 ---
@@ -18,7 +18,7 @@ Warstwa UI i doświadczenie użytkownika. Granice BFF: `dokumentacja_komunikacji
 | `/projects` | Katalog + CRUD projektów (create + **Edytuj** w tym samym Dialogu dla metadanych; osobny Dialog **„Zadania”** do zarządzania zadaniami) |
 | `/summary` | Podsumowanie: filtry → zwijane „Statystyki” (cała historia) → tabela / paginacja; **Usuń** zamkniętego Interval; edycja/delete Tracking — Faza 9 |
 | `/export` | Ręczne generowanie eksportu `.xlsx` (filtry łączone) |
-| `/sheets` | Lista arkuszy ze statusem `active`/`archived` + delete |
+| `/sheets` | Lista arkuszy ze statusem `active`/`archived`; select `pageSize` + nawigacja stron; delete |
 
 **Zmiana względem:** wcześniejszy zestaw czterech tras po zalogowaniu bez `/export` i `/sheets`. Obowiązuje: shell z nawigacją między `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + **menu użytkownika** (logo / dropdown — w tym switch motywu; patrz Design system).
 
@@ -56,7 +56,8 @@ Szablon: `{Widok} = Tracking App`. Wyjątek: `/home` → stały `Tracking - Trac
   - **Zmiana względem:** na `/summary` jedyna mutacja = edycja + delete sesji Tracking. Obowiązuje w tym etapie: Usuń **Interval**; edit/delete Tracking **poza** tym etapem (Faza 9).
   - **Zmiana względem:** `/summary` = tylko filtry + tabela / paginacja bez bloku agregatu. Obowiązuje zwijane „Statystyki” pod filtrami wg powyżej.
 - **`/export`:** wybór filtrów (`projectId` / `employerId` / zakres dat) + ręczne wygenerowanie pliku **`.xlsx`** on-demand.
-- **`/sheets`:** lista arkuszy ze statusem; delete: `active` = odpięcie + usunięcie Spreadsheet + metadane (projekt/trackingi zostają); `archived` = tylko Spreadsheet + metadane, bez weryfikacji projektu.
+- **`/sheets`:** lista arkuszy ze statusem z **paginacją**. UI zawsze woła BFF → `GET /sheets` z query `page` + `pageSize` (tryb paginacji; nie pobiera pełnej listy bez query). Select rozmiaru strony: `10` / `25` / `50` / `100`, **domyślnie 25**. Przy `totalPages > 1` — wybór konkretnej strony (select numeru; prev/next jak na `/summary` dozwolone). Delete bez zmian semantyki: `active` = odpięcie + usunięcie Spreadsheet + metadane (projekt/trackingi zostają); `archived` = tylko Spreadsheet + metadane, bez weryfikacji projektu. Po Usuń: refresh bieżącej strony z tymi samymi `page`/`pageSize`; jeśli strona pusta a `page > 1` → zejście o 1 stronę i ponowny odczyt.
+  - **Zmiana względem:** `/sheets` = pełna lista + delete bez kontrolek paginacji. Obowiązuje select `pageSize` + nawigacja stron i zawsze query z UI.
 - **Create / edit katalogu (`/employers`, `/projects`):** nad listą button **Dodaj** (toggle otwórz/zamknij modal). Formularz create wyłącznie w modalu (Dialog shadcn); submit **Zapisz**. Sukces (create / Edytuj / usuwanie projektu): **toast** → pauza 0,5–0,7 s → auto-zamknięcie modala → refresh listy/stanu widoku. Błąd: toast, modal zostaje otwarty. Zamknięcie bez zapisu: **Anuluj** / **×** / klik w overlay; przy zamknięciu reset stanu formularza.
   - **`/projects` — Edytuj:** na liście button **Edytuj** → **ten sam** Dialog co create, **wypełniony** danymi projektu (metadane); **Zapisz** → `PATCH` **bez** pola `tasks`; Anuluj / × / overlay → **bez** zapisu; rytm toast jak create. Bez osobnego ekranu edit poza modalem. **Bez** sekcji zadań w tym modalu.
   - **`/projects` — pola create/edit (metadane):** nazwa (wymagana); switch **„projekt własny”**; select pracodawcy (**opcjonalny**) z listą zwykłych employerów oraz pozycją systemową UI **„bez pracodawcy”** zawsze na końcu listy (sentinel — nie encja DB); **stack (opcjonalnie)**; **`githubUrl` (opcjonalnie)** — URL repozytorium; puste pole nie blokuje submit i nie wymusza wysyłki URL. Brak wymogu wyświetlania `githubUrl` na wierszu listy poza modalem.

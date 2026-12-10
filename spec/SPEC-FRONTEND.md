@@ -1,5 +1,5 @@
 ---
-wersja: 24
+wersja: 25
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-10
 ---
@@ -84,7 +84,9 @@ F-10. `/home`: układ **timer → select Projekt/(Task) → blok „Statystyki d
 
 F-11. `/export`: UI filtrów łączonych (`projectId` / `employerId` / zakres dat) + ręczne generowanie wyłącznie **`.xlsx`**.
 
-F-12. `/sheets`: lista ze statusem `active`/`archived`; delete zgodny z semantyką docs (`active` vs `archived`).
+F-12. `/sheets`: lista ze statusem `active`/`archived` z **paginacją**. UI zawsze woła BFF → `GET /sheets` z query `page` + `pageSize` (tryb paginacji; nie pełna lista bez query). Select `pageSize`: `10` / `25` / `50` / `100`, **domyślnie 25**. Przy `totalPages > 1` — wybór konkretnej strony (select numeru; prev/next jak na `/summary` dozwolone). Delete zgodny z semantyką docs (`active` vs `archived`) — bez zmian. Po Usuń: refresh bieżącej strony z tymi samymi `page`/`pageSize`; jeśli strona pusta a `page > 1` → zejście o 1 stronę i ponowny odczyt.
+
+**Zmiana względem:** F-12 = lista + delete bez kontrolek paginacji / bez wymogu query. Obowiązuje select `pageSize` + nawigacja stron i zawsze tryb paginacji z UI — wg `docs/frontend_ux.md`.
 
 F-13. Shell/nav obejmuje linki do `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + **menu użytkownika** (F-17 / F-18). Motyw wyłącznie przez menu (F-5 / F-18) — **bez** osobnego toggle w top barze.
 
@@ -141,6 +143,7 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - Wołać Nest, Prisma, workera ani Google bezpośrednio z klienta przeglądarki z pominięciem BFF (wyjątek techniczny: podłączenie SSE do API przy zachowaniu auth cookie — bez reguł domenowych w kliencie).
 - Implementować przejść sesji trackingu wyłącznie w React jako SSOT.
 - Pomijać paginacji na `/summary` albo hardcodować nieskończoną listę bez `page`/`pageSize`.
+- Hardcodować nieskończoną listę na `/sheets` bez `page`/`pageSize` (F-12 wymaga trybu paginacji z UI).
 - Wprowadzać drugiego zestawu fontów/kolorów poza tokenami DS bez aktualizacji `frontend_ux.md`.
 - Wymagać zgodności układu z plikami w `docs/mockups/` jako SoT / bramki akceptacji.
 - Wymagać unit testów komponentów jako bramki v1 (`docs/testy.md`).
@@ -176,7 +179,7 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - [ ] Zalogowany user nawiguje `/home` ↔ `/employers` ↔ `/projects` ↔ `/summary` ↔ `/export` ↔ `/sheets`.
 - [ ] Pause/resume resetuje widoczny licznik segmentu; `/home` ma dominantę timera wg DS v1, zwijany blok „Statystyki dzienne” (ukryty przy pustej dobie; metryki z BFF/`GET /statistics/day`; refetch po SSE) oraz zwijany blok „Interwały dobowe” (SSE, newest-first, wszystkie projekty bieżącej doby; domyślnie zwinięty).
 - [ ] `/summary` zmienia stronę i `pageSize` z widocznym efektem na liście (API paginuje); Usuń widoczny na zamkniętym Interval, brak na otwartym; Usuń → modal → toast; po sukcesie lista i „Statystyki” spójne (refresh + refetch); brak regresji Usuń na `/home`; pod filtrami zwijany blok „Statystyki” (domyślnie zwinięty; ukryty przy pustej historii; metryki z BFF/`GET /statistics/summary`; bez sumowania tabeli; niezależny od filtrów); etykiety „Czas pracy” / „Przerwy” / „Projekty”.
-- [ ] `/export` generuje `.xlsx` z wybranymi filtrami; `/sheets` pokazuje statusy i delete.
+- [ ] `/export` generuje `.xlsx` z wybranymi filtrami; `/sheets` pokazuje statusy i delete; zmiana `pageSize` / strony ma widoczny efekt na liście (API paginuje); UI zawsze wysyła `page`+`pageSize`; po Usuń refresh z regułą pustej strony (`page > 1` → zejście o 1).
 - [ ] Switch motywu w menu użytkownika przełącza tokeny na `html` / root (w tym primary terracotta light/dark); off = `dark`, on = `light`; etykieta wartości pod switchem.
 - [ ] BFF nie zawiera logiki max-1-sesji ani enqueue Sheets.
 - [ ] Tokeny primary / tła są zgodne z tabelą w `docs/frontend_ux.md`, nie z domyślnym szablonem shadcn „purple”.

@@ -10,3 +10,13 @@ export type CatalogSheet = {
   syncedAt: string | null;
   createdAt: string;
 };
+
+export type SheetsListResult = {
+  items: CatalogSheet[];
+  meta: {
+    page: number;
+    pageSize: 10 | 25 | 50 | 100;
+    totalItems: number;
+    totalPages: number;
+  };
+};
