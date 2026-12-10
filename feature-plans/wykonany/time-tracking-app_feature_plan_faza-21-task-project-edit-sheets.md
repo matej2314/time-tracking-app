@@ -490,7 +490,7 @@ Enqueue sheets.update-spreadsheet-title after PATCH rename when an active Sheet 
 
 ### KROK 1 — Persistence: Task + soft delete + `taskId` na Interval + `TaskId` + soft-delete Project
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Model Task (F-3d), brand `TaskId`, opcjonalne `taskId` na Interval; soft delete Task; soft delete Project przy remove (historia intervali). Major 21.1; `SPEC-PERSISTENCE`; `SPEC-GRANICE`; `docs/dictionary.md`, `docs/brand_types.md`.
 
@@ -615,7 +615,7 @@ Plik: `packages/shared/src/ids/index.ts` — dodać typ + `asTaskId` obok pozost
 
 ### KROK 2 — API/BFF: start + `taskId`, resume dziedziczy, nested `tasks[]`, ProjectView
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Kontrakt HTTP/BFF z major 21.2; `SPEC-KOMUNIKACJA`; `docs/data_flow.md`.
 
@@ -704,7 +704,7 @@ const StartBody = z.object({
 
 ### KROK 3 — UI `/projects`: sekcja tasków w create/edit
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Domknięcie major 21.3 (taski). `SPEC-FRONTEND` F-8.
 
@@ -741,7 +741,7 @@ const [draftTasks, setDraftTasks] = useState<DraftTask[]>([]);
 
 ### KROK 4 — UI `/home`: opcjonalny select taska przy starcie
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Major 21.4; `SPEC-FRONTEND` F-10; `docs/frontend_ux.md`.
 
@@ -769,7 +769,7 @@ const [draftTasks, setDraftTasks] = useState<DraftTask[]>([]);
 
 ### KROK 5 — Sheets: szablon + append z Task (+ ukryte Tracking.id)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Cel:** Major 21.5 bez `updateSessionRow`. `SPEC-SHEETS` F-4/F-5; `docs/sheets_integracja.md`.
 

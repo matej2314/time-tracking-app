@@ -77,7 +77,7 @@ export function SheetsPanel({
             <div className="min-w-0">
               <a
                 href={sheet.spreadsheetUrl}
-                className="text-[0.95rem] underline-offset-2 hover:underline"
+                className="text-[1.125rem] underline-offset-2 hover:underline"
                 target="_blank"
                 rel="noreferrer"
               >
@@ -94,7 +94,7 @@ export function SheetsPanel({
               type="button"
               variant="outline"
               size="sm"
-              className="h-11 shrink-0 md:h-7"
+              className="h-11 shrink-0 md:h-7 md:text-[0.875rem]"
               data-testid={`sheet-delete-${sheet.id}`}
               onClick={() =>
                 void deleteSheet(
@@ -108,7 +108,7 @@ export function SheetsPanel({
           </li>
         ))}
         {sheets.length === 0 ? (
-          <li className="border-b border-border py-3 text-muted-foreground">
+          <li className="border-b border-border py-3 text-[1.125rem] text-muted-foreground">
             Brak arkuszy
           </li>
         ) : null}

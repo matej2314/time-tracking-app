@@ -7,15 +7,24 @@ import {
 import {
   asEmployerId,
   asProjectId,
+  asTaskId,
   employerPresentationLabel,
   SYSTEM_SELF_EMPLOYER_NAME,
   type EmployerId,
   type ProjectId,
+  type TaskId,
   type UserId,
 } from "@time-tracking/shared";
-import type { Project } from "@time-tracking/db";
+import type { Project, Task } from "@time-tracking/db";
+import type { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { QueueService } from "../queue/queue.service";
+
+export type ProjectTaskView = {
+  taskId: TaskId;
+  taskName: string;
+  taskDescription: string | null;
+};
 
 export type ProjectView = {
   id: ProjectId;
@@ -24,6 +33,23 @@ export type ProjectView = {
   githubUrl: string | null;
   employerId: EmployerId | null;
   employerName: string;
+  tasks: ProjectTaskView[];
+};
+
+type ProjectTaskInput = {
+  taskId?: TaskId;
+  taskName: string;
+  taskDescription?: string | null;
+};
+
+type ProjectWithRelations = Project & {
+  employer: { isSystem: boolean; name: string } | null;
+  tasks: Task[];
+};
+
+const activeTasksInclude = {
+  where: { deletedAt: null },
+  orderBy: { createdAt: "asc" as const },
 };
 
 @Injectable()
@@ -37,22 +63,22 @@ export class ProjectsService {
 
   async list(userId: UserId): Promise<ProjectView[]> {
     const projects = await this.prisma.project.findMany({
-      where: { userId },
-      include: { employer: true },
+      where: { userId, deletedAt: null },
+      include: { employer: true, tasks: activeTasksInclude },
       orderBy: { name: "asc" },
     });
-    return projects.map((p) => toView(p, p.employer));
+    return projects.map((p) => toView(p));
   }
 
   async get(userId: UserId, id: ProjectId): Promise<ProjectView> {
     const project = await this.prisma.project.findFirst({
-      where: { id, userId },
-      include: { employer: true },
+      where: { id, userId, deletedAt: null },
+      include: { employer: true, tasks: activeTasksInclude },
     });
     if (!project) {
       throw new NotFoundException("Project not found");
     }
-    return toView(project, project.employer);
+    return toView(project);
   }
 
   async create(
@@ -63,6 +89,7 @@ export class ProjectsService {
       self?: boolean;
       stack?: string;
       githubUrl?: string;
+      tasks?: ProjectTaskInput[];
     },
   ): Promise<ProjectView> {
     const employerId = await this.resolveEmployerId(userId, {
@@ -79,15 +106,25 @@ export class ProjectsService {
         name: input.name,
         stack: input.stack ?? null,
         githubUrl: input.githubUrl ?? null,
+        ...(input.tasks !== undefined && input.tasks.length > 0
+          ? {
+              tasks: {
+                create: input.tasks.map((t) => ({
+                  taskName: t.taskName,
+                  taskDescription: t.taskDescription ?? null,
+                })),
+              },
+            }
+          : {}),
       },
-      include: { employer: true },
+      include: { employer: true, tasks: activeTasksInclude },
     });
 
     const jobId = await this.queue.enqueueSheetsCreate(project.id);
     this.logger.log(
       `Project created id=${project.id} name=${project.name} — sheets create jobId=${jobId ?? "null"}`,
     );
-    return toView(project, project.employer);
+    return toView(project);
   }
 
   async update(
@@ -99,6 +136,7 @@ export class ProjectsService {
       self?: boolean;
       stack?: string | null;
       githubUrl?: string | null;
+      tasks?: ProjectTaskInput[];
     },
   ): Promise<ProjectView> {
     const previous = await this.findOwned(userId, id);
@@ -118,17 +156,27 @@ export class ProjectsService {
       });
     }
 
-    const project = await this.prisma.project.update({
-      where: { id },
-      data: {
-        ...(input.name !== undefined ? { name: input.name } : {}),
-        ...(employerTouched ? { employerId: employerIdPatch ?? null } : {}),
-        ...(input.stack !== undefined ? { stack: input.stack } : {}),
-        ...(input.githubUrl !== undefined
-          ? { githubUrl: input.githubUrl }
-          : {}),
-      },
-      include: { employer: true },
+    const project = await this.prisma.$transaction(async (tx) => {
+      await tx.project.update({
+        where: { id },
+        data: {
+          ...(input.name !== undefined ? { name: input.name } : {}),
+          ...(employerTouched ? { employerId: employerIdPatch ?? null } : {}),
+          ...(input.stack !== undefined ? { stack: input.stack } : {}),
+          ...(input.githubUrl !== undefined
+            ? { githubUrl: input.githubUrl }
+            : {}),
+        },
+      });
+
+      if (input.tasks !== undefined) {
+        await this.syncTasks(tx, id, input.tasks);
+      }
+
+      return tx.project.findFirstOrThrow({
+        where: { id },
+        include: { employer: true, tasks: activeTasksInclude },
+      });
     });
 
     const nameChanged =
@@ -147,12 +195,12 @@ export class ProjectsService {
       }
     }
 
-    return toView(project, project.employer);
+    return toView(project);
   }
 
   async remove(userId: UserId, id: ProjectId): Promise<void> {
     const project = await this.prisma.project.findFirst({
-      where: { id, userId },
+      where: { id, userId, deletedAt: null },
       include: { sheet: true },
     });
     if (!project) {
@@ -166,6 +214,7 @@ export class ProjectsService {
       throw new ConflictException("Project has an active tracking session");
     }
 
+    const now = new Date();
     await this.prisma.$transaction(async (tx) => {
       if (project.sheet) {
         await tx.sheet.update({
@@ -180,8 +229,62 @@ export class ProjectsService {
           `Project remove id=${project.id} — sheet archived id=${project.sheet.id} spreadsheetId=${project.sheet.spreadsheetId}`,
         );
       }
-      await tx.project.delete({ where: { id } });
+      await tx.task.updateMany({
+        where: { projectId: id, deletedAt: null },
+        data: { deletedAt: now },
+      });
+      await tx.project.update({
+        where: { id },
+        data: { deletedAt: now },
+      });
     });
+  }
+
+  private async syncTasks(
+    tx: Prisma.TransactionClient,
+    projectId: ProjectId,
+    tasks: ProjectTaskInput[],
+  ): Promise<void> {
+    const active = await tx.task.findMany({
+      where: { projectId, deletedAt: null },
+    });
+    const keepIds = new Set(
+      tasks.flatMap((t) => (t.taskId !== undefined ? [String(t.taskId)] : [])),
+    );
+    const now = new Date();
+
+    for (const item of tasks) {
+      if (item.taskId !== undefined) {
+        const existing = active.find((t) => t.id === item.taskId);
+        if (!existing) {
+          throw new NotFoundException("Task not found");
+        }
+        await tx.task.update({
+          where: { id: item.taskId },
+          data: {
+            taskName: item.taskName,
+            taskDescription: item.taskDescription ?? null,
+          },
+        });
+      } else {
+        await tx.task.create({
+          data: {
+            projectId,
+            taskName: item.taskName,
+            taskDescription: item.taskDescription ?? null,
+          },
+        });
+      }
+    }
+
+    for (const old of active) {
+      if (!keepIds.has(old.id)) {
+        await tx.task.update({
+          where: { id: old.id },
+          data: { deletedAt: now },
+        });
+      }
+    }
   }
 
   private async resolveEmployerId(
@@ -236,7 +339,7 @@ export class ProjectsService {
 
   private async findOwned(userId: UserId, id: ProjectId): Promise<Project> {
     const project = await this.prisma.project.findFirst({
-      where: { id, userId },
+      where: { id, userId, deletedAt: null },
     });
     if (!project) {
       throw new NotFoundException("Project not found");
@@ -245,16 +348,18 @@ export class ProjectsService {
   }
 }
 
-function toView(
-  row: Project,
-  employer: { isSystem: boolean; name: string } | null,
-): ProjectView {
+function toView(row: ProjectWithRelations): ProjectView {
   return {
     id: asProjectId(row.id),
     name: row.name,
     stack: row.stack,
     githubUrl: row.githubUrl,
     employerId: row.employerId ? asEmployerId(row.employerId) : null,
-    employerName: employerPresentationLabel(employer),
+    employerName: employerPresentationLabel(row.employer),
+    tasks: row.tasks.map((t) => ({
+      taskId: asTaskId(t.id),
+      taskName: t.taskName,
+      taskDescription: t.taskDescription,
+    })),
   };
 }

@@ -121,6 +121,7 @@ export function DayFeedList({
               type="button"
               variant="outline"
               size="sm"
+              className="text-[0.875rem]"
               data-testid="day-feed-add"
               disabled={projects.length === 0}
               onClick={() => setAddOpen(true)}
@@ -152,7 +153,7 @@ export function DayFeedList({
                   className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
-                    <div className="text-[0.95rem] text-foreground">
+                    <div className="text-[1rem] text-foreground">
                       {item.projectName}
                       <span className="text-muted-foreground">
                         {" "}
@@ -173,6 +174,7 @@ export function DayFeedList({
                         type="button"
                         variant="outline"
                         size="sm"
+                        className="md:text-[0.875rem]"
                         data-testid={`day-feed-delete-${item.id}`}
                         onClick={() => confirmDelete(item)}
                       >

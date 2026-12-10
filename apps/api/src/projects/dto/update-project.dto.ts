@@ -1,4 +1,6 @@
+import { Type } from "class-transformer";
 import {
+  IsArray,
   IsBoolean,
   IsNotEmpty,
   IsOptional,
@@ -7,7 +9,9 @@ import {
   IsUUID,
   MaxLength,
   MinLength,
+  ValidateNested,
 } from "class-validator";
+import { ProjectTaskItemDto } from "./project-task-item.dto";
 
 export class UpdateProjectDto {
   @IsOptional()
@@ -34,4 +38,10 @@ export class UpdateProjectDto {
   @IsUrl({ require_tld: false })
   @MaxLength(500)
   githubUrl?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ProjectTaskItemDto)
+  tasks?: ProjectTaskItemDto[];
 }

@@ -1341,7 +1341,7 @@
 
 ## Faza 21 — Task + edycja projektu + kolumna Task w Sheets
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Rozszerzenie produktu o encję **Task**, opcjonalny wybór taska przy starcie trackingu, dziedziczenie `taskId` przy resume, soft delete tasków z zachowaniem historii intervali w DB, UI **Edytuj** projektu (ten sam Dialog co create) z zarządzaniem taskami na `/projects`, kolumnę **Task (`taskName`)** w wierszu sesji Google Sheets oraz **aktualizację tytułu** Spreadsheet przy zmianie nazwy projektu (Sheet `active`). Ta faza **rozszerza** historię `WYKONANY` — **bez** przepisywania: Faza 2 (CRUD/tracking), Faza 3 (Sheets / `appendSessionRow` / szablon), Faza 4 / Krok 4.3, Faza 6 (modal create), Faza 9 (update **wiersza** sesji — nadal odłożona; **nie** jest wymagana do tytułu arkusza), Faza 18 (`PATCH` / create projektu). Kontrakt: `docs/` (słownik, koncepcja, architektura, data_flow, komunikacja, sheets, frontend_ux) oraz `SPEC-PERSISTENCE.md`, `SPEC-GRANICE.md` (`TaskId`), `SPEC-KOMUNIKACJA.md`, `SPEC-SHEETS.md`, `SPEC-FRONTEND.md`.
 
@@ -1355,7 +1355,7 @@
 
 ### Krok 21.1 — Persistence: Task + soft delete + `taskId` na Interval
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Model Task (`taskId`, `taskName`, opcjonalne `taskDescription`); Project 1:N Task; Interval opcjonalnie N:1 Task (`taskId` nullable); soft delete (np. `deletedAt`); brand `TaskId`. Delete projektu soft-delete’uje taski; intervale i `taskId` zostają. Odniesienie: Faza 1 / Krok 1.4 oraz Faza 2 (`WYKONANY`) — rozszerzenie modelu, nie przepisanie historii.
 
@@ -1365,7 +1365,7 @@
 
 ### Krok 21.2 — API / BFF: start z `taskId`, resume z dziedziczeniem, nested taski, PATCH pełny
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** `POST /tracking/start`: opcjonalne `taskId` (walidacja: projekt + nie soft-deleted). Resume: dziedziczenie `taskId` z ostatniego zamkniętego `work` sesji. `POST`/`PATCH /projects`: nested `tasks[]`; PATCH z semantyką `self`/employer jak create; usunięcie z listy = soft delete. Odniesienie: Faza 2 (`WYKONANY`), Faza 18 / Krok 18.2 (`WYKONANY`) — rozszerzenie kontraktu, nie nadpisanie historii.
 
@@ -1375,7 +1375,7 @@
 
 ### Krok 21.3 — UI `/projects`: Edytuj + taski w modalu
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Button **Edytuj** → ten sam Dialog co create, prefill; Zapisz → PATCH; Anuluj/×/overlay bez zapisu; rytm toast jak create. Sekcja tasków w create i edit; usunięcie = soft delete w UI. Odniesienie: Faza 6 / Krok 6.1 oraz Faza 18 / Krok 18.3 (`WYKONANY`) — rozszerzenie UX, nie przepisanie historii.
 
@@ -1385,7 +1385,7 @@
 
 ### Krok 21.4 — UI `/home`: opcjonalny select aktywnych tasków przy starcie
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Przy starcie — opcjonalny select aktywnych (nie soft-deleted) tasków wybranego projektu; brak wyboru nie blokuje startu. Resume bez UI wyboru taska. Bez obowiązkowej kolumny/filtra Task w feedzie. Odniesienie: Faza 4 (`WYKONANY`) — rozszerzenie panelu trackingu.
 
@@ -1395,7 +1395,7 @@
 
 ### Krok 21.5 — Sheets: szablon + append/update z kolumną Task (nazwa)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Szablon `createSpreadsheet` i `appendSessionRow` / `updateSessionRow`: kolumny ukryte `Tracking.id`, nazwa projektu, nazwa pracodawcy, **task (`taskName`)**, start, stop, czas pracy. Brak taska → pusta komórka; soft-deleted → nazwa z DB. Bez migracji istniejących Spreadsheet. Odniesienie: Faza 3 oraz Faza 9 (`WYKONANY`) — rozszerzenie mapowania wiersza / szablonu, nie przepisanie jobów. **Uwaga:** `updateSessionRow` nadal należy do Fazy 9 (`ODŁOŻONA`); w feature planie FAZA 2 ten krok może domknąć tylko append/szablon.
 

@@ -43,13 +43,31 @@ model Project {
   user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   employerId String?    @db.Uuid
   employer   Employer?  @relation(fields: [employerId], references: [id], onDelete: Restrict)
+  deletedAt  DateTime?
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
   sheet      Sheet?
   trackings  Tracking[]
+  tasks      Task[]
 
   @@index([userId])
   @@index([employerId])
+  @@index([deletedAt])
+}
+
+model Task {
+  id              String             @id @default(uuid()) @db.Uuid
+  taskName        String
+  taskDescription String?
+  projectId       String             @db.Uuid
+  project         Project            @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  deletedAt       DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  intervals       TrackingInterval[]
+
+  @@index([projectId])
+  @@index([projectId, deletedAt])
 }
 
 enum SheetStatus {
@@ -106,8 +124,11 @@ model TrackingInterval {
   type       IntervalType
   startedAt  DateTime
   endedAt    DateTime?
+  taskId     String?      @db.Uuid
+  task       Task?        @relation(fields: [taskId], references: [id], onDelete: Restrict)
   createdAt  DateTime     @default(now())
   updatedAt  DateTime     @updatedAt
 
   @@index([trackingId])
+  @@index([taskId])
 }

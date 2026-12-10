@@ -45,6 +45,7 @@ describe("auth register", () => {
     await prisma.trackingInterval.deleteMany();
     await prisma.tracking.deleteMany();
     await prisma.sheet.deleteMany();
+    await prisma.task.deleteMany();
     await prisma.project.deleteMany();
     await prisma.employer.deleteMany();
     await prisma.user.deleteMany();

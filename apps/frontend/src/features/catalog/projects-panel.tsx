@@ -8,8 +8,10 @@ import {
   type ReactElement,
 } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "@iconify/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Collapse } from "@/components/ui/collapse";
 import { CONFIRM_TOASTER_ID } from "@/components/ui/sonner";
 import {
   Dialog,
@@ -30,6 +32,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { apiFetch } from "@/lib/api-fetch";
+import { cn } from "@/lib/utils";
 import type {
   CatalogEmployer,
   CatalogProject,
@@ -39,6 +42,17 @@ const SUCCESS_CLOSE_MS = 600;
 const EMPLOYER_NONE = "__none__";
 
 type DialogMode = { kind: "create" } | { kind: "edit"; projectId: string };
+
+type DraftTask = {
+  key: string;
+  taskId?: string;
+  taskName: string;
+  taskDescription: string;
+};
+
+function newDraftKey(): string {
+  return `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
 
 function displayEmployerName(name: string): string {
   return name === "" ? "—" : name;
@@ -72,6 +86,8 @@ export function ProjectsPanel({
   const [employerId, setEmployerId] = useState(EMPLOYER_NONE);
   const [stack, setStack] = useState("");
   const [githubUrl, setGithubUrl] = useState("");
+  const [draftTasks, setDraftTasks] = useState<DraftTask[]>([]);
+  const [tasksOpen, setTasksOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const closeGenerationRef = useRef(0);
@@ -96,6 +112,8 @@ export function ProjectsPanel({
     setGithubUrl("");
     setIsSelfProject(false);
     setEmployerId(EMPLOYER_NONE);
+    setDraftTasks([]);
+    setTasksOpen(false);
   }
 
   function handleOpenChange(next: boolean): void {
@@ -124,6 +142,14 @@ export function ProjectsPanel({
         ? EMPLOYER_NONE
         : (project.employerId ?? EMPLOYER_NONE),
     );
+    const nextTasks = (project.tasks ?? []).map((t) => ({
+      key: t.taskId,
+      taskId: t.taskId,
+      taskName: t.taskName,
+      taskDescription: t.taskDescription ?? "",
+    }));
+    setDraftTasks(nextTasks);
+    setTasksOpen(nextTasks.length > 0);
     setMode({ kind: "edit", projectId: project.id });
     setOpen(true);
   }
@@ -151,10 +177,21 @@ export function ProjectsPanel({
 
   async function submitProject(e: FormEvent): Promise<void> {
     e.preventDefault();
+    if (draftTasks.some((t) => !t.taskName.trim())) {
+      toast.error("Każdy task musi mieć nazwę.");
+      return;
+    }
     setSubmitting(true);
     const closeGen = closeGenerationRef.current;
     try {
       const isEdit = mode.kind === "edit";
+      const tasks = draftTasks.map((t) => ({
+        taskName: t.taskName.trim(),
+        ...(t.taskId !== undefined ? { taskId: t.taskId } : {}),
+        ...(t.taskDescription.trim()
+          ? { taskDescription: t.taskDescription.trim() }
+          : { taskDescription: null }),
+      }));
       const body = isEdit
         ? {
           name,
@@ -166,6 +203,7 @@ export function ProjectsPanel({
               : {}),
           stack: stack.trim() ? stack.trim() : null,
           githubUrl: githubUrl.trim() ? githubUrl.trim() : null,
+          tasks,
         }
         : {
           name,
@@ -176,6 +214,7 @@ export function ProjectsPanel({
               : {}),
           ...(stack ? { stack } : {}),
           ...(githubUrl ? { githubUrl } : {}),
+          ...(tasks.length > 0 ? { tasks } : {}),
         };
 
       const res = await apiFetch(
@@ -256,7 +295,7 @@ export function ProjectsPanel({
         <Button
           type="button"
           data-testid="project-add"
-          className="h-11 rounded-full md:h-8"
+          className="h-11 rounded-full text-[1rem] md:h-8"
           onClick={openCreate}
         >
           Dodaj
@@ -270,7 +309,7 @@ export function ProjectsPanel({
             data-testid={`project-item-${project.id}`}
             className="flex items-center justify-between gap-3 border-b border-border py-3"
           >
-            <span className="min-w-0 flex-1 wrap-break-word">
+            <span className="min-w-0 flex-1 wrap-break-word text-[1.125rem]">
               {project.name}{" "}
               <span className="text-muted-foreground">
                 ({displayEmployerName(project.employerName)})
@@ -281,7 +320,7 @@ export function ProjectsPanel({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-11 md:h-7"
+                className="h-11 md:h-7 md:text-[0.875rem]"
                 data-testid="project-edit"
                 onClick={() => openEdit(project)}
               >
@@ -291,7 +330,7 @@ export function ProjectsPanel({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-11 md:h-7"
+                className="h-11 md:h-7 md:text-[0.875rem]"
                 onClick={() => void deleteProject(project.id, project.name)}
               >
                 Usuń
@@ -300,7 +339,7 @@ export function ProjectsPanel({
           </li>
         ))}
         {projects.length === 0 ? (
-          <li className="border-b border-border py-3 text-muted-foreground">
+          <li className="border-b border-border py-3 text-[1.125rem] text-muted-foreground">
             Brak projektów
           </li>
         ) : null}
@@ -394,13 +433,124 @@ export function ProjectsPanel({
                 disabled={submitting}
               />
             </div>
+            <div
+              className="flex flex-col gap-2 text-[0.95rem]"
+              data-testid="project-tasks"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  data-testid="project-tasks-toggle"
+                  className="flex min-w-0 flex-1 items-center gap-2 text-left text-sm font-medium"
+                  aria-expanded={tasksOpen}
+                  disabled={submitting}
+                  onClick={() => setTasksOpen((v) => !v)}
+                >
+                  <span>Taski</span>
+                  <Icon
+                    icon="lucide:chevron-down"
+                    className={cn(
+                      "size-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-out",
+                      tasksOpen && "rotate-180",
+                    )}
+                    aria-hidden
+                  />
+                </button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-11 shrink-0 md:h-7"
+                  data-testid="project-task-add"
+                  disabled={submitting}
+                  onClick={() => {
+                    setTasksOpen(true);
+                    setDraftTasks((prev) => [
+                      ...prev,
+                      {
+                        key: newDraftKey(),
+                        taskName: "",
+                        taskDescription: "",
+                      },
+                    ]);
+                  }}
+                >
+                  Dodaj task
+                </Button>
+              </div>
+              <Collapse open={tasksOpen}>
+                <div className="flex flex-col gap-2 pt-1">
+                  {draftTasks.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      Brak tasków — dodaj opcjonalnie.
+                    </p>
+                  ) : null}
+                  {draftTasks.map((task) => (
+                    <div
+                      key={task.key}
+                      className="flex animate-in flex-col gap-1.5 border-b border-border pb-2 fade-in-0 slide-in-from-top-1 duration-200"
+                      data-testid="project-task-row"
+                    >
+                      <Input
+                        data-testid="project-task-name"
+                        placeholder="Nazwa taska"
+                        value={task.taskName}
+                        onChange={(ev) => {
+                          const value = ev.target.value;
+                          setDraftTasks((prev) =>
+                            prev.map((row) =>
+                              row.key === task.key
+                                ? { ...row, taskName: value }
+                                : row,
+                            ),
+                          );
+                        }}
+                        disabled={submitting}
+                        required={tasksOpen}
+                      />
+                      <Input
+                        data-testid="project-task-description"
+                        placeholder="Opis (opcjonalnie)"
+                        value={task.taskDescription}
+                        onChange={(ev) => {
+                          const value = ev.target.value;
+                          setDraftTasks((prev) =>
+                            prev.map((row) =>
+                              row.key === task.key
+                                ? { ...row, taskDescription: value }
+                                : row,
+                            ),
+                          );
+                        }}
+                        disabled={submitting}
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-11 self-end md:h-7"
+                        data-testid="project-task-remove"
+                        disabled={submitting}
+                        onClick={() =>
+                          setDraftTasks((prev) =>
+                            prev.filter((row) => row.key !== task.key),
+                          )
+                        }
+                      >
+                        Usuń
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </Collapse>
+            </div>
             <DialogFooter>
               <DialogClose
                 render={
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-11 rounded-full md:h-8"
+                    className="h-11 rounded-full text-[1rem] md:h-8"
                     disabled={submitting}
                   />
                 }
@@ -410,7 +560,7 @@ export function ProjectsPanel({
               <Button
                 type="submit"
                 data-testid="project-submit"
-                className="h-11 rounded-full md:h-8"
+                className="h-11 rounded-full text-[1rem] md:h-8"
                 disabled={submitting || !name.trim()}
               >
                 Zapisz

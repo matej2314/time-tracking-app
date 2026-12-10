@@ -24,7 +24,16 @@ type ProjectRow = {
   name: string;
   stack: string | null;
   githubUrl: string | null;
+  deletedAt: Date | null;
   sheet: SheetRow | null;
+};
+
+type TaskRow = {
+  id: string;
+  projectId: string;
+  taskName: string;
+  taskDescription: string | null;
+  deletedAt: Date | null;
 };
 
 function employerView(row: EmployerRow | undefined): {
@@ -37,6 +46,7 @@ function employerView(row: EmployerRow | undefined): {
 
 function createHarness() {
   const projects: ProjectRow[] = [];
+  const tasks: TaskRow[] = [];
   const sheets: SheetRow[] = [];
   const employers = new Map<string, EmployerRow>([
     ["emp-1", { id: "emp-1", userId: "user-1", name: "Acme", isSystem: false }],
@@ -109,26 +119,40 @@ function createHarness() {
       ),
     },
     project: {
-      findMany: jest.fn(async ({ where }: { where: { userId: string } }) =>
-        projects
-          .filter((p) => p.userId === where.userId)
-          .map((p) => ({
-            ...p,
-            employer: employerView(
-              p.employerId ? employers.get(p.employerId) : undefined,
-            ),
-          })),
+      findMany: jest.fn(
+        async ({
+          where,
+        }: {
+          where: { userId: string; deletedAt?: null };
+        }) =>
+          projects
+            .filter((p) => p.userId === where.userId)
+            .filter((p) =>
+              where.deletedAt === null ? p.deletedAt === null : true,
+            )
+            .map((p) => ({
+              ...p,
+              employer: employerView(
+                p.employerId ? employers.get(p.employerId) : undefined,
+              ),
+              tasks: tasks.filter(
+                (t) => t.projectId === p.id && t.deletedAt === null,
+              ),
+            })),
       ),
       findFirst: jest.fn(
         async ({
           where,
           include,
         }: {
-          where: { id: string; userId: string };
-          include?: { sheet?: boolean; employer?: boolean };
+          where: { id: string; userId: string; deletedAt?: null };
+          include?: { sheet?: boolean; employer?: boolean; tasks?: unknown };
         }) => {
           const row = projects.find(
-            (p) => p.id === where.id && p.userId === where.userId,
+            (p) =>
+              p.id === where.id &&
+              p.userId === where.userId &&
+              (where.deletedAt === null ? p.deletedAt === null : true),
           );
           if (!row) return null;
           return {
@@ -137,6 +161,11 @@ function createHarness() {
             employer: include?.employer
               ? employerView(
                   row.employerId ? employers.get(row.employerId) : undefined,
+                )
+              : undefined,
+            tasks: include?.tasks
+              ? tasks.filter(
+                  (t) => t.projectId === row.id && t.deletedAt === null,
                 )
               : undefined,
           };
@@ -152,6 +181,12 @@ function createHarness() {
             name: string;
             stack: string | null;
             githubUrl: string | null;
+            tasks?: {
+              create: Array<{
+                taskName: string;
+                taskDescription: string | null;
+              }>;
+            };
           };
         }) => {
           const row: ProjectRow = {
@@ -161,14 +196,28 @@ function createHarness() {
             name: data.name,
             stack: data.stack,
             githubUrl: data.githubUrl,
+            deletedAt: null,
             sheet: null,
           };
           projects.push(row);
+          const createdTasks: TaskRow[] = [];
+          for (const t of data.tasks?.create ?? []) {
+            const task: TaskRow = {
+              id: nextId(),
+              projectId: row.id,
+              taskName: t.taskName,
+              taskDescription: t.taskDescription,
+              deletedAt: null,
+            };
+            tasks.push(task);
+            createdTasks.push(task);
+          }
           return {
             ...row,
             employer: employerView(
               row.employerId ? employers.get(row.employerId) : undefined,
             ),
+            tasks: createdTasks,
           };
         },
       ),
@@ -183,6 +232,7 @@ function createHarness() {
             employerId: string | null;
             stack: string | null;
             githubUrl: string | null;
+            deletedAt: Date | null;
           }>;
         }) => {
           const row = projects.find((p) => p.id === where.id);
@@ -196,10 +246,92 @@ function createHarness() {
           };
         },
       ),
-      delete: jest.fn(async ({ where }: { where: { id: string } }) => {
-        const idx = projects.findIndex((p) => p.id === where.id);
-        if (idx >= 0) projects.splice(idx, 1);
+      findFirstOrThrow: jest.fn(async ({ where }: { where: { id: string } }) => {
+        const row = projects.find((p) => p.id === where.id);
+        if (!row) throw new Error("missing project");
+        return {
+          ...row,
+          employer: employerView(
+            row.employerId ? employers.get(row.employerId) : undefined,
+          ),
+          tasks: tasks.filter(
+            (t) => t.projectId === row.id && t.deletedAt === null,
+          ),
+        };
       }),
+    },
+    task: {
+      findMany: jest.fn(
+        async ({
+          where,
+        }: {
+          where: { projectId: string; deletedAt: null };
+        }) =>
+          tasks.filter(
+            (t) =>
+              t.projectId === where.projectId && t.deletedAt === null,
+          ),
+      ),
+      create: jest.fn(
+        async ({
+          data,
+        }: {
+          data: {
+            projectId: string;
+            taskName: string;
+            taskDescription: string | null;
+          };
+        }) => {
+          const row: TaskRow = {
+            id: nextId(),
+            projectId: data.projectId,
+            taskName: data.taskName,
+            taskDescription: data.taskDescription,
+            deletedAt: null,
+          };
+          tasks.push(row);
+          return row;
+        },
+      ),
+      update: jest.fn(
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: Partial<{
+            taskName: string;
+            taskDescription: string | null;
+            deletedAt: Date | null;
+          }>;
+        }) => {
+          const row = tasks.find((t) => t.id === where.id);
+          if (!row) throw new Error("missing task");
+          Object.assign(row, data);
+          return row;
+        },
+      ),
+      updateMany: jest.fn(
+        async ({
+          where,
+          data,
+        }: {
+          where: { projectId: string; deletedAt: null };
+          data: { deletedAt: Date };
+        }) => {
+          let count = 0;
+          for (const task of tasks) {
+            if (
+              task.projectId === where.projectId &&
+              task.deletedAt === null
+            ) {
+              task.deletedAt = data.deletedAt;
+              count += 1;
+            }
+          }
+          return { count };
+        },
+      ),
     },
     sheet: {
       findFirst: jest.fn(
@@ -265,6 +397,7 @@ function createHarness() {
   return {
     service,
     projects,
+    tasks,
     sheets,
     employers,
     createJobs,
@@ -347,7 +480,7 @@ describe("project_create_invalid_employer_returns_4xx", () => {
 });
 
 describe("project_delete_archives_sheet_without_delete_job", () => {
-  it("archives sheet and does not enqueue delete", async () => {
+  it("archives sheet and soft-deletes project without enqueue delete", async () => {
     const { service, projects, sheets, deleteJobs, queue } = createHarness();
     const created = await service.create("user-1", {
       name: "App",
@@ -368,11 +501,89 @@ describe("project_delete_archives_sheet_without_delete_job", () => {
     await service.remove("user-1", created.id);
     expect(deleteJobs).toEqual([]);
     expect(queue.enqueueSheetsDelete).not.toHaveBeenCalled();
-    expect(projects).toHaveLength(0);
+    expect(projects).toHaveLength(1);
+    expect(projects[0]?.deletedAt).not.toBeNull();
     expect(sheets).toHaveLength(1);
     expect(sheets[0]?.status).toBe("archived");
     expect(sheets[0]?.projectId).toBeNull();
     expect(sheets[0]?.projectName).toBe("App");
+  });
+});
+
+describe("project_delete_soft_deletes_tasks_keeps_project_row", () => {
+  it("soft-deletes active tasks and keeps project row", async () => {
+    const { service, projects, tasks } = createHarness();
+    const created = await service.create("user-1", {
+      name: "App",
+      employerId: "emp-1",
+    });
+    tasks.push({
+      id: "55555555-5555-4555-8555-555555555501",
+      projectId: created.id,
+      taskName: "A",
+      taskDescription: null,
+      deletedAt: null,
+    });
+    tasks.push({
+      id: "55555555-5555-4555-8555-555555555502",
+      projectId: created.id,
+      taskName: "B",
+      taskDescription: "desc",
+      deletedAt: null,
+    });
+
+    await service.remove("user-1", created.id);
+
+    expect(projects).toHaveLength(1);
+    expect(projects[0]?.deletedAt).not.toBeNull();
+    expect(tasks.every((t) => t.deletedAt !== null)).toBe(true);
+  });
+});
+
+describe("project_create_with_tasks", () => {
+  it("creates nested tasks and returns them in view", async () => {
+    const { service } = createHarness();
+    const created = await service.create("user-1", {
+      name: "App",
+      tasks: [
+        { taskName: "T1", taskDescription: "d1" },
+        { taskName: "T2" },
+      ],
+    });
+    expect(created.tasks).toHaveLength(2);
+    expect(created.tasks[0]?.taskName).toBe("T1");
+    expect(created.tasks[0]?.taskDescription).toBe("d1");
+    expect(created.tasks[1]?.taskName).toBe("T2");
+  });
+});
+
+describe("project_update_tasks_soft_delete_missing", () => {
+  it("updates keep/create and soft-deletes omitted active tasks", async () => {
+    const { service, tasks } = createHarness();
+    const created = await service.create("user-1", {
+      name: "App",
+      tasks: [{ taskName: "Keep" }, { taskName: "Drop" }],
+    });
+    const keep = created.tasks[0];
+    const drop = created.tasks[1];
+    if (!keep || !drop) throw new Error("missing tasks");
+
+    const updated = await service.update("user-1", created.id, {
+      tasks: [
+        {
+          taskId: keep.taskId,
+          taskName: "Keep-renamed",
+          taskDescription: "x",
+        },
+        { taskName: "New" },
+      ],
+    });
+
+    expect(updated.tasks.map((t) => t.taskName).sort()).toEqual([
+      "Keep-renamed",
+      "New",
+    ]);
+    expect(tasks.find((t) => t.id === drop.taskId)?.deletedAt).not.toBeNull();
   });
 });
 

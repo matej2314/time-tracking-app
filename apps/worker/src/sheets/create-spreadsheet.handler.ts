@@ -21,14 +21,14 @@ export class CreateSpreadsheetHandler {
     this.logger.log(
       `Handling create-spreadsheet projectId=${payload.projectId}`,
     );
-    const project = await this.prisma.project.findUnique({
-      where: { id: payload.projectId },
+    const project = await this.prisma.project.findFirst({
+      where: { id: payload.projectId, deletedAt: null },
       include: { sheet: true },
     });
 
     if (!project) {
       this.logger.warn(
-        `Project ${payload.projectId} missing — drop create job`,
+        `Project ${payload.projectId} missing or deleted — drop create job`,
       );
       return;
     }

@@ -3,6 +3,12 @@ export type CatalogEmployer = {
   name: string;
 };
 
+export type CatalogProjectTask = {
+  taskId: string;
+  taskName: string;
+  taskDescription: string | null;
+};
+
 export type CatalogProject = {
   id: string;
   name: string;
@@ -10,4 +16,5 @@ export type CatalogProject = {
   githubUrl: string | null;
   employerId: string | null;
   employerName: string;
+  tasks: CatalogProjectTask[];
 };

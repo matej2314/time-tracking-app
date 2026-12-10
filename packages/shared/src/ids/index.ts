@@ -5,6 +5,7 @@ type Brand<T, B extends string> = T & { readonly [brand]: B };
 export type UserId = Brand<string, "UserId">;
 export type EmployerId = Brand<string, "EmployerId">;
 export type ProjectId = Brand<string, "ProjectId">;
+export type TaskId = Brand<string, "TaskId">;
 export type SheetId = Brand<string, "SheetId">;
 export type TrackingId = Brand<string, "TrackingId">;
 export type TrackingIntervalId = Brand<string, "TrackingIntervalId">;
@@ -19,6 +20,10 @@ export function asEmployerId(value: string): EmployerId {
 
 export function asProjectId(value: string): ProjectId {
   return value as ProjectId;
+}
+
+export function asTaskId(value: string): TaskId {
+  return value as TaskId;
 }
 
 export function asSheetId(value: string): SheetId {

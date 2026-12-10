@@ -27,7 +27,7 @@ export class GoogleSheetsAdapter implements SheetsPort {
       range: "A:A",
     });
     const nextRow = (occupied.data.values?.length ?? 0) + 1;
-    const range = `A${nextRow}:F${nextRow}`;
+    const range = `A${nextRow}:G${nextRow}`;
     this.logger.log(
       `Google appendSessionRow (update) tracking=${input.trackingId} spreadsheetId=${input.spreadsheetId} range=${range}`,
     );
@@ -58,7 +58,7 @@ export class GoogleSheetsAdapter implements SheetsPort {
       await this.appendSessionRow(input, auth);
       return;
     }
-    const range = `A${rowIndex + 1}:F${rowIndex + 1}`;
+    const range = `A${rowIndex + 1}:G${rowIndex + 1}`;
     this.logger.log(
       `Google updateSessionRow request tracking=${input.trackingId} spreadsheetId=${input.spreadsheetId} range=${range}`,
     );
@@ -138,7 +138,7 @@ export class GoogleSheetsAdapter implements SheetsPort {
     }
     const header = await sheets.spreadsheets.values.update({
       spreadsheetId,
-      range: "A1:F1",
+      range: "A1:G1",
       valueInputOption: "USER_ENTERED",
       requestBody: {
         values: [[...SHEET_HEADER_ROW]],

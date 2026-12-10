@@ -8,6 +8,7 @@ const ACTIONS = new Set(["start", "pause", "resume", "stop"]);
 
 const StartBody = z.object({
   projectId: z.string().uuid(),
+  taskId: z.string().uuid().optional(),
 });
 
 export async function POST(

@@ -10,13 +10,26 @@ import {
   Post,
   UseGuards,
 } from "@nestjs/common";
-import { asEmployerId, asProjectId } from "@time-tracking/shared";
+import { asEmployerId, asProjectId, asTaskId } from "@time-tracking/shared";
 import { AuthGuard } from "../auth/auth.guard";
 import { CurrentUser } from "../auth/current-user.decorator";
 import type { AuthUser } from "../auth/auth-user";
 import { CreateProjectDto } from "./dto/create-project.dto";
 import { UpdateProjectDto } from "./dto/update-project.dto";
 import { ProjectsService, type ProjectView } from "./projects.service";
+
+function mapTaskItems(
+  tasks: CreateProjectDto["tasks"] | UpdateProjectDto["tasks"],
+) {
+  if (tasks === undefined) return undefined;
+  return tasks.map((t) => ({
+    taskName: t.taskName,
+    ...(t.taskId !== undefined ? { taskId: asTaskId(t.taskId) } : {}),
+    ...(t.taskDescription !== undefined
+      ? { taskDescription: t.taskDescription }
+      : {}),
+  }));
+}
 
 @Controller("projects")
 @UseGuards(AuthGuard)
@@ -33,6 +46,7 @@ export class ProjectsController {
     @CurrentUser() user: AuthUser,
     @Body() body: CreateProjectDto,
   ): Promise<ProjectView> {
+    const tasks = mapTaskItems(body.tasks);
     return this.projects.create(user.id, {
       name: body.name,
       self: body.self === true,
@@ -41,6 +55,7 @@ export class ProjectsController {
         : {}),
       ...(body.stack !== undefined ? { stack: body.stack } : {}),
       ...(body.githubUrl !== undefined ? { githubUrl: body.githubUrl } : {}),
+      ...(tasks !== undefined ? { tasks } : {}),
     });
   }
 
@@ -58,6 +73,7 @@ export class ProjectsController {
     @Param("id", ParseUUIDPipe) id: string,
     @Body() body: UpdateProjectDto,
   ): Promise<ProjectView> {
+    const tasks = mapTaskItems(body.tasks);
     return this.projects.update(user.id, asProjectId(id), {
       ...(body.name !== undefined ? { name: body.name } : {}),
       ...(body.self !== undefined ? { self: body.self } : {}),
@@ -66,6 +82,7 @@ export class ProjectsController {
         : {}),
       ...(body.stack !== undefined ? { stack: body.stack } : {}),
       ...(body.githubUrl !== undefined ? { githubUrl: body.githubUrl } : {}),
+      ...(tasks !== undefined ? { tasks } : {}),
     });
   }
 

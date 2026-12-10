@@ -4,12 +4,19 @@ import { z } from "zod";
 import { proxyToApi } from "@/lib/api";
 import { cookieHeaderFrom } from "@/lib/cookies";
 
+const ProjectTaskItem = z.object({
+  taskId: z.string().uuid().optional(),
+  taskName: z.string().min(1).max(200),
+  taskDescription: z.string().max(2000).nullable().optional(),
+});
+
 const UpdateProjectBody = z.object({
   name: z.string().min(1).max(120).optional(),
   employerId: z.string().uuid().optional(),
   self: z.boolean().optional(),
   stack: z.string().max(200).nullable().optional(),
   githubUrl: z.string().url().max(500).nullable().optional(),
+  tasks: z.array(ProjectTaskItem).optional(),
 });
 
 type RouteContext = { params: Promise<{ id: string }> };

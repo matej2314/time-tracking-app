@@ -406,6 +406,7 @@ export function SummaryPanel({
                     type="button"
                     variant="outline"
                     size="sm"
+                    className="md:text-[0.875rem]"
                     data-testid={`summary-delete-${item.id}-mobile`}
                     disabled={loading}
                     onClick={() =>
@@ -459,6 +460,7 @@ export function SummaryPanel({
                         type="button"
                         variant="outline"
                         size="sm"
+                        className="md:text-[0.875rem]"
                         data-testid={`summary-delete-${item.id}-desktop`}
                         disabled={loading}
                         onClick={() =>

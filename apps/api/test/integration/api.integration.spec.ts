@@ -684,6 +684,158 @@ describe("API integration", () => {
     });
   });
 
+  it("integration_project_tasks_create_patch_and_soft_delete", async () => {
+    const cookie = await login();
+    const name = `tmp-tasks-${Date.now()}`;
+
+    const createRes = await fetch(`${baseUrl}/projects`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({
+        name,
+        employerId: SEED.employerId,
+        tasks: [
+          { taskName: "Keep", taskDescription: "a" },
+          { taskName: "Drop" },
+        ],
+      }),
+    });
+    expect(createRes.status).toBeGreaterThanOrEqual(200);
+    expect(createRes.status).toBeLessThan(300);
+    const created = (await createRes.json()) as {
+      id: string;
+      tasks: Array<{ taskId: string; taskName: string }>;
+    };
+    expect(created.tasks).toHaveLength(2);
+    const keep = created.tasks.find((t) => t.taskName === "Keep");
+    const drop = created.tasks.find((t) => t.taskName === "Drop");
+    expect(keep).toBeDefined();
+    expect(drop).toBeDefined();
+
+    const patchRes = await fetch(`${baseUrl}/projects/${created.id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({
+        tasks: [
+          {
+            taskId: keep!.taskId,
+            taskName: "Keep-renamed",
+            taskDescription: "b",
+          },
+          { taskName: "New" },
+        ],
+      }),
+    });
+    expect(patchRes.status).toBeGreaterThanOrEqual(200);
+    expect(patchRes.status).toBeLessThan(300);
+    const patched = (await patchRes.json()) as {
+      tasks: Array<{ taskId: string; taskName: string }>;
+    };
+    expect(patched.tasks.map((t) => t.taskName).sort()).toEqual([
+      "Keep-renamed",
+      "New",
+    ]);
+
+    const dropped = await prisma.task.findUnique({
+      where: { id: drop!.taskId },
+    });
+    expect(dropped?.deletedAt).not.toBeNull();
+
+    const patchPartial = await fetch(`${baseUrl}/projects/${created.id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ name: `${name}-x` }),
+    });
+    expect(patchPartial.status).toBeGreaterThanOrEqual(200);
+    expect(patchPartial.status).toBeLessThan(300);
+    const afterPartial = (await patchPartial.json()) as {
+      tasks: Array<{ taskName: string }>;
+    };
+    expect(afterPartial.tasks.map((t) => t.taskName).sort()).toEqual([
+      "Keep-renamed",
+      "New",
+    ]);
+
+    const delRes = await fetch(`${baseUrl}/projects/${created.id}`, {
+      method: "DELETE",
+      headers: { cookie },
+    });
+    expect(delRes.status).toBe(204);
+
+    const soft = await prisma.project.findUnique({ where: { id: created.id } });
+    expect(soft?.deletedAt).not.toBeNull();
+
+    const listRes = await fetch(`${baseUrl}/projects`, { headers: { cookie } });
+    const list = (await listRes.json()) as Array<{ id: string }>;
+    expect(list.some((p) => p.id === created.id)).toBe(false);
+
+    const getRes = await fetch(`${baseUrl}/projects/${created.id}`, {
+      headers: { cookie },
+    });
+    expect(getRes.status).toBe(404);
+  });
+
+  it("integration_tracking_start_with_taskId", async () => {
+    const cookie = await login();
+    await clearUserTrackings();
+
+    const createRes = await fetch(`${baseUrl}/projects`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({
+        name: `tmp-start-task-${Date.now()}`,
+        employerId: SEED.employerId,
+        tasks: [{ taskName: "Active" }],
+      }),
+    });
+    expect(createRes.status).toBeGreaterThanOrEqual(200);
+    expect(createRes.status).toBeLessThan(300);
+    const created = (await createRes.json()) as {
+      id: string;
+      tasks: Array<{ taskId: string }>;
+    };
+    const taskId = created.tasks[0]?.taskId;
+    expect(taskId).toBeDefined();
+
+    const startOk = await fetch(`${baseUrl}/tracking/start`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ projectId: created.id, taskId }),
+    });
+    expect(startOk.status).toBe(201);
+    await fetch(`${baseUrl}/tracking/stop`, {
+      method: "POST",
+      headers: { cookie },
+    });
+
+    const startMissing = await fetch(`${baseUrl}/tracking/start`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({
+        projectId: created.id,
+        taskId: "55555555-5555-4555-8555-555555559999",
+      }),
+    });
+    expect(startMissing.status).toBe(404);
+
+    await prisma.task.update({
+      where: { id: taskId! },
+      data: { deletedAt: new Date() },
+    });
+    const startSoftDeleted = await fetch(`${baseUrl}/tracking/start`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ projectId: created.id, taskId }),
+    });
+    expect(startSoftDeleted.status).toBe(404);
+
+    await fetch(`${baseUrl}/projects/${created.id}`, {
+      method: "DELETE",
+      headers: { cookie },
+    });
+    await clearUserTrackings();
+  });
+
   it("integration_project_delete_archives_sheet_without_delete_job", async () => {
     const cookie = await login();
     const queue = app.get(QueueService);
@@ -724,6 +876,9 @@ describe("API integration", () => {
     expect(archived?.status).toBe("archived");
     expect(archived?.projectId).toBeNull();
     expect(archived?.projectName).toBe(projectName);
+
+    const soft = await prisma.project.findUnique({ where: { id: created.id } });
+    expect(soft?.deletedAt).not.toBeNull();
   });
 
   it("integration_login_short_password_returns_400_envelope", async () => {

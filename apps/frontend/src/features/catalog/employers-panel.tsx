@@ -139,7 +139,7 @@ export function EmployersPanel({
       <div className="mt-4 flex justify-end">
         <Button
           type="button"
-          className="h-11 rounded-full md:h-8"
+          className="h-11 rounded-full text-[1rem] md:h-8"
           onClick={() => handleOpenChange(!open)}
         >
           Dodaj
@@ -152,12 +152,14 @@ export function EmployersPanel({
             key={employer.id}
             className="flex items-center justify-between gap-3 border-b border-border py-3"
           >
-            <span className="min-w-0 flex-1 wrap-break-word">{employer.name}</span>
+            <span className="min-w-0 flex-1 wrap-break-word text-[1.125rem]">
+              {employer.name}
+            </span>
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="h-11 shrink-0 md:h-7"
+              className="h-11 shrink-0 md:h-7 md:text-[0.875rem]"
               onClick={() => void deleteEmployer(employer.id, employer.name)}
             >
               Usuń
@@ -165,7 +167,7 @@ export function EmployersPanel({
           </li>
         ))}
         {employers.length === 0 ? (
-          <li className="border-b border-border py-3 text-muted-foreground">
+          <li className="border-b border-border py-3 text-[1.125rem] text-muted-foreground">
             Brak pracodawców
           </li>
         ) : null}
@@ -194,7 +196,7 @@ export function EmployersPanel({
             <DialogFooter>
               <Button
                 type="submit"
-                className="h-11 rounded-full md:h-8"
+                className="h-11 rounded-full text-[1rem] md:h-8"
                 disabled={submitting}
               >
                 Zapisz

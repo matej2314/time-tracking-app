@@ -26,6 +26,7 @@ import type {
 } from "@/features/tracking/tracking.types";
 
 const PROJECT_EMPTY = "__none__";
+const TASK_EMPTY = "__none__";
 
 function formatDuration(ms: number): string {
   const totalSec = Math.floor(ms / 1000);
@@ -80,6 +81,7 @@ export function TrackingPanel({
   const [projectId, setProjectId] = useState(
     initialSession?.projectId ?? safeInitialProjects[0]?.id ?? "",
   );
+  const [taskId, setTaskId] = useState("");
   const [session, setSession] = useState<TrackingSession | null>(
     initialSession,
   );
@@ -93,6 +95,7 @@ export function TrackingPanel({
       !nextProjects.some((p) => p.id === projectId)
     ) {
       setProjectId(nextProjects[0]?.id ?? "");
+      setTaskId("");
     }
   }, [initialProjects, projectId]);
 
@@ -117,7 +120,12 @@ export function TrackingPanel({
       method: "POST",
       headers: { "content-type": "application/json" },
       body:
-        action === "start" ? JSON.stringify({ projectId }) : undefined,
+        action === "start"
+          ? JSON.stringify({
+            projectId,
+            ...(taskId ? { taskId } : {}),
+          })
+          : undefined,
     });
     if (res.status === 204) {
       setSession(null);
@@ -150,6 +158,8 @@ export function TrackingPanel({
     (session.status === "running" || session.status === "paused");
   const projectLocked =
     session != null && session.status !== "stopped";
+  const selectedTasks = selectedProject?.tasks ?? [];
+  const showTaskSelect = canStart && selectedTasks.length > 0;
   const dayFeed = useDayFeed();
 
   return (
@@ -210,45 +220,102 @@ export function TrackingPanel({
         </Button>
       </div>
 
-      <div className="mt-5 flex flex-col gap-1.5 text-[0.95rem]">
-        <Label htmlFor="tracking-project">Projekt</Label>
-        <Select
-          value={projectId === "" ? PROJECT_EMPTY : projectId}
-          onValueChange={(value) => {
-            if (typeof value === "string" && value !== PROJECT_EMPTY) {
-              setProjectId(value);
-            }
-          }}
-          items={
-            projects.length === 0
-              ? [{ value: PROJECT_EMPTY, label: "Brak projektów" }]
-              : projects.map((p) => ({
-                value: p.id,
-                label: `${p.name} (${p.employerName === "" ? "—" : p.employerName})`,
-              }))
-          }
-          disabled={projectLocked || projects.length === 0}
+      <section
+        className="mt-5 w-full min-w-0 text-left"
+        aria-label="Wybór projektu"
+      >
+        <Label
+          htmlFor="tracking-project"
+          className="flex w-full items-center gap-2 font-(family-name:--font-display) text-lg font-semibold tracking-tight"
         >
-          <SelectTrigger
-            id="tracking-project"
-            data-testid="tracking-project"
-            className="h-11 w-full md:h-8"
+          Projekt
+        </Label>
+        <div className="mt-2 w-full min-w-0">
+          <Select
+            value={projectId === "" ? PROJECT_EMPTY : projectId}
+            onValueChange={(value) => {
+              if (typeof value === "string" && value !== PROJECT_EMPTY) {
+                setProjectId(value);
+                setTaskId("");
+              }
+            }}
+            items={
+              projects.length === 0
+                ? [{ value: PROJECT_EMPTY, label: "Brak projektów" }]
+                : projects.map((p) => ({
+                  value: p.id,
+                  label: `${p.name} (${p.employerName === "" ? "—" : p.employerName})`,
+                }))
+            }
+            disabled={projectLocked || projects.length === 0}
           >
-            <SelectValue placeholder="Wybierz projekt" />
-          </SelectTrigger>
-          <SelectContent>
-            {projects.length === 0 ? (
-              <SelectItem value={PROJECT_EMPTY}>Brak projektów</SelectItem>
-            ) : (
-              projects.map((p) => (
-                <SelectItem key={p.id} value={p.id}>
-                  {p.name} ({p.employerName === "" ? "—" : p.employerName})
-                </SelectItem>
-              ))
-            )}
-          </SelectContent>
-        </Select>
-      </div>
+            <SelectTrigger
+              id="tracking-project"
+              data-testid="tracking-project"
+              className="h-11 w-full min-w-0 data-[size=default]:h-11 text-base"
+            >
+              <SelectValue placeholder="Wybierz projekt" />
+            </SelectTrigger>
+            <SelectContent>
+              {projects.length === 0 ? (
+                <SelectItem value={PROJECT_EMPTY}>Brak projektów</SelectItem>
+              ) : (
+                projects.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.name} ({p.employerName === "" ? "—" : p.employerName})
+                  </SelectItem>
+                ))
+              )}
+            </SelectContent>
+          </Select>
+        </div>
+      </section>
+
+      {showTaskSelect ? (
+        <section
+          className="mt-3 w-full min-w-0 text-left"
+          aria-label="Wybór taska"
+        >
+          <Label
+            htmlFor="tracking-task"
+            className="flex w-full items-center gap-2 font-(family-name:--font-display) text-lg font-semibold tracking-tight"
+          >
+            Task (opcjonalnie)
+          </Label>
+          <div className="mt-2 w-full min-w-0">
+            <Select
+              value={taskId === "" ? TASK_EMPTY : taskId}
+              onValueChange={(value) => {
+                if (typeof value !== "string") return;
+                setTaskId(value === TASK_EMPTY ? "" : value);
+              }}
+              items={[
+                { value: TASK_EMPTY, label: "bez taska" },
+                ...selectedTasks.map((t) => ({
+                  value: t.id,
+                  label: t.taskName,
+                })),
+              ]}
+            >
+              <SelectTrigger
+                id="tracking-task"
+                data-testid="tracking-task"
+                className="h-11 w-full min-w-0 data-[size=default]:h-11 text-base"
+              >
+                <SelectValue placeholder="Wybierz task" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={TASK_EMPTY}>bez taska</SelectItem>
+                {selectedTasks.map((t) => (
+                  <SelectItem key={t.id} value={t.id}>
+                    {t.taskName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </section>
+      ) : null}
 
       <DailyStatsBlock
         visible={!dayFeed.loading && dayFeed.items.length > 0}

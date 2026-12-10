@@ -61,6 +61,7 @@ const sampleRow = {
   spreadsheetId: "sheet-1",
   projectName: "Demo",
   employerName: "Acme",
+  taskName: "Feature",
   startedAt: "2026-01-01T10:00:00.000Z",
   stoppedAt: "2026-01-01T11:00:00.000Z",
   workDurationMs: 3_600_000,
@@ -81,7 +82,7 @@ describe("google_sheets_adapter", () => {
     lastRefreshToken = undefined;
   });
 
-  it("createSpreadsheet uses A1:F1 header, hides column A, uses per-call auth", async () => {
+  it("createSpreadsheet uses A1:G1 header, hides column A, uses per-call auth", async () => {
     const { GoogleSheetsAdapter } = await import("./google-sheets.adapter");
     const adapter = new GoogleSheetsAdapter();
     const result = await adapter.createSpreadsheet(
@@ -98,7 +99,7 @@ describe("google_sheets_adapter", () => {
     expect(updateMock).toHaveBeenCalledWith(
       expect.objectContaining({
         spreadsheetId: "sheet-created",
-        range: "A1:F1",
+        range: "A1:G1",
         requestBody: { values: [[...SHEET_HEADER_ROW]] },
       }),
     );
@@ -136,7 +137,7 @@ describe("google_sheets_adapter", () => {
     ).rejects.toThrow(/owner googleRefreshToken/);
   });
 
-  it("appendSessionRow writes via values.update on next A:F row (no append)", async () => {
+  it("appendSessionRow writes via values.update on next A:G row (no append)", async () => {
     getValuesMock.mockResolvedValueOnce({
       data: { values: [["Tracking.id"]] },
     });
@@ -155,7 +156,7 @@ describe("google_sheets_adapter", () => {
     expect(updateMock).toHaveBeenCalledWith(
       expect.objectContaining({
         spreadsheetId: "sheet-1",
-        range: "A2:F2",
+        range: "A2:G2",
         valueInputOption: "USER_ENTERED",
       }),
     );
@@ -163,12 +164,13 @@ describe("google_sheets_adapter", () => {
       requestBody: { values: string[][] };
     };
     const row = call.requestBody.values[0]!;
-    expect(row).toHaveLength(6);
+    expect(row).toHaveLength(7);
     expect(row[0]).toBe(trackingId);
     expect(row[1]).toBe("Demo");
     expect(row[2]).toBe("Acme");
-    expect(row[5]).toBe("01:00:00");
-    expect(row[5]).not.toBe("3600000");
+    expect(row[3]).toBe("Feature");
+    expect(row[6]).toBe("01:00:00");
+    expect(row[6]).not.toBe("3600000");
   });
 
   it("appendSessionRow targets row after last occupied A cell", async () => {
@@ -183,7 +185,7 @@ describe("google_sheets_adapter", () => {
 
     expect(appendMock).not.toHaveBeenCalled();
     expect(updateMock).toHaveBeenCalledWith(
-      expect.objectContaining({ range: "A4:F4" }),
+      expect.objectContaining({ range: "A4:G4" }),
     );
   });
 
@@ -200,7 +202,7 @@ describe("google_sheets_adapter", () => {
     expect(updateMock).toHaveBeenCalledWith(
       expect.objectContaining({
         spreadsheetId: "sheet-1",
-        range: "A2:F2",
+        range: "A2:G2",
       }),
     );
     expect(appendMock).not.toHaveBeenCalled();
@@ -218,7 +220,7 @@ describe("google_sheets_adapter", () => {
     expect(updateMock).toHaveBeenCalledWith(
       expect.objectContaining({
         spreadsheetId: "sheet-1",
-        range: "A2:F2",
+        range: "A2:G2",
       }),
     );
   });

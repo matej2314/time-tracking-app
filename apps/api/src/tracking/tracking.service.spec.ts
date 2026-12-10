@@ -17,6 +17,7 @@ type IntervalRow = {
   type: "work" | "pause";
   startedAt: Date;
   endedAt: Date | null;
+  taskId: string | null;
 };
 
 type TrackingRow = {
@@ -35,14 +36,45 @@ function createHarness() {
   const nextId = (): string =>
     `00000000-0000-4000-8000-${String(idSeq++).padStart(12, "0")}`;
 
+  const tasks = new Map<string, { id: string; projectId: string; deletedAt: Date | null }>([
+    ["task-1", { id: "task-1", projectId: "proj-1", deletedAt: null }],
+  ]);
+  let projectDeletedAt: Date | null = null;
+
   const prisma = {
     project: {
       findFirst: jest.fn(
-        async ({ where }: { where: { id: string; userId: string } }) => {
+        async ({
+          where,
+        }: {
+          where: { id: string; userId: string; deletedAt?: null };
+        }) => {
           if (where.id === "proj-1" && where.userId === "user-1") {
-            return { id: "proj-1", userId: "user-1" };
+            if (where.deletedAt === null && projectDeletedAt !== null) {
+              return null;
+            }
+            return { id: "proj-1", userId: "user-1", deletedAt: projectDeletedAt };
           }
           return null;
+        },
+      ),
+    },
+    task: {
+      findFirst: jest.fn(
+        async ({
+          where,
+        }: {
+          where: { id: string; projectId: string; deletedAt: null };
+        }) => {
+          const row = tasks.get(where.id);
+          if (
+            !row ||
+            row.projectId !== where.projectId ||
+            row.deletedAt !== null
+          ) {
+            return null;
+          }
+          return row;
         },
       ),
     },
@@ -68,6 +100,7 @@ function createHarness() {
                 startedAt: Date;
                 endedAt?: Date | null;
                 type: "work" | "pause";
+                taskId?: string | null;
               }>;
             };
           };
@@ -86,6 +119,7 @@ function createHarness() {
               type: i.type,
               startedAt: i.startedAt,
               endedAt: i.endedAt ?? null,
+              taskId: i.taskId ?? null,
             })),
           };
           trackings.push(row);
@@ -170,6 +204,7 @@ function createHarness() {
             trackingId: string;
             startedAt: Date;
             type: "work" | "pause";
+            taskId?: string | null;
           };
         }) => {
           const row = trackings.find((t) => t.id === data.trackingId);
@@ -180,6 +215,7 @@ function createHarness() {
             type: data.type,
             startedAt: data.startedAt,
             endedAt: null,
+            taskId: data.taskId ?? null,
           };
           row.intervals.push(interval);
           return interval;
@@ -234,7 +270,17 @@ function createHarness() {
     queue as never,
     dayFeed as never,
   );
-  return { service, prisma, trackings, enqueued, published, dayFeed };
+  return {
+    service,
+    prisma,
+    trackings,
+    enqueued,
+    published,
+    dayFeed,
+    setProjectDeletedAt: (value: Date | null) => {
+      projectDeletedAt = value;
+    },
+  };
 }
 
 describe("tracking_start_creates_tracking_and_open_interval", () => {
@@ -246,6 +292,44 @@ describe("tracking_start_creates_tracking_and_open_interval", () => {
     expect(trackings[0]?.intervals).toHaveLength(1);
     expect(trackings[0]?.intervals[0]?.type).toBe("work");
     expect(trackings[0]?.intervals[0]?.endedAt).toBeNull();
+    expect(trackings[0]?.intervals[0]?.taskId).toBeNull();
+  });
+});
+
+describe("tracking_start_with_taskId", () => {
+  it("stores taskId on the first work interval", async () => {
+    const { service, trackings } = createHarness();
+    await service.start(userId, projectId, "task-1" as never);
+    expect(trackings[0]?.intervals[0]?.taskId).toBe("task-1");
+  });
+
+  it("rejects unknown task", async () => {
+    const { service } = createHarness();
+    await expect(
+      service.start(userId, projectId, "missing" as never),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+});
+
+describe("tracking_start_rejects_soft_deleted_project", () => {
+  it("returns 404 when project is soft-deleted", async () => {
+    const { service, setProjectDeletedAt } = createHarness();
+    setProjectDeletedAt(new Date());
+    await expect(service.start(userId, projectId)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
+});
+
+describe("tracking_resume_inherits_taskId", () => {
+  it("copies taskId from last closed work interval", async () => {
+    const { service, trackings } = createHarness();
+    await service.start(userId, projectId, "task-1" as never);
+    await service.pause(userId);
+    await service.resume(userId);
+    const workIntervals = trackings[0]?.intervals.filter((i) => i.type === "work");
+    expect(workIntervals?.[0]?.taskId).toBe("task-1");
+    expect(workIntervals?.[1]?.taskId).toBe("task-1");
   });
 });
 

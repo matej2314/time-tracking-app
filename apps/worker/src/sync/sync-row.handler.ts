@@ -25,7 +25,7 @@ export class SyncRowHandler {
     const tracking = await this.prisma.tracking.findUnique({
       where: { id: payload.trackingId },
       include: {
-        intervals: true,
+        intervals: { include: { task: true } },
         project: { include: { sheet: true, employer: true } },
       },
     });
@@ -51,6 +51,11 @@ export class SyncRowHandler {
       throw new Error(`Project ${tracking.projectId} has no sheet`);
     }
 
+    const firstWork = [...tracking.intervals]
+      .filter((i) => i.type === "work")
+      .sort((a, b) => a.startedAt.getTime() - b.startedAt.getTime())[0];
+    const taskName = firstWork?.task?.taskName ?? "";
+
     const auth = await resolveOwnerSheetsAuth(this.prisma, tracking.userId);
 
     await this.sheets.appendSessionRow(
@@ -60,6 +65,7 @@ export class SyncRowHandler {
         spreadsheetId: sheet.spreadsheetId,
         projectName: tracking.project.name,
         employerName: employerPresentationLabel(tracking.project.employer),
+        taskName,
         startedAt: tracking.startedAt.toISOString(),
         stoppedAt: tracking.stoppedAt.toISOString(),
         workDurationMs: sessionWorkDurationMs(

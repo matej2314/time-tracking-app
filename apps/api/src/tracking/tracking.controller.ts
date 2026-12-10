@@ -8,7 +8,11 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import type { Response } from "express";
-import { asProjectId, type TrackingSession } from "@time-tracking/shared";
+import {
+  asProjectId,
+  asTaskId,
+  type TrackingSession,
+} from "@time-tracking/shared";
 import { AuthGuard } from "../auth/auth.guard";
 import { CurrentUser } from "../auth/current-user.decorator";
 import type { AuthUser } from "../auth/auth-user";
@@ -27,7 +31,11 @@ export class TrackingController {
     @CurrentUser() user: AuthUser,
     @Body() body: StartTrackingDto,
   ): Promise<TrackingSession> {
-    return this.tracking.start(user.id, asProjectId(body.projectId));
+    return this.tracking.start(
+      user.id,
+      asProjectId(body.projectId),
+      body.taskId !== undefined ? asTaskId(body.taskId) : undefined,
+    );
   }
 
   @Post("manual")

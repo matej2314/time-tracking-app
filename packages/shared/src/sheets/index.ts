@@ -6,6 +6,8 @@ export type AppendSessionRowInput = {
   spreadsheetId: string;
   projectName: string;
   employerName: string;
+  /** Empty string when session has no task. */
+  taskName: string;
   startedAt: string;
   stoppedAt: string;
   workDurationMs: number;

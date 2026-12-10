@@ -15,6 +15,7 @@ import {
   type DayFeedInterval,
   type ProjectId,
   type SessionStatus,
+  type TaskId,
   type TrackingSession,
   type UserId,
 } from "@time-tracking/shared";
@@ -33,12 +34,27 @@ export class TrackingService {
     private readonly dayFeed: DayFeedHub,
   ) {}
 
-  async start(userId: UserId, projectId: ProjectId): Promise<TrackingSession> {
+  async start(
+    userId: UserId,
+    projectId: ProjectId,
+    taskId?: TaskId,
+  ): Promise<TrackingSession> {
     const project = await this.prisma.project.findFirst({
-      where: { id: projectId, userId },
+      where: { id: projectId, userId, deletedAt: null },
     });
     if (!project) {
       throw new NotFoundException("Project not found");
+    }
+
+    let resolvedTaskId: string | null = null;
+    if (taskId !== undefined) {
+      const task = await this.prisma.task.findFirst({
+        where: { id: taskId, projectId, deletedAt: null },
+      });
+      if (!task) {
+        throw new NotFoundException("Task not found");
+      }
+      resolvedTaskId = task.id;
     }
 
     const active = await this.findActiveRaw(userId);
@@ -58,7 +74,11 @@ export class TrackingService {
           userId,
           projectId,
           startedAt: now,
-          intervals: { create: [{ startedAt: now, type: "work" }] },
+          intervals: {
+            create: [
+              { startedAt: now, type: "work", taskId: resolvedTaskId },
+            ],
+          },
         },
         include: { intervals: true },
       });
@@ -119,6 +139,14 @@ export class TrackingService {
     if (!openPause) {
       throw new BadRequestException("No open pause interval");
     }
+    const lastClosedWork = [...active.intervals]
+      .filter((i) => i.type === "work" && i.endedAt !== null)
+      .sort(
+        (a, b) =>
+          (b.endedAt?.getTime() ?? 0) - (a.endedAt?.getTime() ?? 0),
+      )[0];
+    const inheritedTaskId = lastClosedWork?.taskId ?? null;
+
     const now = new Date();
     await this.prisma.$transaction(async (tx) => {
       await tx.trackingInterval.update({
@@ -126,7 +154,12 @@ export class TrackingService {
         data: { endedAt: now },
       });
       await tx.trackingInterval.create({
-        data: { trackingId: active.id, startedAt: now, type: "work" },
+        data: {
+          trackingId: active.id,
+          startedAt: now,
+          type: "work",
+          taskId: inheritedTaskId,
+        },
       });
     });
     await this.publishClosedIntervalBestEffort(userId, openPause.id);
@@ -174,7 +207,7 @@ export class TrackingService {
     },
   ): Promise<TrackingSession> {
     const project = await this.prisma.project.findFirst({
-      where: { id: input.projectId, userId },
+      where: { id: input.projectId, userId, deletedAt: null },
     });
     if (!project) {
       throw new NotFoundException("Project not found");

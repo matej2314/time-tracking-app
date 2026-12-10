@@ -5,6 +5,7 @@ export type {
   Employer,
   Project,
   Sheet,
+  Task,
   Tracking,
   TrackingInterval,
   User,
