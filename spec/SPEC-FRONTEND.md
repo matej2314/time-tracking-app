@@ -1,5 +1,5 @@
 ---
-wersja: 28
+wersja: 29
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-11
 ---
@@ -138,12 +138,23 @@ F-20. **Bramki sesji UI** (`/` i layout `(app)`) — ta sama polityka co `SPEC-B
 
 **Zmiana względem:** brzmienie pozwalające (implicit) wejść do apki / `/home` po samym `has(tt_access|tt_refresh)`. Obowiązuje walidacja / odnowienie + clear przy fail.
 
+F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home`: powierzchnia `position: fixed` w **prawym dolnym** rogu viewportu — info o segmencie + sterowanie trackingiem. **Brak** boxa na `/` oraz na `/home` (także w idle). Panel timer-first na `/home` (F-3 / F-10) **bez zmian**.
+
+- **Stany UI:** **otwarty** / **zminimalizowany**. Toggle minimize/expand = osobna kontrolka boxa — **nie** pause/resume.
+- **Otwarty:** treść = projekt; task (opcjonalnie, gdy wybrany); typ interwału; czas **bieżącego segmentu** (jak F-3). Sterowanie 1:1 z `/home`: select Projekt/(Task) + Start / Pause / Resume / Stop; selecty Projekt i Task **mogą** stać **obok siebie**.
+- **Zminimalizowany:** widoczne: nazwa projektu, typ interwału, czas segmentu; **wszystkie** buttony sterowania widoczne; `disabled` wg sesji **1:1** z `/home`.
+- **Pamięć expand/collapse:** `sessionStorage`; przy braku zapisu / pierwszym wejściu: **desktop = otwarty**, **mobile = zminimalizowany**. Breakpoint = ten sam co shell / DS v1 (Tailwind `md` w shellu).
+- **API / BFF:** te same komendy co `/home`; **bez** nowych endpointów; F-2 bez zmian sensu (zero reguł domenowych w BFF).
+
+**Zmiana względem:** norma, że tracking UI jest wyłącznie panelem na `/home` (F-3 / F-10). Obowiązuje dodatkowy box na pozostałych trasach `(app)` wg `docs/frontend_ux.md`.
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
 
 - Hooki do stanu i wywołań BFF; typy w `*.types.ts`.
-- Shell: slim top bar z nav do sześciu widoków + menu użytkownika (logo F-17, dropdown F-18 z switchem motywu i aktywnym modalem kluczy API; DS v1); bez osobnego toggle motywu w top barze.
+- Shell: slim top bar z nav do sześciu widoków + menu użytkownika (logo F-17, dropdown F-18 z switchem motywu i aktywnym modalem kluczy API; DS v1); bez osobnego toggle motywu w top barze; na trasach `(app)` poza `/home` — pływający box interwału (F-21).
+- Pływający box (F-21): montaż w shellu / layoutcie app; widoczność wg trasy; `sessionStorage` expand/collapse; te same komendy BFF co panel `/home`.
 - Bramki `/` i `(app)`: wspólna definicja sesji ważnej / martwej; clear przy fail; cele `/home` vs `/` (F-20).
 - Komunikat błędu aktywnej sesji mapowany z envelope API (403).
 - Układ i tokeny kolorów **zgodne** z DS w `docs/frontend_ux.md` — nie równoległy zestaw barw „na oko”.
@@ -196,6 +207,9 @@ F-20. **Bramki sesji UI** (`/` i layout `(app)`) — ta sama polityka co `SPEC-B
 - Redirectować na `/home` wyłącznie na podstawie obecności `tt_refresh` / `tt_access` bez me OK lub udanego odnowienia (F-20).
 - Dopuszczać pętlę redirectów `/` ↔ `(app)` ↔ refresh przy martwej sesji / fail refresh (F-20).
 - Zapamiętywać ścieżkę powrotu poza `/home` jako wymóg v1 (F-20: cele proste `/home` vs `/`).
+- Montować pływający box interwału na `/` lub `/home` (F-21: brak na tych trasach).
+- Traktować minimize/expand boxa jako pause/resume trackingu (F-21).
+- Wprowadzać nowych endpointów trackingu wyłącznie pod box (F-21 / F-2).
 
 ### Zatwierdzony stack (obszar)
 
@@ -236,6 +250,7 @@ F-20. **Bramki sesji UI** (`/` i layout `(app)`) — ta sama polityka co `SPEC-B
 - [ ] Sześć tras `(app)` ma `metadata.title` zgodny z F-19 / `docs/frontend_ux.md` (w tym wyjątek `/home`).
 - [ ] Gate `/`: żywy access → `/home`; sam refresh → odnowienie, dopiero po sukcesie `/home`; fail → clear + login; brak auto-`/home` na samym `tt_refresh` (F-20).
 - [ ] Gate `(app)` spójny z F-20 / F-11: martwa sesja → clear → `/`; brak pętli redirectów.
+- [ ] Pływający box interwału: widoczny na trasach `(app)` poza `/home`; **brak** na `/` i `/home`; prawy dolny róg; stany otwarty/zminimalizowany + toggle; timer = czas segmentu; disabled buttonów 1:1 z `/home`; `sessionStorage` + default desktop otwarty / mobile zminimalizowany (breakpoint shell / DS v1) (F-21).
 
 ## Poza zakresem
 

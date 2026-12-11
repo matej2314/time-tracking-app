@@ -1,5 +1,5 @@
 ---
-wersja: 15
+wersja: 16
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-11
 ---
@@ -21,6 +21,7 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | **Task** | Zadanie w ramach projektu: `taskId`, `taskName` (wymagane), `taskDescription` (opcjonalne, nullable). Project → wiele Task; Interval `work` może wskazywać opcjonalnie jeden Task (`taskId` **nullable**). Soft delete (np. `deletedAt`): rekord zostaje w DB; soft-deleted **nie** pojawia się w selectcie przy `start`; powiązane intervale **zachowują** `taskId` (historia w DB). Projekt **bez** tasków jest dozwolony. Scope: przez Project (właściciel = `userId` projektu). |
 | **Interval** | Trwały rekord w DB: odcinek `work` albo `pause` w ramach jednego trackingu. Log sesji (praca–przerwa–praca…). Przy `work` opcjonalne `taskId` (nullable) → Task projektu. Soft delete taska / delete projektu **nie** nulluje `taskId` „dla porządku”. Usunięcie = `DELETE /intervals/:intervalId` wyłącznie dla **zamkniętego** Interval (`endedAt` ustawione); otwarty → odrzucenie. Powierzchnie UI: feed `/home` **oraz** tabela `/summary` (ten sam endpoint). Nie mylić z delete całej sesji Tracking (`DELETE /tracking/:trackingId`, Faza 9). |
 | **Segment** | Bieżący odcinek licznika **w UI** (praca lub pauza). Resetuje się przy pause/resume; **nie** jest osobną encją DB. |
+| **Pływający box interwału** | Powierzchnia UI na trasach `(app)` **poza** `/home`: info o segmencie (projekt, typ interwału, czas segmentu; w stanie otwartym także opcjonalny task) + sterowanie trackingiem (selecty + Start / Pause / Resume / Stop). Stany UI: **otwarty** / **zminimalizowany** (`sessionStorage`; default desktop otwarty, mobile zminimalizowany). Pozycja: prawy dolny róg viewportu. **Brak** na `/` i `/home`. Ten sam lifecycle API co panel na `/home` — inna powierzchnia. |
 | **IntervalType** | `'work' \| 'pause'` — typ intervala (i prezentacji segmentu). |
 | **Employer (pracodawca / zleceniodawca)** | Encja opisująca, **dla kogo** idzie projekt. Dwa rodzaje: (1) **zwykły rekord** — CRUD użytkownika przez `/employers`; (2) **systemowy `self`** — jeden rekord per `userId`, tworzony przez system (np. lazy przy pierwszym create z flagą `self`); użytkownik **nie** tworzy / nie usuwa / nie edytuje go przez CRUD. W UI i Sheets systemowy `self` ma stałą etykietę **„projekt własny”**. **Zmiana względem:** „`self` = zwykły rekord CRUD / konwencja nazwy”. |
 | **Project** | Projekt pracy; należy do użytkownika. Powiązanie z employerem jest **opcjonalne** (`employerId` nullable): zwykły employer, brak pracodawcy (`null`) albo FK do systemowego `self` (projekt własny). Project → wiele Task (opcjonalnie zero). Gdy Sheet `active` — arkusz 1:1. Opcjonalne atrybuty katalogowe: **`stack`** (tekst) oraz **`githubUrl`** (URL repozytorium; puste = brak). Bez osobnej encji „repo” i bez wymogu domeny `github.com`. Delete projektu soft-delete’uje taski (nie hard cascade kasujący historię powiązań intervali). |
@@ -62,6 +63,8 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 |-----------|---|
 | Sesja (auth) | Tracking / sesja trackingu |
 | Segment (UI) | Interval (DB) |
+| Pływający box interwału (poza `/home`) | Panel / timer trackingu na `/home` (ten sam lifecycle; box **nie** na `/home`) |
+| Pływający box interwału | Segment (UI) / Interval (DB) — box to powierzchnia, nie encja |
 | Task (encja DB) | Segment (UI) / kolumna „Task” w Sheets (nazwa, nie ID) |
 | Soft delete Task | Hard delete Task / nullowanie `taskId` na intervalach |
 | Sheet (encja DB, status `active`/`archived`) | Spreadsheet Google (zasób zewnętrzny za portem) |

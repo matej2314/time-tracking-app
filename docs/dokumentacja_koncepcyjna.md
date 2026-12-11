@@ -1,7 +1,7 @@
 ---
-wersja: 15
+wersja: 16
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-09
+data_modyfikacji: 2026-12-11
 ---
 
 # Dokumentacja koncepcyjna — Time Tracking App
@@ -22,8 +22,8 @@ Stan wyjściowy repozytorium to działający monorepo (api, worker, frontend, Po
 
 | Segment | Potrzeba |
 |---------|----------|
-| **Użytkownik konta (na wspólnej instancji)** | Start/pauza/wznowienie/stop pracy nad własnymi projektami; zarządzanie własnymi projektami i pracodawcami; podgląd historii intervali i podsumowań; feed dnia na `/home`; eksport `.xlsx`; zarządzanie arkuszami — w izolacji od innych kont. |
-| **Warstwa UI (Next.js + BFF)** | Cienki klient HTTP do API: walidacja wejścia, proxy, licznik segmentowy, widoki zarządzania, podsumowania, eksportu i arkuszy; odbiór SSE feedu dnia. |
+| **Użytkownik konta (na wspólnej instancji)** | Start/pauza/wznowienie/stop pracy nad własnymi projektami; zarządzanie własnymi projektami i pracodawcami; podgląd historii intervali i podsumowań; feed dnia na `/home`; sterowanie trackingiem także z **pływającego boxa interwału** poza `/home`; eksport `.xlsx`; zarządzanie arkuszami — w izolacji od innych kont. |
+| **Warstwa UI (Next.js + BFF)** | Cienki klient HTTP do API: walidacja wejścia, proxy, licznik segmentowy (panel `/home` + pływający box poza `/home`), widoki zarządzania, podsumowania, eksportu i arkuszy; odbiór SSE feedu dnia. |
 | **Przyszły klient MCP (osobne repozytorium)** | Te same operacje trackingu i CRUD oraz odczyt kontekstu z bazy — przez API z unikalnym kluczem w nagłówku. |
 | **Integracja Google Sheets** | Automatyczny arkusz przy projekcie; wiersz z wynikiem sesji po stop; aktualizacja/usuwanie wiersza po mutacji sesji; właścicielem arkuszy jest zalogowany użytkownik; credential per konto (`User.googleRefreshToken`) — przy Google login (production) z tego samego consentu, przy koncie hasłowym przez osobne „Połącz Sheets”. |
 
@@ -40,6 +40,7 @@ Stan wyjściowy repozytorium to działający monorepo (api, worker, frontend, Po
 - Interwały z typem **`work` | `pause`**: tabela intervali jest logiem sesji (praca–przerwa–praca…); typ zapisywany wraz z rekordem. Historia intervali (w tym powiązanie z taskiem) = SSOT w DB — brak Sheets nie degraduje historii.
 - Widok podsumowania pracy (`/summary`): filtry (projekt, pracodawca, typ, dzień lub przedział dat) → zwijany blok **„Statystyki”** (agregat **całej** historii, wszystkie projekty, z API — niezależny od filtrów listy) → tabela (projekt, pracodawca, typ interwału, czas, data); **Usuń** pojedynczego **zamkniętego** Interval z historii (`DELETE /intervals/:intervalId` — ten sam kontrakt co z feedu `/home`: DB + Sheets update-row / delete-row). **Edycja i usuwanie całej sesji Tracking** — poza tym etapem (Faza 9). Bez obowiązkowego pola / filtra Task w UI `/summary`, feedzie `/home` ani `/export` w tej legalizacji. Blok „Statystyki” **nie** zastępuje tabeli historii ani przyszłego `/stats`.
 - `/home`: pod selectem Projekt — opcjonalny select aktywnych tasków przy starcie; między selectem a interwałami — zwijany blok **„Statystyki dzienne”** (etykiety UI: „Czas pracy” / „Przerwy” / „Projekty”; agregat z API, nie z lokalnego sumowania feedu); poniżej — zwijany blok **„Interwały dobowe”** (live lista interwałów bieżącej doby lokalnej, wszystkie projekty, newest-first, transport **SSE**, bez pollingu; domyślnie zwinięty). Z bloku „Interwały dobowe”: **ręczne dodanie** zamkniętej sesji pracy (Tracking + jeden zamknięty Interval `work` w bieżącej dobie lokalnej — gdy użytkownik zapomniał timera) oraz **usunięcie** interwału z listy (z konsekwencjami dla sesji / Sheets / agregatu dnia). Ręczny wpis = pełnoprawny Tracking w SSOT (DB); sync Sheets fail-soft i odświeżenie stats jak po stopie / mutacjach dnia. **Poza tym etapem:** Task w formularzu dodawania; wpisy poza bieżącą dobą lokalną. Blok statystyk nie zastępuje `/summary` ani przyszłego pełnego widoku `/stats` (poza tym etapem).
+- **Pływający box interwału** na trasach `(app)` poza `/home` (i poza `/`): użytkownik widzi stan segmentu i steruje trackingiem (Start / Pause / Resume / Stop + selecty) bez powrotu na `/home`. Szczegóły UX: `frontend_ux.md`. **Bez** boxa na `/home` (zostaje timer-first) i na `/`.
 - Widok `/export`: ręczne generowanie pliku **`.xlsx` on-demand** z filtrami łączonymi (projekt / pracodawca / zakres dat) — fallback względem syncu Sheets.
 - Widok `/sheets`: lista arkuszy ze statusem `active` / `archived`; delete wg semantyki statusu (patrz Sheets).
 - Obowiązkowa zmiana layoutu aplikacji względem stanu wyjściowego UI.
@@ -82,7 +83,7 @@ Bez osobnych „feature’ów produktowych”, ale jako oczekiwany stan kodu:
 1. **Baza danych = jedyne źródło prawdy** — Sheets i UI są konsumentami / adapterami.
 2. **Trzy procesy aplikacyjne** — api (HTTP + komendy trackingu i CRUD + SSE + export), worker (async: create arkusza, sync/update/delete wierszy, delete spreadsheet ze ścieżki `/sheets`, retry), frontend (BFF → api; bez reguł biznesowych poza podstawową walidacją).
 3. **Tracking w tle** — lifecycle sesji nie zależy od otwartego UI.
-4. **Jeden timer w UI** — przy pauzie reset i odliczanie pauzy; przy resume reset i odliczanie **bieżącego segmentu pracy**, nie sumy sesji (suma zostaje regułą domenową / DB / sync).
+4. **Jeden timer w UI** — przy pauzie reset i odliczanie pauzy; przy resume reset i odliczanie **bieżącego segmentu pracy**, nie sumy sesji (suma zostaje regułą domenową / DB / sync). Ta sama semantyka segmentu na `/home` i w pływającym boxie poza `/home`.
 5. **Credential Sheets vs sesja UI** — cookies `tt_*` nigdy nie niosą tokena Sheets; konta hasłowe łączą Sheets osobnym OAuth (`/integrations/sheets/*`); konta Google-login (production) dostają credential w tym samym consentcie co login. Właścicielem arkuszy jest użytkownik aplikacji.
 6. **Fail-soft na efekcie ubocznym Sheets** — niepowodzenie syncu / update / delete wiersza nie unieważnia zatrzymanej ani zmutowanej sesji w DB; dostarczenie jest asynchroniczne (kolejka + odzyskiwanie gdzie dotyczy).
 
@@ -103,7 +104,7 @@ Szczegóły pojęć: `dictionary.md`. Struktura systemu: `architektura.md`. Auth
 
 ## Kryteria sukcesu pierwszej kompletnej wersji
 
-- Użytkownik prowadzi sesję start → pause → resume → stop; w DB powstaje ciąg intervali `work`/`pause`; UI pokazuje licznik segmentowy zgodnie z regułami.
+- Użytkownik prowadzi sesję start → pause → resume → stop; w DB powstaje ciąg intervali `work`/`pause`; UI pokazuje licznik segmentowy zgodnie z regułami (panel `/home` oraz pływający box poza `/home`).
 - Po stop wiersz trafia do prawdziwego arkusza Google projektu (OAuth Sheets działa end-to-end); po edycji/usunięciu sesji z `/summary` wiersz w Sheets jest aktualizowany / usuwany (po ukrytym `Tracking.id`).
 - Widok podsumowania filtruje historię po projekcie, pracodawcy, typie interwału i dacie; użytkownik **usuwa** zamknięty Interval z tabeli (modal + toast; refresh listy i refetch „Statystyk”); przy ≥1 interwale w historii — zwijany blok „Statystyki” z gotowym agregatem całej historii (bez sumowania tabeli / zależności od filtrów). Edycja/delete całej sesji Tracking — poza tym etapem (Faza 9).
 - Na `/home` przy ≥1 interwale doby — zwijany blok „Statystyki dzienne” z gotowym agregatem API (bez lokalnego sumowania feedu); pod nim zwijany blok „Interwały dobowe” z live listą (wszystkie projekty, newest-first, SSE); użytkownik może **dodać** zamknięty czas pracy bieżącej doby i **usunąć** interwał z listy — Sheets i agregat dnia zachowują się jak dla sesji z timera; brak regresji Usuń na `/home` względem Usuń na `/summary`.

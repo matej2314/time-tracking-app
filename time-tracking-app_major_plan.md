@@ -1810,6 +1810,63 @@
 
 ---
 
+## Faza 30 — Pływający box interwału (poza `/home`)
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Powierzchnia UI **pływającego boxa interwału** na trasach `(app)` poza `/home`: info o segmencie + sterowanie trackingiem (Start / Pause / Resume / Stop + selecty), bez nowych endpointów i bez zmiany lifecycle. **Brak** boxa na `/` i `/home` (na `/home` zostaje timer-first). **Odniesienie:** Faza 4 / Krok 4.2 (`WYKONANY`) — rozszerzenie powierzchni trackingu poza `/home`, **bez** przepisywania historii panelu `/home`; Faza 16 (shell — `WYKONANY`) — box w shellu / layoutcie app, nie przepisanie top baru. Kontrakt: `docs/frontend_ux.md`, `docs/dokumentacja_koncepcyjna.md`, `docs/dictionary.md`, `SPEC-FRONTEND.md` (F-21).
+
+**Poza DoD tej fazy:** feature plan (osobno); nowe endpointy API; feed dnia / Statystyki dzienne / Dodaj–Usuń interwału w boxie; trwała pamięć poza `sessionStorage`.
+
+**DoD (faza):**
+
+- Box widoczny na trasach `(app)` poza `/home`; **brak** na `/` i `/home`.
+- Stany otwarty / zminimalizowany + toggle; timer = czas bieżącego segmentu; sterowanie i `disabled` 1:1 z `/home`.
+- Pamięć expand/collapse w `sessionStorage`; default: desktop otwarty, mobile zminimalizowany (breakpoint shell / DS v1).
+- Brak wymogu nowego API w DoD; Faza 4 / 16 nietknięte treścią `WYKONANY`.
+
+### Krok 30.1 — Shell / montaż boxa (widoczność tras)
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Zamontować box w shellu / layoutcie `(app)` tak, by był widoczny poza `/home` i niewidoczny na `/home` oraz poza appą (`/`). Odniesienie: Faza 16 (`WYKONANY`) — montaż w shellu, nie przepisanie top baru.
+
+**DoD (krok):**
+
+- Obserwowalnie: box na np. `/projects` / `/summary`; brak na `/home` i `/`.
+
+### Krok 30.2 — UI: stany otwarty / zminimalizowany + `sessionStorage`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Dwa stany UI; treść informacyjna wg docs (otwarty: projekt, opcjonalny task, typ, czas segmentu; zminimalizowany: projekt, typ, czas); pamięć w `sessionStorage`; defaulty desktop/mobile przy pierwszym wejściu. Odniesienie: `SPEC-FRONTEND.md` F-21 / `docs/frontend_ux.md`.
+
+**DoD (krok):**
+
+- Toggle minimize/expand działa; po odświeżeniu w tej samej sesji przeglądarki stan UI wraca z `sessionStorage`; bez zapisu — default wg breakpointu.
+
+### Krok 30.3 — Sterowanie 1:1 z `/home`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Selecty Projekt/(Task) + Start / Pause / Resume / Stop; w zminimalizowanym wszystkie buttony widoczne z `disabled` jak na `/home`; selecty mogą stać obok siebie. Te same komendy BFF → API co panel `/home`. Odniesienie: Faza 4 / Krok 4.2 (`WYKONANY`) — ta sama semantyka, inna powierzchnia.
+
+**DoD (krok):**
+
+- Idle → Start z innych widoków działa; pause/resume/stop i disabled zgodne z `/home`; brak nowych endpointów.
+
+### Krok 30.4 — DoD obserwowalne / regresja
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Smoke: brak boxa na `/` i `/home`; obecność poza; timer segmentowy; persistence UI w sesji przeglądarki; brak regresji panelu `/home`.
+
+**DoD (krok):**
+
+- Kryteria DoD fazy spełnione obserwowalnie; panel `/home` bez regresji.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -1832,4 +1889,5 @@
 | `keyHash` bez polityki scrypt w DB (Faza 27) | `auth_security.md`, `dictionary.md` | `SPEC-BEZPIECZENSTWO.md`, `SPEC-PERSISTENCE.md`, `SPEC-TESTY.md` |
 | ConfigService / `QUEUE_DRIVER` (Faza 28) | `architektura.md`, `architektura_katalogi_pliki.md`, `deployment.md` | `SPEC-GRANICE.md` F-14, `SPEC-BEZPIECZENSTWO.md` F-10 |
 | Bramki sesji UI / anty-pętla (Faza 29) | `auth_security.md`, `frontend_ux.md`, `testy.md` | `SPEC-BEZPIECZENSTWO.md` F-11, `SPEC-FRONTEND.md` F-20, `SPEC-TESTY.md` F-8 |
+| Pływający box interwału (Faza 30) | `frontend_ux.md`, `dokumentacja_koncepcyjna.md`, `dictionary.md` | `SPEC-FRONTEND.md` F-21 |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

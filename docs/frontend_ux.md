@@ -1,5 +1,5 @@
 ---
-wersja: 28
+wersja: 29
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-11
 ---
@@ -57,7 +57,14 @@ Szablon: `{Widok} = Tracking App`. Wyjątek: `/home` → stały `Tracking - Trac
 
 ## Zachowania UX
 
-- **Licznik segmentowy:** przy pause/resume reset od ~0 (bieżący segment); nie pokazuje sumy sesji jako głównego timera.
+- **Licznik segmentowy:** przy pause/resume reset od ~0 (bieżący segment); nie pokazuje sumy sesji jako głównego timera. Ta sama semantyka na `/home` i w **pływającym boxie interwału**.
+- **Pływający box interwału** (trasy `(app)` **poza** `/home`): powierzchnia UI w prawym dolnym rogu viewportu (`position: fixed`) — informacja o segmencie + sterowanie trackingiem. **Brak** boxa na `/` oraz na `/home` (także w idle; Start z innych widoków poza `/home`). Panel timer-first na `/home` zostaje bez zmian.
+  - **Stany UI:** **otwarty** / **zminimalizowany**. Toggle minimize/expand = osobna kontrolka boxa — **nie** mylić z pause/resume trackingu.
+  - **Otwarty:** treść informacyjna = projekt; task (opcjonalnie, gdy wybrany); typ interwału; czas **bieżącego segmentu** (jak licznik na `/home`). Sterowanie jak `/home`: select Projekt/(Task) + Start / Pause / Resume / Stop; selecty Projekt i Task **mogą** stać **obok siebie** (kompaktowość).
+  - **Zminimalizowany:** widoczne: nazwa projektu, typ interwału, czas segmentu; **wszystkie** buttony sterowania widoczne; `disabled` żonglowany wg sesji **1:1** z `/home`.
+  - **Pamięć expand/collapse:** `sessionStorage`; przy braku zapisu / pierwszym wejściu: **desktop = otwarty**, **mobile = zminimalizowany**. Breakpoint mobile/desktop = ten sam co shell / DS v1 (Tailwind `md` w shellu).
+  - **API / domena:** te same komendy co `/home` (BFF → API); **bez** nowych endpointów i bez zmiany lifecycle.
+  - **Zmiana względem:** domyślne założenie „tracking UI tylko na `/home`”. Obowiązuje dodatkowa powierzchnia boxa na pozostałych trasach `(app)`.
 - **Linia kontekstu pod licznikiem (`/home`):** w tym samym boxie timera, pod cyframi segmentu. Separator ` · `. Status: prefix `status` + stan sesji (`idle` / `running` / `paused` / `stopped`) — bez zmiany brzmienia. Bez wybranego taska: `nazwa projektu · status {status}`; gdy brak projektu: samo `status {status}`. Z wybranym aktywnym taskiem projektu (`taskId` w selectcie / stanie panelu): `nazwa projektu · nazwa taska · status {status}`. Źródło bloku taska = wybrany `taskId` w stanie panelu (także gdy select jest ukryty podczas running/paused — wybór sprzed startu). **Bez** wymogu odczytu nazwy taska z payloadu sesji / intervali. Etykieta segmentu nad licznikiem (`segmentLabel`) bez zmian w tym kontrakcie.
   - **Zmiana względem:** linia pod licznikiem = projekt · status (albo samo status), bez opcjonalnego bloku taska. Obowiązuje wariant z opcjonalną nazwą taska między projektem a statusem.
 - **Ephemeralny feedback (sukces/błąd):** kanon to **toast Sonner** (shadcn) — auth (login/register), tracking (w tym 403 drugiej sesji), CRUD katalogu, summary, export, sheets. Nie trzymać tych komunikatów jako stałego tekstu pod inputem / w panelu. Loading, empty list i etykiety pól zostają lokalnie w widoku.
@@ -102,7 +109,7 @@ Zmiana względem: wcześniejszy zapis „po akceptacji layoutu obowiązuje waria
 
 Kierunek: **ciepły tool** — ciepłe szarości / off-white + **jeden accent terracotta**; bez marketingowego hero. Gęstość: **comfortable** (tabele i formy z luźniejszym rytmem niż compact).
 
-Układ v1: **slim top bar** (brand/logo + nav + **menu użytkownika**); na `/home` **timer-first** (duży licznik segmentu z linią kontekstu pod cyframi — projekt · opcjonalnie task · status — nad akcjami i wyborem projektu; potem zwijane „Statystyki dzienne”; pod nimi zwijane „Interwały dobowe”).
+Układ v1: **slim top bar** (brand/logo + nav + **menu użytkownika**); na `/home` **timer-first** (duży licznik segmentu z linią kontekstu pod cyframi — projekt · opcjonalnie task · status — nad akcjami i wyborem projektu; potem zwijane „Statystyki dzienne”; pod nimi zwijane „Interwały dobowe”). Na pozostałych trasach `(app)` — **pływający box interwału** (prawy dolny róg; otwarty/zminimalizowany); **bez** boxa na `/home` i `/`.
 
 **Zmiana względem:** wcześniejszy zapis „brand + nav + theme/logout” z osobnymi buttonami Wyloguj / Połącz z Sheets w top barze oraz toggle motywu poza menu. Obowiązuje: logo + menu użytkownika (dropdown); motyw wyłącznie przez switch w tym menu — **bez** osobnego toggle w top barze.
 

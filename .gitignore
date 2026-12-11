@@ -10,6 +10,7 @@ coverage/
 .env.*
 !.env.example
 aux-plans/
+mockups/
 
 # Playwright
 apps/frontend/test-results/
