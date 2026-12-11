@@ -1,7 +1,7 @@
 ---
-wersja: 3
+wersja: 4
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-09
+data_modyfikacji: 2026-12-11
 ---
 
 # Strategia testów — Time Tracking App
@@ -31,6 +31,17 @@ Jak weryfikujemy produkt. Kontrakty i przepływy: `dokumentacja_komunikacji.md`,
 
 Opcjonalnie w tym samym zakresie produktowym: smoke CRUD projektu; smoke paneli `/home` (zwijane „Statystyki dzienne” + „Interwały dobowe” po zamknięciu interwału) — gdy nie rozdyma suite.  
 **Świadomie nie w E2E v1:** pełne UI wszystkich ekranów; prawdziwy Google OAuth/Sheets (w E2E: mock / test double adaptera po stronie workera lub pominięcie asercji arkusza).
+
+### Sesja UI — anty-pętla redirectów
+
+Kontrakt: `auth_security.md`, `frontend_ux.md`.
+
+| Scenariusz | Oczekiwanie |
+|------------|-------------|
+| Obecny / nieważny `tt_refresh` (odnowienie fail) albo martwa sesja | Lądowanie na `/` (login) **bez** łańcucha przekierowań (`ERR_TOO_MANY_REDIRECTS`); cookies sesji UI (`tt_access`, `tt_refresh`, `tt_refresh_bounce`) wyczyszczone |
+| Wygasły access + **ważny** refresh | Odnowienie BFF → wejście do `(app)` / `/home` **bez** pętli redirectów |
+
+Warstwa: E2E Playwright i/lub test BFF/layout — byle asercja pokrywała clear + brak pętli oraz happy path odnowienia.
 
 ## Integracja i worker
 

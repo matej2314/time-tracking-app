@@ -3,8 +3,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import type { ReactElement, ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
-import { proxyToApi } from "@/lib/api";
-import { cookieHeaderFrom } from "@/lib/cookies";
+import { decideUiSession } from "@/lib/ui-session";
 
 export const metadata: Metadata = {
   title: {
@@ -13,38 +12,23 @@ export const metadata: Metadata = {
   },
 };
 
-function loginFromMeBody(body: unknown): string | null {
-  if (!body || typeof body !== "object") return null;
-  const user = (body as { user?: unknown }).user;
-  if (!user || typeof user !== "object") return null;
-  const login = (user as { login?: unknown }).login;
-  return typeof login === "string" && login.length > 0 ? login : null;
-}
-
 export default async function AppLayout({
   children,
 }: {
   children: ReactNode;
 }): Promise<ReactElement> {
   const jar = await cookies();
-  const hasSession = jar.has("tt_access") || jar.has("tt_refresh");
-  if (!hasSession) {
+  const decision = await decideUiSession(jar);
+
+  if (decision.kind === "anonymous") {
     redirect("/");
   }
-
-  const cookieHeader = cookieHeaderFrom(jar);
-  const me = await proxyToApi("/auth/me", { cookieHeader });
-  if (me.status === 401) {
-    if (jar.has("tt_refresh") && !jar.has("tt_refresh_bounce")) {
-      redirect("/api/auth/refresh-redirect?next=%2Fhome");
-    }
-    redirect("/");
+  if (decision.kind === "renew") {
+    redirect("/api/auth/refresh-redirect?next=%2Fhome");
+  }
+  if (decision.kind === "dead") {
+    redirect("/api/auth/clear-session");
   }
 
-  const userLogin = loginFromMeBody(me.body);
-  if (!userLogin) {
-    redirect("/");
-  }
-
-  return <AppShell userLogin={userLogin}>{children}</AppShell>;
+  return <AppShell userLogin={decision.userLogin}>{children}</AppShell>;
 }

@@ -1,0 +1,23 @@
+{
+  "0": "cookieHeaderFrom",
+  "1": "projects-panel.tsx",
+  "2": "package.json",
+  "3": "app-shell.tsx",
+  "4": "apiFetch",
+  "5": "summary-panel.tsx",
+  "6": "ui-session.ts",
+  "7": "day-feed-list.tsx",
+  "8": "components.json",
+  "9": "use-day-feed.ts",
+  "10": "compilerOptions",
+  "11": "helpers.ts",
+  "12": "home/page.tsx",
+  "13": "app/layout.tsx",
+  "14": "sheets/page.tsx",
+  "15": "ProjectTasksDialog",
+  "16": "sheets/callback/route.ts",
+  "17": "E2E (Playwright)",
+  "18": "Kryteria sukcesu v1 — dowody",
+  "19": "postcss.config.mjs",
+  "20": "tracking/page.tsx"
+}

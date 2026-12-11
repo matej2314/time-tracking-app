@@ -99,6 +99,7 @@ services:
       NODE_ENV: development
       API_URL: http://time-tracking-api:3001
       PORT: "3000"
+      COOKIE_SECURE: "false"
     volumes:
       - ./apps/frontend/src:/app/apps/frontend/src
       - ./apps/frontend/public:/app/apps/frontend/public

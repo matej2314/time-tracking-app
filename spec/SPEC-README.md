@@ -1,5 +1,5 @@
 ---
-wersja: 27
+wersja: 28
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-11
 ---
@@ -48,6 +48,8 @@ Zapis nowego wiersza Sheets: adapter Google przez `values.update` na koniec list
 
 Odczyt skonfigurowanego env w Nest api/worker przez **`ConfigService`** (po `ConfigModule` + walidacji); wyjątek `NODE_ENV`; `QUEUE_DRIVER` w walidacji api; OAuth state helpers z parametrem `jwtSecret` — `SPEC-GRANICE.md` F-14, `SPEC-BEZPIECZENSTWO.md` F-10.
 
+Bramki sesji UI BFF (`/` i `(app)`): cookie ≠ sesja ważna; odnowienie przed `/home`; clear przy martwej sesji / fail refresh; cele `/home` vs `/`; anty-pętla redirectów — `SPEC-BEZPIECZENSTWO.md` F-11, `SPEC-FRONTEND.md` F-20, `SPEC-TESTY.md` F-8.
+
 ## Spis obszarów
 
 | SPEC | Docs (główne) | Zakres normy |
@@ -55,10 +57,10 @@ Odczyt skonfigurowanego env w Nest api/worker przez **`ConfigService`** (po `Con
 | `SPEC-GRANICE.md` | `architektura.md`, `architektura_katalogi_pliki.md`, `brand_types.md`, `observability.md`, `deployment.md` | Monorepo, warstwy, katalogi, brand ID (w tym `TaskId`, `ApiKeyId`), ConfigModule + ConfigService (F-14; `QUEUE_DRIVER`; wyjątek `NODE_ENV`), pino/metrics, compose, Docker prod slim vs `Dockerfile.dev` |
 | `SPEC-PERSISTENCE.md` | `architektura.md`, `sheets_integracja.md`, `auth_security.md` | PostgreSQL / Prisma / właściciel schematu; `User.googleRefreshToken`; izolacja per `userId`; status Sheet `active`/`archived`; archive przy delete projektu; Task + soft delete + `taskId` na Interval; **ApiKeys** (F-11); opcjonalne `stack` / `githubUrl` na Project; nullable `employerId`; systemowy Employer `self`; ręczne create zamkniętej sesji + delete Interval (F-6a) |
 | `SPEC-KOMUNIKACJA.md` | `dokumentacja_komunikacji.md`, `data_flow.md` | HTTP/BFF/kolejka, **`/api-keys`** (F-17), mutacje Tracking, **`POST /tracking/manual`**, **`DELETE /intervals/:intervalId`**, start z opcjonalnym `taskId` / resume z dziedziczeniem, sheets list/delete (**opcjonalna** paginacja dual-mode `GET /sheets`), export xlsx, SSE feed dnia, **`GET /statistics/day`**, **`GET /statistics/summary`**, orkiestracja stop/manual/sync/update/delete wiersza, paginacja `/intervals`, register multi-user, `GET /auth/me`, izolacja chronionych zasobów (w tym statistics); body projects: opcjonalne `githubUrl` / `stack` / `employerId` + flaga `self` + nested `tasks[]`; PATCH: pominięte `tasks` = bez sync; sam `tasks[]` = bez metadanych |
-| `SPEC-TESTY.md` | `testy.md` | Jest, integracja, Playwright E2E; scenariusze ręczne create/delete interwału dnia; scenariusz modalu „Zadania” na `/projects`; kryteria kontraktu kluczy API (create/list/delete cookie; Bearer per-user; limit 3; unique `keyName`) |
-| `SPEC-BEZPIECZENSTWO.md` | `auth_security.md` | Cookie JWT, Google login production, `GET /auth/me`, Bearer = klucz użytkownika (`keyHash` bez polityki scrypt w DB; **bez** env API key), CRUD kluczy tylko cookie, OAuth Sheets / `googleRefreshToken` w DB, register production bez limitu; OAuth state helpers + ConfigService (F-10) |
+| `SPEC-TESTY.md` | `testy.md` | Jest, integracja, Playwright E2E; scenariusze ręczne create/delete interwału dnia; scenariusz modalu „Zadania” na `/projects`; kryteria kontraktu kluczy API (create/list/delete cookie; Bearer per-user; limit 3; unique `keyName`); **anty-pętla sesji UI** (F-8: fail refresh → login + clear; happy path odnowienia) |
+| `SPEC-BEZPIECZENSTWO.md` | `auth_security.md` | Cookie JWT, Google login production, `GET /auth/me`, Bearer = klucz użytkownika (`keyHash` bez polityki scrypt w DB; **bez** env API key), CRUD kluczy tylko cookie, OAuth Sheets / `googleRefreshToken` w DB, register production bez limitu; OAuth state helpers + ConfigService (F-10); **sesja ważna vs cookie** + BFF clear przy martwej sesji (F-11) |
 | `SPEC-SHEETS.md` | `sheets_integracja.md` | Port (append/update/delete wiersza), HOW Google dla nowego wiersza = `values.update` (zakaz `append` przy ukrytej A; F-4a), joby (w tym trigger sync po manual create; update/delete-row po delete Interval), credentials per właściciel (Connect **lub** Google login), szablon z ukrytym `Tracking.id` + kolumna Task (`taskName`), statusy, delete spreadsheet tylko z `/sheets`; kolumna pracodawcy: „projekt własny” vs puste przy `null` |
-| `SPEC-FRONTEND.md` | `frontend_ux.md` (mockupy: wzór startowy / podpowiedź) | Trasy (w tym `/export`, `/sheets` z selectem `pageSize` + nawigacją stron), zwijane **statystyki dzienne** + zwijane **Interwały dobowe** (SSE; Dodaj / Usuń) na `/home`, zwijane **Statystyki** + **Usuń Interval** na `/summary`, opcjonalny select taska przy starcie, DS (terracotta), dark mode przez switch w menu użytkownika (pozycje dropdown do prawej), BFF, create/**Edytuj** katalogu w modalu + toast Sonner (opcjonalne `githubUrl` / `stack`; switch „projekt własny”; pracodawca nieobowiązkowy; zadania startowe w create; modal **„Zadania”** na `/projects`), show/hide hasła, rejestracja + CTA Google login (production); shell — klikalne logo + menu użytkownika (**Klucze API** aktywne → modal) |
+| `SPEC-FRONTEND.md` | `frontend_ux.md` (mockupy: wzór startowy / podpowiedź) | Trasy (w tym `/export`, `/sheets` z selectem `pageSize` + nawigacją stron), zwijane **statystyki dzienne** + zwijane **Interwały dobowe** (SSE; Dodaj / Usuń) na `/home`, zwijane **Statystyki** + **Usuń Interval** na `/summary`, opcjonalny select taska przy starcie, DS (terracotta), dark mode przez switch w menu użytkownika (pozycje dropdown do prawej), BFF, create/**Edytuj** katalogu w modalu + toast Sonner (opcjonalne `githubUrl` / `stack`; switch „projekt własny”; pracodawca nieobowiązkowy; zadania startowe w create; modal **„Zadania”** na `/projects`), show/hide hasła, rejestracja + CTA Google login (production); shell — klikalne logo + menu użytkownika (**Klucze API** aktywne → modal); **bramki sesji** `/` i `(app)` (F-20: odnowienie przed `/home`, clear przy fail, zakaz pętli) |
 
 ## Docs bez osobnego SPEC
 

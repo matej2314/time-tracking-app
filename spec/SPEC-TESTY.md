@@ -1,5 +1,5 @@
 ---
-wersja: 9
+wersja: 10
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-11
 ---
@@ -33,6 +33,17 @@ F-5. Brak obowiązkowego progu % coverage w CI v1.
 F-6. Istniejące testy **nie** są usuwane ani przepisywane hurtowo przy dodawaniu nowych; wyjątek: zmiana wymuszona zmianą kontraktu / API.
 
 F-7. Testy workera / syncu w CI nie zależą od żywego Google API — mock / stub `SheetsPort`.
+
+F-8. **Sesja UI — anty-pętla redirectów** (wg `docs/testy.md`, `SPEC-BEZPIECZENSTWO.md` F-11, `SPEC-FRONTEND.md` F-20):
+
+| Scenariusz | Kryterium |
+|------------|-----------|
+| Obecny / nieważny `tt_refresh` (odnowienie fail) albo martwa sesja | Lądowanie na `/` (login) **bez** `ERR_TOO_MANY_REDIRECTS` / łańcucha przekierowań; cookies `tt_access`, `tt_refresh`, `tt_refresh_bounce` wyczyszczone |
+| Wygasły access + **ważny** refresh | Odnowienie BFF → wejście do `(app)` / `/home` **bez** pętli |
+
+Warstwa: E2E Playwright i/lub test BFF/layout — byle asercja pokrywała clear + brak pętli oraz happy path odnowienia.
+
+**Zmiana względem:** brak egzekwowalnego kryterium anty-pętli sesji UI w SPEC-TESTY. Obowiązuje F-8 wg zaktualizowanego `docs/testy.md`.
 
 ## Norma implementacji
 
@@ -74,6 +85,7 @@ F-7. Testy workera / syncu w CI nie zależą od żywego Google API — mock / st
 - [ ] Suite Playwright istnieje (lub jawny plan w toku do) z trzema krokami ścieżki krytycznej.
 - [ ] CI / skrypty E2E nie wołają produkcyjnego Google Sheets.
 - [ ] Brak gate’a coverage % w konfiguracji v1.
+- [ ] Przy wdrożonym zakresie bramek sesji (F-8): fail refresh / martwa sesja → login bez pętli + cookies wyczyszczone; happy path wygasły access + ważny refresh → wejście do appki bez pętli.
 
 ## Poza zakresem
 

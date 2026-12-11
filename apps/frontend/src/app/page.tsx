@@ -2,11 +2,20 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ReactElement } from "react";
 import { LoginForm } from "@/components/login-form";
+import { decideUiSession } from "@/lib/ui-session";
 
 export default async function Page(): Promise<ReactElement> {
   const jar = await cookies();
-  if (jar.has("tt_access") || jar.has("tt_refresh")) {
+  const decision = await decideUiSession(jar);
+
+  if (decision.kind === "authed") {
     redirect("/home");
+  }
+  if (decision.kind === "renew") {
+    redirect("/api/auth/refresh-redirect?next=%2Fhome");
+  }
+  if (decision.kind === "dead") {
+    redirect("/api/auth/clear-session");
   }
 
   return (

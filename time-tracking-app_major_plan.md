@@ -1761,6 +1761,55 @@
 
 ---
 
+## Faza 29 — Bramki sesji UI / anty-pętla redirectów (BFF)
+
+**Status:** `WYKONANY`
+
+**Opis:** Po legalizacji w docs/SPEC: BFF waliduje / odnawia sesję **zanim** uzna użytkownika za zalogowanego i wpuści na `/home` / do `(app)`. Obecność cookie `tt_*` ≠ sesja ważna. Przy martwej sesji / fail refresh BFF czyści `tt_access`, `tt_refresh`, `tt_refresh_bounce`, potem login na `/`. Cele redirect v1: sesja ważna → `/home`, nieważna → `/` (bez zapamiętywania ścieżki). **Odniesienie:** Faza 2 / Krok 2.1 (auth cookies — `WYKONANY`), Faza 4 / Krok 4.5 (BFF — `WYKONANY`), Faza 16 (shell / layout + odczyt tożsamości `/auth/me` — `WYKONANY`) — ta faza **nie** przepisuje ich historii; uzupełnia bramki i clear przy fail. Kontrakt: `docs/auth_security.md`, `docs/frontend_ux.md`, `docs/testy.md`, `SPEC-BEZPIECZENSTWO.md` F-11, `SPEC-FRONTEND.md` F-20, `SPEC-TESTY.md` F-8.
+
+**Poza DoD tej fazy:** feature plan (osobno); zmiana TTL JWT / nazw cookies / kontraktu Nest `/auth/*`; middleware Next jako wymóg; zapamiętywanie `next` poza `/home`.
+
+**DoD (faza):**
+
+- Obserwowalnie brak pętli redirectów przy martwym / nieważnym refresh (`ERR_TOO_MANY_REDIRECTS` nie występuje).
+- Happy path: wygasły access + ważny refresh → odnowienie → wejście do `(app)` / `/home`.
+- Po fail odnowienia: brak `tt_refresh` pchającego z `/` na `/home`; cookies sesji wyczyszczone; użytkownik na loginie.
+- Żaden element `WYKONANY` / `OSIĄGNIĘTY` wcześniejszych faz nie został przepisany.
+
+### Krok 29.1 — BFF: clear + `refresh-redirect` przy samym `tt_refresh`
+
+**Status:** `WYKONANY`
+
+**Opis:** Przy samym `tt_refresh` (lub access 401 + refresh) BFF odnawia sesję (`/api/auth/refresh-redirect` → Nest `/auth/refresh` + `Set-Cookie`); dopiero po sukcesie uznaje sesję za ważną. Przy fail / martwej sesji — clear `tt_access`, `tt_refresh`, `tt_refresh_bounce`. `tt_refresh_bounce` pozostaje one-shot anty-pętli **tylko** wraz z clear — nie zamiast clear. Odniesienie: Faza 2 / 2.1 (`WYKONANY`) — rozszerzenie polityki BFF wokół istniejących cookies, nie przepisanie historii auth API.
+
+**DoD (krok):**
+
+- Sam `tt_refresh` nie otwiera appki bez udanego odnowienia.
+- Fail → cookies sesji UI wyczyszczone przed loginem.
+
+### Krok 29.2 — Gate `/` i `(app)` zgodnie z docs/SPEC
+
+**Status:** `WYKONANY`
+
+**Opis:** `page.tsx` (`/`) i layout `(app)` dzielą tę samą definicję sesji ważnej / martwej: brak cookies → login; me OK → `/home` / shell; sam refresh → odnowienie, po sukcesie `/home`; fail → clear → `/`. Cele: ważne → `/home`, nieważne → `/`. Zakaz pętli `/` ↔ `(app)` ↔ refresh. Odniesienie: Faza 4 / 4.5 i Faza 16 (`WYKONANY`) — uzupełnienie bramek layoutu, nie przepisanie shella / menu.
+
+**DoD (krok):**
+
+- Gate `/` i `(app)` zachowują się wg tabeli w `docs/frontend_ux.md` / `SPEC-FRONTEND.md` F-20.
+- Brak auto-`/home` na samym `has(tt_refresh)`.
+
+### Krok 29.3 — Regresja testowa anty-pętli
+
+**Status:** `WYKONANY`
+
+**Opis:** Scenariusze wg `SPEC-TESTY.md` F-8 / `docs/testy.md`: (1) nieważny refresh / martwa sesja → login bez pętli + cookies wyczyszczone; (2) wygasły access + ważny refresh → wejście bez pętli. Warstwa: E2E Playwright i/lub test BFF/layout.
+
+**DoD (krok):**
+
+- Oba scenariusze mają pokrycie testowe lub jawny smoke w zakresie fazy; asercje obejmują clear i brak łańcucha redirectów.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -1782,4 +1831,5 @@
 | Klucze API per użytkownik (Faza 26) | `auth_security.md`, `dokumentacja_komunikacji.md`, `frontend_ux.md`, `dictionary.md`, `brand_types.md`, `data_flow.md` | `SPEC-BEZPIECZENSTWO.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-PERSISTENCE.md`, `SPEC-FRONTEND.md`, `SPEC-GRANICE.md` |
 | `keyHash` bez polityki scrypt w DB (Faza 27) | `auth_security.md`, `dictionary.md` | `SPEC-BEZPIECZENSTWO.md`, `SPEC-PERSISTENCE.md`, `SPEC-TESTY.md` |
 | ConfigService / `QUEUE_DRIVER` (Faza 28) | `architektura.md`, `architektura_katalogi_pliki.md`, `deployment.md` | `SPEC-GRANICE.md` F-14, `SPEC-BEZPIECZENSTWO.md` F-10 |
+| Bramki sesji UI / anty-pętla (Faza 29) | `auth_security.md`, `frontend_ux.md`, `testy.md` | `SPEC-BEZPIECZENSTWO.md` F-11, `SPEC-FRONTEND.md` F-20, `SPEC-TESTY.md` F-8 |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

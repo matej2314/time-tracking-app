@@ -1,5 +1,5 @@
 ---
-wersja: 27
+wersja: 28
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-11
 ---
@@ -21,6 +21,22 @@ Warstwa UI i doświadczenie użytkownika. Granice BFF: `dokumentacja_komunikacji
 | `/sheets` | Lista arkuszy ze statusem `active`/`archived`; select `pageSize` + nawigacja stron; delete |
 
 **Zmiana względem:** wcześniejszy zestaw czterech tras po zalogowaniu bez `/export` i `/sheets`. Obowiązuje: shell z nawigacją między `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + **menu użytkownika** (logo / dropdown — w tym switch motywu; patrz Design system).
+
+### Bramki sesji UI (`/` i `(app)`)
+
+Definicja sesji ważnej / martwej oraz clear cookies: `auth_security.md`. Ta sama polityka obowiązuje na `/` i w layoutcie `(app)`.
+
+| Stan | Gate `/` | Gate `(app)` |
+|------|----------|--------------|
+| Brak cookies sesji | Formularz logowania (bez redirect) | Redirect na `/` |
+| Żywy access (`GET /auth/me` OK) | Redirect na `/home` (bez zbędnego refresh) | Wejście do shellu |
+| Sam `tt_refresh` (lub access nieważny + jest refresh) | BFF odnawia sesję (`/api/auth/refresh-redirect`); **dopiero po sukcesie** redirect `/home` | Ta sama ścieżka odnowienia; po sukcesie kontynuacja w appce |
+| Fail odnowienia / martwa sesja | Clear `tt_access`, `tt_refresh`, `tt_refresh_bounce` → formularz logowania na `/` | Clear → redirect na `/` |
+
+- **Cele redirect (v1 proste):** sesja ważna → zawsze `/home`; sesja nieważna → zawsze `/`. **Bez** zapamiętywania ścieżki powrotu (`/projects` itd.).
+- **Zakaz pętli:** `/` ↔ `(app)` ↔ `refresh-redirect` nie może cyklić na samym „jest cookie”. Obecność `tt_refresh` **nie** wystarcza do natychmiastowego `/home`.
+
+**Zmiana względem:** wejście do apki / redirect na `/home` na podstawie samego `has(tt_access|tt_refresh)`. Obowiązuje walidacja / odnowienie przed uznaniem sesji za ważną oraz clear przy fail.
 
 ### Document title (`metadata.title`)
 

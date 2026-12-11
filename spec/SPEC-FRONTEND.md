@@ -1,5 +1,5 @@
 ---
-wersja: 27
+wersja: 28
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-11
 ---
@@ -124,12 +124,27 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 
 **Zmiana względem:** brak wymogu document title w SPEC-FRONTEND. Obowiązuje kanon z `docs/frontend_ux.md`.
 
+F-20. **Bramki sesji UI** (`/` i layout `(app)`) — ta sama polityka co `SPEC-BEZPIECZENSTWO.md` F-11 / `docs/frontend_ux.md` / `docs/auth_security.md`:
+
+| Stan | Gate `/` | Gate `(app)` |
+|------|----------|--------------|
+| Brak cookies sesji | Formularz logowania | Redirect na `/` |
+| Żywy access (`GET /auth/me` OK) | Redirect na `/home` (bez zbędnego refresh) | Wejście do shellu |
+| Sam `tt_refresh` (lub access nieważny + refresh) | BFF odnawia (`/api/auth/refresh-redirect`); **dopiero po sukcesie** `/home` | Ta sama ścieżka odnowienia |
+| Fail / martwa sesja | Clear `tt_*` (+ bounce) → login na `/` | Clear → redirect na `/` |
+
+- **Cele redirect (v1):** sesja ważna → zawsze `/home`; nieważna → zawsze `/`. Bez zapamiętywania ścieżki powrotu.
+- **Zakaz pętli** `/` ↔ `(app)` ↔ `refresh-redirect` na samym „jest cookie”. Obecność `tt_refresh` **nie** wystarcza do natychmiastowego `/home`.
+
+**Zmiana względem:** brzmienie pozwalające (implicit) wejść do apki / `/home` po samym `has(tt_access|tt_refresh)`. Obowiązuje walidacja / odnowienie + clear przy fail.
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
 
 - Hooki do stanu i wywołań BFF; typy w `*.types.ts`.
 - Shell: slim top bar z nav do sześciu widoków + menu użytkownika (logo F-17, dropdown F-18 z switchem motywu i aktywnym modalem kluczy API; DS v1); bez osobnego toggle motywu w top barze.
+- Bramki `/` i `(app)`: wspólna definicja sesji ważnej / martwej; clear przy fail; cele `/home` vs `/` (F-20).
 - Komunikat błędu aktywnej sesji mapowany z envelope API (403).
 - Układ i tokeny kolorów **zgodne** z DS w `docs/frontend_ux.md` — nie równoległy zestaw barw „na oko”.
 - Create / edit katalogu: Dialog z `components/ui`; bez inline create/edit na stronie; `/projects` Edytuj = ten sam modal co create (prefill metadanych); zadania istniejącego projektu = osobny Dialog „Zadania” (F-8a).
@@ -178,6 +193,9 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - Traktować pozycję **Klucze API** jako disabled placeholder bez modala (F-18: aktywny flow wymagany).
 - Pokazywać plaintext klucza poza jednorazowym podglądem po create albo omijać komunikat limitu 3.
 - Pokazywać input nazwy / **„Wygeneruj klucz”** na starcie modala albo po create (obok boxa plaintext) zamiast flow **Dodaj** → create → reveal + **Zapisz** (F-18).
+- Redirectować na `/home` wyłącznie na podstawie obecności `tt_refresh` / `tt_access` bez me OK lub udanego odnowienia (F-20).
+- Dopuszczać pętlę redirectów `/` ↔ `(app)` ↔ refresh przy martwej sesji / fail refresh (F-20).
+- Zapamiętywać ścieżkę powrotu poza `/home` jako wymóg v1 (F-20: cele proste `/home` vs `/`).
 
 ### Zatwierdzony stack (obszar)
 
@@ -216,6 +234,8 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - [ ] Top bar bez osobnych buttonów Wyloguj / Połącz z Sheets i bez osobnego toggle motywu; menu użytkownika z kolejnością: switch motywu → Klucze API (aktywne → modal) → Połącz z Sheets → Wyloguj; pozycje wyrównane do prawej krawędzi panelu.
 - [ ] Modal „Klucze API”: start = lista / „Brak kluczy API” + Dodaj + Zamknij; po Dodaj = input + Wygeneruj klucz; po create = lista + plaintext + Kopiuj + Zapisz (bez formularza); przy 3 kluczach bez Dodaj + komunikat limitu.
 - [ ] Sześć tras `(app)` ma `metadata.title` zgodny z F-19 / `docs/frontend_ux.md` (w tym wyjątek `/home`).
+- [ ] Gate `/`: żywy access → `/home`; sam refresh → odnowienie, dopiero po sukcesie `/home`; fail → clear + login; brak auto-`/home` na samym `tt_refresh` (F-20).
+- [ ] Gate `(app)` spójny z F-20 / F-11: martwa sesja → clear → `/`; brak pętli redirectów.
 
 ## Poza zakresem
 

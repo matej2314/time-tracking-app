@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { proxyToApi } from "@/lib/api";
-import { cookieHeaderFrom } from "@/lib/cookies";
-
-/** One-shot gate so (app)/layout does not loop refresh-redirect ↔ /home. */
-export const REFRESH_BOUNCE_COOKIE = "tt_refresh_bounce";
+import {
+  REFRESH_BOUNCE_COOKIE,
+  REFRESH_COOKIE,
+  clearUiSessionCookies,
+  cookieHeaderFrom,
+} from "@/lib/cookies";
 
 /** Same-origin relative path only (open-redirect guard). */
 function safeNextPath(raw: string | null): string {
@@ -22,14 +24,20 @@ function redirectRelative(location: string): NextResponse {
   });
 }
 
+function redirectHomeAfterClear(): NextResponse {
+  const response = redirectRelative("/");
+  clearUiSessionCookies(response);
+  return response;
+}
+
 /** Re-issue tt_access/tt_refresh then redirect — for RSC layouts that cannot Set-Cookie. */
 export async function GET(request: Request): Promise<Response> {
   const incoming = new URL(request.url);
   const next = safeNextPath(incoming.searchParams.get("next"));
   const jar = await cookies();
 
-  if (!jar.has("tt_refresh")) {
-    return redirectRelative("/");
+  if (!jar.has(REFRESH_COOKIE)) {
+    return redirectHomeAfterClear();
   }
 
   const result = await proxyToApi("/auth/refresh", {
@@ -38,18 +46,19 @@ export async function GET(request: Request): Promise<Response> {
   });
 
   if (result.status < 200 || result.status >= 300) {
-    return redirectRelative("/");
+    return redirectHomeAfterClear();
   }
 
   const response = redirectRelative(next);
-  for (const cookie of result.setCookie) {
-    response.headers.append("set-cookie", cookie);
-  }
+  // cookies.set rebuilds Set-Cookie — must run before Nest appends, or access/refresh are dropped
   response.cookies.set(REFRESH_BOUNCE_COOKIE, "1", {
     path: "/",
     maxAge: 60,
     httpOnly: true,
     sameSite: "lax",
   });
+  for (const cookie of result.setCookie) {
+    response.headers.append("set-cookie", cookie);
+  }
   return response;
 }

@@ -1,5 +1,5 @@
 ---
-wersja: 9
+wersja: 10
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-11
 ---
@@ -25,7 +25,13 @@ Nie mylić: OAuth Sheets dla kont hasłowych **nie** loguje do UI; Google login 
 - Cookies httpOnly: `tt_access`, `tt_refresh`, path `/`.
 - Atrybuty (jak w kodzie): `sameSite: "lax"`; `secure` gdy `COOKIE_SECURE=true`.
 - Endpointy sesji: `POST /auth/login`, `/auth/refresh`, `/auth/logout`; odczyt tożsamości: **`GET /auth/me`** (wymaga ważnej sesji cookie **lub** Bearer) → `{ user: { id, login } }` — bez haseł i tokenów; używane m.in. przez shell (etykieta menu użytkownika).
+- **Sesja ważna vs obecność cookie:** obecność `tt_access` / `tt_refresh` w jarze **nie** oznacza sesji ważnej. Sesja ważna = udowodniona tożsamość: ważny access (`GET /auth/me` OK) **albo** udane odnowienie przez refresh (BFF → Nest `/auth/refresh`, typowo Route Handler `refresh-redirect` z `Set-Cookie`). Sam `tt_refresh` wymaga odnowienia zanim BFF / layout uzna użytkownika za zalogowanego.
+- **Martwa sesja:** są cookies `tt_*`, ale nie da się ustalić tożsamości (`GET /auth/me` → 401) **i** odnowienie przez refresh się nie udaje (albo jest zablokowane one-shot bounce po nieudanym odzyskaniu). Przy martwej sesji / fail odnowienia BFF **musi** wyczyścić `tt_access`, `tt_refresh` oraz pomocnicze `tt_refresh_bounce`, potem dopiero pokazać logowanie (`/` / redirect na `/`).
+- **Happy path odnowienia:** wygasły access + **ważny** refresh → BFF odnawia sesję → dalsza praca w appce bez pętli redirectów.
+- **`tt_refresh_bounce`:** opcjonalny cookie one-shot anty-pętli layout ↔ `refresh-redirect`. Działa **tylko** wraz z regułą clear powyżej; sam bounce **nie** zastępuje czyszczenia cookies sesji UI.
 - **Google login (tylko production):** `GET /auth/google` (start) + `GET /auth/google/callback`. Sukces → **te same** cookies `tt_access` / `tt_refresh` co po `POST /auth/login`. Pierwszy Google login z nieznanym e-mailem → auto-tworzenie `User` (e-mail z Google; `passwordHash` może być `null`). Kolizja e-mail (konto już w DB) → **logowanie do istniejącego** konta (bez drugiego rekordu). Poza `NODE_ENV=production` ścieżki Google login są **niedostępne** (dev/test: seed / login hasłem bez zmian).
+
+**Zmiana względem:** domniemanie „cookie `tt_*` w jarze = zalogowany / wolno wejść do `(app)`”. Obowiązuje: sesja ważna tylko po udowodnionej tożsamości (me OK lub udane odnowienie); fail / martwa sesja → clear cookies przed loginem.
 
 **Zmiana względem:** brak jawnego endpointu odczytu bieżącego użytkownika. Obowiązuje `GET /auth/me` przy ważnej sesji / Bearer.
 - **Rejestracja (production):** `POST /auth/register` — body: e-mail + hasło; konto od razu aktywne (bez potwierdzenia e-mail); **bez limitu** liczby użytkowników (kolejne rejestracje tworzą kolejne konta; konflikt tylko przy kolizji unikalnego e-mail/login). Endpoint aktywny **tylko** przy `NODE_ENV=production`; poza production niedostępny (dev bez zmian — seed / login jak dziś). Sukces rejestracji **nie** ustawia cookies; użytkownik loguje się osobno przez `POST /auth/login` albo Google login.

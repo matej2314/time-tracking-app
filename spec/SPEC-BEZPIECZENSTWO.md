@@ -1,5 +1,5 @@
 ---
-wersja: 10
+wersja: 11
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-11
 ---
@@ -50,6 +50,16 @@ F-10. Podpis / weryfikacja OAuth **state** (Google login i Sheets): helpery pure
 
 **Zmiana względem:** milczenie o źródle `JWT_SECRET` w helperach state (ad-hoc env w helperze było niesprzeczne z ciszą SPEC). Obowiązuje wariant A wg `docs/architektura.md` / `SPEC-GRANICE.md` F-14.
 
+F-11. **Sesja UI ważna vs obecność cookie:** obecność `tt_access` / `tt_refresh` **nie** wystarcza do uznania użytkownika za zalogowanego. Sesja ważna = udowodniona tożsamość: `GET /auth/me` OK (ważny access) **albo** udane odnowienie przez refresh (BFF Route Handler `refresh-redirect` → Nest `/auth/refresh` z `Set-Cookie`). Sam `tt_refresh` wymaga odnowienia przed wejściem do `(app)` / redirectem na `/home`.
+
+**Martwa sesja:** są cookies `tt_*`, ale `GET /auth/me` → 401 **i** odnowienie failuje (albo jest zablokowane one-shot bounce po nieudanym odzyskaniu). Przy martwej sesji / fail odnowienia BFF **musi** wyczyścić `tt_access`, `tt_refresh` oraz pomocnicze `tt_refresh_bounce`, potem dopiero login (`/` / redirect na `/`).
+
+**Happy path:** wygasły access + ważny refresh → odnowienie BFF → dalsza praca w appce bez pętli redirectów.
+
+**`tt_refresh_bounce`:** opcjonalny one-shot anty-pętli layout ↔ refresh; **nie** zastępuje clear cookies.
+
+**Zmiana względem:** domniemanie / cisza pozwalające traktować „cookie w jarze” jako sesję ważną. Obowiązuje walidacja / odnowienie + clear przy fail — wg `docs/auth_security.md`.
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
@@ -58,6 +68,7 @@ F-10. Podpis / weryfikacja OAuth **state** (Google login i Sheets): helpery pure
 - Endpointy `/api-keys*` — **tylko** cookie; Bearer odrzucany.
 - Chronione listy i mutacje działają w kontekście zalogowanego `userId` — bez wglądu w dane innych użytkowników.
 - Refresh rotuje/odnawia cookies zgodnie z serwisem auth; logout czyści cookies.
+- BFF: przed uznaniem sesji UI za ważną — me OK albo udane odnowienie; przy fail / martwej sesji clear `tt_*` (+ bounce) przed loginem (F-11).
 - BFF przekazuje cookies; nie przechowuje haseł.
 - Register poza production niedostępny; kolizja unikalnego e-mail/login → konflikt (409 / envelope).
 - Walidacja polityki hasła (F-8) wyłącznie na `POST /auth/register`; login DTO **bez** tych reguł.
@@ -93,6 +104,9 @@ F-10. Podpis / weryfikacja OAuth **state** (Google login i Sheets): helpery pure
 - Tworzyć drugie konto przy Google login z e-mailem już obecnym w DB.
 - Pozwalać Bearerowi create / list / delete kluczy API.
 - Czytać `process.env.JWT_SECRET` (ani innych sekretów z walidacji) wewnątrz helperów OAuth state — sekret tylko z parametru callera (F-10).
+- Uznawać użytkownika za zalogowanego wyłącznie na podstawie obecności `tt_access` / `tt_refresh` bez me / udanego refresh (F-11).
+- Po fail odnowienia / martwej sesji zostawiać `tt_refresh` (lub inne `tt_*`) i redirectować z powrotem do `(app)` / `/home` bez clear (F-11).
+- Traktować sam `tt_refresh_bounce` jako zamiennik clear cookies (F-11).
 
 ### Zatwierdzony stack (obszar)
 
@@ -118,6 +132,8 @@ F-10. Podpis / weryfikacja OAuth **state** (Google login i Sheets): helpery pure
 - [ ] Pierwszy Google login tworzy User; ponowny z tym samym e-mailem loguje istniejące konto.
 - [ ] `GET /auth/me` przy ważnej sesji zwraca `id` + `login`; bez sekretów w body; bez sesji → 401.
 - [ ] Review: helpery OAuth state przyjmują `jwtSecret` z callera; brak `process.env.JWT_SECRET` w module helpera; Nest auth/OAuth czyta sekrety przez ConfigService (F-10).
+- [ ] Fail refresh / martwa sesja: BFF czyści `tt_access`, `tt_refresh`, `tt_refresh_bounce`; użytkownik ląduje na `/` bez pętli; pozostały `tt_refresh` nie pcha z powrotem do `(app)` bez walidacji (F-11).
+- [ ] Wygasły access + ważny refresh → odnowienie → wejście do appki; sam `tt_refresh` bez udanego odnowienia **nie** otwiera `(app)` (F-11).
 
 ## Poza zakresem
 
