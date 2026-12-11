@@ -1,5 +1,5 @@
 ---
-wersja: 8
+wersja: 9
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-11
 ---
@@ -22,7 +22,9 @@ F-3. Klient MCP / machine: wyłącznie **`Authorization: Bearer <plaintext>`** �
 
 **Zmiana względem:** F-3 „API key z env / jeden klucz na instancję / bez izolacji per user”. Obowiązuje per-user Bearer z DB wg `docs/auth_security.md`.
 
-F-3a. Hash sekretu klucza API: ta sama biblioteka co auth (`PasswordHasher` / `@nestjs/authentication`) z **osobną** polityką parametrów hashowania względem haseł UI; polityka haseł auth (F-8) **bez zmian**. Plaintext **nigdy** nie jest SoT w DB. CRUD kluczy (create / list / delete) **tylko** przy sesji cookie; Bearer **nie** zarządza kluczami. Plaintext ujawniany **jednorazowo** wyłącznie w odpowiedzi create; zakaz logowania plaintextu / `keyHash`.
+F-3a. Hash sekretu klucza API: ta sama biblioteka co auth (`PasswordHasher` / `@nestjs/authentication`) z **osobną** polityką parametrów hashowania względem haseł UI; polityka haseł auth (F-8) **bez zmian**. Kolumna `ApiKeys.keyHash` przechowuje **wyłącznie** materiał weryfikacji (`salt` + digest); **zakaz** utrwalania w DB parametrów polityki scrypt (`ln` / `r` / `p`, identyfikator schematu typu `$scrypt$`) — polityka wyłącznie w konfiguracji hashera aplikacji. Plaintext **nigdy** nie jest SoT w DB. CRUD kluczy (create / list / delete) **tylko** przy sesji cookie; Bearer **nie** zarządza kluczami. Plaintext ujawniany **jednorazowo** wyłącznie w odpowiedzi create; zakaz logowania plaintextu / `keyHash`.
+
+**Zmiana względem:** F-3a „hash w DB” bez granicy persistence polityki. Obowiązuje: `keyHash` bez parametrów scrypt w kolumnie; polityka tylko w aplikacji — wg `docs/auth_security.md`.
 
 F-4. OAuth Sheets dla kont hasłowych: oddzielony pod `/integrations/sheets/*`. Refresh token użytkownika w **`User.googleRefreshToken`** (ciphertext at-rest; klucz szyfrowania w env, np. `GOOGLE_TOKEN_ENCRYPTION_KEY`); app client secrets Google (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`) w `.env`; redirect Sheets → `GOOGLE_REDIRECT_URI`; redirect Google login → `GOOGLE_LOGIN_REDIRECT_URI`. Zakaz logowania wartości tokena. Zakaz mieszania tokenów Sheets z cookies `tt_*`.
 
@@ -68,6 +70,7 @@ F-9. Google OAuth login UI: aktywny **tylko** przy `NODE_ENV=production` (`GET /
 
 - Używać OAuth Google jako loginu UI **poza** `NODE_ENV=production`.
 - Wystawiać plaintext klucza API w body poza jednorazową odpowiedzią create; logować plaintext / `keyHash`.
+- Utrwalać w `ApiKeys.keyHash` parametry polityki scrypt (`ln` / `r` / `p`, `$scrypt$` lub równoważny self-describing PHC z polityką) — polityka wyłącznie w hasherze aplikacji (F-3a).
 - Wymagać / trzymać machine API key w env i w walidacji konfiguracji startowej.
 - Mieszać tokeny Sheets z cookies `tt_*`.
 - Traktować `.env.google` / plaintext refresh token w pliku env jako SoT runtime.
@@ -93,6 +96,7 @@ F-9. Google OAuth login UI: aktywny **tylko** przy `NODE_ENV=production` (`GET /
 
 - [ ] Login (hasło lub Google w production) ustawia `tt_access` i `tt_refresh` httpOnly; logout je czyści.
 - [ ] Request z poprawnym Bearer (klucz użytkownika z DB) przechodzi na chroniony endpoint bez cookies; subject = właściciel klucza.
+- [ ] Po create `ApiKeys.keyHash` w persistence to materiał `salt`+digest **bez** parametrów polityki scrypt (`$scrypt$`, `ln=` itd.) — F-3a.
 - [ ] Request ze złym Bearer / bez sesji → 401 i envelope błędu.
 - [ ] Brak wymogu / obecności machine API key w env i w walidacji startowej.
 - [ ] Grep / review: brak logowania sekretów na ścieżkach auth, OAuth i kluczy API.

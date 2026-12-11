@@ -1,5 +1,5 @@
 ---
-wersja: 10
+wersja: 11
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-11
 ---
@@ -60,9 +60,11 @@ F-10. `passwordHash` jest **nullable**: konta utworzone wyłącznie przez Google
 
 **Zmiana względem:** milczące założenie, że każdy `User` ma hasło. Obowiązuje konta Google-only wg `docs/auth_security.md`.
 
-F-11. Encja / tabela **`ApiKeys`**: pola `keyId` (brand `ApiKeyId`), `keyName` (**unique** globalnie), `keyHash`, `userId`, `createdAt`. Relacja N:1 do User. List / delete izolowane po `userId` właściciela. Limit max **3** rekordów na `userId` egzekwowany po stronie API / reguły domenowej (norma kontraktu — nie HOW konkretnej migracji). **Zakaz** przechowywania plaintextu klucza w DB.
+F-11. Encja / tabela **`ApiKeys`**: pola `keyId` (brand `ApiKeyId`), `keyName` (**unique** globalnie), `keyHash`, `userId`, `createdAt`. Relacja N:1 do User. List / delete izolowane po `userId` właściciela. Limit max **3** rekordów na `userId` egzekwowany po stronie API / reguły domenowej (norma kontraktu — nie HOW konkretnej migracji). **Zakaz** przechowywania plaintextu klucza w DB. Kolumna `keyHash` = wyłącznie materiał weryfikacji (`salt` + digest); **bez** metadanych polityki hashowania (self-describing parametry scrypt / `$scrypt$` / `ln`/`r`/`p`) — bez nowej kolumny i bez zmiany typu.
 
 **Zmiana względem:** model bez `ApiKeys` / Bearer z env. Obowiązuje F-11 wg `docs/dictionary.md` / `docs/auth_security.md`.
+
+**Zmiana względem:** F-11 „tylko `keyHash`” bez granicy formatu. Obowiązuje: `keyHash` bez parametrów polityki scrypt w kolumnie — wg `docs/auth_security.md` / `SPEC-BEZPIECZENSTWO.md` F-3a.
 
 ## Norma implementacji
 
@@ -92,6 +94,7 @@ F-11. Encja / tabela **`ApiKeys`**: pola `keyId` (brand `ApiKeyId`), `keyName` (
 - Wymagać cascade delete Spreadsheet (ani metadanych Sheet) jako obowiązkowego skutku delete projektu.
 - Wymagać globalnego pliku `.env.google` jako SoT refresh tokena Sheets.
 - Przechowywać plaintext klucza API w DB (F-11: tylko `keyHash`).
+- Utrwalać w `ApiKeys.keyHash` metadane polityki hashowania (np. `$scrypt$`, `ln`/`r`/`p`) — F-11.
 - Wprowadzać drugiego ORM / raw SQL jako domyślnej warstwy dostępu bez aktualizacji tego SPEC i `docs/architektura.md`.
 
 ### Zatwierdzony stack (obszar)
@@ -115,7 +118,7 @@ F-11. Encja / tabela **`ApiKeys`**: pola `keyId` (brand `ApiKeyId`), `keyName` (
 - [ ] Test integracyjny: równoległy drugi `start` przy aktywnej sesji kończy się konfliktem / 403 zgodnym z API — DB nie utrzymuje dwóch aktywnych trackingów **tego samego** usera.
 - [ ] Ręczne create: transakcja Tracking zatrzymany + jeden zamknięty `work`; delete Interval: ostatni → brak Tracking; nieostatni → sesja przeliczona; brak orphan Interval.
 - [ ] Brak ścieżki produkcyjnej zapisującej stan sesji wyłącznie w Sheets.
-- [ ] Model `ApiKeys` (F-11): `keyId`, `keyName` unique, `keyHash`, `userId`, `createdAt`; bez plaintextu; izolacja list/delete po `userId`; limit 3 / user egzekwowalny w API / domenie.
+- [ ] Model `ApiKeys` (F-11): `keyId`, `keyName` unique, `keyHash`, `userId`, `createdAt`; bez plaintextu; `keyHash` bez metadanych polityki hashowania; izolacja list/delete po `userId`; limit 3 / user egzekwowalny w API / domenie.
 
 ## Poza zakresem
 

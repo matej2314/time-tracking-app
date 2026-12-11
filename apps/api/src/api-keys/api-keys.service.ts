@@ -11,7 +11,12 @@ import {
   type UserId,
 } from "@time-tracking/shared";
 import { PrismaService } from "../prisma/prisma.service";
-import { createApiKeyHasher } from "./api-key-hasher";
+import {
+  apiKeyHasherPolicy,
+  createApiKeyHasher,
+  toCompactKeyHash,
+  toEncodedKeyHash,
+} from "./api-key-hasher";
 import {
   generateApiKeyPlaintext,
   parseApiKeyPlaintext,
@@ -32,6 +37,7 @@ export type ApiKeyCreated = ApiKeyListItem & {
 @Injectable()
 export class ApiKeysService {
   private readonly hasher = createApiKeyHasher();
+  private readonly hasherPolicy = apiKeyHasherPolicy();
 
   constructor(private readonly prisma: PrismaService) {}
 
@@ -54,7 +60,7 @@ export class ApiKeysService {
       throw new ConflictException("keyName required");
     }
     const { keyId, plaintext } = generateApiKeyPlaintext();
-    const keyHash = await this.hasher.hash(plaintext);
+    const keyHash = toCompactKeyHash(await this.hasher.hash(plaintext));
     try {
       const row = await this.prisma.$transaction(async (tx) => {
         const count = await tx.apiKey.count({ where: { userId } });
@@ -107,10 +113,10 @@ export class ApiKeysService {
       where: { id: parsed.keyId },
       select: { keyHash: true, userId: true },
     });
-    const ok = await this.hasher.verify(
-      parsed.plaintext,
-      row?.keyHash ?? undefined,
-    );
+    const encoded = row?.keyHash
+      ? toEncodedKeyHash(row.keyHash, this.hasherPolicy)
+      : undefined;
+    const ok = await this.hasher.verify(parsed.plaintext, encoded);
     if (!ok || !row) {
       return null;
     }

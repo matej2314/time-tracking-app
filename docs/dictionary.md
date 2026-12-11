@@ -1,5 +1,5 @@
 ---
-wersja: 14
+wersja: 15
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-11
 ---
@@ -13,7 +13,7 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | Pojęcie | Znaczenie |
 |---------|-----------|
 | **Użytkownik (User)** | Konto na współdzielonej instancji; model pod auth. Ma własne dane domenowe (employer, project, task, tracking, sheet, **ApiKey**) izolowane per `userId`. Wielu użytkowników na jednej instancji — bez multi-tenancy SaaS. |
-| **ApiKey (klucz API)** | Sekret machine/MCP należący do użytkownika: rekord `ApiKeys` (`keyId`, `keyName`, `keyHash`, `userId`, `createdAt`). Plaintext w nagłówku Bearer; w DB **tylko** hash. Max **3** klucze na `userId`; `keyName` wymagany i **globalnie unikalny**. Plaintext ujawniany **jednorazowo** przy create; list bez sekretów. CRUD tylko przy sesji cookie. |
+| **ApiKey (klucz API)** | Sekret machine/MCP należący do użytkownika: rekord `ApiKeys` (`keyId`, `keyName`, `keyHash`, `userId`, `createdAt`). Plaintext w nagłówku Bearer; w DB **tylko** hash — `keyHash` = materiał weryfikacji (`salt`+digest), **bez** metadanych polityki hashowania (np. `$scrypt$`, `ln`/`r`/`p`). Max **3** klucze na `userId`; `keyName` wymagany i **globalnie unikalny**. Plaintext ujawniany **jednorazowo** przy create; list bez sekretów. CRUD tylko przy sesji cookie. |
 | **googleRefreshToken** | Pole na User: **zaszyfrowany** (odwracalnie) refresh token OAuth Google Sheets; nullable do podłączenia OAuth. **Nie** jest hashem hasła (`passwordHash`) ani loginem Google do UI. |
 | **Sesja (auth)** | Stan runtime zalogowania (JWT / cookie). Istnieje, gdy użytkownik jest zalogowany — **nie** mylić z trackingiem. |
 | **Tracking / sesja trackingu** | Encja sesji pracy nad jednym projektem: od `start` do `stop`, z ciągami intervali `work` / `pause`. Powstaje też przy **ręcznym dodaniu** zamkniętej sesji (`POST /tracking/manual`) — nadal pełnoprawny Tracking w SSOT, nie „osierocony” Interval poza sesją. |

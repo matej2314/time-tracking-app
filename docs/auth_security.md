@@ -1,5 +1,5 @@
 ---
-wersja: 8
+wersja: 9
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-11
 ---
@@ -43,6 +43,7 @@ Nie mylić: OAuth Sheets dla kont hasłowych **nie** loguje do UI; Google login 
 - Klucz API **per użytkownik**: plaintext w nagłówku `Authorization: Bearer <plaintext>`; weryfikacja przez **hash** w tabeli `ApiKeys`; subject = `userId` właściciela rekordu. Chronione zasoby działają w kontekście tego użytkownika (jak cookie).
 - **Nie** ma long-lived API key w zmiennej środowiskowej ani wymogu walidacji takiej zmiennej przy starcie aplikacji.
 - Hash sekretu klucza: ta sama biblioteka co auth (`PasswordHasher` / `@nestjs/authentication`), z **osobną** polityką parametrów hashowania względem haseł UI; polityka haseł auth **bez zmian**. Plaintext **nigdy** nie jest SoT w DB.
+- **`ApiKeys.keyHash`:** wyłącznie materiał weryfikacji (`salt` + digest, np. `salt$digest`). **Zakaz** utrwalania w tej kolumnie parametrów polityki scrypt (`ln` / `r` / `p`, identyfikator schematu typu `$scrypt$`). Polityka parametrów żyje **tylko** w kodzie aplikacji (konfiguracja hashera). Zmiana parametrów w kodzie → istniejące compact-hashe przestają weryfikować; użytkownik tworzy klucz od nowa (brak plaintextu do rehashu).
 - Zarządzanie kluczami (create / list / delete): **wyłącznie** przy sesji cookie (UI/BFF). Bearer **nie** tworzy, nie listuje i nie usuwa kluczy.
 - Jednorazowe ujawnienie plaintextu: **tylko** w odpowiedzi `POST /api-keys` (create). List i persistence bez plaintextu i bez ujawniania `keyHash`.
 - Limit: max **3** klucze na `userId`; `keyName` wymagany, niepusty, **globalnie unikalny**.
@@ -50,6 +51,8 @@ Nie mylić: OAuth Sheets dla kont hasłowych **nie** loguje do UI; Google login 
 - Implementacja serwera MCP — poza tym monorepo; ten dokument ustala tylko kontrakt wejścia do API.
 
 **Zmiana względem:** „jeden long-lived API key w env / jeden klucz na instancję / bez izolacji per user”. Obowiązuje: klucze użytkownika w DB (hash); Bearer = plaintext użytkownika; subject = `userId`; CRUD tylko cookie.
+
+**Zmiana względem:** wcześniejszy zapis „hash w DB” bez granicy persistence. Obowiązuje: `keyHash` = materiał `salt`+digest **bez** parametrów polityki scrypt w tabeli `ApiKeys`; polityka tylko w aplikacji.
 
 ## OAuth Sheets
 

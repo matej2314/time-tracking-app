@@ -52,6 +52,12 @@ describe("ApiKeysService", () => {
     expect(created.keyId).toBeTruthy();
     expect(created.createdAt).toBe(createdAt.toISOString());
 
+    const createArg = apiKey.create.mock.calls[0]?.[0] as {
+      data: { keyHash: string };
+    };
+    expect(createArg.data.keyHash.includes("$scrypt$")).toBe(false);
+    expect(createArg.data.keyHash.includes("ln=")).toBe(false);
+
     const listed = await service.list(USER_ID);
     expect(listed).toEqual([
       {

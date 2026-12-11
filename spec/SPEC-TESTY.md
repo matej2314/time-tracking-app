@@ -1,5 +1,5 @@
 ---
-wersja: 8
+wersja: 9
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-11
 ---
@@ -18,9 +18,11 @@ F-2. Integracja API (Jest + DB, kolejka memory) pozostaje w api; nowe scenariusz
 
 **Zmiana względem:** F-2 bez scenariusza odrzucenia delete otwartego Interval. Obowiązuje ten scenariusz przy wdrożonym zakresie ręcznych interwałów.
 
-F-2a. Przy wdrożonym zakresie kluczy API — scenariusze kontraktowe (integracja): `POST /api-keys` (cookie) → meta + jednorazowy plaintext; `GET /api-keys` bez plaintext / `keyHash`; `DELETE /api-keys/:keyId` tylko własny; Bearer na `/api-keys*` → odrzucenie; Bearer z poprawnym kluczem użytkownika na chroniony zasób → OK (subject = właściciel); zły Bearer → 401; 4. create przy limicie 3 → odrzucenie; kolizja globalna `keyName` → konflikt.
+F-2a. Przy wdrożonym zakresie kluczy API — scenariusze kontraktowe (integracja): `POST /api-keys` (cookie) → meta + jednorazowy plaintext; po create wartość `keyHash` w persistence **nie** zawiera identyfikatorów polityki scrypt (np. `$scrypt$`, `ln=`); `GET /api-keys` bez plaintext / `keyHash`; `DELETE /api-keys/:keyId` tylko własny; Bearer na `/api-keys*` → odrzucenie; Bearer z poprawnym kluczem użytkownika na chroniony zasób → OK (subject = właściciel); zły Bearer → 401; 4. create przy limicie 3 → odrzucenie; kolizja globalna `keyName` → konflikt.
 
 **Zmiana względem:** brak kryteriów testów kontraktu `/api-keys` / Bearer per-user. Obowiązuje F-2a wg `SPEC-KOMUNIKACJA.md` / `SPEC-BEZPIECZENSTWO.md`.
+
+**Zmiana względem:** F-2a bez asercji formatu `keyHash`. Obowiązuje: po create brak `$scrypt$` / `ln=` (i równoważnych) w persistence — wg `SPEC-BEZPIECZENSTWO.md` F-3a / `SPEC-PERSISTENCE.md` F-11.
 
 F-3. E2E v1 używa **Playwright** i obejmuje co najmniej: login → start/pause/resume/stop → podsumowanie. Dozwolony smoke paneli `/home` (zwijane „Statystyki dzienne” + „Interwały dobowe”; opcjonalnie Dodaj / Usuń), smoke bloku „Statystyki” na `/summary` oraz opcjonalny smoke **Usuń Interval** na `/summary` obok ścieżki krytycznej — bez zastępowania jej.
 
@@ -68,7 +70,7 @@ F-7. Testy workera / syncu w CI nie zależą od żywego Google API — mock / st
 - [ ] `pnpm test` (shared+api+worker) przechodzi; nowe unity nie łamią tej komendy bez powodu.
 - [ ] Integracja API pokrywa co najmniej: login/cookies, tracking + 403 drugiej sesji, kształt błędu JSON.
 - [ ] Przy wdrożonym zakresie: integracja pokrywa create manual / 403 aktywna sesja / overlap / delete ostatniego vs nieostatniego / delete otwartego → 400 + brak regresji timer/`/summary`.
-- [ ] Przy wdrożonym zakresie kluczy API (F-2a): create/list/delete cookie; brak sekretów w list; Bearer per-user; limit 3; unique `keyName`; Bearer nie na `/api-keys*`.
+- [ ] Przy wdrożonym zakresie kluczy API (F-2a): create/list/delete cookie; brak sekretów w list; po create `keyHash` bez `$scrypt$` / `ln=`; Bearer per-user; limit 3; unique `keyName`; Bearer nie na `/api-keys*`.
 - [ ] Suite Playwright istnieje (lub jawny plan w toku do) z trzema krokami ścieżki krytycznej.
 - [ ] CI / skrypty E2E nie wołają produkcyjnego Google Sheets.
 - [ ] Brak gate’a coverage % w konfiguracji v1.

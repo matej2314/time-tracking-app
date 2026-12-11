@@ -1662,6 +1662,40 @@
 
 ---
 
+## Faza 27 — `ApiKeys.keyHash` bez polityki scrypt w DB
+
+**Status:** `WYKONANY`
+
+**Opis:** Kolumna `ApiKeys.keyHash` przechowuje wyłącznie materiał weryfikacji (`salt` + digest); parametry polityki scrypt (`ln` / `r` / `p`, `$scrypt$`) pozostają tylko w konfiguracji hashera aplikacji. Bearer / lookup po `keyId` bez regresji. **Refaktor względem:** Faza 26 / Krok 26.4 (`WYKONANY`) — zawężenie formatu persistence `keyHash`, bez przepisywania historii 26.x. Kontrakt: `docs/auth_security.md`, `docs/dictionary.md`, `SPEC-BEZPIECZENSTWO.md` F-3a, `SPEC-PERSISTENCE.md` F-11, `SPEC-TESTY.md` F-2a.
+
+**DoD (faza):**
+
+- Zapis `keyHash` = materiał compact bez parametrów polityki w DB; weryfikacja Bearer nadal O(1) po `keyId` + verify.
+- Pokrycie wymogu testowego F-2a (brak `$scrypt$` / `ln=` w persistence po create).
+- Żaden element Fazy 26 (`WYKONANY`) nie został przepisany.
+
+### Krok 27.1 — Persist: `keyHash` jako materiał compact
+
+**Status:** `WYKONANY`
+
+**Opis:** Przy create/zapisie klucza `keyHash` = `salt$digest` (lub równoważny materiał bez metadanych polityki); polityka scrypt wyłącznie w konfiguracji `PasswordHasher` dla kluczy. Odniesienie: Faza 26 / Krok 26.4 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Wiersz `ApiKeys` po create nie zawiera w `keyHash` identyfikatorów polityki scrypt; brak nowej kolumny / zmiany typu.
+
+### Krok 27.2 — Verify / regresja Bearer + F-2a
+
+**Status:** `WYKONANY`
+
+**Opis:** Weryfikacja Bearer nadal: lookup po `keyId` + verify hasha; cookie auth bez regresji. Scenariusz testowy zgodny z `SPEC-TESTY.md` F-2a (brak `$scrypt$` / `ln=` w persistence). Odniesienie: Faza 26 / Kroki 26.3–26.4 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Poprawny Bearer chroni zasoby; zły → 401; asercja formatu `keyHash` po create przechodzi wg F-2a.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -1681,4 +1715,5 @@
 | Mutacje Tracking z `/summary` (Faza 9, `ODŁOŻONA`) | frontend_ux, komunikacja, sheets_integracja | `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-SHEETS.md` |
 | Paginacja listy `/sheets` (Faza 25; dual-mode `GET /sheets`) | `dokumentacja_komunikacji.md`, `frontend_ux.md` | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Klucze API per użytkownik (Faza 26) | `auth_security.md`, `dokumentacja_komunikacji.md`, `frontend_ux.md`, `dictionary.md`, `brand_types.md`, `data_flow.md` | `SPEC-BEZPIECZENSTWO.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-PERSISTENCE.md`, `SPEC-FRONTEND.md`, `SPEC-GRANICE.md` |
+| `keyHash` bez polityki scrypt w DB (Faza 27) | `auth_security.md`, `dictionary.md` | `SPEC-BEZPIECZENSTWO.md`, `SPEC-PERSISTENCE.md`, `SPEC-TESTY.md` |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

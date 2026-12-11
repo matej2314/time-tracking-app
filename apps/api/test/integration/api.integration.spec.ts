@@ -200,6 +200,14 @@ describe("API integration", () => {
     expect(created.plaintext.startsWith("ttak_")).toBe(true);
     expect(created.keyId).toBeTruthy();
 
+    const stored = await prisma.apiKey.findUnique({
+      where: { id: created.keyId },
+      select: { keyHash: true },
+    });
+    expect(stored?.keyHash).toBeTruthy();
+    expect(stored!.keyHash.includes("$scrypt$")).toBe(false);
+    expect(stored!.keyHash.includes("ln=")).toBe(false);
+
     const listRes = await fetch(`${baseUrl}/api-keys`, { headers: { cookie } });
     expect(listRes.status).toBe(200);
     const listed = (await listRes.json()) as Array<Record<string, unknown>>;
