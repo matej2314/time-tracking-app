@@ -4,6 +4,7 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import PgBoss from "pg-boss";
 import {
   SHEETS_CREATE_QUEUE,
@@ -42,8 +43,8 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
   private readonly memoryJobs: MemoryJob[] = [];
   private readonly useMemory: boolean;
 
-  constructor() {
-    this.useMemory = process.env.QUEUE_DRIVER === "memory";
+  constructor(private readonly config: ConfigService) {
+    this.useMemory = this.config.get<string>("QUEUE_DRIVER") === "memory";
   }
 
   async onModuleInit(): Promise<void> {
@@ -51,7 +52,7 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
       this.logger.warn("QUEUE_DRIVER=memory — jobs stay in-process");
       return;
     }
-    const connectionString = process.env.DATABASE_URL;
+    const connectionString = this.config.get<string>("DATABASE_URL");
     if (!connectionString) {
       throw new Error("DATABASE_URL is required for pg-boss");
     }

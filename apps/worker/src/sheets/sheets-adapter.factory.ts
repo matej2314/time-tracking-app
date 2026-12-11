@@ -5,8 +5,9 @@ import { MockSheetsAdapter } from "./mock-sheets.adapter";
 
 const logger = new Logger("SheetsAdapterFactory");
 
-export function createSheetsAdapter(): SheetsPort {
-  const mode = (process.env.SHEETS_ADAPTER ?? "mock").toLowerCase();
+/** `sheetsAdapter` z ConfigService w useFactory — nie z process.env. */
+export function createSheetsAdapter(sheetsAdapter?: string): SheetsPort {
+  const mode = (sheetsAdapter ?? "mock").toLowerCase();
   if (mode === "google") {
     logger.log("Using GoogleSheetsAdapter");
     logger.log(

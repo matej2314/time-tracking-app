@@ -1,7 +1,7 @@
 ---
-wersja: 4
+wersja: 5
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-09
+data_modyfikacji: 2026-12-11
 ---
 
 # Architektura katalogów i plików — Time Tracking App
@@ -115,7 +115,7 @@ time-tracking-app/
 ### Uwagi do katalogów
 
 - **`apps/api/src/logging/`** — moduł logowania (zastępuje luźny logger w root `src`).
-- **`apps/api/src/config/`** — `ConfigModule` i walidacja env procesu api.
+- **`apps/api/src/config/`** — `ConfigModule` + walidacja env procesu api; po starcie odczyt skonfigurowanych zmiennych przez `ConfigService` (nie ad-hoc `process.env` w serwisach/kontrolerach; wyjątek: `NODE_ENV`). Worker: równoważny `config/` (lub walidacja przy `ConfigModule.forRoot`) + `ConfigService` w providerach / `useFactory`.
 - **`apps/api/src/common/`** — wspólny obiekt błędu, `APP_GUARD`, helpery procesu.
 - **`apps/api/src/statistics/`** — odczyty agregatów `GET /statistics/day` oraz `GET /statistics/summary` (bez własnych tabel; bez nowego drzewa katalogów).
 - **`apps/api/src/day-feed/`** — hub / kontroler SSE feedu dnia.

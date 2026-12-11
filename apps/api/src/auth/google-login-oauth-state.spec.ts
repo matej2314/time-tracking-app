@@ -5,35 +5,23 @@ import {
   verifyGoogleLoginOAuthState,
 } from "./google-login-oauth-state";
 
+const JWT = "test-jwt-secret-for-google-login-oauth-state";
+
 describe("google_login_oauth_state", () => {
-  const prevSecret = process.env.JWT_SECRET;
-
-  beforeEach(() => {
-    process.env.JWT_SECRET = "test-jwt-secret-for-google-login-oauth-state";
-  });
-
-  afterAll(() => {
-    if (prevSecret === undefined) {
-      delete process.env.JWT_SECRET;
-    } else {
-      process.env.JWT_SECRET = prevSecret;
-    }
-  });
-
   it("sign → verify returns nonce and timestamp", () => {
-    const state = signGoogleLoginOAuthState();
-    const payload = verifyGoogleLoginOAuthState(state);
+    const state = signGoogleLoginOAuthState(JWT);
+    const payload = verifyGoogleLoginOAuthState(state, JWT);
     expect(typeof payload.n).toBe("string");
     expect(payload.n.length).toBeGreaterThan(0);
     expect(typeof payload.t).toBe("number");
   });
 
   it("rejects tampered signature", () => {
-    const state = signGoogleLoginOAuthState();
+    const state = signGoogleLoginOAuthState(JWT);
     const [body] = state.split(".");
-    expect(() => verifyGoogleLoginOAuthState(`${body}.tampered-sig`)).toThrow(
-      /signature|format/,
-    );
+    expect(() =>
+      verifyGoogleLoginOAuthState(`${body}.tampered-sig`, JWT),
+    ).toThrow(/signature|format/);
   });
 
   it("rejects expired state", () => {
@@ -44,10 +32,8 @@ describe("google_login_oauth_state", () => {
       }),
       "utf8",
     ).toString("base64url");
-    const sig = createHmac("sha256", process.env.JWT_SECRET as string)
-      .update(body)
-      .digest("base64url");
-    expect(() => verifyGoogleLoginOAuthState(`${body}.${sig}`)).toThrow(
+    const sig = createHmac("sha256", JWT).update(body).digest("base64url");
+    expect(() => verifyGoogleLoginOAuthState(`${body}.${sig}`, JWT)).toThrow(
       /expired/,
     );
   });

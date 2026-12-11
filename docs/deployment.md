@@ -1,7 +1,7 @@
 ---
-wersja: 2
+wersja: 3
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-04
+data_modyfikacji: 2026-12-11
 ---
 
 # Deployment — Time Tracking App
@@ -53,6 +53,14 @@ Nie uruchamiaj jednocześnie pełnego stacku z `docker-compose.dev.yml` i `docke
 - Lokalnie: root `.env` (wzorce nazw jak w compose).
 - Obrazy budowane z Dockerfile **bez** wklejania sekretów; root `.dockerignore` trzyma m.in. `.env*`, `client_secret*.json` poza kontekstem builda.
 - Seed kont demo wyłącznie w ścieżce **dev**.
+
+### Parametry procesu api (env)
+
+| Zmienna | Rola |
+|---------|------|
+| `QUEUE_DRIVER` | Sterownik kolejki w procesie **api**. Wartość `memory` = joby w procesie (typowo testy integracyjne). Brak / inna wartość = **pg-boss** na `DATABASE_URL` (domyślne zachowanie runtime). Część walidowanego kontraktu env api (`.env.example`); odczyt po starcie przez `ConfigService` — szczegóły: `architektura.md`. |
+
+Pozostałe nazwy (`JWT_SECRET`, DB, Google app secrets, …) jak w compose / `.env.example`. Norma odczytu ConfigService **nie** obejmuje defaultów env w `packages/shared` (np. klucz szyfrowania refresh tokena przy braku argumentu).
 
 ## Poza zakresem tego repo / v1 docs
 

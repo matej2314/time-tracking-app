@@ -9,15 +9,17 @@ export type OAuthStatePayload = {
   t: number;
 };
 
-function requireJwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
+function requireJwtSecret(jwtSecret: string): string {
+  if (!jwtSecret) {
     throw new Error("JWT_SECRET is not set");
   }
-  return secret;
+  return jwtSecret;
 }
 
-export function signSheetsOAuthState(userId: string): string {
+export function signSheetsOAuthState(
+  userId: string,
+  jwtSecret: string,
+): string {
   const payload: OAuthStatePayload = {
     n: randomBytes(16).toString("hex"),
     u: userId,
@@ -26,20 +28,24 @@ export function signSheetsOAuthState(userId: string): string {
   const body = Buffer.from(JSON.stringify(payload), "utf8").toString(
     "base64url",
   );
-  const sig = createHmac("sha256", requireJwtSecret())
+  const sig = createHmac("sha256", requireJwtSecret(jwtSecret))
     .update(body)
     .digest("base64url");
   return `${body}.${sig}`;
 }
 
-export function verifySheetsOAuthState(state: string): OAuthStatePayload {
+export function verifySheetsOAuthState(
+  state: string,
+  jwtSecret: string,
+): OAuthStatePayload {
+  const secret = requireJwtSecret(jwtSecret);
   const dot = state.indexOf(".");
   if (dot <= 0 || dot === state.length - 1) {
     throw new Error("Invalid OAuth state format");
   }
   const body = state.slice(0, dot);
   const sig = state.slice(dot + 1);
-  const expected = createHmac("sha256", requireJwtSecret())
+  const expected = createHmac("sha256", secret)
     .update(body)
     .digest("base64url");
   const sigBuf = Buffer.from(sig);

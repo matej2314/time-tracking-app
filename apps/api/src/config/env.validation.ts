@@ -28,6 +28,11 @@ class ApiEnv {
   @IsString()
   LOG_LEVEL?: string;
 
+  /** `memory` = kolejka in-process; brak / inna wartość = pg-boss. */
+  @IsOptional()
+  @IsString()
+  QUEUE_DRIVER?: string;
+
   @IsOptional()
   @IsString()
   GOOGLE_CLIENT_ID?: string;

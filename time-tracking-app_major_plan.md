@@ -1696,6 +1696,71 @@
 
 ---
 
+## Faza 28 — ConfigService zamiast ad-hoc `process.env` (api / worker)
+
+**Status:** `WYKONANY`
+
+**Opis:** Po legalizacji w docs/SPEC: odczyt skonfigurowanych zmiennych runtime przez `ConfigService` (po istniejącym `ConfigModule` + walidacji) w uzgodnionym zestawie plików Nest; `QUEUE_DRIVER` w `validateApiEnv` / `.env.example`; OAuth state helpers — wariant A (parametr `jwtSecret`); wyjątek `NODE_ENV` przez `process.env`; shared crypto poza zakresem. **Odniesienie / drift:** Faza 1 / fundament config (`WYKONANY`) — `ConfigModule` jest, ale providerzy nadal czytają ad-hoc `process.env`. Kontrakt: `docs/architektura.md`, `docs/deployment.md`, `SPEC-GRANICE.md` F-14, `SPEC-BEZPIECZENSTWO.md` F-10.
+
+**Poza DoD tej fazy:** feature plan (osobno); `packages/shared` crypto default env; `resolve-owner-refresh-token.ts` / inne pliki poza listą.
+
+**DoD (faza):**
+
+- `QUEUE_DRIVER` w `ApiEnv` + `.env.example`; objęte serwisy/kontrolery i factory Sheets używają ConfigService; oauth-state (login + Sheets) pure z `jwtSecret`; `NODE_ENV` nadal z `process.env`; shared crypto nietknięte.
+- Żaden element `WYKONANY` / `OSIĄGNIĘTY` wcześniejszych faz nie został przepisany.
+
+### Krok 28.1 — `ApiEnv` + `.env.example`: `QUEUE_DRIVER`
+
+**Status:** `WYKONANY`
+
+**Opis:** Dopisać `QUEUE_DRIVER` do walidacji api (`validateApiEnv` / `ApiEnv`) oraz do `.env.example` (`memory` vs domyślne pg-boss). Odniesienie: Faza 1 config (`WYKONANY`) — rozszerzenie schematu env, nie przepisanie historii.
+
+**DoD (krok):**
+
+- Walidacja api zna `QUEUE_DRIVER`; przykład w `.env.example` bez sekretów.
+
+### Krok 28.2 — ConfigService w serwisach / kontrolerach api
+
+**Status:** `WYKONANY`
+
+**Opis:** Wstrzyknięcie `ConfigService` i odczyt skonfigurowanych zmiennych w: `auth.service`, `google-login.service`, `sheets-oauth.service`, `sheets-oauth.controller`, `queue.service` — bez ad-hoc `process.env` dla zmiennych z walidacji (poza `NODE_ENV`). Odniesienie: Faza 1 / config (`WYKONANY`) — uzupełnienie odczytu po starcie.
+
+**DoD (krok):**
+
+- Wymienione pliki czytają env przez ConfigService; gate’y `NODE_ENV` mogą zostać na `process.env`.
+
+### Krok 28.3 — OAuth state helpers: wariant A (`jwtSecret`)
+
+**Status:** `WYKONANY`
+
+**Opis:** `google-login-oauth-state.ts` oraz `oauth-state.ts` (Sheets) jako pure functions z parametrem `jwtSecret`; caller przekazuje sekret z ConfigService. Odniesienie: Faza 2 auth / Sheets OAuth (`WYKONANY`) — refaktor źródła sekretu w helperze, bez przepisywania historii faz.
+
+**DoD (krok):**
+
+- Helpery bez `process.env.JWT_SECRET`; unity mogą podawać jawny sekret.
+
+### Krok 28.4 — Worker: `sheets-adapter.factory` + `useFactory` / `inject`
+
+**Status:** `WYKONANY`
+
+**Opis:** Wybór `SHEETS_ADAPTER` w factory z wartości ConfigService; rejestracja przez Nest `useFactory` + `inject` (nie constructor DI w free function). Odniesienie: Faza 1 / Sheets adapter path (`WYKONANY`) — ten sam wybór mock|google, inne źródło konfiguracji.
+
+**DoD (krok):**
+
+- Factory nie czyta ad-hoc `process.env.SHEETS_ADAPTER`; ConfigService wstrzyknięty w `useFactory`.
+
+### Krok 28.5 — Wyjątki zakresu
+
+**Status:** `WYKONANY`
+
+**Opis:** Zachować `process.env.NODE_ENV` w gate’ach; **nie** zmieniać defaultu env w shared crypto; nie rozszerzać listy plików poza uzgodniony zestaw. Odniesienie: świadome wyjątki z docs/SPEC Fazy legalizacji.
+
+**DoD (krok):**
+
+- Review: `NODE_ENV` i shared crypto zgodne z poza-zakresem; brak driftu poza listę plików fazy.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -1716,4 +1781,5 @@
 | Paginacja listy `/sheets` (Faza 25; dual-mode `GET /sheets`) | `dokumentacja_komunikacji.md`, `frontend_ux.md` | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Klucze API per użytkownik (Faza 26) | `auth_security.md`, `dokumentacja_komunikacji.md`, `frontend_ux.md`, `dictionary.md`, `brand_types.md`, `data_flow.md` | `SPEC-BEZPIECZENSTWO.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-PERSISTENCE.md`, `SPEC-FRONTEND.md`, `SPEC-GRANICE.md` |
 | `keyHash` bez polityki scrypt w DB (Faza 27) | `auth_security.md`, `dictionary.md` | `SPEC-BEZPIECZENSTWO.md`, `SPEC-PERSISTENCE.md`, `SPEC-TESTY.md` |
+| ConfigService / `QUEUE_DRIVER` (Faza 28) | `architektura.md`, `architektura_katalogi_pliki.md`, `deployment.md` | `SPEC-GRANICE.md` F-14, `SPEC-BEZPIECZENSTWO.md` F-10 |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

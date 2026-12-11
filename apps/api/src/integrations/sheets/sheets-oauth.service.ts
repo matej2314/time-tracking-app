@@ -4,6 +4,7 @@ import {
   ServiceUnavailableException,
   UnauthorizedException,
 } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { OAuth2Client } from "google-auth-library";
 import { Prisma } from "@prisma/client";
 import {
@@ -35,12 +36,15 @@ export type SheetsOauthCompleteResult =
 export class SheetsOauthService {
   private readonly logger = new Logger(SheetsOauthService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: ConfigService,
+  ) {}
 
   createStart(userId: string): SheetsOauthStart {
     this.requireEncryptionKey();
     const client = this.requireOAuthClient();
-    const state = signSheetsOAuthState(userId);
+    const state = signSheetsOAuthState(userId, this.requireJwtSecret());
     const authUrl = client.generateAuthUrl({
       access_type: "offline",
       prompt: "consent",
@@ -72,7 +76,7 @@ export class SheetsOauthService {
 
     let userId: string;
     try {
-      userId = verifySheetsOAuthState(state).u;
+      userId = verifySheetsOAuthState(state, this.requireJwtSecret()).u;
     } catch {
       throw new UnauthorizedException({
         statusCode: 401,
@@ -131,8 +135,16 @@ export class SheetsOauthService {
     return { outcome: "linked" };
   }
 
+  private requireJwtSecret(): string {
+    const secret = this.config.get<string>("JWT_SECRET");
+    if (!secret) {
+      throw new Error("JWT_SECRET is not set");
+    }
+    return secret;
+  }
+
   private requireEncryptionKey(): void {
-    const rawKey = process.env[ENV_GOOGLE_TOKEN_ENCRYPTION_KEY];
+    const rawKey = this.config.get<string>(ENV_GOOGLE_TOKEN_ENCRYPTION_KEY);
     if (!rawKey) {
       throw new ServiceUnavailableException({
         statusCode: 503,
@@ -150,9 +162,9 @@ export class SheetsOauthService {
   }
 
   private requireOAuthClient(): OAuth2Client {
-    const clientId = process.env[ENV_GOOGLE_CLIENT_ID];
-    const clientSecret = process.env[ENV_GOOGLE_CLIENT_SECRET];
-    const redirectUri = process.env[ENV_GOOGLE_REDIRECT_URI];
+    const clientId = this.config.get<string>(ENV_GOOGLE_CLIENT_ID);
+    const clientSecret = this.config.get<string>(ENV_GOOGLE_CLIENT_SECRET);
+    const redirectUri = this.config.get<string>(ENV_GOOGLE_REDIRECT_URI);
     if (!clientId || !clientSecret || !redirectUri) {
       throw new ServiceUnavailableException({
         statusCode: 503,

@@ -4,6 +4,7 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from "@nestjs/common";
+import type { ConfigService } from "@nestjs/config";
 import { PasswordHasher } from "@nestjs/authentication";
 import { Prisma } from "@prisma/client";
 import type { Response } from "express";
@@ -11,6 +12,12 @@ import { AuthService } from "./auth.service";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "./auth.constants";
 
 const REGISTER_OK = "RegPassword1!";
+
+function mockConfig(map: Record<string, string | undefined>): ConfigService {
+  return {
+    get: (key: string) => map[key],
+  } as ConfigService;
+}
 
 function mockRes(): Response & {
   cookies: Record<string, string>;
@@ -32,13 +39,12 @@ const JWT_FOR_UNIT =
     ? process.env.JWT_SECRET
     : "unit-test-jwt-secret-min-32-characters!";
 
+const unitConfig = () =>
+  mockConfig({ JWT_SECRET: JWT_FOR_UNIT, COOKIE_SECURE: "false" });
+
 const noopApiKeys = {
   userIdFromBearerPlaintext: async () => null,
 } as never;
-
-beforeAll(() => {
-  process.env.JWT_SECRET = JWT_FOR_UNIT;
-});
 
 describe("auth_login_sets_jwt_cookies", () => {
   it("sets access and refresh cookies on valid login", async () => {
@@ -56,7 +62,7 @@ describe("auth_login_sets_jwt_cookies", () => {
         }),
       },
     };
-    const service = new AuthService(prisma as never, noopApiKeys);
+    const service = new AuthService(prisma as never, noopApiKeys, unitConfig());
     const res = mockRes();
     const user = await service.login("demo", "demo1234", res);
     expect(user.login).toBe("demo");
@@ -78,7 +84,7 @@ describe("auth_login_invalid_credentials_rejected", () => {
         })),
       },
     };
-    const service = new AuthService(prisma as never, noopApiKeys);
+    const service = new AuthService(prisma as never, noopApiKeys, unitConfig());
     await expect(
       service.login("demo", "wrong", mockRes()),
     ).rejects.toBeInstanceOf(UnauthorizedException);
@@ -94,7 +100,7 @@ describe("auth_login_invalid_credentials_rejected", () => {
         })),
       },
     };
-    const service = new AuthService(prisma as never, noopApiKeys);
+    const service = new AuthService(prisma as never, noopApiKeys, unitConfig());
     await expect(
       service.login("google-only@example.com", "anything", mockRes()),
     ).rejects.toBeInstanceOf(UnauthorizedException);
@@ -108,6 +114,7 @@ describe("auth_establishSession", () => {
         user: { findUnique: jest.fn() },
       } as never,
       noopApiKeys,
+      unitConfig(),
     );
     const res = mockRes();
     service.establishSession(res, "11111111-1111-4111-8111-111111111111");
@@ -133,7 +140,7 @@ describe("auth_refresh_rotates_or_renews_session", () => {
         ),
       },
     };
-    const service = new AuthService(prisma as never, noopApiKeys);
+    const service = new AuthService(prisma as never, noopApiKeys, unitConfig());
     const loginRes = mockRes();
     await service.login("demo", "demo1234", loginRes);
     const refreshToken = loginRes.cookies[REFRESH_COOKIE];
@@ -161,7 +168,11 @@ describe("auth_userFromApiAccessKey", () => {
     const apiKeys = {
       userIdFromBearerPlaintext: jest.fn(async () => userId),
     };
-    const service = new AuthService(prisma as never, apiKeys as never);
+    const service = new AuthService(
+      prisma as never,
+      apiKeys as never,
+      unitConfig(),
+    );
     await expect(service.userFromApiAccessKey(plaintext)).resolves.toEqual({
       id: userId,
       login: "demo",
@@ -176,7 +187,11 @@ describe("auth_userFromApiAccessKey", () => {
     const apiKeys = {
       userIdFromBearerPlaintext: jest.fn(async () => null),
     };
-    const service = new AuthService(prisma as never, apiKeys as never);
+    const service = new AuthService(
+      prisma as never,
+      apiKeys as never,
+      unitConfig(),
+    );
     await expect(service.userFromApiAccessKey(undefined)).resolves.toBeNull();
     await expect(service.userFromApiAccessKey("wrong")).resolves.toBeNull();
     expect(prisma.user.findUnique).not.toHaveBeenCalled();
@@ -189,7 +204,11 @@ describe("auth_userFromApiAccessKey", () => {
     const apiKeys = {
       userIdFromBearerPlaintext: jest.fn(async () => userId),
     };
-    const service = new AuthService(prisma as never, apiKeys as never);
+    const service = new AuthService(
+      prisma as never,
+      apiKeys as never,
+      unitConfig(),
+    );
     await expect(service.userFromApiAccessKey(plaintext)).resolves.toBeNull();
   });
 });
@@ -231,7 +250,7 @@ describe("auth_register", () => {
       passwordHash: "hash",
     };
     const prisma = prismaForRegister({ created });
-    const service = new AuthService(prisma as never, noopApiKeys);
+    const service = new AuthService(prisma as never, noopApiKeys, unitConfig());
     const user = await service.register("owner@example.com", REGISTER_OK);
     expect(user).toEqual({
       id: created.id,
@@ -260,7 +279,7 @@ describe("auth_register", () => {
       passwordHash: "hash",
     };
     const prisma = prismaForRegister({ created });
-    const service = new AuthService(prisma as never, noopApiKeys);
+    const service = new AuthService(prisma as never, noopApiKeys, unitConfig());
     const user = await service.register("second@example.com", REGISTER_OK);
     expect(user.login).toBe("second@example.com");
     expect(prisma.user.create).toHaveBeenCalled();
@@ -277,7 +296,7 @@ describe("auth_register", () => {
         });
       },
     });
-    const service = new AuthService(prisma as never, noopApiKeys);
+    const service = new AuthService(prisma as never, noopApiKeys, unitConfig());
     await expect(
       service.register("owner@example.com", REGISTER_OK),
     ).rejects.toBeInstanceOf(ConflictException);
@@ -286,7 +305,7 @@ describe("auth_register", () => {
   it("is unavailable outside production", async () => {
     process.env.NODE_ENV = "development";
     const prisma = prismaForRegister({});
-    const service = new AuthService(prisma as never, noopApiKeys);
+    const service = new AuthService(prisma as never, noopApiKeys, unitConfig());
     await expect(
       service.register("owner@example.com", REGISTER_OK),
     ).rejects.toBeInstanceOf(NotFoundException);

@@ -5,6 +5,7 @@ import {
   ServiceUnavailableException,
   UnauthorizedException,
 } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { OAuth2Client } from "google-auth-library";
 import { Prisma } from "@prisma/client";
 import {
@@ -43,7 +44,10 @@ export type GoogleLoginCompleteResult = {
 export class GoogleLoginService {
   private readonly logger = new Logger(GoogleLoginService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: ConfigService,
+  ) {}
 
   requireProduction(): void {
     if (process.env.NODE_ENV !== "production") {
@@ -55,7 +59,7 @@ export class GoogleLoginService {
     this.requireProduction();
     this.requireEncryptionKey();
     const client = this.requireOAuthClient();
-    const state = signGoogleLoginOAuthState();
+    const state = signGoogleLoginOAuthState(this.requireJwtSecret());
     const authUrl = client.generateAuthUrl({
       access_type: "offline",
       prompt: "consent",
@@ -88,7 +92,7 @@ export class GoogleLoginService {
     }
 
     try {
-      verifyGoogleLoginOAuthState(state);
+      verifyGoogleLoginOAuthState(state, this.requireJwtSecret());
     } catch {
       throw new UnauthorizedException({
         statusCode: 401,
@@ -109,7 +113,7 @@ export class GoogleLoginService {
       });
     }
 
-    const clientId = process.env[ENV_GOOGLE_CLIENT_ID];
+    const clientId = this.config.get<string>(ENV_GOOGLE_CLIENT_ID);
     if (!clientId) {
       throw new ServiceUnavailableException({
         statusCode: 503,
@@ -181,8 +185,16 @@ export class GoogleLoginService {
     };
   }
 
+  private requireJwtSecret(): string {
+    const secret = this.config.get<string>("JWT_SECRET");
+    if (!secret) {
+      throw new Error("JWT_SECRET is not set");
+    }
+    return secret;
+  }
+
   private requireEncryptionKey(): void {
-    const rawKey = process.env[ENV_GOOGLE_TOKEN_ENCRYPTION_KEY];
+    const rawKey = this.config.get<string>(ENV_GOOGLE_TOKEN_ENCRYPTION_KEY);
     if (!rawKey) {
       throw new ServiceUnavailableException({
         statusCode: 503,
@@ -200,9 +212,9 @@ export class GoogleLoginService {
   }
 
   private requireOAuthClient(): OAuth2Client {
-    const clientId = process.env[ENV_GOOGLE_CLIENT_ID];
-    const clientSecret = process.env[ENV_GOOGLE_CLIENT_SECRET];
-    const redirectUri = process.env[ENV_GOOGLE_LOGIN_REDIRECT_URI];
+    const clientId = this.config.get<string>(ENV_GOOGLE_CLIENT_ID);
+    const clientSecret = this.config.get<string>(ENV_GOOGLE_CLIENT_SECRET);
+    const redirectUri = this.config.get<string>(ENV_GOOGLE_LOGIN_REDIRECT_URI);
     if (!clientId || !clientSecret || !redirectUri) {
       throw new ServiceUnavailableException({
         statusCode: 503,

@@ -4,6 +4,7 @@ import {
   ServiceUnavailableException,
   UnauthorizedException,
 } from "@nestjs/common";
+import type { ConfigService } from "@nestjs/config";
 import { OAuth2Client } from "google-auth-library";
 import { Prisma } from "@prisma/client";
 import { decryptGoogleRefreshToken } from "@time-tracking/shared/crypto";
@@ -15,52 +16,63 @@ const ENC_KEY = Buffer.alloc(32, 5).toString("base64");
 const USER_ID = "33333333-3333-4333-8333-333333333333";
 const EMAIL = "google.user@example.com";
 const PLAIN_REFRESH = "plain-google-login-refresh";
+const JWT = "test-jwt-secret-google-login-min-32-chars";
 
-function restoreEnv(key: string, value: string | undefined): void {
-  if (value === undefined) {
-    delete process.env[key];
-  } else {
-    process.env[key] = value;
-  }
+function mockConfig(map: Record<string, string | undefined>): ConfigService {
+  return {
+    get: (key: string) => map[key],
+  } as ConfigService;
+}
+
+function defaultConfigMap(): Record<string, string | undefined> {
+  return {
+    JWT_SECRET: JWT,
+    GOOGLE_TOKEN_ENCRYPTION_KEY: ENC_KEY,
+    GOOGLE_CLIENT_ID: "client-id",
+    GOOGLE_CLIENT_SECRET: "client-secret",
+    GOOGLE_LOGIN_REDIRECT_URI: "http://localhost:3000/api/auth/google/callback",
+  };
 }
 
 describe("google_login_service", () => {
   const prev = {
     nodeEnv: process.env.NODE_ENV,
-    jwt: process.env.JWT_SECRET,
     enc: process.env.GOOGLE_TOKEN_ENCRYPTION_KEY,
-    clientId: process.env.GOOGLE_CLIENT_ID,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    redirect: process.env.GOOGLE_LOGIN_REDIRECT_URI,
   };
 
   beforeEach(() => {
     process.env.NODE_ENV = "production";
-    process.env.JWT_SECRET = "test-jwt-secret-google-login-min-32-chars";
+    // Shared crypto encrypt still reads process.env by default (out of Faza 28).
     process.env.GOOGLE_TOKEN_ENCRYPTION_KEY = ENC_KEY;
-    process.env.GOOGLE_CLIENT_ID = "client-id";
-    process.env.GOOGLE_CLIENT_SECRET = "client-secret";
-    process.env.GOOGLE_LOGIN_REDIRECT_URI =
-      "http://localhost:3000/api/auth/google/callback";
   });
 
   afterAll(() => {
-    restoreEnv("NODE_ENV", prev.nodeEnv);
-    restoreEnv("JWT_SECRET", prev.jwt);
-    restoreEnv("GOOGLE_TOKEN_ENCRYPTION_KEY", prev.enc);
-    restoreEnv("GOOGLE_CLIENT_ID", prev.clientId);
-    restoreEnv("GOOGLE_CLIENT_SECRET", prev.clientSecret);
-    restoreEnv("GOOGLE_LOGIN_REDIRECT_URI", prev.redirect);
+    if (prev.nodeEnv === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = prev.nodeEnv;
+    }
+    if (prev.enc === undefined) {
+      delete process.env.GOOGLE_TOKEN_ENCRYPTION_KEY;
+    } else {
+      process.env.GOOGLE_TOKEN_ENCRYPTION_KEY = prev.enc;
+    }
   });
 
   it("createStart rejects outside production", () => {
     process.env.NODE_ENV = "development";
-    const service = new GoogleLoginService({} as never);
+    const service = new GoogleLoginService(
+      {} as never,
+      mockConfig(defaultConfigMap()),
+    );
     expect(() => service.createStart()).toThrow(NotFoundException);
   });
 
   it("createStart uses identity + Sheets scopes", () => {
-    const service = new GoogleLoginService({} as never);
+    const service = new GoogleLoginService(
+      {} as never,
+      mockConfig(defaultConfigMap()),
+    );
     const generateAuthUrl = jest
       .spyOn(OAuth2Client.prototype, "generateAuthUrl")
       .mockReturnValue("https://accounts.google.com/o/oauth2/v2/auth?x=1");
@@ -91,8 +103,11 @@ describe("google_login_service", () => {
     const update = jest.fn().mockResolvedValue({});
     const findUnique = jest.fn().mockResolvedValue(null);
     const prisma = { user: { findUnique, create, update } };
-    const service = new GoogleLoginService(prisma as never);
-    const state = signGoogleLoginOAuthState();
+    const service = new GoogleLoginService(
+      prisma as never,
+      mockConfig(defaultConfigMap()),
+    );
+    const state = signGoogleLoginOAuthState(JWT);
 
     const getToken = jest
       .spyOn(OAuth2Client.prototype, "getToken")
@@ -139,10 +154,13 @@ describe("google_login_service", () => {
     });
     const create = jest.fn();
     const update = jest.fn().mockResolvedValue({});
-    const service = new GoogleLoginService({
-      user: { findUnique, create, update },
-    } as never);
-    const state = signGoogleLoginOAuthState();
+    const service = new GoogleLoginService(
+      {
+        user: { findUnique, create, update },
+      } as never,
+      mockConfig(defaultConfigMap()),
+    );
+    const state = signGoogleLoginOAuthState(JWT);
 
     const getToken = jest
       .spyOn(OAuth2Client.prototype, "getToken")
@@ -186,10 +204,13 @@ describe("google_login_service", () => {
       }),
     );
     const update = jest.fn().mockResolvedValue({});
-    const service = new GoogleLoginService({
-      user: { findUnique, create, update },
-    } as never);
-    const state = signGoogleLoginOAuthState();
+    const service = new GoogleLoginService(
+      {
+        user: { findUnique, create, update },
+      } as never,
+      mockConfig(defaultConfigMap()),
+    );
+    const state = signGoogleLoginOAuthState(JWT);
 
     const getToken = jest
       .spyOn(OAuth2Client.prototype, "getToken")
@@ -223,10 +244,13 @@ describe("google_login_service", () => {
       googleRefreshToken: "already-there",
     });
     const update = jest.fn();
-    const service = new GoogleLoginService({
-      user: { findUnique, create: jest.fn(), update },
-    } as never);
-    const state = signGoogleLoginOAuthState();
+    const service = new GoogleLoginService(
+      {
+        user: { findUnique, create: jest.fn(), update },
+      } as never,
+      mockConfig(defaultConfigMap()),
+    );
+    const state = signGoogleLoginOAuthState(JWT);
 
     const getToken = jest
       .spyOn(OAuth2Client.prototype, "getToken")
@@ -260,10 +284,13 @@ describe("google_login_service", () => {
       passwordHash: null,
       googleRefreshToken: null,
     });
-    const service = new GoogleLoginService({
-      user: { findUnique, create: jest.fn(), update: jest.fn() },
-    } as never);
-    const state = signGoogleLoginOAuthState();
+    const service = new GoogleLoginService(
+      {
+        user: { findUnique, create: jest.fn(), update: jest.fn() },
+      } as never,
+      mockConfig(defaultConfigMap()),
+    );
+    const state = signGoogleLoginOAuthState(JWT);
 
     const getToken = jest
       .spyOn(OAuth2Client.prototype, "getToken")
@@ -288,10 +315,13 @@ describe("google_login_service", () => {
   });
 
   it("completeCallback rejects missing id_token", async () => {
-    const service = new GoogleLoginService({
-      user: { findUnique: jest.fn() },
-    } as never);
-    const state = signGoogleLoginOAuthState();
+    const service = new GoogleLoginService(
+      {
+        user: { findUnique: jest.fn() },
+      } as never,
+      mockConfig(defaultConfigMap()),
+    );
+    const state = signGoogleLoginOAuthState(JWT);
     const getToken = jest
       .spyOn(OAuth2Client.prototype, "getToken")
       .mockResolvedValue({
@@ -309,10 +339,13 @@ describe("google_login_service", () => {
   });
 
   it("completeCallback rejects unverified email", async () => {
-    const service = new GoogleLoginService({
-      user: { findUnique: jest.fn() },
-    } as never);
-    const state = signGoogleLoginOAuthState();
+    const service = new GoogleLoginService(
+      {
+        user: { findUnique: jest.fn() },
+      } as never,
+      mockConfig(defaultConfigMap()),
+    );
+    const state = signGoogleLoginOAuthState(JWT);
     const getToken = jest
       .spyOn(OAuth2Client.prototype, "getToken")
       .mockResolvedValue({
@@ -337,7 +370,10 @@ describe("google_login_service", () => {
 
   it("completeCallback rejects outside production", async () => {
     process.env.NODE_ENV = "test";
-    const service = new GoogleLoginService({} as never);
+    const service = new GoogleLoginService(
+      {} as never,
+      mockConfig(defaultConfigMap()),
+    );
     await expect(
       service.completeCallback("c", "s", "s"),
     ).rejects.toBeInstanceOf(NotFoundException);

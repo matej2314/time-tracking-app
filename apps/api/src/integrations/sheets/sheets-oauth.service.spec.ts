@@ -3,6 +3,7 @@ import {
   ServiceUnavailableException,
   UnauthorizedException,
 } from "@nestjs/common";
+import type { ConfigService } from "@nestjs/config";
 import { OAuth2Client } from "google-auth-library";
 import { Prisma } from "@prisma/client";
 import { decryptGoogleRefreshToken } from "@time-tracking/shared/crypto";
@@ -11,49 +12,64 @@ import { SheetsOauthService } from "./sheets-oauth.service";
 
 const ENC_KEY = Buffer.alloc(32, 3).toString("base64");
 const USER_ID = "22222222-2222-4222-8222-222222222222";
+const JWT = "test-jwt-secret-sheets-oauth";
+
+function mockConfig(map: Record<string, string | undefined>): ConfigService {
+  return {
+    get: (key: string) => map[key],
+  } as ConfigService;
+}
+
+function defaultConfigMap(): Record<string, string | undefined> {
+  return {
+    JWT_SECRET: JWT,
+    GOOGLE_TOKEN_ENCRYPTION_KEY: ENC_KEY,
+    GOOGLE_CLIENT_ID: "client-id",
+    GOOGLE_CLIENT_SECRET: "client-secret",
+    GOOGLE_REDIRECT_URI: "http://localhost:3000/callback",
+  };
+}
 
 describe("sheets_oauth_service", () => {
-  const prev = {
-    jwt: process.env.JWT_SECRET,
-    enc: process.env.GOOGLE_TOKEN_ENCRYPTION_KEY,
-    clientId: process.env.GOOGLE_CLIENT_ID,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    redirect: process.env.GOOGLE_REDIRECT_URI,
-  };
+  const prevEnc = process.env.GOOGLE_TOKEN_ENCRYPTION_KEY;
 
   beforeEach(() => {
-    process.env.JWT_SECRET = "test-jwt-secret-sheets-oauth";
+    // Shared crypto encrypt still reads process.env by default (out of Faza 28).
     process.env.GOOGLE_TOKEN_ENCRYPTION_KEY = ENC_KEY;
-    process.env.GOOGLE_CLIENT_ID = "client-id";
-    process.env.GOOGLE_CLIENT_SECRET = "client-secret";
-    process.env.GOOGLE_REDIRECT_URI = "http://localhost:3000/callback";
   });
 
   afterAll(() => {
-    restoreEnv("JWT_SECRET", prev.jwt);
-    restoreEnv("GOOGLE_TOKEN_ENCRYPTION_KEY", prev.enc);
-    restoreEnv("GOOGLE_CLIENT_ID", prev.clientId);
-    restoreEnv("GOOGLE_CLIENT_SECRET", prev.clientSecret);
-    restoreEnv("GOOGLE_REDIRECT_URI", prev.redirect);
+    if (prevEnc === undefined) {
+      delete process.env.GOOGLE_TOKEN_ENCRYPTION_KEY;
+    } else {
+      process.env.GOOGLE_TOKEN_ENCRYPTION_KEY = prevEnc;
+    }
   });
 
   it("createStart rejects missing encryption key before Google redirect", () => {
-    delete process.env.GOOGLE_TOKEN_ENCRYPTION_KEY;
-    const service = new SheetsOauthService({} as never);
+    const map = defaultConfigMap();
+    delete map.GOOGLE_TOKEN_ENCRYPTION_KEY;
+    const service = new SheetsOauthService({} as never, mockConfig(map));
     expect(() => service.createStart(USER_ID)).toThrow(
       ServiceUnavailableException,
     );
   });
 
   it("completeCallback rejects invalid state", async () => {
-    const service = new SheetsOauthService({} as never);
+    const service = new SheetsOauthService(
+      {} as never,
+      mockConfig(defaultConfigMap()),
+    );
     await expect(
       service.completeCallback("code", "state-a", "state-b"),
     ).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
   it("completeCallback rejects missing expected state", async () => {
-    const service = new SheetsOauthService({} as never);
+    const service = new SheetsOauthService(
+      {} as never,
+      mockConfig(defaultConfigMap()),
+    );
     await expect(
       service.completeCallback("code", "state-a", undefined),
     ).rejects.toBeInstanceOf(UnauthorizedException);
@@ -62,8 +78,11 @@ describe("sheets_oauth_service", () => {
   it("completeCallback stores ciphertext for verified user", async () => {
     const update = jest.fn().mockResolvedValue({});
     const prisma = { user: { update } };
-    const service = new SheetsOauthService(prisma as never);
-    const state = signSheetsOAuthState(USER_ID);
+    const service = new SheetsOauthService(
+      prisma as never,
+      mockConfig(defaultConfigMap()),
+    );
+    const state = signSheetsOAuthState(USER_ID, JWT);
     const getToken = jest
       .spyOn(OAuth2Client.prototype, "getToken")
       .mockResolvedValue({
@@ -93,11 +112,15 @@ describe("sheets_oauth_service", () => {
   });
 
   it("completeCallback rejects missing encryption key before getToken", async () => {
-    delete process.env.GOOGLE_TOKEN_ENCRYPTION_KEY;
-    const service = new SheetsOauthService({
-      user: { update: jest.fn() },
-    } as never);
-    const state = signSheetsOAuthState(USER_ID);
+    const map = defaultConfigMap();
+    delete map.GOOGLE_TOKEN_ENCRYPTION_KEY;
+    const service = new SheetsOauthService(
+      {
+        user: { update: jest.fn() },
+      } as never,
+      mockConfig(map),
+    );
+    const state = signSheetsOAuthState(USER_ID, JWT);
     const getToken = jest.spyOn(OAuth2Client.prototype, "getToken");
 
     await expect(
@@ -115,8 +138,11 @@ describe("sheets_oauth_service", () => {
         clientVersion: "test",
       }),
     );
-    const service = new SheetsOauthService({ user: { update } } as never);
-    const state = signSheetsOAuthState(USER_ID);
+    const service = new SheetsOauthService(
+      { user: { update } } as never,
+      mockConfig(defaultConfigMap()),
+    );
+    const state = signSheetsOAuthState(USER_ID, JWT);
     const getToken = jest
       .spyOn(OAuth2Client.prototype, "getToken")
       .mockResolvedValue({
@@ -136,10 +162,13 @@ describe("sheets_oauth_service", () => {
       .fn()
       .mockResolvedValue({ googleRefreshToken: "existing-ciphertext" });
     const update = jest.fn();
-    const service = new SheetsOauthService({
-      user: { findUnique, update },
-    } as never);
-    const state = signSheetsOAuthState(USER_ID);
+    const service = new SheetsOauthService(
+      {
+        user: { findUnique, update },
+      } as never,
+      mockConfig(defaultConfigMap()),
+    );
+    const state = signSheetsOAuthState(USER_ID, JWT);
     const getToken = jest
       .spyOn(OAuth2Client.prototype, "getToken")
       .mockResolvedValue({
@@ -164,10 +193,13 @@ describe("sheets_oauth_service", () => {
     const findUnique = jest
       .fn()
       .mockResolvedValue({ googleRefreshToken: null });
-    const service = new SheetsOauthService({
-      user: { findUnique, update: jest.fn() },
-    } as never);
-    const state = signSheetsOAuthState(USER_ID);
+    const service = new SheetsOauthService(
+      {
+        user: { findUnique, update: jest.fn() },
+      } as never,
+      mockConfig(defaultConfigMap()),
+    );
+    const state = signSheetsOAuthState(USER_ID, JWT);
     const getToken = jest
       .spyOn(OAuth2Client.prototype, "getToken")
       .mockResolvedValue({
@@ -182,11 +214,3 @@ describe("sheets_oauth_service", () => {
     getToken.mockRestore();
   });
 });
-
-function restoreEnv(key: string, value: string | undefined): void {
-  if (value === undefined) {
-    delete process.env[key];
-  } else {
-    process.env[key] = value;
-  }
-}

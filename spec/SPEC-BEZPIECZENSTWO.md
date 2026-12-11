@@ -1,5 +1,5 @@
 ---
-wersja: 9
+wersja: 10
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-11
 ---
@@ -46,6 +46,10 @@ F-9. Google OAuth login UI: aktywny **tylko** przy `NODE_ENV=production` (`GET /
 
 **Zmiana względem:** „Nie wolno: Używać OAuth Google jako loginu UI w v1” oraz „Poza zakresem: Google login UI”. Obowiązuje Google login w production wg `docs/auth_security.md`; zabrania się go poza production.
 
+F-10. Podpis / weryfikacja OAuth **state** (Google login i Sheets): helpery pure z parametrem sekretu JWT (`jwtSecret`); caller (`AuthService` / serwisy OAuth / kontroler) dostarcza sekret z **`ConfigService`**. Moduły helperów **nie** czytają `process.env.JWT_SECRET`. Sekrety i app config Google w tych serwisach Nest — z ConfigService (poza gate’ami `NODE_ENV` przez `process.env`). Norma **nie** usuwa defaultu `process.env` w `packages/shared` crypto (szyfrowanie refresh tokena przy braku argumentu klucza).
+
+**Zmiana względem:** milczenie o źródle `JWT_SECRET` w helperach state (ad-hoc env w helperze było niesprzeczne z ciszą SPEC). Obowiązuje wariant A wg `docs/architektura.md` / `SPEC-GRANICE.md` F-14.
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
@@ -58,6 +62,7 @@ F-9. Google OAuth login UI: aktywny **tylko** przy `NODE_ENV=production` (`GET /
 - Register poza production niedostępny; kolizja unikalnego e-mail/login → konflikt (409 / envelope).
 - Walidacja polityki hasła (F-8) wyłącznie na `POST /auth/register`; login DTO **bez** tych reguł.
 - Google login poza production niedostępny; cookies po callback = ten sam mechanizm co po loginie hasłem; token Sheets **nie** trafia do `tt_*`.
+- OAuth state: pure helper + `jwtSecret` z callera (ConfigService); bez `process.env` w module helpera.
 
 ### Wolno
 
@@ -65,6 +70,8 @@ F-9. Google OAuth login UI: aktywny **tylko** przy `NODE_ENV=production` (`GET /
 - Używać tego samego modelu autoryzacji zasobów po udanym Bearer (subject = właściciel klucza) co po cookie.
 - Lustrzać politykę F-8 w BFF przy register (jak mismatch haseł); SoT pozostaje w API.
 - Tworzyć konta z `passwordHash = null` wyłącznie przez Google login (production).
+- Czytać `process.env.NODE_ENV` wyłącznie w gate’ach production (register / Google login) — spójnie z `SPEC-GRANICE.md` F-14.
+- Zachować default odczytu env w shared crypto przy braku jawnego argumentu klucza (poza zakresem F-10).
 
 ### Nie wolno
 
@@ -85,12 +92,13 @@ F-9. Google OAuth login UI: aktywny **tylko** przy `NODE_ENV=production` (`GET /
 - Przyjmować przy register hasło niespełniające F-8 (haszować/zapisywać mimo naruszenia).
 - Tworzyć drugie konto przy Google login z e-mailem już obecnym w DB.
 - Pozwalać Bearerowi create / list / delete kluczy API.
+- Czytać `process.env.JWT_SECRET` (ani innych sekretów z walidacji) wewnątrz helperów OAuth state — sekret tylko z parametru callera (F-10).
 
 ### Zatwierdzony stack (obszar)
 
 - `@nestjs/authentication` (`PasswordHasher`, JWT signer/verifier) — w tym hash kluczy API z osobną polityką parametrów.
 - Cookies httpOnly (Nest / Express cookie).
-- Env dla `JWT_SECRET`, klucza szyfrowania tokenów Sheets, app secrets Google OAuth (w tym `GOOGLE_LOGIN_REDIRECT_URI`) — **bez** API key MCP w env.
+- Env dla `JWT_SECRET`, klucza szyfrowania tokenów Sheets, app secrets Google OAuth (w tym `GOOGLE_LOGIN_REDIRECT_URI`) — **bez** API key MCP w env; odczyt w Nest przez ConfigService (F-10 / `SPEC-GRANICE.md` F-14).
 
 ## Kryteria akceptacji
 
@@ -109,6 +117,7 @@ F-9. Google OAuth login UI: aktywny **tylko** przy `NODE_ENV=production` (`GET /
 - [ ] Po OAuth Sheets (Connect) lub Google login path refresh token trafia do `User.googleRefreshToken` (zaszyfrowany), nie do `.env.google` jako SoT.
 - [ ] Pierwszy Google login tworzy User; ponowny z tym samym e-mailem loguje istniejące konto.
 - [ ] `GET /auth/me` przy ważnej sesji zwraca `id` + `login`; bez sekretów w body; bez sesji → 401.
+- [ ] Review: helpery OAuth state przyjmują `jwtSecret` z callera; brak `process.env.JWT_SECRET` w module helpera; Nest auth/OAuth czyta sekrety przez ConfigService (F-10).
 
 ## Poza zakresem
 

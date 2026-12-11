@@ -7,15 +7,14 @@ export type GoogleLoginOAuthStatePayload = {
   t: number;
 };
 
-function requireJwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
+function requireJwtSecret(jwtSecret: string): string {
+  if (!jwtSecret) {
     throw new Error("JWT_SECRET is not set");
   }
-  return secret;
+  return jwtSecret;
 }
 
-export function signGoogleLoginOAuthState(): string {
+export function signGoogleLoginOAuthState(jwtSecret: string): string {
   const payload: GoogleLoginOAuthStatePayload = {
     n: randomBytes(16).toString("hex"),
     t: Date.now(),
@@ -23,7 +22,7 @@ export function signGoogleLoginOAuthState(): string {
   const body = Buffer.from(JSON.stringify(payload), "utf8").toString(
     "base64url",
   );
-  const sig = createHmac("sha256", requireJwtSecret())
+  const sig = createHmac("sha256", requireJwtSecret(jwtSecret))
     .update(body)
     .digest("base64url");
   return `${body}.${sig}`;
@@ -31,14 +30,16 @@ export function signGoogleLoginOAuthState(): string {
 
 export function verifyGoogleLoginOAuthState(
   state: string,
+  jwtSecret: string,
 ): GoogleLoginOAuthStatePayload {
+  const secret = requireJwtSecret(jwtSecret);
   const dot = state.indexOf(".");
   if (dot <= 0 || dot === state.length - 1) {
     throw new Error("Invalid OAuth state format");
   }
   const body = state.slice(0, dot);
   const sig = state.slice(dot + 1);
-  const expected = createHmac("sha256", requireJwtSecret())
+  const expected = createHmac("sha256", secret)
     .update(body)
     .digest("base64url");
   const sigBuf = Buffer.from(sig);

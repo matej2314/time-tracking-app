@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
+import { ConfigModule, ConfigService } from "@nestjs/config";
 import { BossService } from "./boss/boss.service";
 import { validateWorkerEnv } from "./config/env.validation";
 import { rootEnvFilePaths } from "./config/root-env-paths";
@@ -28,7 +28,9 @@ import { SyncSweeper } from "./sync/sync-sweeper";
   providers: [
     {
       provide: SHEETS_PORT,
-      useFactory: createSheetsAdapter,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) =>
+        createSheetsAdapter(config.get<string>("SHEETS_ADAPTER")),
     },
     SyncRowHandler,
     SyncSweeper,

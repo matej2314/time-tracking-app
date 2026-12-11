@@ -1,5 +1,5 @@
 ---
-wersja: 9
+wersja: 10
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-11
 ---
@@ -43,6 +43,10 @@ F-12. Jenkins / pipeline VPS **nie** jest wymogiem kompletności monorepo v1 (po
 F-13. Obrazy **produkcyjne**: runner bez kopiowania całego monorepo; frontend = Next `standalone`; api/worker = artefakt deploy (`pnpm deploy --prod` lub równoważny wycinek) + Prisma Client; migrate = CLI Prisma + schema/migrations. Root **`.dockerignore`** wyklucza m.in. `node_modules`, artefakty builda, testy e2e oraz sekrety z kontekstu builda.
 Zmiana względem: wcześniejsze F-10/F-11 i stack Docker (tylko „Dockerfile per app” + split compose, bez rozróżnienia prod slim vs `Dockerfile.dev` / `.dockerignore`).
 
+F-14. Start procesów **api** i **worker**: `ConfigModule.forRoot` + walidacja env (`validateApiEnv` / `validateWorkerEnv`). Po starcie klasy Nest objęte kontraktem konfiguracji (serwisy / kontrolery auth, queue, Sheets OAuth oraz factory adaptera Sheets) **nie** czytają ad-hoc `process.env` dla zmiennych z walidacji — używają **`ConfigService`**. Schemat walidacji api obejmuje **`QUEUE_DRIVER`**: `memory` = kolejka in-process; brak / inna wartość = pg-boss (zgodnie z `docs/deployment.md`). W workerze wybór **`SHEETS_ADAPTER`** w factory adaptera pochodzi z wartości ConfigService (`inject` w `useFactory`). **Wyjątek:** gate’y oparte o `NODE_ENV` mogą czytać `process.env.NODE_ENV`. Norma **nie** obejmuje defaultów env w `packages/shared` (np. klucz szyfrowania refresh tokena).
+
+**Zmiana względem:** milczenie SPEC o odczycie env wyłącznie przez `ConfigModule` przy starcie (bez normy `ConfigService` w providerach). Obowiązuje F-14 wg `docs/architektura.md` / `docs/deployment.md`.
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
@@ -78,6 +82,8 @@ Zmiana względem: wcześniejsze F-10/F-11 i stack Docker (tylko „Dockerfile pe
 - Używać `docker compose -f docker-compose.dev.yml` w skryptach deweloperskich; `docker-compose.yml` bez argumentu `-f` = ścieżka prod/docelowa.
 - Trzymać w `Dockerfile.dev` pełny toolchain (devDependencies) i montować `src` pod hot-reload — większy obraz deweloperski jest oczekiwany.
 - W prod runnerze startować proces bezpośrednio (`node dist/main.js` / `node …/server.js` / bin Prisma), bez wymogu `pnpm` / `corepack` w finalnym obrazie.
+- Czytać `process.env.NODE_ENV` w gate’ach production (register / Google login) — F-14.
+- Wstrzykiwać `ConfigService` do serwisów / kontrolerów Nest oraz do `useFactory` (worker: factory adaptera Sheets).
 
 ### Nie wolno
 
@@ -98,11 +104,13 @@ Zmiana względem: wcześniejsze F-10/F-11 i stack Docker (tylko „Dockerfile pe
 - W runnerze prod robić `COPY --from=build /app /app` (cały workspace) zamiast slim artefaktu.
 - Budować usługi stacku deweloperskiego z Dockerfile prod (bez hot-reload), jeśli ścieżka to `docker-compose.dev.yml` / `dev:stack:*`.
 - Wymagać Jenkinsfile w tym repo jako warunku v1 bez zmiany `docs/deployment.md`.
+- Czytać ad-hoc `process.env` dla zmiennych z walidacji env w objętych serwisach / kontrolerach Nest / factory adaptera Sheets (poza wyjątkiem `NODE_ENV` z F-14).
+- Pomijać `QUEUE_DRIVER` w schemacie walidacji env api.
 
 ### Zatwierdzony stack (obszar)
 
-- NestJS (api, worker), Next.js (frontend + BFF), pnpm workspaces.
-- pg-boss jako kolejka między api a workerem.
+- NestJS (api, worker) z ConfigModule + ConfigService, Next.js (frontend + BFF), pnpm workspaces.
+- pg-boss jako kolejka między api a workerem (`QUEUE_DRIVER=memory` dozwolone w api dla testów).
 - Port Sheets w shared; implementacje adaptera w workerze.
 - pino (logi); Prometheus text na `/metrics` (api + worker).
 - Docker: `Dockerfile` (prod slim) + `Dockerfile.dev` (hot-reload) per app; `Dockerfile.migrate`; Compose split: `docker-compose.dev.yml` vs `docker-compose.yml`; root `.dockerignore`.
@@ -120,6 +128,7 @@ Zmiana względem: wcześniejsze F-10/F-11 i stack Docker (tylko „Dockerfile pe
 - [ ] `pnpm dev:stack:up` używa `-f docker-compose.dev.yml` i `apps/*/Dockerfile.dev`; root `docker-compose.yml` nie uruchamia seed i używa Dockerfile prod + `Dockerfile.migrate`.
 - [ ] Oba compose zawierają api, worker, frontend (+ db + migrate).
 - [ ] Review Dockerfile prod: brak `COPY --from=build /app /app` w runnerze; frontend standalone; api/worker deploy/wycinek; migrate bez Nest.
+- [ ] Review: objęte serwisy/kontrolery Nest i factory Sheets używają ConfigService; `QUEUE_DRIVER` w `validateApiEnv`; brak ad-hoc `process.env` poza `NODE_ENV` (F-14).
 
 ## Poza zakresem
 

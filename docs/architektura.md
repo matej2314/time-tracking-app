@@ -1,7 +1,7 @@
 ---
-wersja: 6
+wersja: 7
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-09
+data_modyfikacji: 2026-12-11
 ---
 
 # Architektura — Time Tracking App
@@ -80,12 +80,22 @@ Zależności: aplikacje mogą zależeć od `packages/*`; pakiety **nie** zależ�
 
 Model v1: po stop zapis w DB (`isSynced = false`) → job w kolejce → worker; **retry** na jobach; **sweeper** odzyskuje utracone enqueue. Outbox transakcyjny **nie** jest normą architektury v1.
 
+## Konfiguracja procesów Nest (api / worker)
+
+- Start: **`ConfigModule.forRoot`** + funkcja walidacji env procesu (`validateApiEnv` / `validateWorkerEnv`).
+- Po starcie: skonfigurowane zmienne runtime (DB, JWT, Google app secrets, `QUEUE_DRIVER`, `SHEETS_ADAPTER`, …) odczytywane przez **`ConfigService`** — nie przez ad-hoc `process.env` w serwisach / kontrolerach Nest.
+- **Wyjątek:** gate’y oparte o `NODE_ENV` mogą czytać `process.env.NODE_ENV` (zmienna systemowa / platformowa).
+- Helpery HMAC OAuth state (Google login i Sheets) pozostają **pure**: sekret JWT przekazuje caller (z `ConfigService`); helper **nie** czyta `process.env`.
+- Pakiet `packages/shared` (np. default klucza szyfrowania refresh tokena przy braku argumentu) **nie** jest objęty tą normą ConfigService.
+
+Ad-hoc `process.env` w serwisach/kontrolerach Nest dla zmiennych z walidacji (poza `NODE_ENV`) = drift względem kanonu.
+
 ## Stack (zatwierdzony na poziomie architektury)
 
 | Warstwa | Wybór |
 |---------|--------|
 | Język | TypeScript |
-| Api / worker | NestJS, class-validator / class-transformer (DTO HTTP), pg-boss, pino |
+| Api / worker | NestJS, ConfigModule + ConfigService, class-validator / class-transformer (DTO HTTP), pg-boss, pino |
 | Frontend | Next.js, BFF, shadcn, iconify/react, Zod (BFF/UI), Tailwind |
 | Dane | PostgreSQL, Prisma |
 | Sheets | Port w shared; implementacja Google (`googleapis` / OAuth) w workerze |

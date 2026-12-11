@@ -114,15 +114,12 @@ describe("auth google login", () => {
 
   it("production_google_callback_sets_session_cookies_without_sheets_plaintext", async () => {
     process.env.NODE_ENV = "production";
+    // encryptGoogleRefreshToken() bez argumentu nadal czyta process.env (poza Fazą 28).
     process.env.GOOGLE_TOKEN_ENCRYPTION_KEY = ENC_KEY;
-    process.env.GOOGLE_CLIENT_ID = "integration-google-client-id";
-    process.env.GOOGLE_CLIENT_SECRET = "integration-google-client-secret";
-    process.env.GOOGLE_LOGIN_REDIRECT_URI =
-      "http://127.0.0.1/api/auth/google/callback";
 
     await prisma.user.deleteMany({ where: { login: GOOGLE_EMAIL } });
 
-    const state = signGoogleLoginOAuthState();
+    const state = signGoogleLoginOAuthState(process.env.JWT_SECRET as string);
     const getToken = jest
       .spyOn(OAuth2Client.prototype, "getToken")
       .mockResolvedValue({
@@ -201,7 +198,7 @@ describe("auth google login", () => {
       },
     });
 
-    const state = signGoogleLoginOAuthState();
+    const state = signGoogleLoginOAuthState(process.env.JWT_SECRET as string);
     const getToken = jest
       .spyOn(OAuth2Client.prototype, "getToken")
       .mockResolvedValue({

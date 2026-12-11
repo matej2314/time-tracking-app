@@ -6,6 +6,7 @@ import {
   UnauthorizedException,
   forwardRef,
 } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { JwtSigner, JwtVerifier, PasswordHasher } from "@nestjs/authentication";
 import { Prisma } from "@prisma/client";
 import { asUserId } from "@time-tracking/shared";
@@ -21,14 +22,6 @@ import {
   REFRESH_COOKIE,
 } from "./auth.constants";
 
-function jwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
-  if (!secret || secret.length < 32) {
-    throw new Error("JWT_SECRET is not set or is less than 32 characters");
-  }
-  return secret;
-}
-
 @Injectable()
 export class AuthService {
   private readonly hasher = new PasswordHasher({ logN: 14 });
@@ -41,8 +34,9 @@ export class AuthService {
     private readonly prisma: PrismaService,
     @Inject(forwardRef(() => ApiKeysService))
     private readonly apiKeys: ApiKeysService,
+    private readonly config: ConfigService,
   ) {
-    const key = jwtSecret();
+    const key = this.requireJwtSecret();
     const common = {
       key,
       issuer: "time-tracking-api",
@@ -171,10 +165,18 @@ export class AuthService {
     this.setAuthCookies(res, userId);
   }
 
+  private requireJwtSecret(): string {
+    const secret = this.config.get<string>("JWT_SECRET");
+    if (!secret || secret.length < 32) {
+      throw new Error("JWT_SECRET is not set or is less than 32 characters");
+    }
+    return secret;
+  }
+
   private setAuthCookies(res: Response, userId: string): void {
     const access = this.accessSigner.sign({ sub: userId, typ: "access" });
     const refresh = this.refreshSigner.sign({ sub: userId, typ: "refresh" });
-    const secure = process.env.COOKIE_SECURE === "true";
+    const secure = this.config.get<string>("COOKIE_SECURE") === "true";
     const base = {
       httpOnly: true,
       sameSite: "lax" as const,

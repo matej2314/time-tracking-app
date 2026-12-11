@@ -7,6 +7,7 @@ import {
   UnauthorizedException,
   UseGuards,
 } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import type { Request, Response } from "express";
 import { AuthGuard, type AuthedRequest } from "../../auth/auth.guard";
 import {
@@ -18,7 +19,10 @@ import { SheetsOauthService } from "./sheets-oauth.service";
 
 @Controller("integrations/sheets")
 export class SheetsOauthController {
-  constructor(private readonly oauth: SheetsOauthService) {}
+  constructor(
+    private readonly oauth: SheetsOauthService,
+    private readonly config: ConfigService,
+  ) {}
 
   @Get("start")
   @UseGuards(AuthGuard)
@@ -32,7 +36,7 @@ export class SheetsOauthController {
       httpOnly: true,
       sameSite: "lax",
       path: "/",
-      secure: process.env.COOKIE_SECURE === "true",
+      secure: this.config.get<string>("COOKIE_SECURE") === "true",
       maxAge: SHEETS_OAUTH_STATE_MAX_AGE_MS,
     });
     res.redirect(302, authUrl);
