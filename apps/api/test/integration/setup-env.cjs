@@ -46,4 +46,3 @@ process.env.DATABASE_URL = integrationDbUrl;
 process.env.QUEUE_DRIVER = "memory";
 process.env.COOKIE_SECURE ??= "false";
 process.env.JWT_SECRET ??= "integration-test-jwt-secret-min-32-chars!!";
-process.env.API_ACCESS_KEY ??= "integration-test-api-access-key";

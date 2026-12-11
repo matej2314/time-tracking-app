@@ -32,6 +32,10 @@ const JWT_FOR_UNIT =
     ? process.env.JWT_SECRET
     : "unit-test-jwt-secret-min-32-characters!";
 
+const noopApiKeys = {
+  userIdFromBearerPlaintext: async () => null,
+} as never;
+
 beforeAll(() => {
   process.env.JWT_SECRET = JWT_FOR_UNIT;
 });
@@ -52,7 +56,7 @@ describe("auth_login_sets_jwt_cookies", () => {
         }),
       },
     };
-    const service = new AuthService(prisma as never);
+    const service = new AuthService(prisma as never, noopApiKeys);
     const res = mockRes();
     const user = await service.login("demo", "demo1234", res);
     expect(user.login).toBe("demo");
@@ -74,7 +78,7 @@ describe("auth_login_invalid_credentials_rejected", () => {
         })),
       },
     };
-    const service = new AuthService(prisma as never);
+    const service = new AuthService(prisma as never, noopApiKeys);
     await expect(
       service.login("demo", "wrong", mockRes()),
     ).rejects.toBeInstanceOf(UnauthorizedException);
@@ -90,7 +94,7 @@ describe("auth_login_invalid_credentials_rejected", () => {
         })),
       },
     };
-    const service = new AuthService(prisma as never);
+    const service = new AuthService(prisma as never, noopApiKeys);
     await expect(
       service.login("google-only@example.com", "anything", mockRes()),
     ).rejects.toBeInstanceOf(UnauthorizedException);
@@ -99,9 +103,12 @@ describe("auth_login_invalid_credentials_rejected", () => {
 
 describe("auth_establishSession", () => {
   it("sets tt_access and tt_refresh cookies", () => {
-    const service = new AuthService({
-      user: { findUnique: jest.fn() },
-    } as never);
+    const service = new AuthService(
+      {
+        user: { findUnique: jest.fn() },
+      } as never,
+      noopApiKeys,
+    );
     const res = mockRes();
     service.establishSession(res, "11111111-1111-4111-8111-111111111111");
     expect(res.cookies[ACCESS_COOKIE]).toBeTruthy();
@@ -126,7 +133,7 @@ describe("auth_refresh_rotates_or_renews_session", () => {
         ),
       },
     };
-    const service = new AuthService(prisma as never);
+    const service = new AuthService(prisma as never, noopApiKeys);
     const loginRes = mockRes();
     await service.login("demo", "demo1234", loginRes);
     const refreshToken = loginRes.cookies[REFRESH_COOKIE];
@@ -139,53 +146,51 @@ describe("auth_refresh_rotates_or_renews_session", () => {
 });
 
 describe("auth_userFromApiAccessKey", () => {
-  const previousKey = process.env.API_ACCESS_KEY;
-  const key = "unit-test-api-access-key";
+  const userId = "11111111-1111-4111-8111-111111111111";
+  const plaintext = "ttak_11111111-1111-4111-8111-111111111111_secret";
 
-  beforeEach(() => {
-    process.env.API_ACCESS_KEY = key;
-  });
-
-  afterAll(() => {
-    if (previousKey === undefined) {
-      delete process.env.API_ACCESS_KEY;
-    } else {
-      process.env.API_ACCESS_KEY = previousKey;
-    }
-  });
-
-  it("returns first user when key matches", async () => {
+  it("returns user when ApiKeysService resolves owner", async () => {
     const prisma = {
       user: {
-        findFirst: jest.fn(async () => ({
-          id: "11111111-1111-4111-8111-111111111111",
+        findUnique: jest.fn(async () => ({
+          id: userId,
           login: "demo",
         })),
       },
     };
-    const service = new AuthService(prisma as never);
-    await expect(service.userFromApiAccessKey(key)).resolves.toEqual({
-      id: "11111111-1111-4111-8111-111111111111",
+    const apiKeys = {
+      userIdFromBearerPlaintext: jest.fn(async () => userId),
+    };
+    const service = new AuthService(prisma as never, apiKeys as never);
+    await expect(service.userFromApiAccessKey(plaintext)).resolves.toEqual({
+      id: userId,
       login: "demo",
     });
+    expect(apiKeys.userIdFromBearerPlaintext).toHaveBeenCalledWith(plaintext);
   });
 
-  it("returns null on wrong key or length mismatch", async () => {
+  it("returns null on missing bearer or unknown key", async () => {
     const prisma = {
-      user: { findFirst: jest.fn(async () => null) },
+      user: { findUnique: jest.fn(async () => null) },
     };
-    const service = new AuthService(prisma as never);
-    await expect(service.userFromApiAccessKey("wrong-key")).resolves.toBeNull();
-    await expect(service.userFromApiAccessKey("x")).resolves.toBeNull();
-    expect(prisma.user.findFirst).not.toHaveBeenCalled();
+    const apiKeys = {
+      userIdFromBearerPlaintext: jest.fn(async () => null),
+    };
+    const service = new AuthService(prisma as never, apiKeys as never);
+    await expect(service.userFromApiAccessKey(undefined)).resolves.toBeNull();
+    await expect(service.userFromApiAccessKey("wrong")).resolves.toBeNull();
+    expect(prisma.user.findUnique).not.toHaveBeenCalled();
   });
 
-  it("returns null when key matches but DB has no users", async () => {
+  it("returns null when key resolves but user row is missing", async () => {
     const prisma = {
-      user: { findFirst: jest.fn(async () => null) },
+      user: { findUnique: jest.fn(async () => null) },
     };
-    const service = new AuthService(prisma as never);
-    await expect(service.userFromApiAccessKey(key)).resolves.toBeNull();
+    const apiKeys = {
+      userIdFromBearerPlaintext: jest.fn(async () => userId),
+    };
+    const service = new AuthService(prisma as never, apiKeys as never);
+    await expect(service.userFromApiAccessKey(plaintext)).resolves.toBeNull();
   });
 });
 
@@ -226,7 +231,7 @@ describe("auth_register", () => {
       passwordHash: "hash",
     };
     const prisma = prismaForRegister({ created });
-    const service = new AuthService(prisma as never);
+    const service = new AuthService(prisma as never, noopApiKeys);
     const user = await service.register("owner@example.com", REGISTER_OK);
     expect(user).toEqual({
       id: created.id,
@@ -255,7 +260,7 @@ describe("auth_register", () => {
       passwordHash: "hash",
     };
     const prisma = prismaForRegister({ created });
-    const service = new AuthService(prisma as never);
+    const service = new AuthService(prisma as never, noopApiKeys);
     const user = await service.register("second@example.com", REGISTER_OK);
     expect(user.login).toBe("second@example.com");
     expect(prisma.user.create).toHaveBeenCalled();
@@ -272,7 +277,7 @@ describe("auth_register", () => {
         });
       },
     });
-    const service = new AuthService(prisma as never);
+    const service = new AuthService(prisma as never, noopApiKeys);
     await expect(
       service.register("owner@example.com", REGISTER_OK),
     ).rejects.toBeInstanceOf(ConflictException);
@@ -281,7 +286,7 @@ describe("auth_register", () => {
   it("is unavailable outside production", async () => {
     process.env.NODE_ENV = "development";
     const prisma = prismaForRegister({});
-    const service = new AuthService(prisma as never);
+    const service = new AuthService(prisma as never, noopApiKeys);
     await expect(
       service.register("owner@example.com", REGISTER_OK),
     ).rejects.toBeInstanceOf(NotFoundException);

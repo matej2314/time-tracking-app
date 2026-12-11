@@ -1,14 +1,16 @@
 import {
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
   UnauthorizedException,
+  forwardRef,
 } from "@nestjs/common";
 import { JwtSigner, JwtVerifier, PasswordHasher } from "@nestjs/authentication";
 import { Prisma } from "@prisma/client";
 import { asUserId } from "@time-tracking/shared";
-import { timingSafeEqual } from "node:crypto";
 import type { Response } from "express";
+import { ApiKeysService } from "../api-keys/api-keys.service";
 import { PrismaService } from "../prisma/prisma.service";
 import type { AuthUser } from "./auth-user";
 import {
@@ -27,15 +29,6 @@ function jwtSecret(): string {
   return secret;
 }
 
-function apiAccessKeyMatches(provided: string, expected: string): boolean {
-  const a = Buffer.from(provided, "utf8");
-  const b = Buffer.from(expected, "utf8");
-  if (a.length !== b.length) {
-    return false;
-  }
-  return timingSafeEqual(a, b);
-}
-
 @Injectable()
 export class AuthService {
   private readonly hasher = new PasswordHasher({ logN: 14 });
@@ -44,7 +37,11 @@ export class AuthService {
   private readonly accessVerifier: JwtVerifier;
   private readonly refreshVerifier: JwtVerifier;
 
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(forwardRef(() => ApiKeysService))
+    private readonly apiKeys: ApiKeysService,
+  ) {
     const key = jwtSecret();
     const common = {
       key,
@@ -151,16 +148,14 @@ export class AuthService {
   async userFromApiAccessKey(
     bearerToken: string | undefined,
   ): Promise<AuthUser | null> {
-    const expected = process.env.API_ACCESS_KEY;
-    if (!bearerToken || !expected) {
+    if (!bearerToken) {
       return null;
     }
-    if (!apiAccessKeyMatches(bearerToken, expected)) {
+    const userId = await this.apiKeys.userIdFromBearerPlaintext(bearerToken);
+    if (!userId) {
       return null;
     }
-    const user = await this.prisma.user.findFirst({
-      orderBy: { createdAt: "asc" },
-    });
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       return null;
     }

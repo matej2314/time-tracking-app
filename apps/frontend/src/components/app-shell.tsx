@@ -13,6 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ApiKeysDialog } from "@/features/api-keys/api-keys-dialog";
 import { apiFetch } from "@/lib/api-fetch";
 import { cn } from "@/lib/utils";
 
@@ -38,6 +39,7 @@ export function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [apiKeysOpen, setApiKeysOpen] = useState(false);
   const onHome = pathname === "/home";
 
   useEffect(() => {
@@ -103,9 +105,9 @@ export function AppShell({
         <DropdownMenuContent align="end" className="min-w-48">
           <ThemeMenuSwitch />
           <DropdownMenuItem
-            disabled
             data-testid="user-menu-api-keys"
             className="justify-end"
+            onClick={() => setApiKeysOpen(true)}
           >
             Klucze API
           </DropdownMenuItem>
@@ -203,6 +205,7 @@ export function AppShell({
       >
         {children}
       </div>
+      <ApiKeysDialog open={apiKeysOpen} onOpenChange={setApiKeysOpen} />
     </div>
   );
 }

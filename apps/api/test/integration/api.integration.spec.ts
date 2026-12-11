@@ -180,13 +180,95 @@ describe("API integration", () => {
     expect(typeof body.message).toBe("string");
   });
 
-  it("integration_bearer_api_key_allows_protected_resource", async () => {
-    const res = await fetch(`${baseUrl}/tracking/active`, {
-      headers: {
-        authorization: `Bearer ${process.env.API_ACCESS_KEY}`,
-      },
+  it("integration_api_keys_cookie_crud_and_bearer_auth", async () => {
+    const cookie = await login();
+    await prisma.apiKey.deleteMany({ where: { userId: SEED.userId } });
+    const stamp = Date.now();
+
+    const createRes = await fetch(`${baseUrl}/api-keys`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ keyName: `mcp-${stamp}` }),
     });
-    expect([200, 204]).toContain(res.status);
+    expect([200, 201]).toContain(createRes.status);
+    const created = (await createRes.json()) as {
+      keyId: string;
+      keyName: string;
+      createdAt: string;
+      plaintext: string;
+    };
+    expect(created.plaintext.startsWith("ttak_")).toBe(true);
+    expect(created.keyId).toBeTruthy();
+
+    const listRes = await fetch(`${baseUrl}/api-keys`, { headers: { cookie } });
+    expect(listRes.status).toBe(200);
+    const listed = (await listRes.json()) as Array<Record<string, unknown>>;
+    expect(listed.some((k) => k.keyId === created.keyId)).toBe(true);
+    expect(listed.every((k) => !("plaintext" in k) && !("keyHash" in k))).toBe(
+      true,
+    );
+
+    const me = await fetch(`${baseUrl}/auth/me`, {
+      headers: { authorization: `Bearer ${created.plaintext}` },
+    });
+    expect(me.status).toBe(200);
+    await expect(me.json()).resolves.toMatchObject({
+      user: { id: SEED.userId, login: SEED.login },
+    });
+
+    const bearerOk = await fetch(`${baseUrl}/tracking/active`, {
+      headers: { authorization: `Bearer ${created.plaintext}` },
+    });
+    expect([200, 204]).toContain(bearerOk.status);
+
+    const bearerOnKeys = await fetch(`${baseUrl}/api-keys`, {
+      headers: { authorization: `Bearer ${created.plaintext}` },
+    });
+    expect(bearerOnKeys.status).toBe(401);
+
+    const deleteRes = await fetch(`${baseUrl}/api-keys/${created.keyId}`, {
+      method: "DELETE",
+      headers: { cookie },
+    });
+    expect(deleteRes.status).toBe(204);
+
+    const foreignDelete = await fetch(
+      `${baseUrl}/api-keys/99999999-9999-4999-8999-999999999999`,
+      { method: "DELETE", headers: { cookie } },
+    );
+    expect(foreignDelete.status).toBe(404);
+
+    await prisma.apiKey.deleteMany({ where: { userId: SEED.userId } });
+    const uniqueName = `lim-${stamp}`;
+    for (const suffix of ["a", "b", "c"]) {
+      const res = await fetch(`${baseUrl}/api-keys`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ keyName: `${uniqueName}-${suffix}` }),
+      });
+      expect([200, 201]).toContain(res.status);
+    }
+    const fourth = await fetch(`${baseUrl}/api-keys`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ keyName: `${uniqueName}-d` }),
+    });
+    expect(fourth.status).toBe(409);
+
+    await prisma.apiKey.deleteMany({ where: { userId: SEED.userId } });
+    const clashName = `dup-${stamp}`;
+    const firstDup = await fetch(`${baseUrl}/api-keys`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ keyName: clashName }),
+    });
+    expect([200, 201]).toContain(firstDup.status);
+    const clash = await fetch(`${baseUrl}/api-keys`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ keyName: clashName }),
+    });
+    expect(clash.status).toBe(409);
   });
 
   it("integration_bearer_wrong_key_returns_401", async () => {

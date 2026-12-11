@@ -1,5 +1,5 @@
 ---
-wersja: 26
+wersja: 27
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-11
 ---
@@ -126,10 +126,14 @@ Bez domyślnego stacku systemowego jako jedynej typografii produktu.
 - **Logo (brand):** widoczne na widokach app po zalogowaniu. Poza `/home` → nawigacja do `/home`. Na `/home` logo widoczne, **bez** nawigacji (nie link do innej trasy).
 - **Menu użytkownika:** trigger = ikona użytkownika (iconify) + login/e-mail zalogowanego (z **`GET /auth/me`** przez BFF) + animowana strzałka (stan otwarty/zamknięty). Dropdown, kolejność pozycji: **switch motywu** → **Klucze API** → **Połącz z Sheets** → **Wyloguj**. Pozycje (w tym blok motywu) wyrównane do **prawej** krawędzi panelu dropdown.
   - **Motyw:** Switch (shadcn); **off** = `dark`, **on** = `light`; pod switchem drobny tekst wartości (`dark` / `light`); **bez** osobnego labela „Motyw”.
-  - **Klucze API:** pozycja **aktywna** — otwiera modal zarządzania kluczami API. Modal: lista / tabela własnych kluczy (`keyName`, data `createdAt` gdy dostępna) + **Usuń** per wiersz; button **„Wygeneruj klucz”** → formularz nazwy (`keyName`); po udanym create — **jednorazowy** podgląd plaintext + button **„Kopiuj do schowka”**. Przy limicie **3** kluczy: „Wygeneruj klucz” **disabled** + stały komunikat o osiągnięciu maksymalnej liczby kluczy. Dane przez BFF → `GET`/`POST`/`DELETE /api-keys` (tylko cookie).
+  - **Klucze API:** pozycja **aktywna** — otwiera modal zarządzania kluczami API. Dane przez BFF → `GET`/`POST`/`DELETE /api-keys` (tylko cookie). Stany modala:
+    1. **Lista (start):** własne klucze (`keyName`, data `createdAt`) + **Usuń** per wiersz **albo** tekst **„Brak kluczy API”**; nad listą button **„Dodaj”** (wyrównany do prawej, ten sam styl outline/sm co **Usuń**); stopka **„Zamknij”** (zamyka modal). Przy limicie **3** kluczy: bez **Dodaj**, stały komunikat o limicie.
+    2. **Tworzenie (po „Dodaj”):** pojawia się pusty input nazwy (`keyName`); stopka zamiast **Zamknij** → **„Wygeneruj klucz”** (disabled przy pustej nazwie).
+    3. **Po udanym create:** lista (jak wyżej) + box z **jednorazowym** plaintextem + **„Kopiuj do schowka”**; **bez** inputu nazwy i bez **Wygeneruj** / **Dodaj**; stopka **„Zapisz”** zamyka modal.
   - **Połącz z Sheets** / **Wyloguj:** semantyka bez zmian względem obecnego produktu — tylko lokalizacja i wyrównanie w dropdown.
   - **Zmiana względem:** toggle motywu poza menu (w top barze). Obowiązuje: motyw wyłącznie w dropdownie menu użytkownika (switch + etykieta wartości).
-  - **Zmiana względem:** pozycja „Klucze API” disabled / bez modala. Obowiązuje aktywny modal (lista, Usuń, Wygeneruj, jednorazowy plaintext + kopiuj, limit 3).
+  - **Zmiana względem:** pozycja „Klucze API” disabled / bez modala. Obowiązuje aktywny modal z limitem 3.
+  - **Zmiana względem:** formularz nazwy + „Wygeneruj klucz” widoczne od razu przy otwarciu; po create nadal input. Obowiązuje trzy stany: lista (**Dodaj** / **Zamknij**) → create (input + **Wygeneruj klucz**) → reveal (plaintext + **Kopiuj** + **Zapisz** bez formularza).
 
 ### Komponenty
 

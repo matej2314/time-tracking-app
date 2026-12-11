@@ -22,5 +22,6 @@ post-poc.md
 graphify-out/2026-*
 graphify-out/cache
 client_secret_*.json
+time-tracking-api.postman_collection.json
 ports-prod.txt
 brief_iteracji.txt

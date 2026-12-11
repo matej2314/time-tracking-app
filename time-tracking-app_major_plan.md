@@ -1597,7 +1597,7 @@
 
 ## Faza 26 — Klucze API per użytkownik
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Generowanie i zarządzanie kluczami API przez użytkownika (max 3; hash w DB; `keyName` globalnie unikalny), zastąpienie Bearer z env kluczami użytkownika oraz aktywny modal „Klucze API” w menu. **Odniesienia (bez przepisywania historii `WYKONANY`):** Faza 2 / Krok 2.2 (dual auth cookie + Bearer env) — zastąpienie env key kluczami użytkownika; Faza 16 / 20 (pozycja „Klucze API” disabled w menu) — aktywacja pozycji i modal. Kontrakt: `docs/auth_security.md`, `docs/dokumentacja_komunikacji.md`, `docs/frontend_ux.md`, `docs/dictionary.md`, `docs/brand_types.md`, `docs/data_flow.md`, `SPEC-BEZPIECZENSTWO.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-PERSISTENCE.md`, `SPEC-FRONTEND.md`, `SPEC-GRANICE.md`.
 
@@ -1612,7 +1612,7 @@
 
 ### Krok 26.1 — Model / migracja `ApiKeys`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Tabela `ApiKeys`: `keyId` (`ApiKeyId`), `keyName` (unique globalnie), `keyHash`, `userId`, `createdAt`; max 3 rekordy na `userId` egzekwowane w API / domenie; zakaz plaintextu w DB. Odniesienie: Faza 1 persistence (`WYKONANY`) — rozszerzenie modelu, nie przepisanie historii.
 
@@ -1622,7 +1622,7 @@
 
 ### Krok 26.2 — HTTP + BFF `/api-keys`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** `GET` / `POST` / `DELETE /api-keys/:keyId` — tylko cookie; create body `{ keyName }` → meta + jednorazowy plaintext; list bez sekretów; BFF = cienkie proxy. Odniesienie: Faza 2 (`WYKONANY`) — rozszerzenie powierzchni HTTP, nie przepisanie historii.
 
@@ -1632,7 +1632,7 @@
 
 ### Krok 26.3 — Guard Bearer: lookup hasha → `userId`; usunięcie env API key
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Bearer = plaintext klucza użytkownika; weryfikacja `keyHash` → subject `userId`; usunięcie API key z `.env` i walidacji konfiguracji startowej. Odniesienie: Faza 2 / Krok 2.2 (`WYKONANY`) — zastąpienie mechanizmu env, bez przepisywania historii kroku.
 
@@ -1642,7 +1642,7 @@
 
 ### Krok 26.4 — Hash kluczy: `PasswordHasher` z osobną polityką
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Hash sekretu klucza przez `PasswordHasher` (`@nestjs/authentication`) z **osobnymi** parametrami względem haseł UI; polityka haseł auth bez zmian. Odniesienie: Faza 2 auth (`WYKONANY`) — osobna polityka parametrów dla kluczy, nie zmiana F-8 haseł.
 
@@ -1652,7 +1652,7 @@
 
 ### Krok 26.5 — UI: aktywne „Klucze API” + modal
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Pozycja menu **aktywna** → modal: lista + Usuń; Wygeneruj → formularz nazwy; po create jednorazowy plaintext + Kopiuj; przy limicie 3 — Wygeneruj disabled + komunikat. Odniesienie: Faza 16 / 20 (`WYKONANY`) — aktywacja disabled placeholder, bez przepisywania historii.
 

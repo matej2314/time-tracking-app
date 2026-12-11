@@ -1,4 +1,5 @@
 export {
+  asApiKeyId,
   asEmployerId,
   asProjectId,
   asSheetId,
@@ -8,6 +9,7 @@ export {
   asUserId,
 } from "./ids";
 export type {
+  ApiKeyId,
   EmployerId,
   ProjectId,
   SheetId,

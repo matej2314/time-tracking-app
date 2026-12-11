@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { ThrottlerModule } from "@nestjs/throttler";
+import { ApiKeysModule } from "./api-keys/api-keys.module";
 import { AuthModule } from "./auth/auth.module";
 import { validateApiEnv } from "./config/env.validation";
 import { rootEnvFilePaths } from "./config/root-env-paths";
@@ -29,6 +30,7 @@ import { TrackingModule } from "./tracking/tracking.module";
     PrismaModule,
     QueueModule,
     AuthModule,
+    ApiKeysModule,
     DayFeedModule,
     TrackingModule,
     ProjectsModule,

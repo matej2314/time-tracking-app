@@ -46,7 +46,6 @@ services:
       NODE_ENV: development
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@db:${DB_PORT}/${DB_NAME}
       JWT_SECRET: compose-dev-jwt-secret-min-32-chars
-      API_ACCESS_KEY: compose-dev-api-access-key
       PORT: "3001"
       COOKIE_SECURE: "false"
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}

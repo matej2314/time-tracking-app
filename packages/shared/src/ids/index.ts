@@ -9,6 +9,7 @@ export type TaskId = Brand<string, "TaskId">;
 export type SheetId = Brand<string, "SheetId">;
 export type TrackingId = Brand<string, "TrackingId">;
 export type TrackingIntervalId = Brand<string, "TrackingIntervalId">;
+export type ApiKeyId = Brand<string, "ApiKeyId">;
 
 export function asUserId(value: string): UserId {
   return value as UserId;
@@ -36,4 +37,8 @@ export function asTrackingId(value: string): TrackingId {
 
 export function asTrackingIntervalId(value: string): TrackingIntervalId {
   return value as TrackingIntervalId;
+}
+
+export function asApiKeyId(value: string): ApiKeyId {
+  return value as ApiKeyId;
 }
