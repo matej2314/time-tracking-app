@@ -1,7 +1,7 @@
 ---
-wersja: 2
+wersja: 3
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-08
+data_modyfikacji: 2026-12-11
 ---
 
 # Brand types — Time Tracking App
@@ -23,8 +23,11 @@ Brandowane są **wyłącznie ID encji**:
 | `SheetId` | metadane arkusza (wiersz DB) |
 | `TrackingId` | sesja trackingu |
 | `TrackingIntervalId` | interwał pracy/pauzy |
+| `ApiKeyId` | klucz API użytkownika (`ApiKeys`) |
 
 **Zmiana względem:** lista brandów bez `TaskId`. Obowiązuje: `TaskId` na równi z pozostałymi ID encji v1.
+
+**Zmiana względem:** lista brandów bez `ApiKeyId`. Obowiązuje: `ApiKeyId` na równi z pozostałymi ID encji v1.
 
 **Poza brandami v1:** czasy ISO-8601 jako `string`, czas trwania jako `number` (ms), `IntervalType` jako union `'work' | 'pause'` — bez osobnego brandu.
 

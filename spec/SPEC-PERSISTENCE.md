@@ -1,7 +1,7 @@
 ---
-wersja: 9
+wersja: 10
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-09
+data_modyfikacji: 2026-12-11
 ---
 
 # SPEC — Persistence
@@ -16,9 +16,11 @@ F-1. Jedynym źródłem prawdy stanu aplikacji jest **PostgreSQL** dostępny prz
 
 F-2. Właściciel schematu i migracji to pakiet **`packages/db`** (jeden `schema.prisma`, jeden katalog migracji). Procesy api i worker **nie** utrzymują osobnych schematów.
 
-F-3. Encje minimalne: user, employer, project, **task**, sheet, tracking, tracking_interval — z relacjami zgodnymi z koncepcją (m.in. Sheet `active` ↔ project 1:1; Project → wiele Task; tracking → wiele intervali; Interval opcjonalnie N:1 Task; cascade zgodnie z modelem). Employer / project / task / tracking (oraz powiązane sheet) są scoped do **`userId`** właściciela (Task przez Project).
+F-3. Encje minimalne: user, employer, project, **task**, sheet, tracking, tracking_interval, **ApiKeys** — z relacjami zgodnymi z koncepcją (m.in. Sheet `active` ↔ project 1:1; Project → wiele Task; tracking → wiele intervali; Interval opcjonalnie N:1 Task; User → wiele ApiKeys; cascade zgodnie z modelem). Employer / project / task / tracking (oraz powiązane sheet) oraz ApiKeys są scoped do **`userId`** właściciela (Task przez Project).
 
 **Zmiana względem:** zestaw encji minimalnych bez Task. Obowiązuje Task w modelu wg `docs/dictionary.md` / `docs/dokumentacja_koncepcyjna.md`.
+
+**Zmiana względem:** zestaw encji minimalnych bez ApiKeys. Obowiązuje ApiKeys wg `docs/dictionary.md` / `docs/auth_security.md` (F-11 poniżej).
 
 F-3a. Encja **project** ma opcjonalne atrybuty katalogowe **`stack`** oraz **`githubUrl`** (nullable string; URL jako tekst, bez osobnej tabeli „repo” i bez wymogu domeny `github.com`). Zgodne z `docs/dictionary.md`. Kolumna już w schemacie — ta norma **nie** wymaga migracji „od zera” jako warunku legalizacji. Projekt **bez** tasków jest dozwolony.
 
@@ -58,6 +60,10 @@ F-10. `passwordHash` jest **nullable**: konta utworzone wyłącznie przez Google
 
 **Zmiana względem:** milczące założenie, że każdy `User` ma hasło. Obowiązuje konta Google-only wg `docs/auth_security.md`.
 
+F-11. Encja / tabela **`ApiKeys`**: pola `keyId` (brand `ApiKeyId`), `keyName` (**unique** globalnie), `keyHash`, `userId`, `createdAt`. Relacja N:1 do User. List / delete izolowane po `userId` właściciela. Limit max **3** rekordów na `userId` egzekwowany po stronie API / reguły domenowej (norma kontraktu — nie HOW konkretnej migracji). **Zakaz** przechowywania plaintextu klucza w DB.
+
+**Zmiana względem:** model bez `ApiKeys` / Bearer z env. Obowiązuje F-11 wg `docs/dictionary.md` / `docs/auth_security.md`.
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
@@ -85,6 +91,7 @@ F-10. `passwordHash` jest **nullable**: konta utworzone wyłącznie przez Google
 - Hard-delete Task albo nullować `taskId` na intervalach wyłącznie „dla porządku” / przy soft delete / delete projektu.
 - Wymagać cascade delete Spreadsheet (ani metadanych Sheet) jako obowiązkowego skutku delete projektu.
 - Wymagać globalnego pliku `.env.google` jako SoT refresh tokena Sheets.
+- Przechowywać plaintext klucza API w DB (F-11: tylko `keyHash`).
 - Wprowadzać drugiego ORM / raw SQL jako domyślnej warstwy dostępu bez aktualizacji tego SPEC i `docs/architektura.md`.
 
 ### Zatwierdzony stack (obszar)
@@ -108,6 +115,7 @@ F-10. `passwordHash` jest **nullable**: konta utworzone wyłącznie przez Google
 - [ ] Test integracyjny: równoległy drugi `start` przy aktywnej sesji kończy się konfliktem / 403 zgodnym z API — DB nie utrzymuje dwóch aktywnych trackingów **tego samego** usera.
 - [ ] Ręczne create: transakcja Tracking zatrzymany + jeden zamknięty `work`; delete Interval: ostatni → brak Tracking; nieostatni → sesja przeliczona; brak orphan Interval.
 - [ ] Brak ścieżki produkcyjnej zapisującej stan sesji wyłącznie w Sheets.
+- [ ] Model `ApiKeys` (F-11): `keyId`, `keyName` unique, `keyHash`, `userId`, `createdAt`; bez plaintextu; izolacja list/delete po `userId`; limit 3 / user egzekwowalny w API / domenie.
 
 ## Poza zakresem
 

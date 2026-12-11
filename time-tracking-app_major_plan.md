@@ -1595,17 +1595,84 @@
 
 ---
 
+## Faza 26 — Klucze API per użytkownik
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Generowanie i zarządzanie kluczami API przez użytkownika (max 3; hash w DB; `keyName` globalnie unikalny), zastąpienie Bearer z env kluczami użytkownika oraz aktywny modal „Klucze API” w menu. **Odniesienia (bez przepisywania historii `WYKONANY`):** Faza 2 / Krok 2.2 (dual auth cookie + Bearer env) — zastąpienie env key kluczami użytkownika; Faza 16 / 20 (pozycja „Klucze API” disabled w menu) — aktywacja pozycji i modal. Kontrakt: `docs/auth_security.md`, `docs/dokumentacja_komunikacji.md`, `docs/frontend_ux.md`, `docs/dictionary.md`, `docs/brand_types.md`, `docs/data_flow.md`, `SPEC-BEZPIECZENSTWO.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-PERSISTENCE.md`, `SPEC-FRONTEND.md`, `SPEC-GRANICE.md`.
+
+**Poza DoD tej fazy:** opcjonalna ekspozycja Nest przez nginx reverse proxy (klienci Bearer / MCP spoza hosta) — ops / hosting; UI i CRUD kluczy przez BFF **nie** wymagają tego kroku.
+
+**DoD (faza):**
+
+- Model `ApiKeys` + HTTP/BFF `/api-keys` + guard Bearer (lookup hasha → `userId`) + UI modal zgodne z zaktualizowanym docs/SPEC; cookie auth bez regresji.
+- Brak API key w env / walidacji konfiguracji startowej; plaintext tylko jednorazowo przy create.
+- Żaden element `WYKONANY` / `OSIĄGNIĘTY` wcześniejszych faz nie został przepisany.
+- DoD **nie** wymaga zmiany nginx / subdomeny API.
+
+### Krok 26.1 — Model / migracja `ApiKeys`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Tabela `ApiKeys`: `keyId` (`ApiKeyId`), `keyName` (unique globalnie), `keyHash`, `userId`, `createdAt`; max 3 rekordy na `userId` egzekwowane w API / domenie; zakaz plaintextu w DB. Odniesienie: Faza 1 persistence (`WYKONANY`) — rozszerzenie modelu, nie przepisanie historii.
+
+**DoD (krok):**
+
+- Schemat i brand `ApiKeyId` zgodne z `SPEC-PERSISTENCE.md` F-11 / `SPEC-GRANICE.md` / `docs/brand_types.md`.
+
+### Krok 26.2 — HTTP + BFF `/api-keys`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** `GET` / `POST` / `DELETE /api-keys/:keyId` — tylko cookie; create body `{ keyName }` → meta + jednorazowy plaintext; list bez sekretów; BFF = cienkie proxy. Odniesienie: Faza 2 (`WYKONANY`) — rozszerzenie powierzchni HTTP, nie przepisanie historii.
+
+**DoD (krok):**
+
+- Kontrakt zgodny z `SPEC-KOMUNIKACJA.md` F-17 / docs komunikacji; limit 3 i unique `keyName` egzekwowalne.
+
+### Krok 26.3 — Guard Bearer: lookup hasha → `userId`; usunięcie env API key
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Bearer = plaintext klucza użytkownika; weryfikacja `keyHash` → subject `userId`; usunięcie API key z `.env` i walidacji konfiguracji startowej. Odniesienie: Faza 2 / Krok 2.2 (`WYKONANY`) — zastąpienie mechanizmu env, bez przepisywania historii kroku.
+
+**DoD (krok):**
+
+- Poprawny Bearer użytkownika chroni zasoby; zły → 401; brak env machine key w kontrakcie startowym (`SPEC-BEZPIECZENSTWO.md` F-3).
+
+### Krok 26.4 — Hash kluczy: `PasswordHasher` z osobną polityką
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Hash sekretu klucza przez `PasswordHasher` (`@nestjs/authentication`) z **osobnymi** parametrami względem haseł UI; polityka haseł auth bez zmian. Odniesienie: Faza 2 auth (`WYKONANY`) — osobna polityka parametrów dla kluczy, nie zmiana F-8 haseł.
+
+**DoD (krok):**
+
+- Hash w DB; plaintext poza create nie wraca; brak logowania sekretów.
+
+### Krok 26.5 — UI: aktywne „Klucze API” + modal
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Pozycja menu **aktywna** → modal: lista + Usuń; Wygeneruj → formularz nazwy; po create jednorazowy plaintext + Kopiuj; przy limicie 3 — Wygeneruj disabled + komunikat. Odniesienie: Faza 16 / 20 (`WYKONANY`) — aktywacja disabled placeholder, bez przepisywania historii.
+
+**DoD (krok):**
+
+- Flow zgodny z `SPEC-FRONTEND.md` F-18 / `docs/frontend_ux.md`; dane przez BFF cookie.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
 |--------|------|------|
 | Zakres / sukces v1 | `dokumentacja_koncepcyjna.md` | — |
-| Granice / katalogi / brand (w tym `TaskId`) / obs / compose | `architektura.md`, `architektura_katalogi_pliki.md`, `brand_types.md`, `observability.md`, `deployment.md` | `SPEC-GRANICE.md` |
-| Persistence (Task + soft delete; nullable employer / systemowy `self`) | `architektura.md`, koncepcja, `dictionary.md`, `sheets_integracja.md` | `SPEC-PERSISTENCE.md` |
-| I/O / przepływy (start/`taskId`, resume, nested taski, PATCH pełny, tytuł arkusza, `GET /statistics/day`, `GET /statistics/summary`) | `dokumentacja_komunikacji.md`, `data_flow.md` | `SPEC-KOMUNIKACJA.md` |
-| Auth (login/hasło, Google login production, `GET /auth/me`, Sheets credentials) | `auth_security.md` | `SPEC-BEZPIECZENSTWO.md` |
+| Granice / katalogi / brand (w tym `TaskId`, `ApiKeyId`) / obs / compose | `architektura.md`, `architektura_katalogi_pliki.md`, `brand_types.md`, `observability.md`, `deployment.md` | `SPEC-GRANICE.md` |
+| Persistence (Task + soft delete; nullable employer / systemowy `self`; ApiKeys) | `architektura.md`, koncepcja, `dictionary.md`, `sheets_integracja.md`, `auth_security.md` | `SPEC-PERSISTENCE.md` |
+| I/O / przepływy (start/`taskId`, resume, nested taski, PATCH pełny, tytuł arkusza, `GET /statistics/day`, `GET /statistics/summary`, `/api-keys`) | `dokumentacja_komunikacji.md`, `data_flow.md` | `SPEC-KOMUNIKACJA.md` |
+| Auth (login/hasło, Google login production, `GET /auth/me`, Sheets credentials, Bearer per-user) | `auth_security.md` | `SPEC-BEZPIECZENSTWO.md` |
 | Sheets (kolumna Task / etykieta pracodawcy / tytuł po rename) | `sheets_integracja.md`, `data_flow.md` | `SPEC-SHEETS.md` |
-| Frontend (Edytuj projekt + taski; select taska przy starcie; linia kontekstu pod licznikiem z opcjonalnym taskiem; statystyki dzienne na `/home`; Statystyki na `/summary`) | `frontend_ux.md` | `SPEC-FRONTEND.md` |
+| Frontend (Edytuj projekt + taski; select taska przy starcie; linia kontekstu pod licznikiem z opcjonalnym taskiem; statystyki dzienne na `/home`; Statystyki na `/summary`; modal Klucze API) | `frontend_ux.md` | `SPEC-FRONTEND.md` |
 | Statystyki dzienne (`statistics`, blok na `/home`) | `architektura.md`, `dictionary.md`, komunikacja, data_flow, frontend_ux | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Statystyki na `/summary` (`GET /statistics/summary`) | frontend_ux, komunikacja, data_flow, dictionary, koncepcja, architektura | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Ręczne interwały dnia (`/home`, Faza 20.6) | koncepcja, frontend_ux, komunikacja, data_flow, dictionary, sheets_integracja | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md` |
@@ -1613,4 +1680,5 @@
 | Zapis nowego wiersza Sheets przez update (Faza 20.8) | `sheets_integracja.md`, `data_flow.md`, `dokumentacja_komunikacji.md`, `testy.md` | `SPEC-SHEETS.md` |
 | Mutacje Tracking z `/summary` (Faza 9, `ODŁOŻONA`) | frontend_ux, komunikacja, sheets_integracja | `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-SHEETS.md` |
 | Paginacja listy `/sheets` (Faza 25; dual-mode `GET /sheets`) | `dokumentacja_komunikacji.md`, `frontend_ux.md` | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
+| Klucze API per użytkownik (Faza 26) | `auth_security.md`, `dokumentacja_komunikacji.md`, `frontend_ux.md`, `dictionary.md`, `brand_types.md`, `data_flow.md` | `SPEC-BEZPIECZENSTWO.md`, `SPEC-KOMUNIKACJA.md`, `SPEC-PERSISTENCE.md`, `SPEC-FRONTEND.md`, `SPEC-GRANICE.md` |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

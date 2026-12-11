@@ -1,7 +1,7 @@
 ---
-wersja: 7
+wersja: 8
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-07
+data_modyfikacji: 2026-12-11
 ---
 
 # SPEC — Bezpieczeństwo i auth
@@ -18,7 +18,11 @@ F-1. Auth UI: login/hasło + `PasswordHasher` **oraz** (w production) Google OAu
 
 F-2. TTL JWT: access **15m**, refresh **7d** (lub równoważne maxAge cookie spójne z TTL).
 
-F-3. Klient MCP / machine: wyłącznie **`Authorization: Bearer`** z **API key z env** — nie cookie UI i nie access JWT wydany przy loginie przeglądarki jako domyślny mechanizm MCP. Jeden klucz na instancję (bez izolacji per user).
+F-3. Klient MCP / machine: wyłącznie **`Authorization: Bearer <plaintext>`** — klucz API **użytkownika** (rekord `ApiKeys`, weryfikacja **hasha**); subject = `userId` właściciela. **Nie** cookie UI i nie access JWT z loginu przeglądarki jako domyślny mechanizm MCP. **Nie** ma long-lived API key w zmiennej środowiskowej ani wymogu walidacji takiej zmiennej przy starcie.
+
+**Zmiana względem:** F-3 „API key z env / jeden klucz na instancję / bez izolacji per user”. Obowiązuje per-user Bearer z DB wg `docs/auth_security.md`.
+
+F-3a. Hash sekretu klucza API: ta sama biblioteka co auth (`PasswordHasher` / `@nestjs/authentication`) z **osobną** polityką parametrów hashowania względem haseł UI; polityka haseł auth (F-8) **bez zmian**. Plaintext **nigdy** nie jest SoT w DB. CRUD kluczy (create / list / delete) **tylko** przy sesji cookie; Bearer **nie** zarządza kluczami. Plaintext ujawniany **jednorazowo** wyłącznie w odpowiedzi create; zakaz logowania plaintextu / `keyHash`.
 
 F-4. OAuth Sheets dla kont hasłowych: oddzielony pod `/integrations/sheets/*`. Refresh token użytkownika w **`User.googleRefreshToken`** (ciphertext at-rest; klucz szyfrowania w env, np. `GOOGLE_TOKEN_ENCRYPTION_KEY`); app client secrets Google (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`) w `.env`; redirect Sheets → `GOOGLE_REDIRECT_URI`; redirect Google login → `GOOGLE_LOGIN_REDIRECT_URI`. Zakaz logowania wartości tokena. Zakaz mieszania tokenów Sheets z cookies `tt_*`.
 
@@ -26,7 +30,7 @@ F-4. OAuth Sheets dla kont hasłowych: oddzielony pod `/integrations/sheets/*`. 
 
 F-5. `GET /health` i `GET /metrics` bez wymogu auth.
 
-F-6. Hasła, JWT, API key i tokeny Google **nie** trafiają do logów ani do warstw obrazu Docker; root `.dockerignore` trzyma m.in. `.env*` i `client_secret*.json` poza kontekstem builda (szczegóły: `docs/deployment.md`, `SPEC-GRANICE.md` F-13).
+F-6. Hasła, JWT, plaintext / hash kluczy API i tokeny Google **nie** trafiają do logów ani do warstw obrazu Docker; root `.dockerignore` trzyma m.in. `.env*` i `client_secret*.json` poza kontekstem builda (szczegóły: `docs/deployment.md`, `SPEC-GRANICE.md` F-13).
 
 F-7. `POST /auth/register` (e-mail + hasło): aktywny **tylko** przy `NODE_ENV=production`; hasło hashowane `PasswordHasher` przed zapisem do DB; **bez limitu** liczby użytkowników (kolejne konta dozwolone; konflikt tylko przy kolizji unikalnego e-mail/login); sukces **bez** ustawiania cookies sesji.
 
@@ -44,7 +48,8 @@ F-9. Google OAuth login UI: aktywny **tylko** przy `NODE_ENV=production` (`GET /
 
 ### Wzorce i decyzje
 
-- Guard / `APP_GUARD`: zasoby chronione akceptują **albo** ważną sesję cookie (subject = `userId`), **albo** poprawny Bearer API key.
+- Guard / `APP_GUARD`: zasoby chronione (poza `/api-keys*`) akceptują **albo** ważną sesję cookie (subject = `userId`), **albo** poprawny Bearer klucza użytkownika (lookup hasha → `userId`).
+- Endpointy `/api-keys*` — **tylko** cookie; Bearer odrzucany.
 - Chronione listy i mutacje działają w kontekście zalogowanego `userId` — bez wglądu w dane innych użytkowników.
 - Refresh rotuje/odnawia cookies zgodnie z serwisem auth; logout czyści cookies.
 - BFF przekazuje cookies; nie przechowuje haseł.
@@ -54,15 +59,16 @@ F-9. Google OAuth login UI: aktywny **tylko** przy `NODE_ENV=production` (`GET /
 
 ### Wolno
 
-- Trzymać nazwy zmiennych env API key / Sheets / klucza szyfrowania tokenów / `GOOGLE_LOGIN_REDIRECT_URI` w `.env.example` **bez** wartości.
-- Używać tego samego modelu autoryzacji po udanym Bearer co po cookie (API key = machine entry, nie izolacja multi-user).
+- Trzymać nazwy zmiennych env (`JWT_SECRET`, klucz szyfrowania tokenów Sheets, app secrets Google / `GOOGLE_LOGIN_REDIRECT_URI`) w `.env.example` **bez** wartości — **bez** machine API key w env.
+- Używać tego samego modelu autoryzacji zasobów po udanym Bearer (subject = właściciel klucza) co po cookie.
 - Lustrzać politykę F-8 w BFF przy register (jak mismatch haseł); SoT pozostaje w API.
 - Tworzyć konta z `passwordHash = null` wyłącznie przez Google login (production).
 
 ### Nie wolno
 
 - Używać OAuth Google jako loginu UI **poza** `NODE_ENV=production`.
-- Wystawiać API key w body odpowiedzi login albo w logach.
+- Wystawiać plaintext klucza API w body poza jednorazową odpowiedzią create; logować plaintext / `keyHash`.
+- Wymagać / trzymać machine API key w env i w walidacji konfiguracji startowej.
 - Mieszać tokeny Sheets z cookies `tt_*`.
 - Traktować `.env.google` / plaintext refresh token w pliku env jako SoT runtime.
 - Logować plaintext / ciphertext refresh tokena Google.
@@ -75,19 +81,21 @@ F-9. Google OAuth login UI: aktywny **tylko** przy `NODE_ENV=production` (`GET /
 - Stosować walidację złożoności hasła (F-8) na `POST /auth/login`.
 - Przyjmować przy register hasło niespełniające F-8 (haszować/zapisywać mimo naruszenia).
 - Tworzyć drugie konto przy Google login z e-mailem już obecnym w DB.
+- Pozwalać Bearerowi create / list / delete kluczy API.
 
 ### Zatwierdzony stack (obszar)
 
-- `@nestjs/authentication` (`PasswordHasher`, JWT signer/verifier).
+- `@nestjs/authentication` (`PasswordHasher`, JWT signer/verifier) — w tym hash kluczy API z osobną polityką parametrów.
 - Cookies httpOnly (Nest / Express cookie).
-- Env dla `JWT_SECRET`, API key MCP, klucza szyfrowania tokenów Sheets, app secrets Google OAuth (w tym `GOOGLE_LOGIN_REDIRECT_URI`).
+- Env dla `JWT_SECRET`, klucza szyfrowania tokenów Sheets, app secrets Google OAuth (w tym `GOOGLE_LOGIN_REDIRECT_URI`) — **bez** API key MCP w env.
 
 ## Kryteria akceptacji
 
 - [ ] Login (hasło lub Google w production) ustawia `tt_access` i `tt_refresh` httpOnly; logout je czyści.
-- [ ] Request z poprawnym Bearer API key (env) przechodzi na chroniony endpoint bez cookies.
+- [ ] Request z poprawnym Bearer (klucz użytkownika z DB) przechodzi na chroniony endpoint bez cookies; subject = właściciel klucza.
 - [ ] Request ze złym Bearer / bez sesji → 401 i envelope błędu.
-- [ ] Grep / review: brak logowania sekretów na ścieżkach auth i OAuth.
+- [ ] Brak wymogu / obecności machine API key w env i w walidacji startowej.
+- [ ] Grep / review: brak logowania sekretów na ścieżkach auth, OAuth i kluczy API.
 - [ ] `/health` i `/metrics` bez cookie i bez Bearer.
 - [ ] Po sukcesie register hasło w DB jest hashem (nie plaintext); odpowiedź **bez** cookies sesji.
 - [ ] Druga rejestracja z innym e-mailem w production → sukces (kolejne konto); kolizja e-mail/login → odrzucenie (konflikt).
@@ -103,4 +111,5 @@ F-9. Google OAuth login UI: aktywny **tylko** przy `NODE_ENV=production` (`GET /
 - MFA, RBAC, rate limit.
 - Implementacja serwera MCP.
 - Sentry / WAF.
-- Multi-tenancy SaaS; potwierdzenie e-mail; izolacja API key per user; osobny flow „ustaw hasło później” dla kont tylko-Google.
+- Multi-tenancy SaaS; potwierdzenie e-mail; osobny flow „ustaw hasło później” dla kont tylko-Google.
+- Rotacja / TTL / scopes / rate limit per klucz API.

@@ -1,7 +1,7 @@
 ---
-wersja: 20
+wersja: 21
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-10
+data_modyfikacji: 2026-12-11
 ---
 
 # SPEC — Komunikacja / I/O
@@ -12,7 +12,7 @@ Norma implementacji powierzchni z `docs/dokumentacja_komunikacji.md` oraz orkies
 
 ## Wymagania
 
-F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/login`, `GET /auth/google`, `GET /auth/google/callback`, `/auth/refresh`, `/auth/logout`, **`GET /auth/me`**), tracking (w tym `POST /tracking/manual`, `PATCH` / `DELETE /tracking/:trackingId`), CRUD employers/projects, `GET /intervals`, **`DELETE /intervals/:intervalId`**, **`GET /statistics/day`**, **`GET /statistics/summary`**, `GET /sheets` (dual-mode paginacja — F-16), `DELETE /sheets/:sheetId`, `GET /export`, `GET /events/day-feed` (SSE), OAuth Sheets (Connect) pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`. Google login (`/auth/google*`) **tylko** `NODE_ENV=production`; sukces callback → cookies `tt_*`; przy Google path także zapis `User.googleRefreshToken`. OAuth Sheets `/integrations/sheets/*` pozostaje dla ścieżki hasłowej. `GET /auth/me` wymaga sesji cookie **lub** Bearer i zwraca `{ user: { id, login } }` (bez sekretów).
+F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/login`, `GET /auth/google`, `GET /auth/google/callback`, `/auth/refresh`, `/auth/logout`, **`GET /auth/me`**), **klucze API** (`GET /api-keys`, `POST /api-keys`, `DELETE /api-keys/:keyId` — F-17), tracking (w tym `POST /tracking/manual`, `PATCH` / `DELETE /tracking/:trackingId`), CRUD employers/projects, `GET /intervals`, **`DELETE /intervals/:intervalId`**, **`GET /statistics/day`**, **`GET /statistics/summary`**, `GET /sheets` (dual-mode paginacja — F-16), `DELETE /sheets/:sheetId`, `GET /export`, `GET /events/day-feed` (SSE), OAuth Sheets (Connect) pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`. Google login (`/auth/google*`) **tylko** `NODE_ENV=production`; sukces callback → cookies `tt_*`; przy Google path także zapis `User.googleRefreshToken`. OAuth Sheets `/integrations/sheets/*` pozostaje dla ścieżki hasłowej. `GET /auth/me` wymaga sesji cookie **lub** Bearer (klucz użytkownika) i zwraca `{ user: { id, login } }` (bez sekretów).
 
 **Tracking — Task:** `POST /tracking/start` body: `projectId` + opcjonalne `taskId` (`taskId` musi należeć do projektu i **nie** być soft-deleted). `POST /tracking/resume` **dziedziczy** `taskId` z ostatniego zamkniętego `work` tej sesji; **bez** body wyboru taska. Zgodne z `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md`.
 
@@ -44,7 +44,7 @@ F-2. Błędy HTTP API zwracają JSON: `{ statusCode, message, code? }` — jeden
 
 **Zmiana względem:** F-2 bez rozróżnienia walidacji polityki hasła vs 409. Obowiązuje: polityka → walidacja; 409 tylko unikalność.
 
-F-3. UI (przez BFF) używa cookies `tt_access` / `tt_refresh` (po loginie hasłem **lub** Google callback w production); klient MCP / API machine używa `Authorization: Bearer <token>`. Oba mechanizmy chronią te same zasoby chronione (poza health/metrics), w tym **`GET /auth/me`**. Sukces `POST /auth/register` **nie** ustawia cookies. Chronione zasoby (tracking, employers, projects, intervals, statistics, sheets, export, day-feed, start OAuth Sheets Connect, `GET /auth/me`) działają w kontekście subject JWT / Bearer mapowanego użytkownika — izolacja per `userId`. `POST /auth/login` bez rewalidacji złożoności hasła.
+F-3. UI (przez BFF) używa cookies `tt_access` / `tt_refresh` (po loginie hasłem **lub** Google callback w production); klient MCP / API machine używa `Authorization: Bearer <plaintext>` (klucz API użytkownika). Cookie **lub** Bearer chronią te same zasoby (poza health/metrics i poza `/api-keys*`), w tym **`GET /auth/me`**. Endpointy `/api-keys*` — **tylko** cookie (F-17). Sukces `POST /auth/register` **nie** ustawia cookies. Chronione zasoby działają w kontekście subject cookie JWT / właściciela klucza Bearer — izolacja per `userId`. `POST /auth/login` bez rewalidacji złożoności hasła.
 
 F-4. BFF waliduje wejście (Zod) i proxy’uje; **zero** reguł domenowych trackingu / syncu. Przy rejestracji BFF sprawdza równość hasło / powtórzone hasło przed proxy i **może** lustrzać politykę złożoności (F-8); API = SoT odrzucenia. API nie przyjmuje pola confirm. Przy create `/projects` BFF mapuje włączony switch „projekt własny” → `self: true` (cienkie mapowanie UI→flaga; **bez** resolve ID systemowego `self` w BFF).
 
@@ -90,6 +90,18 @@ F-16. `GET /sheets` ma **opcjonalną** paginację (dual-mode), **inną** semanty
 
 **Zmiana względem:** `GET /sheets` = wyłącznie pełna lista bez query. Obowiązuje dual-mode powyżej — wg `docs/dokumentacja_komunikacji.md`.
 
+F-17. Zarządzanie kluczami API (tylko cookie):
+
+| Metoda | Ścieżka | Kontrakt |
+|--------|---------|----------|
+| `GET` | `/api-keys` | lista **własnych** kluczy: `keyId`, `keyName`, `createdAt` — **bez** plaintextu i **bez** `keyHash` |
+| `POST` | `/api-keys` | body `{ keyName }` (wymagany, niepusty); sukces: meta + **jednorazowy** plaintext; max **3** klucze na `userId` (4. create → odrzucenie); `keyName` **globalnie unikalny** (kolizja → konflikt) |
+| `DELETE` | `/api-keys/:keyId` | usunięcie **własnego** klucza; obcy / nieistniejący `keyId` → błąd |
+
+Auth: `/api-keys*` **wyłącznie** cookie — Bearer **nie** zarządza kluczami. BFF = cienkie proxy (Zod + forwarding). Zgodne z `docs/dokumentacja_komunikacji.md` / `docs/auth_security.md`.
+
+**Zmiana względem:** brak powierzchni HTTP `/api-keys` oraz Bearer z env. Obowiązuje F-17 + Bearer = klucz użytkownika (F-3 w `SPEC-BEZPIECZENSTWO.md`).
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
@@ -105,7 +117,7 @@ F-16. `GET /sheets` ma **opcjonalną** paginację (dual-mode), **inną** semanty
 
 ### Wolno
 
-- Lustrzane route’y BFF 1:1 do Nest dla ścieżek używanych przez UI (w tym `statistics`).
+- Lustrzane route’y BFF 1:1 do Nest dla ścieżek używanych przez UI (w tym `statistics`, `api-keys`).
 - Opcjonalne `code` w envelope przy błędach, które UI/MCP rozróżniają (np. aktywna sesja).
 - Memory driver kolejki w testach, o ile nazwy jobów i semantyka enqueue zostają.
 - Ponowne enqueue z sweepra dla `isSynced=false` po stopie.
@@ -113,7 +125,8 @@ F-16. `GET /sheets` ma **opcjonalną** paginację (dual-mode), **inną** semanty
 
 ### Nie wolno
 
-- Logować ani zwracać haseł, refresh tokenów w body na success path login (cookies / Bearer według klienta).
+- Logować ani zwracać haseł, refresh tokenów ani plaintextu kluczy API poza jednorazową odpowiedzią `POST /api-keys` (cookies / Bearer według klienta).
+- Przyjmować Bearer na `/api-keys*` albo ujawniać plaintext / `keyHash` w `GET /api-keys`.
 - Wołać Google API z BFF lub api (tylko worker + port).
 - Publikować jobów Sheets pod innymi nazwami niż w shared bez aktualizacji docs komunikacji i tego SPEC.
 - Traktować odpowiedź Sheets jako źródło prawdy dla `GET /intervals` lub `GET /export`.
@@ -137,7 +150,8 @@ F-16. `GET /sheets` ma **opcjonalną** paginację (dual-mode), **inną** semanty
 
 ## Kryteria akceptacji
 
-- [ ] Dokumentowane ścieżki auth/tracking/CRUD/intervals/statistics/sheets/export/SSE/health/metrics istnieją lub mają jawny plan dojścia spójny z tym SPEC przy lukach względem stanu wyjściowego.
+- [ ] Dokumentowane ścieżki auth/api-keys/tracking/CRUD/intervals/statistics/sheets/export/SSE/health/metrics istnieją lub mają jawny plan dojścia spójny z tym SPEC przy lukach względem stanu wyjściowego.
+- [ ] `GET /api-keys` (cookie) → lista bez sekretów; `POST /api-keys` → meta + jednorazowy plaintext; limit 3 / user; kolizja globalna `keyName` → konflikt; `DELETE /api-keys/:keyId` tylko własny; Bearer na `/api-keys*` → odrzucenie; BFF = Zod + proxy.
 - [ ] Body `POST`/`PATCH /projects` przyjmuje opcjonalne `stack` i `githubUrl` (URL bez limitu domeny); puste / brak → brak URL w persistence; opcjonalne nested `tasks[]`; soft delete przy usunięciu z listy w `tasks[]` w PATCH.
 - [ ] `POST /projects`: `employerId` opcjonalne; `self: true` wiąże systemowy `self`; brak employerа → `null`; `PATCH /projects` z semantyką create (w tym `self` / employer).
 - [ ] `PATCH /projects/:id` bez pola `tasks` → zadania nietknięte; `PATCH` z samym `tasks[]` → synchronizacja listy bez zmiany metadanych.

@@ -1,7 +1,7 @@
 ---
-wersja: 14
+wersja: 15
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-09
+data_modyfikacji: 2026-12-11
 ---
 
 # Przepływy danych — Time Tracking App
@@ -38,7 +38,31 @@ sequenceDiagram
 
 Sesja auth = stan runtime zalogowania. Refresh / logout idą tą samą ścieżką BFF → API. Login hasłem **nie** ustawia credentiali Sheets.
 
-**MCP:** bez tego flow — `Authorization: Bearer` prosto na API (te same zasoby chronione).
+**MCP / machine:** bez cookies — `Authorization: Bearer <plaintext>` prosto na API; weryfikacja hasha w `ApiKeys` → subject = `userId` właściciela (te same zasoby chronione, poza `/api-keys*`).
+
+---
+
+## 1c. Klucze API — zarządzanie (cookie) i Bearer lookup
+
+```text
+UI → BFF → GET/POST/DELETE /api-keys → API → DB (ApiKeys)
+```
+
+| Operacja | Auth | Efekt |
+|----------|------|--------|
+| List | cookie | własne rekordy: `keyId`, `keyName`, `createdAt` — bez plaintext / `keyHash` |
+| Create | cookie | body `{ keyName }` → hash do DB + **jednorazowy** plaintext w odpowiedzi; max 3 / user; `keyName` globalnie unikalny |
+| Delete | cookie | tylko własny `keyId` |
+
+```text
+Klient machine/MCP → API (Authorization: Bearer <plaintext>)
+  → lookup / weryfikacja keyHash w ApiKeys → subject userId
+  → chronione zasoby w kontekście właściciela
+```
+
+CRUD `/api-keys*` **nie** przyjmuje Bearer. Brak API key w env jako SoT wejścia.
+
+**Zmiana względem:** „jeden API key z env / Bearer bez izolacji per user”. Obowiązuje per-user klucze w DB + cookie-only zarządzanie.
 
 ---
 

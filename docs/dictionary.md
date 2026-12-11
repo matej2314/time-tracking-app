@@ -1,7 +1,7 @@
 ---
-wersja: 13
+wersja: 14
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-09
+data_modyfikacji: 2026-12-11
 ---
 
 # Słownik — Time Tracking App
@@ -12,7 +12,8 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 
 | Pojęcie | Znaczenie |
 |---------|-----------|
-| **Użytkownik (User)** | Konto na współdzielonej instancji; model pod auth. Ma własne dane domenowe (employer, project, task, tracking, sheet) izolowane per `userId`. Wielu użytkowników na jednej instancji — bez multi-tenancy SaaS. |
+| **Użytkownik (User)** | Konto na współdzielonej instancji; model pod auth. Ma własne dane domenowe (employer, project, task, tracking, sheet, **ApiKey**) izolowane per `userId`. Wielu użytkowników na jednej instancji — bez multi-tenancy SaaS. |
+| **ApiKey (klucz API)** | Sekret machine/MCP należący do użytkownika: rekord `ApiKeys` (`keyId`, `keyName`, `keyHash`, `userId`, `createdAt`). Plaintext w nagłówku Bearer; w DB **tylko** hash. Max **3** klucze na `userId`; `keyName` wymagany i **globalnie unikalny**. Plaintext ujawniany **jednorazowo** przy create; list bez sekretów. CRUD tylko przy sesji cookie. |
 | **googleRefreshToken** | Pole na User: **zaszyfrowany** (odwracalnie) refresh token OAuth Google Sheets; nullable do podłączenia OAuth. **Nie** jest hashem hasła (`passwordHash`) ani loginem Google do UI. |
 | **Sesja (auth)** | Stan runtime zalogowania (JWT / cookie). Istnieje, gdy użytkownik jest zalogowany — **nie** mylić z trackingiem. |
 | **Tracking / sesja trackingu** | Encja sesji pracy nad jednym projektem: od `start` do `stop`, z ciągami intervali `work` / `pause`. Powstaje też przy **ręcznym dodaniu** zamkniętej sesji (`POST /tracking/manual`) — nadal pełnoprawny Tracking w SSOT, nie „osierocony” Interval poza sesją. |
@@ -51,9 +52,9 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | **Job Sheets — delete** | Usunięcie Spreadsheet Google — **wyłącznie** ze ścieżki zarządzania arkuszami (`/sheets`), nie przy delete projektu. |
 | **SSE** | Server-Sent Events — transport zdarzeń feedu dnia dla `/home` (bez pollingu jako kanonu). |
 | **Sweeper** | Okresowe odzyskiwanie trackingów ze `isSynced = false` bez skutecznego enqueue (retry / ponowna publikacja). |
-| **MCP** | Zewnętrzny klient AI/IDE (osobne repo) wołający to samo HTTP API z `Authorization: Bearer`; implementacja serwera MCP **nie** jest w tym monorepo. |
+| **MCP** | Zewnętrzny klient AI/IDE (osobne repo) wołający to samo HTTP API z `Authorization: Bearer` (klucz API użytkownika); implementacja serwera MCP **nie** jest w tym monorepo. |
 | **OAuth Sheets** | Autoryzacja Google pod dostęp do arkuszy użytkownika; **osobna** od loginu UI (hasło + JWT). |
-| **Brand ID** | Nominalne typy ID encji (`UserId`, `ProjectId`, `TaskId`, …) — patrz `brand_types.md`. |
+| **Brand ID** | Nominalne typy ID encji (`UserId`, `ProjectId`, `TaskId`, `ApiKeyId`, …) — patrz `brand_types.md`. |
 
 ## Anty-synonimy (łatwo pomylić)
 
@@ -67,6 +68,7 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | Archive Sheet (delete projektu) | Delete Spreadsheet (ścieżka `/sheets`) |
 | Eksport `.xlsx` (ręczny, on-demand) | Automatyczny sync wiersza Sheets |
 | OAuth Sheets | Auth UI (login/hasło) |
+| ApiKey (hash w DB, Bearer machine) | Sesja auth UI (cookies JWT) / `passwordHash` |
 | `googleRefreshToken` (ciphertext refresh tokena Sheets) | `passwordHash` (hash hasła loginu) |
 | BFF | API (miejsce reguł domenowych) |
 | SSE (feed dnia) | Polling / WebSocket |

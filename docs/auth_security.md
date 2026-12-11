@@ -1,7 +1,7 @@
 ---
-wersja: 7
+wersja: 8
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-07
+data_modyfikacji: 2026-12-11
 ---
 
 # Auth i bezpieczeństwo — Time Tracking App
@@ -13,10 +13,10 @@ Mechanizmy uwierzytelniania i granice sekretów. Kontrakt ścieżek: `dokumentac
 | Mechanizm | Do czego | Wejście |
 |-----------|----------|---------|
 | **Auth UI** | Sesja przeglądarki (BFF → API) | login + hasło **albo** Google OAuth login (production) → cookies JWT |
-| **API key (MCP / machine)** | Ten sam kontrakt zasobów API bez cookies | `Authorization: Bearer <API_KEY>` z env |
+| **API key (MCP / machine)** | Ten sam kontrakt zasobów API bez cookies; kontekst właściciela klucza | `Authorization: Bearer <plaintext>` — klucz wygenerowany przez użytkownika (hash w DB) |
 | **OAuth Google Sheets** | Dostęp workera/api do arkuszy użytkownika | konta hasłowe: flow `/integrations/sheets/*`; konta Google-login: ten sam consent przy `/auth/google*` → refresh token w **`User.googleRefreshToken`** (zaszyfrowany) |
 
-Nie mylić: OAuth Sheets dla kont hasłowych **nie** loguje do UI; Google login **jest** loginem UI (production) i przy tym samym consent może też zapisać credential Sheets; API key **nie** zastępuje cookies UI.
+Nie mylić: OAuth Sheets dla kont hasłowych **nie** loguje do UI; Google login **jest** loginem UI (production) i przy tym samym consent może też zapisać credential Sheets; API key **nie** zastępuje cookies UI i **nie** zarządza kluczami.
 
 ## Auth UI
 
@@ -40,10 +40,16 @@ Nie mylić: OAuth Sheets dla kont hasłowych **nie** loguje do UI; Google login 
 
 ## Bearer (MCP / API)
 
-- Osobny **long-lived API key** w zmiennej środowiskowej (nie access JWT z loginu UI) — **jeden klucz na instancję** (bez izolacji per user).
-- Nagłówek: `Authorization: Bearer <API_KEY>`.
-- Chroni te same zasoby co sesja UI (poza `/health`, `/metrics`).
+- Klucz API **per użytkownik**: plaintext w nagłówku `Authorization: Bearer <plaintext>`; weryfikacja przez **hash** w tabeli `ApiKeys`; subject = `userId` właściciela rekordu. Chronione zasoby działają w kontekście tego użytkownika (jak cookie).
+- **Nie** ma long-lived API key w zmiennej środowiskowej ani wymogu walidacji takiej zmiennej przy starcie aplikacji.
+- Hash sekretu klucza: ta sama biblioteka co auth (`PasswordHasher` / `@nestjs/authentication`), z **osobną** polityką parametrów hashowania względem haseł UI; polityka haseł auth **bez zmian**. Plaintext **nigdy** nie jest SoT w DB.
+- Zarządzanie kluczami (create / list / delete): **wyłącznie** przy sesji cookie (UI/BFF). Bearer **nie** tworzy, nie listuje i nie usuwa kluczy.
+- Jednorazowe ujawnienie plaintextu: **tylko** w odpowiedzi `POST /api-keys` (create). List i persistence bez plaintextu i bez ujawniania `keyHash`.
+- Limit: max **3** klucze na `userId`; `keyName` wymagany, niepusty, **globalnie unikalny**.
+- Nie logować plaintextu klucza ani `keyHash`.
 - Implementacja serwera MCP — poza tym monorepo; ten dokument ustala tylko kontrakt wejścia do API.
+
+**Zmiana względem:** „jeden long-lived API key w env / jeden klucz na instancję / bez izolacji per user”. Obowiązuje: klucze użytkownika w DB (hash); Bearer = plaintext użytkownika; subject = `userId`; CRUD tylko cookie.
 
 ## OAuth Sheets
 
@@ -56,9 +62,9 @@ Nie mylić: OAuth Sheets dla kont hasłowych **nie** loguje do UI; Google login 
 ## Publiczne i sekrety
 
 - Bez auth: `GET /health`, `GET /metrics` (api; worker metrics = scrape ops).
-- W env m.in.: `JWT_SECRET`, API key MCP, klucz szyfrowania tokenów Sheets, app secrets Google OAuth (w tym osobny redirect login), hasła DB — **nie** w obrazie Docker ani w git; kontekst builda filtruje m.in. `.env*` / `client_secret*.json` (`.dockerignore`, `deployment.md`).
-- Logi: bez haseł, refresh/access tokenów, API key, tokenów Google (`observability.md`).
+- W env m.in.: `JWT_SECRET`, klucz szyfrowania tokenów Sheets, app secrets Google OAuth (w tym osobny redirect login), hasła DB — **nie** w obrazie Docker ani w git; kontekst builda filtruje m.in. `.env*` / `client_secret*.json` (`.dockerignore`, `deployment.md`). **Bez** machine / MCP API key w env.
+- Logi: bez haseł, refresh/access tokenów, plaintextu / hasha kluczy API, tokenów Google (`observability.md`).
 
 ## Poza v1
 
-MFA, RBAC, multi-tenancy SaaS, rate limit logowania, Sentry.
+MFA, RBAC, multi-tenancy SaaS, rate limit logowania, Sentry; rotacja / TTL / scopes / rate limit per klucz API.

@@ -1,7 +1,7 @@
 ---
-wersja: 25
+wersja: 26
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-10
+data_modyfikacji: 2026-12-11
 ---
 
 # SPEC — Frontend / UX
@@ -102,13 +102,17 @@ F-16. Na `/` pola **hasło (login)**, **hasło (register)** i **powtórz hasło*
 
 F-17. Logo w shellu app (po zalogowaniu): poza `/home` → nawigacja do `/home`; na `/home` logo widoczne **bez** nawigacji (nie link do innej trasy).
 
-F-18. Menu użytkownika w slim top barze: trigger = ikona użytkownika (iconify) + login/e-mail zalogowanego (z **`GET /auth/me`** przez BFF / layout) + animowana strzałka (otwarty/zamknięty). Dropdown w kolejności: **switch motywu** (off = `dark`, on = `light`; pod switchem tekst `dark` / `light`; **bez** labela „Motyw”) → **Klucze API** (widoczna, **disabled** — bez otwierania modala i bez aktywnego flow zarządzania kluczami w tej iteracji) → **Połącz z Sheets** → **Wyloguj**. Pozycje (w tym blok motywu) wyrównane do **prawej** krawędzi panelu dropdown. Semantyka Sheets / logout bez zmian względem obecnego produktu — tylko lokalizacja i wyrównanie. Motyw wyłącznie w tym menu (F-5) — **bez** osobnego toggle w top barze.
+F-18. Menu użytkownika w slim top barze: trigger = ikona użytkownika (iconify) + login/e-mail zalogowanego (z **`GET /auth/me`** przez BFF / layout) + animowana strzałka (otwarty/zamknięty). Dropdown w kolejności: **switch motywu** (off = `dark`, on = `light`; pod switchem tekst `dark` / `light`; **bez** labela „Motyw”) → **Klucze API** (**aktywne** — otwiera modal zarządzania) → **Połącz z Sheets** → **Wyloguj**. Pozycje (w tym blok motywu) wyrównane do **prawej** krawędzi panelu dropdown. Semantyka Sheets / logout bez zmian względem obecnego produktu — tylko lokalizacja i wyrównanie. Motyw wyłącznie w tym menu (F-5) — **bez** osobnego toggle w top barze.
+
+**Modal „Klucze API”:** lista / tabela własnych kluczy (`keyName`, data `createdAt` gdy dostępna) + **Usuń** per wiersz; **„Wygeneruj klucz”** → formularz nazwy (`keyName`); po udanym create — **jednorazowy** podgląd plaintext + **„Kopiuj do schowka”**. Przy limicie **3** kluczy: „Wygeneruj klucz” **disabled** + stały komunikat o osiągnięciu maksymalnej liczby kluczy. Dane przez BFF → `GET`/`POST`/`DELETE /api-keys` (tylko cookie). Zgodne z `docs/frontend_ux.md` / `SPEC-KOMUNIKACJA.md` F-17.
 
 **Zmiana względem:** wcześniejszy opis shella z theme/logout i osobnymi buttonami Wyloguj / Połącz z Sheets w top barze. Obowiązuje menu użytkownika wg `docs/frontend_ux.md`.
 
 **Zmiana względem:** F-18 bez wskazania źródła loginu. Obowiązuje odczyt z `GET /auth/me` (`SPEC-KOMUNIKACJA.md`).
 
 **Zmiana względem:** F-18 z toggle motywu poza menu oraz kolejnością bez switcha. Obowiązuje switch w dropdownie (nad Klucze API) + alignment do prawej wg `docs/frontend_ux.md`.
+
+**Zmiana względem:** F-18 „Klucze API” disabled / bez modala. Obowiązuje aktywny modal (lista, Usuń, Wygeneruj, jednorazowy plaintext + kopiuj, limit 3).
 
 F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu): `/home` → `Tracking - Tracking App`; `/employers` → `Pracodawcy = Tracking App`; `/projects` → `Projekty = Tracking App`; `/summary` → `Podsumowanie = Tracking App`; `/export` → `Eksport = Tracking App`; `/sheets` → `Arkusze = Tracking App`. Szablon `{Widok} = Tracking App`; wyjątek `/home` jak wyżej. Trasa `/` **poza** tym wymaganiem. Norma dotyczy wyłącznie tytułu zakładki — **bez** wymogu zmiany widocznych `<h1>` ani etykiet nav.
 
@@ -119,7 +123,7 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 ### Wzorce i decyzje
 
 - Hooki do stanu i wywołań BFF; typy w `*.types.ts`.
-- Shell: slim top bar z nav do sześciu widoków + menu użytkownika (logo F-17, dropdown F-18 z switchem motywu; DS v1); bez osobnego toggle motywu w top barze.
+- Shell: slim top bar z nav do sześciu widoków + menu użytkownika (logo F-17, dropdown F-18 z switchem motywu i aktywnym modalem kluczy API; DS v1); bez osobnego toggle motywu w top barze.
 - Komunikat błędu aktywnej sesji mapowany z envelope API (403).
 - Układ i tokeny kolorów **zgodne** z DS w `docs/frontend_ux.md` — nie równoległy zestaw barw „na oko”.
 - Create / edit katalogu: Dialog z `components/ui`; bez inline create/edit na stronie; `/projects` Edytuj = ten sam modal co create (prefill metadanych); zadania istniejącego projektu = osobny Dialog „Zadania” (F-8a).
@@ -165,7 +169,8 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - Pokazywać CTA Google login w non-production.
 - Trzymać osobne buttony **Wyloguj** i **Połącz z Sheets** w top barze jako kanon (zamiast pozycji w menu użytkownika — F-18).
 - Trzymać osobny toggle motywu w top barze jako kanon (motyw wyłącznie w menu — F-5 / F-18).
-- Traktować pozycję **Klucze API** jako aktywny flow / otwieranie modala w tej iteracji (F-18: disabled placeholder).
+- Traktować pozycję **Klucze API** jako disabled placeholder bez modala (F-18: aktywny flow wymagany).
+- Pokazywać plaintext klucza poza jednorazowym podglądem po create albo omijać komunikat limitu 3.
 
 ### Zatwierdzony stack (obszar)
 
@@ -201,7 +206,8 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - [ ] W non-production rejestracja nieaktywna / niedostępna; brak CTA Google login.
 - [ ] W production na `/` widoczne CTA „Zaloguj z Google” oraz formularz login/register (fallback).
 - [ ] Logo: poza `/home` prowadzi do `/home`; na `/home` widoczne bez nawigacji.
-- [ ] Top bar bez osobnych buttonów Wyloguj / Połącz z Sheets i bez osobnego toggle motywu; menu użytkownika z kolejnością: switch motywu → Klucze API (disabled) → Połącz z Sheets → Wyloguj; pozycje wyrównane do prawej krawędzi panelu.
+- [ ] Top bar bez osobnych buttonów Wyloguj / Połącz z Sheets i bez osobnego toggle motywu; menu użytkownika z kolejnością: switch motywu → Klucze API (aktywne → modal) → Połącz z Sheets → Wyloguj; pozycje wyrównane do prawej krawędzi panelu.
+- [ ] Modal „Klucze API”: lista + Usuń; Wygeneruj → nazwa; po create jednorazowy plaintext + Kopiuj; przy 3 kluczach Wygeneruj disabled + komunikat limitu.
 - [ ] Sześć tras `(app)` ma `metadata.title` zgodny z F-19 / `docs/frontend_ux.md` (w tym wyjątek `/home`).
 
 ## Poza zakresem
@@ -211,7 +217,6 @@ F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu):
 - Edycja plików w `docs/mockups/` jako warunek zmiany układu.
 - Formaty eksportu inne niż `.xlsx`; polling / WebSocket jako kanon feedu `/home`.
 - Alert Dialog jako zamiennik toastów; drugi system powiadomień poza Sonner.
-- Modal / zarządzanie kluczami API jako aktywny flow w tej iteracji (pozycja Klucze API = disabled).
 - Obowiązkowa kolumna / filtr Task w UI `/summary`, feedzie `/home` lub `/export`.
 - Osobny ekran edit projektu poza modalem Dialog.
 - Trasa `/stats`, wykresy i zaawansowane filtry historii w tym etapie.

@@ -1,7 +1,7 @@
 ---
-wersja: 25
+wersja: 26
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-10
+data_modyfikacji: 2026-12-11
 ---
 
 # Frontend / UX — Time Tracking App
@@ -126,9 +126,10 @@ Bez domyślnego stacku systemowego jako jedynej typografii produktu.
 - **Logo (brand):** widoczne na widokach app po zalogowaniu. Poza `/home` → nawigacja do `/home`. Na `/home` logo widoczne, **bez** nawigacji (nie link do innej trasy).
 - **Menu użytkownika:** trigger = ikona użytkownika (iconify) + login/e-mail zalogowanego (z **`GET /auth/me`** przez BFF) + animowana strzałka (stan otwarty/zamknięty). Dropdown, kolejność pozycji: **switch motywu** → **Klucze API** → **Połącz z Sheets** → **Wyloguj**. Pozycje (w tym blok motywu) wyrównane do **prawej** krawędzi panelu dropdown.
   - **Motyw:** Switch (shadcn); **off** = `dark`, **on** = `light`; pod switchem drobny tekst wartości (`dark` / `light`); **bez** osobnego labela „Motyw”.
-  - **Klucze API:** pozycja widoczna, **nieaktywna** (disabled); bez działającego modala zarządzania kluczami w tej iteracji.
+  - **Klucze API:** pozycja **aktywna** — otwiera modal zarządzania kluczami API. Modal: lista / tabela własnych kluczy (`keyName`, data `createdAt` gdy dostępna) + **Usuń** per wiersz; button **„Wygeneruj klucz”** → formularz nazwy (`keyName`); po udanym create — **jednorazowy** podgląd plaintext + button **„Kopiuj do schowka”**. Przy limicie **3** kluczy: „Wygeneruj klucz” **disabled** + stały komunikat o osiągnięciu maksymalnej liczby kluczy. Dane przez BFF → `GET`/`POST`/`DELETE /api-keys` (tylko cookie).
   - **Połącz z Sheets** / **Wyloguj:** semantyka bez zmian względem obecnego produktu — tylko lokalizacja i wyrównanie w dropdown.
   - **Zmiana względem:** toggle motywu poza menu (w top barze). Obowiązuje: motyw wyłącznie w dropdownie menu użytkownika (switch + etykieta wartości).
+  - **Zmiana względem:** pozycja „Klucze API” disabled / bez modala. Obowiązuje aktywny modal (lista, Usuń, Wygeneruj, jednorazowy plaintext + kopiuj, limit 3).
 
 ### Komponenty
 

@@ -1,7 +1,7 @@
 ---
-wersja: 21
+wersja: 22
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-10
+data_modyfikacji: 2026-12-11
 ---
 
 # Dokumentacja komunikacji — Time Tracking App
@@ -12,7 +12,7 @@ Normatywny kontrakt I/O systemu z otoczeniem. Architektura *dlaczego* — w `arc
 
 | Powierzchnia | Zakres | Świadomie poza |
 |--------------|--------|----------------|
-| **HTTP API (Nest)** | Auth, tracking, CRUD, intervals, mutacje Tracking, statistics (`day` + `summary`), sheets list/delete, export xlsx, SSE feed dnia, OAuth Sheets, health, metrics; klienci: BFF + MCP | Osobne API „tylko MCP”; pełny widok `/stats` w tym etapie |
+| **HTTP API (Nest)** | Auth, klucze API (`/api-keys`), tracking, CRUD, intervals, mutacje Tracking, statistics (`day` + `summary`), sheets list/delete, export xlsx, SSE feed dnia, OAuth Sheets, health, metrics; klienci: BFF + MCP | Osobne API „tylko MCP”; pełny widok `/stats` w tym etapie |
 | **BFF (Next `app/api`)** | Proxy + walidacja Zod → API | Reguły domenowe |
 | **Kolejka pg-boss** | Joby Sheets api → worker | Publiczny broker dla trzecich stron |
 | **Google Sheets API** | Adapter worker → Google | SSOT; sync pauz jako wierszy rozliczeniowych |
@@ -28,7 +28,8 @@ Brak: webhooki przychodzące, CLI.
 
 - Czasy w request/response i DB: **ISO-8601 UTC**; UI/Sheets mogą formatować prezentacyjnie.
 - Auth UI: cookie httpOnly **`tt_access`**, **`tt_refresh`** (path `/`).
-- Auth klienta MCP / API: nagłówek **`Authorization: Bearer <token>`** (ten sam kontrakt zasobów co UI, inny mechanizm wejścia).
+- Auth klienta MCP / machine: nagłówek **`Authorization: Bearer <plaintext>`** — klucz API użytkownika (hash w DB); subject = `userId` właściciela; ten sam kontrakt zasobów co UI (poza zarządzaniem kluczami).
+- Chronione zasoby (tracking, employers, projects, intervals, statistics, sheets, export, day-feed, start OAuth Sheets, `GET /auth/me`): cookie **lub** Bearer. Endpointy **`/api-keys*`** — **tylko** cookie (Bearer nie zarządza kluczami).
 - **`GET /health`**, **`GET /metrics`** — **bez** auth.
 
 ### Envelope błędu
@@ -65,7 +66,19 @@ Wszystkie błędy HTTP API w jednym kształcie:
 
 **Zmiana względem:** brak odczytu bieżącego użytkownika po sesji. Obowiązuje `GET /auth/me` (cookie lub Bearer) → `{ user: { id, login } }`.
 
-Chronione zasoby (tracking, employers, projects, intervals, statistics, sheets, export, day-feed, start OAuth Sheets) działają w kontekście **zalogowanego** `userId` — bez wglądu w dane innych użytkowników na tej samej instancji.
+Chronione zasoby (tracking, employers, projects, intervals, statistics, sheets, export, day-feed, start OAuth Sheets) działają w kontekście **zalogowanego** `userId` (cookie lub Bearer klucza użytkownika) — bez wglądu w dane innych użytkowników na tej samej instancji.
+
+### Klucze API
+
+| Metoda | Ścieżka | Auth | Opis |
+|--------|---------|------|------|
+| `GET` | `/api-keys` | sesja (cookie) | lista **własnych** kluczy: `keyId`, `keyName`, `createdAt` — **bez** plaintextu i **bez** `keyHash` |
+| `POST` | `/api-keys` | sesja (cookie) | body `{ keyName }` (wymagany, niepusty); sukces: meta rekordu + **jednorazowy** plaintext w odpowiedzi; max **3** klucze na `userId` (4. create → odrzucenie); `keyName` **globalnie unikalny** (kolizja → konflikt) |
+| `DELETE` | `/api-keys/:keyId` | sesja (cookie) | usunięcie **własnego** klucza; obcy / nieistniejący `keyId` → błąd |
+
+Bearer **nie** jest dozwolony na `/api-keys*`. BFF = cienkie proxy tych ścieżek (Zod + forwarding cookies).
+
+**Zmiana względem:** brak powierzchni HTTP zarządzania kluczami; Bearer z env. Obowiązuje CRUD `/api-keys` tylko cookie oraz Bearer = klucz użytkownika z DB.
 
 ### Tracking
 
@@ -214,7 +227,7 @@ Szczegóły ścieżek start/callback doprecyzowuje implementacja przy zachowaniu
 - Rola: przekazać cookie / odpowiedź z Nest; **podstawowa walidacja Zod** wejścia.
 - Przy rejestracji: BFF sprawdza zgodność hasło / powtórzone hasło przed proxy; może lustrzać politykę złożoności hasła z `auth_security.md` (jak mismatch); API = SoT odrzucenia. API dostaje tylko e-mail + hasło (bez pola confirm).
 - **Nie** implementuje reguł trackingu, max 1 sesji ani syncu Sheets.
-- Ścieżki lustrzane względem API (auth, tracking w tym `POST /tracking/manual`, employers, projects, intervals w tym `DELETE /intervals/:intervalId`, statistics, sheets w tym forwarding query `page`/`pageSize` na `GET /sheets`, export, …). SSE: proxy lub bezpośrednie podłączenie UI do API zgodnie z ograniczeniami EventSource / cookie — bez reguł domenowych w BFF. Odczyty agregatów: cienkie proxy BFF → `GET /statistics/day` oraz BFF → `GET /statistics/summary`. Ręczne create / delete interwału: Zod + proxy; **zero** reguł syncu Sheets w BFF. Lista arkuszy: forwarding query paginacji bez logiki biznesowej w BFF.
+- Ścieżki lustrzane względem API (auth, **api-keys** (`GET`/`POST`/`DELETE`), tracking w tym `POST /tracking/manual`, employers, projects, intervals w tym `DELETE /intervals/:intervalId`, statistics, sheets w tym forwarding query `page`/`pageSize` na `GET /sheets`, export, …). SSE: proxy lub bezpośrednie podłączenie UI do API zgodnie z ograniczeniami EventSource / cookie — bez reguł domenowych w BFF. Odczyty agregatów: cienkie proxy BFF → `GET /statistics/day` oraz BFF → `GET /statistics/summary`. Ręczne create / delete interwału: Zod + proxy; **zero** reguł syncu Sheets w BFF. Lista arkuszy: forwarding query paginacji bez logiki biznesowej w BFF. Klucze API: Zod + proxy; limity / unikalność egzekwuje API.
 
 ---
 
@@ -255,7 +268,7 @@ Sheets ≠ źródło prawdy. Niepowodzenie syncu / update / delete wiersza nie c
 
 ## Założenia dla klientów
 
-1. UI polega na cookie sesyjnych przez BFF; MCP na `Authorization: Bearer`.
+1. UI polega na cookie sesyjnych przez BFF (w tym zarządzanie kluczami API); MCP / machine na `Authorization: Bearer` z kluczem użytkownika (hash w DB) — bez CRUD `/api-keys` przez Bearer.
 2. Drugi `start` przy aktywnej sesji → **403** + envelope z komunikatem.
 3. Podsumowanie UI czyta **`GET /intervals`**, nie Sheets; **Usuń Interval** z tabeli → `DELETE /intervals/:intervalId` (ten sam kontrakt co z `/home`); po sukcesie refresh listy + refetch `GET /statistics/summary`. Mutacje całej sesji Tracking (`PATCH`/`DELETE /tracking/:trackingId`) — Faza 9.
 4. Feed dnia na `/home` przez **SSE** (`GET /events/day-feed`), bez pollingu jako kanonu; ręczne create / delete interwału → te same mutacje HTTP (`POST /tracking/manual`, `DELETE /intervals/:intervalId`) + emisja feedu; delete Interval wołany także z UI `/summary`.

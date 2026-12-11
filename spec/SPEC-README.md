@@ -1,7 +1,7 @@
 ---
-wersja: 24
+wersja: 25
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-10
+data_modyfikacji: 2026-12-11
 ---
 
 # SPEC — spis
@@ -40,19 +40,21 @@ Ręczne dodawanie / usuwanie interwałów dnia na `/home` (`POST /tracking/manua
 
 Usuń zamkniętego Interval z tabeli `/summary` (ten sam `DELETE /intervals/:intervalId`; modal + toast; refresh listy + refetch „Statystyk”; **bez** nowego endpointu) — normy w `SPEC-FRONTEND.md` (F-1, F-4, F-15), `SPEC-KOMUNIKACJA.md` (F-1). Edit/delete Tracking (`PATCH`/`DELETE /tracking`) nadal Faza 9 — osobno.
 
+Klucze API **per użytkownik** (max 3; hash w DB; Bearer = klucz użytkownika; **bez** env API key; CRUD `/api-keys` tylko cookie; aktywny modal w menu) — normy w `SPEC-BEZPIECZENSTWO.md` (F-3 / F-3a), `SPEC-KOMUNIKACJA.md` (F-17), `SPEC-PERSISTENCE.md` (F-11), `SPEC-FRONTEND.md` (F-18), `SPEC-GRANICE.md` (`ApiKeyId`), `SPEC-TESTY.md`.
+
 Zapis nowego wiersza Sheets: adapter Google przez `values.update` na koniec listy (zakaz `values.append` przy ukrytym `Tracking.id`) — norma w `SPEC-SHEETS.md` (F-4a).
 
 ## Spis obszarów
 
 | SPEC | Docs (główne) | Zakres normy |
 |------|---------------|--------------|
-| `SPEC-GRANICE.md` | `architektura.md`, `architektura_katalogi_pliki.md`, `brand_types.md`, `observability.md`, `deployment.md` | Monorepo, warstwy, katalogi, brand ID (w tym `TaskId`), pino/metrics, compose, Docker prod slim vs `Dockerfile.dev` |
-| `SPEC-PERSISTENCE.md` | `architektura.md`, `sheets_integracja.md`, `auth_security.md` | PostgreSQL / Prisma / właściciel schematu; `User.googleRefreshToken`; izolacja per `userId`; status Sheet `active`/`archived`; archive przy delete projektu; Task + soft delete + `taskId` na Interval; opcjonalne `stack` / `githubUrl` na Project; nullable `employerId`; systemowy Employer `self`; ręczne create zamkniętej sesji + delete Interval (F-6a) |
-| `SPEC-KOMUNIKACJA.md` | `dokumentacja_komunikacji.md`, `data_flow.md` | HTTP/BFF/kolejka, mutacje Tracking, **`POST /tracking/manual`**, **`DELETE /intervals/:intervalId`**, start z opcjonalnym `taskId` / resume z dziedziczeniem, sheets list/delete (**opcjonalna** paginacja dual-mode `GET /sheets`), export xlsx, SSE feed dnia, **`GET /statistics/day`**, **`GET /statistics/summary`**, orkiestracja stop/manual/sync/update/delete wiersza, paginacja `/intervals`, register multi-user, `GET /auth/me`, izolacja chronionych zasobów (w tym statistics); body projects: opcjonalne `githubUrl` / `stack` / `employerId` + flaga `self` + nested `tasks[]`; PATCH: pominięte `tasks` = bez sync; sam `tasks[]` = bez metadanych |
-| `SPEC-TESTY.md` | `testy.md` | Jest, integracja, Playwright E2E; scenariusze ręczne create/delete interwału dnia; scenariusz modalu „Zadania” na `/projects` |
-| `SPEC-BEZPIECZENSTWO.md` | `auth_security.md` | Cookie JWT, Google login production, `GET /auth/me`, API key Bearer, OAuth Sheets / `googleRefreshToken` w DB, register production bez limitu |
+| `SPEC-GRANICE.md` | `architektura.md`, `architektura_katalogi_pliki.md`, `brand_types.md`, `observability.md`, `deployment.md` | Monorepo, warstwy, katalogi, brand ID (w tym `TaskId`, `ApiKeyId`), pino/metrics, compose, Docker prod slim vs `Dockerfile.dev` |
+| `SPEC-PERSISTENCE.md` | `architektura.md`, `sheets_integracja.md`, `auth_security.md` | PostgreSQL / Prisma / właściciel schematu; `User.googleRefreshToken`; izolacja per `userId`; status Sheet `active`/`archived`; archive przy delete projektu; Task + soft delete + `taskId` na Interval; **ApiKeys** (F-11); opcjonalne `stack` / `githubUrl` na Project; nullable `employerId`; systemowy Employer `self`; ręczne create zamkniętej sesji + delete Interval (F-6a) |
+| `SPEC-KOMUNIKACJA.md` | `dokumentacja_komunikacji.md`, `data_flow.md` | HTTP/BFF/kolejka, **`/api-keys`** (F-17), mutacje Tracking, **`POST /tracking/manual`**, **`DELETE /intervals/:intervalId`**, start z opcjonalnym `taskId` / resume z dziedziczeniem, sheets list/delete (**opcjonalna** paginacja dual-mode `GET /sheets`), export xlsx, SSE feed dnia, **`GET /statistics/day`**, **`GET /statistics/summary`**, orkiestracja stop/manual/sync/update/delete wiersza, paginacja `/intervals`, register multi-user, `GET /auth/me`, izolacja chronionych zasobów (w tym statistics); body projects: opcjonalne `githubUrl` / `stack` / `employerId` + flaga `self` + nested `tasks[]`; PATCH: pominięte `tasks` = bez sync; sam `tasks[]` = bez metadanych |
+| `SPEC-TESTY.md` | `testy.md` | Jest, integracja, Playwright E2E; scenariusze ręczne create/delete interwału dnia; scenariusz modalu „Zadania” na `/projects`; kryteria kontraktu kluczy API (create/list/delete cookie; Bearer per-user; limit 3; unique `keyName`) |
+| `SPEC-BEZPIECZENSTWO.md` | `auth_security.md` | Cookie JWT, Google login production, `GET /auth/me`, Bearer = klucz użytkownika (hash w DB; **bez** env API key), CRUD kluczy tylko cookie, OAuth Sheets / `googleRefreshToken` w DB, register production bez limitu |
 | `SPEC-SHEETS.md` | `sheets_integracja.md` | Port (append/update/delete wiersza), HOW Google dla nowego wiersza = `values.update` (zakaz `append` przy ukrytej A; F-4a), joby (w tym trigger sync po manual create; update/delete-row po delete Interval), credentials per właściciel (Connect **lub** Google login), szablon z ukrytym `Tracking.id` + kolumna Task (`taskName`), statusy, delete spreadsheet tylko z `/sheets`; kolumna pracodawcy: „projekt własny” vs puste przy `null` |
-| `SPEC-FRONTEND.md` | `frontend_ux.md` (mockupy: wzór startowy / podpowiedź) | Trasy (w tym `/export`, `/sheets` z selectem `pageSize` + nawigacją stron), zwijane **statystyki dzienne** + zwijane **Interwały dobowe** (SSE; Dodaj / Usuń) na `/home`, zwijane **Statystyki** + **Usuń Interval** na `/summary`, opcjonalny select taska przy starcie, DS (terracotta), dark mode przez switch w menu użytkownika (pozycje dropdown do prawej), BFF, create/**Edytuj** katalogu w modalu + toast Sonner (opcjonalne `githubUrl` / `stack`; switch „projekt własny”; pracodawca nieobowiązkowy; zadania startowe w create; modal **„Zadania”** na `/projects`), show/hide hasła, rejestracja + CTA Google login (production); shell — klikalne logo + menu użytkownika (Klucze API disabled) |
+| `SPEC-FRONTEND.md` | `frontend_ux.md` (mockupy: wzór startowy / podpowiedź) | Trasy (w tym `/export`, `/sheets` z selectem `pageSize` + nawigacją stron), zwijane **statystyki dzienne** + zwijane **Interwały dobowe** (SSE; Dodaj / Usuń) na `/home`, zwijane **Statystyki** + **Usuń Interval** na `/summary`, opcjonalny select taska przy starcie, DS (terracotta), dark mode przez switch w menu użytkownika (pozycje dropdown do prawej), BFF, create/**Edytuj** katalogu w modalu + toast Sonner (opcjonalne `githubUrl` / `stack`; switch „projekt własny”; pracodawca nieobowiązkowy; zadania startowe w create; modal **„Zadania”** na `/projects`), show/hide hasła, rejestracja + CTA Google login (production); shell — klikalne logo + menu użytkownika (**Klucze API** aktywne → modal) |
 
 ## Docs bez osobnego SPEC
 
