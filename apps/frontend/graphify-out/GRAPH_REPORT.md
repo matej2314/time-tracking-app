@@ -1,17 +1,17 @@
-# Graph Report - frontend  (2026-12-11)
+# Graph Report - frontend  (2026-12-12)
 
 ## Corpus Check
-- 103 files · ~45,654 words
+- 107 files · ~46,952 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .ttf 3, (none) 2, .dev 1)
 
 ## Summary
-- 547 nodes · 1298 edges · 21 communities (19 shown, 1 thin omitted)
-- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 3 edges (avg confidence: 0.85)
+- 558 nodes · 1345 edges · 20 communities (18 shown, 1 thin omitted)
+- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 4 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c5acb136`
+- Built from commit: `aaeb77a8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -28,8 +28,7 @@
 - use-day-feed.ts
 - compilerOptions
 - helpers.ts
-- home/page.tsx
-- app/layout.tsx
+- use-tracking-session.ts
 - sheets/page.tsx
 - ProjectTasksDialog
 - sheets/callback/route.ts
@@ -41,9 +40,9 @@
 1. `cookieHeaderFrom()` - 70 edges
 2. `proxyToApi()` - 65 edges
 3. `apiFetch()` - 47 edges
-4. `react` - 37 edges
-5. `compilerOptions` - 17 edges
-6. `Button()` - 16 edges
+4. `react` - 39 edges
+5. `Button()` - 17 edges
+6. `compilerOptions` - 17 edges
 7. `zod` - 15 edges
 8. `sonner` - 14 edges
 9. `cn` - 13 edges
@@ -64,11 +63,11 @@
 ## Import Cycles
 - None detected.
 
-## Communities (21 total, 1 thin omitted)
+## Communities (20 total, 1 thin omitted)
 
 ### Community 0 - "cookieHeaderFrom"
 Cohesion: 0.05
-Nodes (69): zod, DELETE(), RouteContext, CreateApiKeyBody, GET(), POST(), GET(), redirectRelative() (+61 more)
+Nodes (73): zod, DELETE(), RouteContext, CreateApiKeyBody, GET(), POST(), GET(), redirectRelative() (+65 more)
 
 ### Community 1 - "projects-panel.tsx"
 Cohesion: 0.08
@@ -87,8 +86,8 @@ Cohesion: 0.09
 Nodes (37): ApiKeysDialog(), confirmDelete(), createKey(), deleteKey(), errorMessage(), formatCreatedAt(), EmployersPanel(), createEmployer() (+29 more)
 
 ### Community 5 - "summary-panel.tsx"
-Cohesion: 0.11
-Nodes (23): asIntervals(), EMPTY_INTERVALS, metadata, SummaryPage(), Table(), TableBody(), TableCell(), TableHead() (+15 more)
+Cohesion: 0.13
+Nodes (19): Table(), TableBody(), TableCell(), TableHead(), TableHeader(), TableRow(), asFilterValue(), buildQuery() (+11 more)
 
 ### Community 6 - "ui-session.ts"
 Cohesion: 0.12
@@ -114,17 +113,13 @@ Nodes (20): compilerOptions, allowJs, baseUrl, esModuleInterop, incremental, iso
 Cohesion: 0.19
 Nodes (7): E2E_USER, expandDailyStats(), expandDayFeed(), loginAsDemo(), stopIfActive(), COOKIE_BASE, @playwright/test
 
-### Community 12 - "home/page.tsx"
-Cohesion: 0.18
-Nodes (14): HomePage(), metadata, formatDuration(), segmentLabel(), sessionWithDateIntervals(), TrackingPanel(), call(), projectsFromBody() (+6 more)
+### Community 12 - "use-tracking-session.ts"
+Cohesion: 0.16
+Nodes (20): HomePage(), metadata, FloatingIntervalBox(), readExpandedInitial(), formatDuration(), intervalTypeLabel(), segmentLabel(), sessionWithDateIntervals() (+12 more)
 
-### Community 13 - "app/layout.tsx"
-Cohesion: 0.21
-Nodes (14): RootLayout(), sora, sourceSans, viewport, readCookieRaw(), readDomTheme(), ThemeMenuSwitch(), applyTheme() (+6 more)
-
-### Community 14 - "sheets/page.tsx"
-Cohesion: 0.20
-Nodes (9): nextConfig, next, asSheetsList(), EMPTY_SHEETS, metadata, SheetsPage(), CatalogSheet, SheetsListResult (+1 more)
+### Community 13 - "sheets/page.tsx"
+Cohesion: 0.10
+Nodes (23): nextConfig, next, asSheetsList(), EMPTY_SHEETS, metadata, SheetsPage(), RootLayout(), sora (+15 more)
 
 ### Community 15 - "ProjectTasksDialog"
 Cohesion: 0.27
@@ -143,24 +138,24 @@ Cohesion: 0.50
 Nodes (3): Komendy bramki jakości (lokalnie / CI bez Google), Kryteria sukcesu v1 — dowody, Poza zakresem (świadomie — nie rozszerzać)
 
 ## Knowledge Gaps
-- **151 isolated node(s):** `$schema`, `style`, `rsc`, `tsx`, `config` (+146 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 192 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **153 isolated node(s):** `$schema`, `style`, `rsc`, `tsx`, `config` (+148 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 195 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `projects-panel.tsx` to `cookieHeaderFrom`, `package.json`, `app-shell.tsx`, `summary-panel.tsx`, `ui-session.ts`, `day-feed-list.tsx`, `use-day-feed.ts`, `home/page.tsx`, `app/layout.tsx`, `sheets/page.tsx`?**
-  _High betweenness centrality (0.238) - this node is a cross-community bridge._
-- **Why does `cookieHeaderFrom()` connect `cookieHeaderFrom` to `projects-panel.tsx`, `summary-panel.tsx`, `ui-session.ts`, `home/page.tsx`, `sheets/page.tsx`, `sheets/callback/route.ts`?**
-  _High betweenness centrality (0.097) - this node is a cross-community bridge._
-- **Why does `apiFetch()` connect `apiFetch` to `projects-panel.tsx`, `app-shell.tsx`, `summary-panel.tsx`, `day-feed-list.tsx`, `use-day-feed.ts`, `home/page.tsx`, `ProjectTasksDialog`?**
+- **Why does `react` connect `projects-panel.tsx` to `cookieHeaderFrom`, `package.json`, `app-shell.tsx`, `summary-panel.tsx`, `ui-session.ts`, `day-feed-list.tsx`, `use-day-feed.ts`, `use-tracking-session.ts`, `sheets/page.tsx`?**
+  _High betweenness centrality (0.245) - this node is a cross-community bridge._
+- **Why does `cookieHeaderFrom()` connect `cookieHeaderFrom` to `projects-panel.tsx`, `ui-session.ts`, `use-tracking-session.ts`, `sheets/page.tsx`, `sheets/callback/route.ts`?**
+  _High betweenness centrality (0.096) - this node is a cross-community bridge._
+- **Why does `apiFetch()` connect `apiFetch` to `projects-panel.tsx`, `app-shell.tsx`, `summary-panel.tsx`, `day-feed-list.tsx`, `use-day-feed.ts`, `use-tracking-session.ts`, `ProjectTasksDialog`?**
   _High betweenness centrality (0.091) - this node is a cross-community bridge._
 - **What connects `$schema`, `style`, `rsc` to the rest of the system?**
-  _151 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _153 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `cookieHeaderFrom` be split into smaller, more focused modules?**
-  _Cohesion score 0.05326460481099656 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0502814987381091 - nodes in this community are weakly interconnected._
 - **Should `projects-panel.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.07721518987341772 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07716049382716049 - nodes in this community are weakly interconnected._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.045454545454545456 - nodes in this community are weakly interconnected._

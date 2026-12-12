@@ -1812,7 +1812,7 @@
 
 ## Faza 30 — Pływający box interwału (poza `/home`)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Powierzchnia UI **pływającego boxa interwału** na trasach `(app)` poza `/home`: info o segmencie + sterowanie trackingiem (Start / Pause / Resume / Stop + selecty), bez nowych endpointów i bez zmiany lifecycle. **Brak** boxa na `/` i `/home` (na `/home` zostaje timer-first). **Odniesienie:** Faza 4 / Krok 4.2 (`WYKONANY`) — rozszerzenie powierzchni trackingu poza `/home`, **bez** przepisywania historii panelu `/home`; Faza 16 (shell — `WYKONANY`) — box w shellu / layoutcie app, nie przepisanie top baru. Kontrakt: `docs/frontend_ux.md`, `docs/dokumentacja_koncepcyjna.md`, `docs/dictionary.md`, `SPEC-FRONTEND.md` (F-21).
 
@@ -1827,7 +1827,7 @@
 
 ### Krok 30.1 — Shell / montaż boxa (widoczność tras)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Zamontować box w shellu / layoutcie `(app)` tak, by był widoczny poza `/home` i niewidoczny na `/home` oraz poza appą (`/`). Odniesienie: Faza 16 (`WYKONANY`) — montaż w shellu, nie przepisanie top baru.
 
@@ -1837,7 +1837,7 @@
 
 ### Krok 30.2 — UI: stany otwarty / zminimalizowany + `sessionStorage`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Dwa stany UI; treść informacyjna wg docs (otwarty: projekt, opcjonalny task, typ, czas segmentu; zminimalizowany: projekt, typ, czas); pamięć w `sessionStorage`; defaulty desktop/mobile przy pierwszym wejściu. Odniesienie: `SPEC-FRONTEND.md` F-21 / `docs/frontend_ux.md`.
 
@@ -1847,7 +1847,7 @@
 
 ### Krok 30.3 — Sterowanie 1:1 z `/home`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Selecty Projekt/(Task) + Start / Pause / Resume / Stop; w zminimalizowanym wszystkie buttony widoczne z `disabled` jak na `/home`; selecty mogą stać obok siebie. Te same komendy BFF → API co panel `/home`. Odniesienie: Faza 4 / Krok 4.2 (`WYKONANY`) — ta sama semantyka, inna powierzchnia.
 
@@ -1857,7 +1857,7 @@
 
 ### Krok 30.4 — DoD obserwowalne / regresja
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Smoke: brak boxa na `/` i `/home`; obecność poza; timer segmentowy; persistence UI w sesji przeglądarki; brak regresji panelu `/home`.
 

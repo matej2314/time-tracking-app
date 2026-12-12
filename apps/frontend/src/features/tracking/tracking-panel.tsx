@@ -1,11 +1,7 @@
 "use client";
 
-import { useEffect, useState, type ReactElement } from "react";
-import {
-  currentSegmentDurationMs,
-  type TrackingSession,
-} from "@time-tracking/shared";
-import { toast } from "sonner";
+import { type ReactElement } from "react";
+import type { TrackingSession } from "@time-tracking/shared";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -18,56 +14,12 @@ import {
 import { DailyStatsBlock } from "@/features/day-stats/daily-stats-block";
 import { DayFeedList } from "@/features/day-feed/day-feed-list";
 import { useDayFeed } from "@/features/day-feed/use-day-feed";
-import { sessionFromBody } from "@/features/tracking/tracking-parse";
-import { apiFetch } from "@/lib/api-fetch";
-import type {
-  TrackingAction,
-  TrackingProjectOption,
-} from "@/features/tracking/tracking.types";
+import { segmentLabel } from "@/features/tracking/tracking-format";
+import { useTrackingSession } from "@/features/tracking/use-tracking-session";
+import type { TrackingProjectOption } from "@/features/tracking/tracking.types";
 
 const PROJECT_EMPTY = "__none__";
 const TASK_EMPTY = "__none__";
-
-function formatDuration(ms: number): string {
-  const totalSec = Math.floor(ms / 1000);
-  const h = Math.floor(totalSec / 3600);
-  const m = Math.floor((totalSec % 3600) / 60);
-  const s = totalSec % 60;
-  return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
-}
-
-function sessionWithDateIntervals(
-  session: TrackingSession,
-): TrackingSession {
-  const intervals = (session.intervals ?? []).map((i) => ({
-    type: i.type,
-    startedAt: new Date(i.startedAt),
-    endedAt: i.endedAt ? new Date(i.endedAt) : null,
-  }));
-  if (session.status === "stopped") {
-    return {
-      ...session,
-      startedAt: new Date(session.startedAt),
-      stoppedAt: new Date(session.stoppedAt),
-      intervals,
-    };
-  }
-  return {
-    ...session,
-    startedAt: new Date(session.startedAt),
-    intervals,
-  };
-}
-
-function segmentLabel(session: TrackingSession | null): string {
-  if (session == null || session.status === "stopped") {
-    return "segment · idle";
-  }
-  if (session.status === "paused") {
-    return "segment · pauza";
-  }
-  return "segment · praca";
-}
 
 export function TrackingPanel({
   initialProjects,
@@ -76,42 +28,30 @@ export function TrackingPanel({
   initialProjects: TrackingProjectOption[];
   initialSession: TrackingSession | null;
 }): ReactElement {
-  const safeInitialProjects = initialProjects ?? [];
-  const [projects, setProjects] = useState(safeInitialProjects);
-  const [projectId, setProjectId] = useState(
-    initialSession?.projectId ?? safeInitialProjects[0]?.id ?? "",
-  );
-  const [taskId, setTaskId] = useState("");
-  const [session, setSession] = useState<TrackingSession | null>(
+  const {
+    projects,
+    projectId,
+    setProjectId,
+    taskId,
+    setTaskId,
+    session,
+    displayFormatted,
+    selectedProject,
+    selectedTasks,
+    selectedTask,
+    canStart,
+    canPause,
+    canResume,
+    canStop,
+    projectLocked,
+    showTaskSelect,
+    call,
+  } = useTrackingSession({
+    kind: "provided",
+    initialProjects: initialProjects ?? [],
     initialSession,
-  );
-  const [now, setNow] = useState(() => new Date());
+  });
 
-  useEffect(() => {
-    const nextProjects = initialProjects ?? [];
-    setProjects(nextProjects);
-    if (
-      nextProjects.length > 0 &&
-      !nextProjects.some((p) => p.id === projectId)
-    ) {
-      setProjectId(nextProjects[0]?.id ?? "");
-      setTaskId("");
-    }
-  }, [initialProjects, projectId]);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const displayMs = currentSegmentDurationMs(
-    session == null ? null : sessionWithDateIntervals(session),
-    now,
-  );
-
-  const selectedProject = projects.find((p) => p.id === projectId);
-  const selectedTasks = selectedProject?.tasks ?? [];
-  const selectedTask = selectedTasks.find((t) => t.id === taskId);
   const statusText = session?.status ?? "idle";
   const projectLine = selectedProject
     ? selectedTask
@@ -119,50 +59,6 @@ export function TrackingPanel({
       : `${selectedProject.name} · status ${statusText}`
     : `status ${statusText}`;
 
-  async function call(action: TrackingAction): Promise<void> {
-    const res = await apiFetch(`/api/tracking/${action}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body:
-        action === "start"
-          ? JSON.stringify({
-            projectId,
-            ...(taskId ? { taskId } : {}),
-          })
-          : undefined,
-    });
-    if (res.status === 204) {
-      setSession(null);
-      return;
-    }
-    if (!res.ok) {
-      const data = (await res.json().catch(() => null)) as {
-        message?: string;
-        code?: string;
-      } | null;
-      toast.error(data?.message ?? `Błąd ${res.status}`);
-      return;
-    }
-    const data: unknown = await res.json().catch(() => null);
-    const next = sessionFromBody(data);
-    if (next == null) {
-      toast.error("Nieprawidłowa odpowiedź sesji");
-      return;
-    }
-    setSession(next);
-  }
-
-  const canStart =
-    Boolean(projectId) &&
-    (session == null || session.status === "stopped");
-  const canPause = session?.status === "running";
-  const canResume = session?.status === "paused";
-  const canStop =
-    session != null &&
-    (session.status === "running" || session.status === "paused");
-  const projectLocked =
-    session != null && session.status !== "stopped";
-  const showTaskSelect = canStart && selectedTasks.length > 0;
   const dayFeed = useDayFeed();
 
   return (
@@ -178,7 +74,7 @@ export function TrackingPanel({
           data-testid="tracking-timer"
           className="my-2 font-heading text-[clamp(2.25rem,11vw,4rem)] tabular-nums"
         >
-          {formatDuration(displayMs)}
+          {displayFormatted}
         </div>
         <div
           data-testid="tracking-context-line"
@@ -234,7 +130,7 @@ export function TrackingPanel({
       >
         <Label
           htmlFor="tracking-project"
-          className="flex w-full items-center gap-2 font-(family-name:--font-display) text-lg font-semibold tracking-tight"
+          className="flex w-full items-center gap-2 font-heading text-lg font-semibold tracking-tight"
         >
           Projekt
         </Label>
@@ -286,7 +182,7 @@ export function TrackingPanel({
         >
           <Label
             htmlFor="tracking-task"
-            className="flex w-full items-center gap-2 font-(family-name:--font-display) text-lg font-semibold tracking-tight"
+            className="flex w-full items-center gap-2 font-heading text-lg font-semibold tracking-tight"
           >
             Task (opcjonalnie)
           </Label>

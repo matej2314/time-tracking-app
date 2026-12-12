@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ApiKeysDialog } from "@/features/api-keys/api-keys-dialog";
+import { FloatingIntervalBox } from "@/features/tracking/floating-interval-box";
 import { apiFetch } from "@/lib/api-fetch";
 import { cn } from "@/lib/utils";
 
@@ -206,6 +207,7 @@ export function AppShell({
         {children}
       </div>
       <ApiKeysDialog open={apiKeysOpen} onOpenChange={setApiKeysOpen} />
+      {pathname !== "/home" ? <FloatingIntervalBox /> : null}
     </div>
   );
 }

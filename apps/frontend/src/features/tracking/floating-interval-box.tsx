@@ -1,0 +1,338 @@
+"use client";
+
+import { Icon } from "@iconify/react";
+import {
+  useEffect,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { intervalTypeLabel } from "@/features/tracking/tracking-format";
+import { useTrackingSession } from "@/features/tracking/use-tracking-session";
+import { cn } from "@/lib/utils";
+
+const STORAGE_KEY = "tt-floating-interval-box";
+const PROJECT_EMPTY = "__none__";
+const TASK_EMPTY = "__none__";
+const MD_QUERY = "(min-width: 768px)";
+
+const easeOut =
+  "duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
+
+/** Jak `Collapse`, ale 300ms + ten sam easing co shell boxa. */
+function BoxCollapse({
+  open,
+  children,
+  className,
+}: {
+  open: boolean;
+  children: ReactNode;
+  className?: string;
+}): ReactElement {
+  return (
+    <div
+      className={cn(
+        "grid transition-[grid-template-rows]",
+        easeOut,
+        open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+      )}
+      aria-hidden={!open}
+    >
+      <div className="min-h-0 overflow-hidden">
+        <div
+          className={cn(
+            "transition-opacity",
+            easeOut,
+            open ? "opacity-100" : "opacity-0",
+            className,
+          )}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function readExpandedInitial(): boolean {
+  if (typeof window === "undefined") {
+    return true;
+  }
+  const stored = window.sessionStorage.getItem(STORAGE_KEY);
+  if (stored === "open") return true;
+  if (stored === "minimized") return false;
+  return window.matchMedia(MD_QUERY).matches;
+}
+
+export function FloatingIntervalBox(): ReactElement | null {
+  const tracking = useTrackingSession({ kind: "fetch" });
+  // null do pierwszego mounta klienta — unikamy SSR zawsze „open” (md/matchMedia).
+  const [expanded, setExpanded] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    setExpanded(readExpandedInitial());
+  }, []);
+
+  useEffect(() => {
+    if (expanded == null) return;
+    window.sessionStorage.setItem(
+      STORAGE_KEY,
+      expanded ? "open" : "minimized",
+    );
+  }, [expanded]);
+
+  if (!tracking.ready || expanded == null) {
+    return null;
+  }
+
+  const {
+    projects,
+    projectId,
+    setProjectId,
+    taskId,
+    setTaskId,
+    session,
+    displayFormatted,
+    selectedProject,
+    selectedTasks,
+    selectedTask,
+    canStart,
+    canPause,
+    canResume,
+    canStop,
+    projectLocked,
+    showTaskSelect,
+    call,
+  } = tracking;
+
+  const projectName = selectedProject?.name ?? "—";
+  const typeLabel = intervalTypeLabel(session);
+
+  function toggleExpanded(): void {
+    setExpanded((v) => !v);
+  }
+
+  const controlBtnClass = cn(
+    "h-7 w-7 shrink-0 rounded-full p-0 transition-[width,height]",
+    easeOut,
+    expanded && "md:h-7 md:w-7",
+  );
+
+  return (
+    <aside
+      data-testid="floating-interval-box"
+      data-expanded={expanded ? "true" : "false"}
+      className={cn(
+        "fixed right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex flex-col",
+        "border border-border bg-card shadow-md",
+        "transition-[width,max-width,padding,border-radius,gap]",
+        easeOut,
+        expanded
+          ? "w-[min(100vw-1.5rem,33rem)] gap-2 rounded-[calc(var(--radius)+4px)] p-3"
+          : "max-w-[min(100vw-1.5rem,33rem)] gap-0 rounded-full px-2 py-1",
+      )}
+      aria-label="Pływający box interwału"
+    >
+      <div className="flex min-w-0 items-center gap-1.5">
+        <div className="min-w-0 flex-1">
+          <div
+            data-testid="floating-interval-project"
+            className={cn(
+              "truncate font-medium transition-[font-size]",
+              easeOut,
+              expanded ? "text-sm" : "text-xs",
+            )}
+          >
+            {projectName}
+          </div>
+          <BoxCollapse open={expanded}>
+            {selectedTask ? (
+              <div
+                data-testid="floating-interval-task"
+                className="truncate text-xs text-muted-foreground"
+              >
+                {selectedTask.taskName}
+              </div>
+            ) : null}
+          </BoxCollapse>
+          <div
+            className={cn(
+              "flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs text-muted-foreground transition-[margin]",
+              easeOut,
+              expanded ? "mt-0.5" : "mt-0",
+            )}
+          >
+            <span data-testid="floating-interval-type">{typeLabel}</span>
+            <span
+              data-testid="floating-interval-timer"
+              className="font-heading tabular-nums text-foreground"
+            >
+              {displayFormatted}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-0.5">
+          <Button
+            type="button"
+            data-testid="floating-tracking-start"
+            size="sm"
+            className={controlBtnClass}
+            disabled={!canStart}
+            title="Start"
+            aria-label="Start"
+            onClick={() => void call("start")}
+          >
+            <Icon icon="mdi:play" className="size-4" aria-hidden />
+          </Button>
+          <Button
+            type="button"
+            data-testid="floating-tracking-pause"
+            size="sm"
+            className={controlBtnClass}
+            disabled={!canPause}
+            title="Pause"
+            aria-label="Pause"
+            onClick={() => void call("pause")}
+          >
+            <Icon icon="mdi:pause" className="size-4" aria-hidden />
+          </Button>
+          <Button
+            type="button"
+            data-testid="floating-tracking-resume"
+            size="sm"
+            className={controlBtnClass}
+            disabled={!canResume}
+            title="Resume"
+            aria-label="Resume"
+            onClick={() => void call("resume")}
+          >
+            <Icon
+              icon="mdi:play-circle-outline"
+              className="size-4"
+              aria-hidden
+            />
+          </Button>
+          <Button
+            type="button"
+            data-testid="floating-tracking-stop"
+            size="sm"
+            variant="destructive"
+            className={cn(
+              controlBtnClass,
+              "bg-destructive/15 hover:bg-destructive/25",
+            )}
+            disabled={!canStop}
+            title="Stop"
+            aria-label="Stop"
+            onClick={() => void call("stop")}
+          >
+            <Icon icon="mdi:stop" className="size-4" aria-hidden />
+          </Button>
+        </div>
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          data-testid="floating-interval-toggle"
+          className={cn("h-7 shrink-0 px-1.5")}
+          aria-expanded={expanded}
+          aria-label={expanded ? "Zminimalizuj box" : "Rozwiń box"}
+          title={expanded ? "Zminimalizuj box" : "Rozwiń box"}
+          onClick={toggleExpanded}
+        >
+          <Icon
+            icon={expanded ? "mdi:chevron-down" : "mdi:chevron-up"}
+            className={cn("size-4 transition-transform", easeOut)}
+            aria-hidden
+          />
+        </Button>
+      </div>
+
+      <BoxCollapse open={expanded} className="w-full">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+          <div className="min-w-0 flex-1">
+            <Select
+              value={projectId === "" ? PROJECT_EMPTY : projectId}
+              onValueChange={(value) => {
+                if (typeof value === "string" && value !== PROJECT_EMPTY) {
+                  setProjectId(value);
+                  setTaskId("");
+                }
+              }}
+              items={
+                projects.length === 0
+                  ? [{ value: PROJECT_EMPTY, label: "Brak projektów" }]
+                  : projects.map((p) => ({
+                    value: p.id,
+                    label: `${p.name} (${p.employerName === "" ? "—" : p.employerName})`,
+                  }))
+              }
+              disabled={projectLocked || projects.length === 0}
+            >
+              <SelectTrigger
+                data-testid="floating-tracking-project"
+                className="h-9 w-full min-w-0 data-[size=default]:h-9 text-sm"
+              >
+                <SelectValue placeholder="Projekt" />
+              </SelectTrigger>
+              <SelectContent>
+                {projects.length === 0 ? (
+                  <SelectItem value={PROJECT_EMPTY}>Brak projektów</SelectItem>
+                ) : (
+                  projects.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name} ({p.employerName === "" ? "—" : p.employerName})
+                    </SelectItem>
+                  ))
+                )}
+              </SelectContent>
+            </Select>
+          </div>
+          {showTaskSelect ? (
+            <div className="min-w-0 flex-1">
+              <Select
+                value={taskId === "" ? TASK_EMPTY : taskId}
+                onValueChange={(value) => {
+                  if (typeof value !== "string") return;
+                  setTaskId(value === TASK_EMPTY ? "" : value);
+                }}
+                items={[
+                  { value: TASK_EMPTY, label: "bez taska" },
+                  ...selectedTasks.map((t) => ({
+                    value: t.id,
+                    label: t.taskName,
+                  })),
+                ]}
+              >
+                <SelectTrigger
+                  data-testid="floating-tracking-task"
+                  className="h-9 w-full min-w-0 data-[size=default]:h-9 text-sm"
+                >
+                  <SelectValue placeholder="Task" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={TASK_EMPTY}>bez taska</SelectItem>
+                  {selectedTasks.map((t) => (
+                    <SelectItem key={t.id} value={t.id}>
+                      {t.taskName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
+        </div>
+      </BoxCollapse>
+    </aside>
+  );
+}
