@@ -129,6 +129,7 @@ export function FloatingIntervalBox(): ReactElement | null {
   return (
     <aside
       data-testid="floating-interval-box"
+      data-floating-interval-box=""
       data-expanded={expanded ? "true" : "false"}
       className={cn(
         "fixed right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex flex-col",

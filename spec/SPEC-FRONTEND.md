@@ -1,18 +1,18 @@
 ---
-wersja: 29
+wersja: 31
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-11
+data_modyfikacji: 2026-12-13
 ---
 
 # SPEC — Frontend / UX
 
 ## Cel / zakres względem dokumentacji
 
-Norma implementacji UI wg `docs/frontend_ux.md` (design system + zachowania UX). Pliki w `docs/mockups/` to wzór startowy / podpowiedź historyczna — nie bramka akceptacji układu. Kontrakt BFF/API: `dokumentacja_komunikacji.md`, `SPEC-KOMUNIKACJA.md`. Bez reguł Sheets w UI (`SPEC-SHEETS.md`).
+Norma implementacji UI wg `docs/frontend_ux.md` (design system mockup 1 + zachowania UX). Referencja wizualna tej legalizacji: `mockups/1/` — układ + tokeny do odtworzenia; po wdrożeniu kanon pozostaje w docs/SPEC (mockup nie zastępuje docs). Pliki w `docs/mockups/` (wariant c) = historia. Kontrakt BFF/API: `dokumentacja_komunikacji.md`, `SPEC-KOMUNIKACJA.md`. Bez reguł Sheets w UI (`SPEC-SHEETS.md`).
 
 ## Wymagania
 
-F-1. Trasy App Router: `/` (login), `/home` (tracking + zwijane „Statystyki dzienne” + zwijane „Interwały dobowe”), `/employers`, `/projects`, `/summary` (filtry + zwijane „Statystyki” + tabela / paginacja + **Usuń** zamkniętego Interval), `/export`, `/sheets`.
+F-1. Trasy App Router: `/` (login), `/home` (PageHead + tracking + Ribbon + zwijane „Statystyki dzienne” + zwijane „Interwały dobowe” / spine), `/employers` (opcjonalne `note`), `/projects` (lista ze `stack`/GitHub), `/summary` (PageHead + „Wyczyść filtry” + zwijane „Statystyki” + tabela / „Skocz do strony”), `/export`, `/sheets` (PageHead Aktywne/Wszystkie + tabela + empty states credential).
 
 Zmiana względem: wcześniejsze F-1 z zestawem `/`, `/home`, `/employers`, `/projects`, `/summary` bez `/export` i `/sheets` oraz bez feedu/mutacji na tych trasach.
 
@@ -24,27 +24,37 @@ Zmiana względem: wcześniejsze F-1 z zestawem `/`, `/home`, `/employers`, `/pro
 
 F-2. BFF wyłącznie w `app/api`: Zod + proxy; **zero** reguł domenowych trackingu / syncu.
 
-F-3. Licznik na `/home` jest **segmentowy** (reset przy pause/resume); suma sesji nie jest głównym timerem; układ **timer-first** jak w DS v1 (`docs/frontend_ux.md`). W tym samym boxie timera, **pod** cyframi segmentu, linia kontekstu: separator ` · `; status = prefix `status` + stan sesji (`idle` / `running` / `paused` / `stopped`). Bez wybranego taska: `nazwa projektu · status {status}` albo samo `status {status}` (brak projektu). Z wybranym aktywnym taskiem (`taskId` w selectcie / stanie panelu): `nazwa projektu · nazwa taska · status {status}`. Źródło bloku taska = `taskId` w stanie panelu (także gdy select ukryty przy running/paused). **Bez** wymogu odczytu nazwy taska z payloadu sesji / intervali. Etykieta segmentu nad licznikiem bez zmian w tym wymaganiu.
+F-3. Licznik na `/home` jest **segmentowy** (reset przy pause/resume); suma sesji nie jest głównym timerem; układ **timer-first** jak w DS mockupu 1 (`docs/frontend_ux.md`) z **connected controls** (Start/Pause/Resume/Stop jako jedna listwa). W tym samym bloku timera, **pod** cyframi segmentu, linia kontekstu: separator ` · `; status = prefix `status` + stan sesji (`idle` / `running` / `paused` / `stopped`). Bez wybranego taska: `nazwa projektu · status {status}` albo samo `status {status}` (brak projektu). Z wybranym aktywnym taskiem (`taskId` w selectcie / stanie panelu): `nazwa projektu · nazwa taska · status {status}`. Źródło bloku taska = `taskId` w stanie panelu (także gdy select ukryty przy running/paused). **Bez** wymogu odczytu nazwy taska z payloadu sesji / intervali. Etykieta segmentu nad licznikiem bez zmian w tym wymaganiu.
+
+**F-3a. PageHead:** wspólny nagłówek tras produktowych — tytuł (`h1`), opcjonalny lead, opcjonalne readouty (etykieta → wartość) wyłącznie z DB / istniejących endpointów (**bez** live Google). Obowiązkowe m.in. na `/home` (Czas pracy dziś / Przerwy dziś), `/sheets` (Aktywne / Wszystkie).
 
 **Zmiana względem:** F-3 / linia pod licznikiem = projekt · status (albo samo status), bez opcjonalnego bloku taska. Obowiązuje wariant z opcjonalną nazwą taska między projektem a statusem wg `docs/frontend_ux.md`.
 
-F-4. `/summary`: układ **filtry → zwijany blok „Statystyki” → tabela / paginacja**. Lista z `GET /intervals` (filtry + `page` / `pageSize` z wyborem rozmiaru strony w UI). **Usuń Interval:** button **Usuń** tylko na wierszu **zamkniętego** Interval → modal potwierdzenia (wzorzec `/home` / `/sheets`); otwarty wiersz **bez** Usuń; ten sam `DELETE /intervals/:intervalId` co F-10 (inna powierzchnia). Sukces → toast → refresh listy + refetch „Statystyk” (`GET /statistics/summary`); błąd → toast, lista bez cichego blanku. **Edycja** i **delete** sesji Tracking (`PATCH`/`DELETE /tracking/:trackingId`) **nie** wchodzą do DoD tego etapu (Faza 9). **Statystyki:** domyślnie **zwinięte** (nagłówek + strzałka); etykiety **„Czas pracy”** / **„Przerwy”** / **„Projekty”** (per projekt tylko `work`); dane z BFF → `GET /statistics/summary`; UI **nie** sumuje wierszy listy ani stron; agregat **niezależny** od filtrów / paginacji; cały blok **ukryty** przy pustej historii użytkownika (≥1 interwał ⇒ blok dostępny). **Nie** mylić z F-10 („Statystyki dzienne” na `/home`); **bez** wymogu trasy `/stats`.
+F-4. `/summary`: układ **PageHead → filtry (z „Wyczyść filtry”) → zwijany blok „Statystyki” → tabela / paginacja („Skocz do strony” lub równoważny skok)**. Lista z `GET /intervals` (filtry + `page` / `pageSize` z wyborem rozmiaru strony w UI). **Usuń Interval:** button **Usuń** tylko na wierszu **zamkniętego** Interval → modal potwierdzenia (wzorzec `/home` / `/sheets`); otwarty wiersz **bez** Usuń; ten sam `DELETE /intervals/:intervalId` co F-10 (inna powierzchnia). Sukces → toast → refresh listy + refetch „Statystyk” (`GET /statistics/summary`); błąd → toast, lista bez cichego blanku. **Edycja** i **delete** sesji Tracking (`PATCH`/`DELETE /tracking/:trackingId`) **nie** wchodzą do DoD tego etapu (Faza 9). **Statystyki:** domyślnie **zwinięte** (nagłówek + strzałka); etykiety **„Czas pracy”** / **„Przerwy”** / **„Projekty”** (per projekt tylko `work`, z **bar chart** jak F-10); dane z BFF → `GET /statistics/summary`; UI **nie** sumuje wierszy listy ani stron; agregat **niezależny** od filtrów / paginacji; cały blok **ukryty** przy pustej historii użytkownika (≥1 interwał ⇒ blok dostępny). **Nie** mylić z F-10 („Statystyki dzienne” na `/home`); **bez** wymogu trasy `/stats`.
 
 **Zmiana względem:** F-4 z „edycja i delete sesji Tracking” jako wymóg bieżącego etapu dla delete na `/summary`. Obowiązuje Usuń Interval; edit/delete Tracking — Faza 9.
 
 **Zmiana względem:** F-4 = tylko filtry + tabela / mutacje bez bloku agregatu; F-10 wyłącznie na `/home`. Obowiązuje zwijane „Statystyki” na `/summary` wg `docs/frontend_ux.md`.
 
-F-5. Dark mode (light/dark) przez **switch w menu użytkownika** (F-18) — nie osobnym toggle w top barze; tokeny CSS spójne dla obu motywów; persystencja bez zmian: `localStorage` (`tt-theme`) + class `dark` na `html`.
+**Zmiana względem:** F-4 bez „Wyczyść filtry” / „Skocz do strony”. Obowiązuje UX z mockupu 1 / `docs/frontend_ux.md`.
+
+F-5. Dark mode (light/dark) przez **switch w menu użytkownika** (F-18) — nie osobnym toggle poza menu; tokeny CSS spójne dla obu motywów; persystencja bez zmian: `localStorage` (`tt-theme`) + class / atrybut motywu na `html`.
 
 **Zmiana względem:** F-5 z „toggle w shellu” poza menu. Obowiązuje switch w dropdownie menu użytkownika wg `docs/frontend_ux.md`.
 
-F-6. Design system v1: Sora (display) + Source Sans 3 (body); **ciepły tool** z accentem terracotta i tokenami z `docs/frontend_ux.md`; gęstość comfortable; slim top bar; shadcn + Tailwind + iconify.
+F-6. Design system (mockup 1): **Space Grotesk** (display) + **Inter** (body); kierunek **taśma czasu** z accentem **teal** i tokenami z `docs/frontend_ux.md` / `mockups/1/`; gęstość comfortable; **niski / zerowy radius**; shell = **rail boczny**; shadcn + Tailwind + iconify.
 
-Zmiana względem: wcześniejsze F-6 „neutralny tool” / zakaz cream+terracotta, potem bramka „układ = mockup c jako SoT”. Obowiązuje DS i zachowania z `docs/frontend_ux.md`; mockupy nie są bramką akceptacji układu.
+**Zmiana względem:** F-6 Design system v1 (Sora + Source Sans 3; accent terracotta; `--radius ~12px`; slim top bar). Obowiązuje DS mockupu 1 powyżej; terracotta **nie** jest obowiązującym accentem.
+
+**F-6a. Responsywność i dostępność (ogólne):** UI (`/` oraz `(app)`) jest **w pełni responsywne** w przedziale viewportu **320px–2560px+** (szerokość CSS): shell, nawigacja, PageHead, panele, formularze, tabele/listy i pływający box pozostają używalne — bez poziomego scrolla całej strony jako jedynego sposobu obsługi; układ dostosowuje się (zawijanie / stack / scroll kontenerów tam, gdzie trzeba). Rail + scrim na wąskim oraz defaulty boxa (desktop otwarty / mobile zminimalizowany przy Tailwind `md`) to **minimum** w tym zakresie, nie zamiennik pełnej responsywności. **Dostępność:** zgodność z **WCAG 2.2 poziom AA** (kontrast, widoczny fokus klawiatury, etykiety / semantyka kontrolek) w light i dark — wg `docs/frontend_ux.md` (Ogólne warunki).
+
+**Zmiana względem:** brak ogólnego wymogu pełnej responsywności 320–2560px+ oraz „kontrast WCAG w zakresie rozsądnym” bez poziomu. Obowiązuje F-6a (pełna responsywność + WCAG 2.2 AA).
 
 F-7. Docelowo kod UI obszarowy w `features/<obszar>/` zgodnie z `architektura_katalogi_pliki.md`.
 
-F-8. Create / **edit** na `/employers` i `/projects`: nad listą button **Dodaj** (toggle modala); formularz wyłącznie w Dialog (shadcn); submit **Zapisz**. Sukces (create / Edytuj / usuwanie projektu): **toast** (Sonner) → pauza 0,5–0,7 s → zamknięcie modala → refresh stanu widoku. Błąd: toast, modal otwarty. Zamknięcie bez zapisu: **Anuluj** / **×** / klik w overlay; reset formularza przy zamknięciu. Na `/projects`: button **Edytuj** → **ten sam** Dialog co create, **wypełniony** (metadane); Zapisz → `PATCH` **bez** pola `tasks`; Anuluj/×/overlay → bez zapisu; rytm toast jak create. Modal create/edit **`/projects`** (metadane): nazwa (wymagana); switch **„projekt własny”**; select pracodawcy (**opcjonalny**) z pozycją systemową UI **„bez pracodawcy”** na końcu listy; **stack (opcjonalnie)**; **`githubUrl` (opcjonalnie)** — URL repozytorium; puste nie blokuje submit. **Sekcja zadań startowych** — wyłącznie w modalu **create** (nested `tasks[]` w `POST`); lista we własnym obszarze przewijania; stopka modala zawsze widoczna. Enter w otwartej sekcji zadań: dodaje wiersz i ustawia fokus; sekcja zwinięta / Enter poza sekcją: zapis formularza. Pusty wiersz zadania przy zapisie create: odrzucany po cichu. Modal **Edytuj** **nie** zawiera sekcji zadań. Przy switch = true: select ukryty lub wyłączony; submit → BFF z `self: true`. Prezentacja: systemowy `self` → etykieta **„projekt własny”** we wszystkich widokach produktu z F-1 / powiązanych listach; `null` → puste / „—”. Bez osobnego ekranu edit poza modalem; bez wymogu wyświetlania `githubUrl` na wierszu listy poza modalem.
+F-8. Create / **edit** na `/employers` i `/projects`: nad listą button **Dodaj** (toggle modala); formularz wyłącznie w Dialog (shadcn); submit **Zapisz**. Sukces (create / Edytuj / usuwanie projektu): **toast** (Sonner) → pauza 0,5–0,7 s → zamknięcie modala → refresh stanu widoku. Błąd: toast, modal otwarty. Zamknięcie bez zapisu: **Anuluj** / **×** / klik w overlay; reset formularza przy zamknięciu. **`/employers`:** pole **`note` (opcjonalnie)** w create/edit; brak wartości ≠ błąd; na liście nazwa + opcjonalna notatka. Na `/projects`: button **Edytuj** → **ten sam** Dialog co create, **wypełniony** (metadane); Zapisz → `PATCH` **bez** pola `tasks`; Anuluj/×/overlay → bez zapisu; rytm toast jak create. Modal create/edit **`/projects`** (metadane): nazwa (wymagana); switch **„projekt własny”**; select pracodawcy (**opcjonalny**) z pozycją systemową UI **„bez pracodawcy”** na końcu listy; **stack (opcjonalnie)**; **`githubUrl` (opcjonalnie)** — URL repozytorium; puste nie blokuje submit. **Lista `/projects`:** w meta wiersza — etykieta pracodawcy; gdy jest `stack` — widoczny tekst; gdy jest `githubUrl` — link/ikona GitHub (nowe okno). **Sekcja zadań startowych** — wyłącznie w modalu **create** (nested `tasks[]` w `POST`); lista we własnym obszarze przewijania; stopka modala zawsze widoczna. Enter w otwartej sekcji zadań: dodaje wiersz i ustawia fokus; sekcja zwinięta / Enter poza sekcją: zapis formularza. Pusty wiersz zadania przy zapisie create: odrzucany po cichu. Modal **Edytuj** **nie** zawiera sekcji zadań. Przy switch = true: select ukryty lub wyłączony; submit → BFF z `self: true`. Prezentacja: systemowy `self` → etykieta **„projekt własny”** we wszystkich widokach produktu z F-1 / powiązanych listach; `null` → puste / „—”. Bez osobnego ekranu edit poza modalem.
+
+**Zmiana względem:** F-8 bez `note` na employers i bez wymogu prezentacji `stack`/`githubUrl` na liście. Obowiązuje note opcjonalne + prezentacja listy jak mockup 1.
 
 **F-8a. Modal „Zadania” na `/projects`:** osobny Dialog z `components/ui` (nie osobna trasa ani ekran). Trigger: przycisk z **licznikiem aktywnych zadań** na wierszu listy (dane z istniejącej odpowiedzi listy). Zarządzanie zadaniami istniejącego projektu wyłącznie tu. Zapis natychmiastowy per wiersz: `PATCH /projects/:id` z samym `tasks[]` (pełna docelowa lista). Po zapisie modal **zostaje otwarty** (wyjątek od rytmu toast → pauza → auto-zamknięcie). Newest-first (odwrócenie w UI; kolejność API bez zmian). Nowy wiersz na górze; „Usuń” na niezapisanym = odrzut lokalny bez API. Przyciski wiersza: „Usuń” stale w tej samej pozycji; „Zapisz” tylko przy niezapisanych zmianach. Zapisane zadanie: nazwa i opis edytowalne w wierszu. Usunięcie zapisanego: potwierdzenie toastem (wzorzec usuwania projektu), potem soft delete; bez licznika powiązanych wpisów czasu i bez cofania. Wspólny komponent Dialogu **nietknięty** — różnice układu przez klasy z zewnątrz.
 
@@ -70,7 +80,9 @@ F-14. Na `/` w **production**: CTA **„Zaloguj z Google”** obok formularza lo
 
 **Zmiana względem:** „Poza zakresem: Google login UI” oraz zakaz traktowania Google jako loginu w v1. Obowiązuje CTA Google w production wg `docs/frontend_ux.md`.
 
-F-10. `/home`: układ **timer → select Projekt/(Task) → blok „Statystyki dzienne” → blok „Interwały dobowe”**. Select Projekt steruje startem; przy starcie — **opcjonalny** select aktywnych (nie soft-deleted) tasków wybranego projektu (brak wyboru nie blokuje startu). Resume **bez** UI wyboru taska. **Statystyki dzienne:** domyślnie **zwinięte** (nagłówek + strzałka; treść po rozwinięciu); etykiety UI: **„Czas pracy”** (suma `work`), **„Przerwy”** (suma `pause`), **„Projekty”** (per projekt tylko suma `work`); odczyt przez BFF z `GET /statistics/day` — UI **nie** sumuje listy feedu; po zdarzeniu SSE feedu dnia → ponowny odczyt agregatu. Cały blok **ukryty** przy pustej bieżącej dobie lokalnej (≥1 interwał ⇒ blok dostępny). **Interwały dobowe:** domyślnie **zwinięte** (ten sam wzorzec collapse); po rozwinięciu — lista interwałów bieżącej doby lokalnej (wszystkie projekty), kolejność newest-first, transport **SSE**; nowa doba = pusta lista. Polling **nie** jest kanonem tej listy. Select Projekt / Task nie filtrują listy. Bez obowiązkowej kolumny / filtra Task w liście, `/summary` ani `/export`. **Dodaj:** button w bloku → Dialog; select **projekt** (must); data dnia lokalnego **tylko informacyjna, nieedytowalna**; timepickery **start** i **end** (oba obowiązkowe); podgląd wyliczonego czasu; submit blokowany przy pustych godzinach albo `start >= end`; **bez** pola Task w formularzu. Rytm create: toast → pauza 0,5–0,7 s → close (jak katalog); błąd (aktywna sesja / overlap) → toast z envelope, modal zostaje. **Usuń:** tylko na wierszu **zamkniętego** interwału → modal potwierdzenia (wzorzec `/sheets`); otwarty odcinek bez Usuń (API i tak odrzuca); sukces → toast; lista / stats przez SSE + refetch — **bez** lokalnego sumowania feedu.
+F-10. `/home`: układ **PageHead → timer + connected controls → select Projekt/(Task) → Ribbon („Przebieg dnia”) → blok „Statystyki dzienne” → blok „Interwały dobowe” (spine)**. Select Projekt steruje startem; przy starcie — **opcjonalny** select aktywnych (nie soft-deleted) tasków wybranego projektu (brak wyboru nie blokuje startu). Resume **bez** UI wyboru taska. **Ribbon:** oś doby z odcinkami `work`/`pause` na wspólnej skali (dane z feedu / DB dnia — **bez** live Google). **Statystyki dzienne:** domyślnie **zwinięte**; etykiety **„Czas pracy”** / **„Przerwy”** / **„Projekty”** (per projekt tylko `work` + **bar chart** względny); odczyt BFF → `GET /statistics/day` — UI **nie** sumuje feedu; po SSE → refetch. Blok **ukryty** przy pustej dobie (≥1 interwał ⇒ dostępny). **Interwały dobowe:** domyślnie **zwinięte**; po rozwinięciu — feed w układzie **spine** (godzina, projekt/task, typ, czas, Usuń), newest-first, **SSE**; nowa doba = empty state. Polling **nie** jest kanonem. Select Projekt / Task nie filtrują listy. Bez obowiązkowej kolumny / filtra Task w liście, `/summary` ani `/export`. **Dodaj:** button w bloku → Dialog; select **projekt** (must); data dnia lokalnego **tylko informacyjna, nieedytowalna**; timepickery **start** i **end** (oba obowiązkowe); podgląd wyliczonego czasu; submit blokowany przy pustych godzinach albo `start >= end`; **bez** pola Task w formularzu. Rytm create: toast → pauza 0,5–0,7 s → close (jak katalog); błąd (aktywna sesja / overlap) → toast z envelope, modal zostaje. **Usuń:** tylko na wierszu **zamkniętego** interwału → modal potwierdzenia (wzorzec `/sheets`); otwarty odcinek bez Usuń (API i tak odrzuca); sukces → toast; lista / stats przez SSE + refetch — **bez** lokalnego sumowania feedu.
+
+**Zmiana względem:** F-10 bez Ribbon / spine / connected controls / bar chart. Obowiązuje powierzchnie z mockupu 1 / `docs/frontend_ux.md`.
 
 **Zmiana względem:** F-10 Usuń bez rozróżnienia otwarty/zamknięty. Obowiązuje Usuń wyłącznie zamkniętego Interval wg `docs/frontend_ux.md` / `SPEC-KOMUNIKACJA.md`.
 
@@ -84,25 +96,27 @@ F-10. `/home`: układ **timer → select Projekt/(Task) → blok „Statystyki d
 
 F-11. `/export`: UI filtrów łączonych (`projectId` / `employerId` / zakres dat) + ręczne generowanie wyłącznie **`.xlsx`**.
 
-F-12. `/sheets`: lista ze statusem `active`/`archived` z **paginacją**. UI zawsze woła BFF → `GET /sheets` z query `page` + `pageSize` (tryb paginacji; nie pełna lista bez query). Select `pageSize`: `10` / `25` / `50` / `100`, **domyślnie 25**. Przy `totalPages > 1` — wybór konkretnej strony (select numeru; prev/next jak na `/summary` dozwolone). Delete zgodny z semantyką docs (`active` vs `archived`) — bez zmian. Po Usuń: refresh bieżącej strony z tymi samymi `page`/`pageSize`; jeśli strona pusta a `page > 1` → zejście o 1 stronę i ponowny odczyt.
+F-12. `/sheets`: **PageHead** (Aktywne = `meta.totalActive` / liczba `active`; Wszystkie = `meta.totalItems`) + lista ze statusem `active`/`archived` z **paginacją**. UI zawsze woła BFF → `GET /sheets` z query `page` + `pageSize` — **zakaz** live Google przy liście / readoutach / „Wiersze”. Select `pageSize`: `10` / `25` / `50` / `100`, **domyślnie 25**. Przy danych: tabela kolumn **Arkusz** / **Projekt** / **Status** / **Wiersze** / **Utworzony** (+ Usuń). **Wiersze:** `active` = liczba `Tracking` `isSynced=true` dla `projectId`; `archived` = zawsze **„—”**. Przy `totalPages > 1` — nawigacja stron. Delete zgodny z semantyką docs — bez zmian. Po Usuń: refresh bieżącej strony; pusta strona a `page > 1` → zejście o 1.
+
+**Empty (bez pustej tabeli):** (1) `hasSheetsCredential === false` → „Brak arkuszy” + tekst o synchronizacji Google Sheets + button **„Połącz z Sheets”** (ta sama akcja OAuth co F-18). (2) credential OK + `totalItems === 0` → tylko „Brak arkuszy”. Toast po powrocie OAuth z query `?sheets_oauth=`.
 
 **Zmiana względem:** F-12 = lista + delete bez kontrolek paginacji / bez wymogu query. Obowiązuje select `pageSize` + nawigacja stron i zawsze tryb paginacji z UI — wg `docs/frontend_ux.md`.
 
-F-13. Shell/nav obejmuje linki do `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + **menu użytkownika** (F-17 / F-18). Motyw wyłącznie przez menu (F-5 / F-18) — **bez** osobnego toggle w top barze.
+**Zmiana względem:** F-12 bez PageHead / kolumny „Wiersze” / empty states credential. Obowiązuje kontrakt powyżej.
 
-**Zmiana względem:** F-13 z samym „nav + toggle motywu” bez menu użytkownika. Obowiązuje top bar z logo i dropdownem zamiast osobnych buttonów Wyloguj / Połącz z Sheets.
+F-13. Shell = **rail boczny** (otwarty/zwinięty; pamięć `localStorage`) z linkami do `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + brand (F-17) + **menu użytkownika** (F-18). Motyw wyłącznie przez menu (F-5 / F-18). **Bez** slim top bara jako kanonu nawigacji.
 
-**Zmiana względem:** F-13 z „nav + toggle motywu + menu”. Obowiązuje nav + menu; toggle motywu poza menu usunięty z kanonu.
+**Zmiana względem:** F-13 slim top bar + logo w top barze. Obowiązuje rail boczny wg `docs/frontend_ux.md` / mockupu 1.
 
-F-15. Ephemeralne komunikaty sukcesu/błędu w UI (auth login/register, tracking w tym 403, katalog, summary, export, sheets, **ręczne Dodaj / Usuń interwału** z `/home` **oraz** Usuń Interval z `/summary`) idą przez **Sonner** (shadcn; `Toaster` w shellu / root layout). Loading / empty list / etykiety pól oraz statyczny hint polityki hasła pozostają lokalnie w widoku — nie są toastami.
+F-15. Ephemeralne komunikaty sukcesu/błędu w UI (auth login/register, tracking w tym 403, katalog, summary, export, sheets w tym **`?sheets_oauth=`**, **ręczne Dodaj / Usuń interwału** z `/home` **oraz** Usuń Interval z `/summary`) idą przez **Sonner** (shadcn; `Toaster` w shellu / root layout). Loading / empty list / etykiety pól oraz statyczny hint polityki hasła pozostają lokalnie w widoku — nie są toastami.
 
 **Zmiana względem:** kanon stałego tekstu pod inputem / w panelu dla ephemeralnego feedbacku (w tym create F-8). Obowiązuje toast wg `docs/frontend_ux.md`.
 
 F-16. Na `/` pola **hasło (login)**, **hasło (register)** i **powtórz hasło** mają przełącznik widoczności (`password` ↔ `text`); domyślnie ukryte. Komponenty: Input + Button (lub Input Group shadcn); ikony zgodne z DS. Bez zmian kontraktu API/BFF.
 
-F-17. Logo w shellu app (po zalogowaniu): poza `/home` → nawigacja do `/home`; na `/home` logo widoczne **bez** nawigacji (nie link do innej trasy).
+F-17. Brand w **railu** (po zalogowaniu): poza `/home` → nawigacja do `/home`; na `/home` brand widoczny **bez** nawigacji do innej trasy.
 
-F-18. Menu użytkownika w slim top barze: trigger = ikona użytkownika (iconify) + login/e-mail zalogowanego (z **`GET /auth/me`** przez BFF / layout) + animowana strzałka (otwarty/zamknięty). Dropdown w kolejności: **switch motywu** (off = `dark`, on = `light`; pod switchem tekst `dark` / `light`; **bez** labela „Motyw”) → **Klucze API** (**aktywne** — otwiera modal zarządzania) → **Połącz z Sheets** → **Wyloguj**. Pozycje (w tym blok motywu) wyrównane do **prawej** krawędzi panelu dropdown. Semantyka Sheets / logout bez zmian względem obecnego produktu — tylko lokalizacja i wyrównanie. Motyw wyłącznie w tym menu (F-5) — **bez** osobnego toggle w top barze.
+F-18. Menu użytkownika w **railu**: trigger = ikona użytkownika (iconify) + login/e-mail zalogowanego (z **`GET /auth/me`** przez BFF / layout — w tym `hasSheetsCredential` dla F-12) + animowana strzałka (otwarty/zamknięty). Dropdown w kolejności: **switch motywu** (off = `dark`, on = `light`; pod switchem tekst `dark` / `light`; **bez** labela „Motyw”) → **Klucze API** (**aktywne** — otwiera modal zarządzania) → **Połącz z Sheets** → **Wyloguj**. Semantyka Sheets / logout bez zmian — lokalizacja w railu; ta sama akcja OAuth co CTA empty `/sheets` (F-12). Motyw wyłącznie w tym menu (F-5).
 
 **Modal „Klucze API”:** trzy stany (zgodne z `docs/frontend_ux.md`; BFF → `GET`/`POST`/`DELETE /api-keys`, tylko cookie — `SPEC-KOMUNIKACJA.md` F-17):
 
@@ -138,12 +152,12 @@ F-20. **Bramki sesji UI** (`/` i layout `(app)`) — ta sama polityka co `SPEC-B
 
 **Zmiana względem:** brzmienie pozwalające (implicit) wejść do apki / `/home` po samym `has(tt_access|tt_refresh)`. Obowiązuje walidacja / odnowienie + clear przy fail.
 
-F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home`: powierzchnia `position: fixed` w **prawym dolnym** rogu viewportu — info o segmencie + sterowanie trackingiem. **Brak** boxa na `/` oraz na `/home` (także w idle). Panel timer-first na `/home` (F-3 / F-10) **bez zmian**.
+F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home`: powierzchnia `position: fixed` w **prawym dolnym** rogu viewportu — info o segmencie + sterowanie trackingiem. **Brak** boxa na `/` oraz na `/home` (także w idle). Semantyka boxa **bez zmian**; wizualnie dopasowany do DS mockupu 1 (connected controls jak F-3) — **bez** unieważniania tej normy.
 
 - **Stany UI:** **otwarty** / **zminimalizowany**. Toggle minimize/expand = osobna kontrolka boxa — **nie** pause/resume.
 - **Otwarty:** treść = projekt; task (opcjonalnie, gdy wybrany); typ interwału; czas **bieżącego segmentu** (jak F-3). Sterowanie 1:1 z `/home`: select Projekt/(Task) + Start / Pause / Resume / Stop; selecty Projekt i Task **mogą** stać **obok siebie**.
 - **Zminimalizowany:** widoczne: nazwa projektu, typ interwału, czas segmentu; **wszystkie** buttony sterowania widoczne; `disabled` wg sesji **1:1** z `/home`.
-- **Pamięć expand/collapse:** `sessionStorage`; przy braku zapisu / pierwszym wejściu: **desktop = otwarty**, **mobile = zminimalizowany**. Breakpoint = ten sam co shell / DS v1 (Tailwind `md` w shellu).
+- **Pamięć expand/collapse:** `sessionStorage`; przy braku zapisu / pierwszym wejściu: **desktop = otwarty**, **mobile = zminimalizowany**. Breakpoint = ten sam co shell / DS (Tailwind `md` w shellu).
 - **API / BFF:** te same komendy co `/home`; **bez** nowych endpointów; F-2 bez zmian sensu (zero reguł domenowych w BFF).
 
 **Zmiana względem:** norma, że tracking UI jest wyłącznie panelem na `/home` (F-3 / F-10). Obowiązuje dodatkowy box na pozostałych trasach `(app)` wg `docs/frontend_ux.md`.
@@ -153,14 +167,16 @@ F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home`: powier
 ### Wzorce i decyzje
 
 - Hooki do stanu i wywołań BFF; typy w `*.types.ts`.
-- Shell: slim top bar z nav do sześciu widoków + menu użytkownika (logo F-17, dropdown F-18 z switchem motywu i aktywnym modalem kluczy API; DS v1); bez osobnego toggle motywu w top barze; na trasach `(app)` poza `/home` — pływający box interwału (F-21).
+- Shell: **rail** z nav do sześciu widoków + brand (F-17) + menu użytkownika (F-18; DS mockup 1); na trasach `(app)` poza `/home` — pływający box interwału (F-21).
+- PageHead / Ribbon / spine / connected controls / bar chart — wzorce z `mockups/1/` i `docs/frontend_ux.md`.
 - Pływający box (F-21): montaż w shellu / layoutcie app; widoczność wg trasy; `sessionStorage` expand/collapse; te same komendy BFF co panel `/home`.
 - Bramki `/` i `(app)`: wspólna definicja sesji ważnej / martwej; clear przy fail; cele `/home` vs `/` (F-20).
 - Komunikat błędu aktywnej sesji mapowany z envelope API (403).
-- Układ i tokeny kolorów **zgodne** z DS w `docs/frontend_ux.md` — nie równoległy zestaw barw „na oko”.
+- Układ i tokeny kolorów **zgodne** z DS w `docs/frontend_ux.md` — nie równoległy zestaw barw „na oko”; **nie** terracotta jako accent.
+- Responsywność 320–2560px+ oraz WCAG 2.2 AA (F-6a) — weryfikowalne na kluczowych trasach; light i dark.
 - Create / edit katalogu: Dialog z `components/ui`; bez inline create/edit na stronie; `/projects` Edytuj = ten sam modal co create (prefill metadanych); zadania istniejącego projektu = osobny Dialog „Zadania” (F-8a).
-- Interwały dobowe (feed dnia): EventSource / SSE zgodnie z `SPEC-KOMUNIKACJA.md`; collapse lokalny w sesji widoku; bez pollingu jako kanonu; Dodaj = Dialog + timepickery; Usuń = confirm jak `/sheets`.
-- Statystyki dzienne: odczyt agregatu przez BFF; collapse lokalny w sesji widoku; refetch po zdarzeniu SSE (także po ręcznym create/delete).
+- Interwały dobowe (feed dnia): EventSource / SSE zgodnie z `SPEC-KOMUNIKACJA.md`; spine UI; collapse lokalny; bez pollingu; Dodaj = Dialog + timepickery; Usuń = confirm jak `/sheets`.
+- Statystyki dzienne: odczyt agregatu przez BFF; bar chart projektów; collapse lokalny; refetch po SSE.
 - Statystyki na `/summary`: odczyt `GET /statistics/summary` przez BFF; collapse lokalny; niezależne od filtrów listy; ukrycie przy pustej historii; refetch po Usuń Interval (F-4).
 - Usuń Interval na `/summary`: ten sam endpoint co F-10; modal + toast; refresh listy — bez wymogu `DELETE /tracking`.
 - Start trackingu: opcjonalny select aktywnych tasków; resume bez wyboru taska.
@@ -168,10 +184,10 @@ F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home`: powier
 
 ### Wolno
 
-- Persystować preferencję dark mode w `localStorage` (lub równoważne).
+- Persystować preferencję dark mode i stan raila w `localStorage` (lub równoważne).
 - Używać wspólnych komponentów shadcn w `components/ui` (w tym Dialog do create katalogu oraz Sonner / `Toaster` w layout).
 - Stopniowo przenosić panele ze stanu wyjściowego do `features/*`.
-- Traktować `docs/mockups/` jako podpowiedź historyczną przy implementacji DS — bez wymogu 1:1 z plikami mockupów.
+- Traktować `mockups/1/` jako referencję wizualną przy implementacji DS tej legalizacji; `docs/mockups/` — podpowiedź historyczna.
 - Pozostawić UI rejestracji i Google login nieaktywne w non-production (spójnie z F-9 / F-14 / decyzją production-only).
 
 ### Nie wolno
@@ -180,10 +196,12 @@ F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home`: powier
 - Implementować przejść sesji trackingu wyłącznie w React jako SSOT.
 - Pomijać paginacji na `/summary` albo hardcodować nieskończoną listę bez `page`/`pageSize`.
 - Hardcodować nieskończoną listę na `/sheets` bez `page`/`pageSize` (F-12 wymaga trybu paginacji z UI).
+- Renderować listę `/sheets` / readouty / „Wiersze” z live Google (F-12).
+- Pokazywać pustą tabelę w empty `/sheets` zamiast stanów credential / pusta lista (F-12).
 - Wprowadzać drugiego zestawu fontów/kolorów poza tokenami DS bez aktualizacji `frontend_ux.md`.
 - Wymagać zgodności układu z plikami w `docs/mockups/` jako SoT / bramki akceptacji.
 - Wymagać unit testów komponentów jako bramki v1 (`docs/testy.md`).
-- Wdrażać fioletowego gradientu AI ani drugiego accentu konkurującego z terracotta v1.
+- Wdrażać fioletowego gradientu AI, accentu terracotta jako obowiązującego, ani drugiego accentu konkurującego z teal mockupu 1.
 - Trzymać formularz create employers/projects jako inline na stronie zamiast w modalu (F-8).
 - Zmieniać wspólny komponent Dialogu w `components/ui` wyłącznie pod układ modalu „Zadania” / create `/projects` (różnice tylko klasami przekazanymi z zewnątrz — F-8a).
 - Zarządzać zadaniami istniejącego projektu poza Dialogiem „Zadania” (osobna trasa, ekran lub sekcja w modalu Edytuj — F-8 / F-8a).
@@ -199,8 +217,9 @@ F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home`: powier
 - Oferować eksport w formatach innych niż `.xlsx` jako część v1.
 - Traktować Google login jako jedyny sposób logowania w production (F-14 wymaga fallbacku formularza).
 - Pokazywać CTA Google login w non-production.
-- Trzymać osobne buttony **Wyloguj** i **Połącz z Sheets** w top barze jako kanon (zamiast pozycji w menu użytkownika — F-18).
-- Trzymać osobny toggle motywu w top barze jako kanon (motyw wyłącznie w menu — F-5 / F-18).
+- Trzymać osobne buttony **Wyloguj** i **Połącz z Sheets** poza menu użytkownika w railu jako kanon (F-18).
+- Trzymać slim top bar jako kanon nawigacji zamiast raila (F-13).
+- Trzymać osobny toggle motywu poza menu jako kanon (motyw wyłącznie w menu — F-5 / F-18).
 - Traktować pozycję **Klucze API** jako disabled placeholder bez modala (F-18: aktywny flow wymagany).
 - Pokazywać plaintext klucza poza jednorazowym podglądem po create albo omijać komunikat limitu 3.
 - Pokazywać input nazwy / **„Wygeneruj klucz”** na starcie modala albo po create (obok boxa plaintext) zamiast flow **Dodaj** → create → reveal + **Zapisz** (F-18).
@@ -210,29 +229,31 @@ F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home`: powier
 - Montować pływający box interwału na `/` lub `/home` (F-21: brak na tych trasach).
 - Traktować minimize/expand boxa jako pause/resume trackingu (F-21).
 - Wprowadzać nowych endpointów trackingu wyłącznie pod box (F-21 / F-2).
+- Traktować UI jako „desktop-only” albo zawężać używalność poza wybranymi breakpointami w zakresie 320–2560px+ (F-6a).
+- Ignorować WCAG 2.2 AA (kontrast / fokus / etykiety) w light lub dark (F-6a).
 
 ### Zatwierdzony stack (obszar)
 
 - Next.js (App Router), React, Tailwind, shadcn/ui (w tym Sonner), iconify/react, Zod.
-- Fonty: Sora, Source Sans 3 via `next/font`.
-- Palette / layout: tabela tokenów i DS w `docs/frontend_ux.md` (mockupy = wzór startowy, nie SoT).
+- Fonty: Space Grotesk, Inter via `next/font` (lub równoważne).
+- Palette / layout: tabela tokenów i DS mockupu 1 w `docs/frontend_ux.md` (referencja `mockups/1/`).
 - SSE (EventSource) dla feedu dnia.
 
 ## Kryteria akceptacji
 
-- [ ] Zalogowany user nawiguje `/home` ↔ `/employers` ↔ `/projects` ↔ `/summary` ↔ `/export` ↔ `/sheets`.
-- [ ] Pause/resume resetuje widoczny licznik segmentu; `/home` ma dominantę timera wg DS v1, zwijany blok „Statystyki dzienne” (ukryty przy pustej dobie; metryki z BFF/`GET /statistics/day`; refetch po SSE) oraz zwijany blok „Interwały dobowe” (SSE, newest-first, wszystkie projekty bieżącej doby; domyślnie zwinięty).
-- [ ] `/summary` zmienia stronę i `pageSize` z widocznym efektem na liście (API paginuje); Usuń widoczny na zamkniętym Interval, brak na otwartym; Usuń → modal → toast; po sukcesie lista i „Statystyki” spójne (refresh + refetch); brak regresji Usuń na `/home`; pod filtrami zwijany blok „Statystyki” (domyślnie zwinięty; ukryty przy pustej historii; metryki z BFF/`GET /statistics/summary`; bez sumowania tabeli; niezależny od filtrów); etykiety „Czas pracy” / „Przerwy” / „Projekty”.
-- [ ] `/export` generuje `.xlsx` z wybranymi filtrami; `/sheets` pokazuje statusy i delete; zmiana `pageSize` / strony ma widoczny efekt na liście (API paginuje); UI zawsze wysyła `page`+`pageSize`; po Usuń refresh z regułą pustej strony (`page > 1` → zejście o 1).
-- [ ] Switch motywu w menu użytkownika przełącza tokeny na `html` / root (w tym primary terracotta light/dark); off = `dark`, on = `light`; etykieta wartości pod switchem.
+- [ ] Zalogowany user nawiguje `/home` ↔ `/employers` ↔ `/projects` ↔ `/summary` ↔ `/export` ↔ `/sheets` przez **rail**.
+- [ ] Pause/resume resetuje widoczny licznik segmentu; `/home` ma PageHead, connected controls, Ribbon, zwijany blok „Statystyki dzienne” z bar chart (ukryty przy pustej dobie; metryki z BFF/`GET /statistics/day`; refetch po SSE) oraz zwijany blok „Interwały dobowe” w układzie spine (SSE, newest-first; domyślnie zwinięty).
+- [ ] `/summary`: „Wyczyść filtry” + „Skocz do strony” (lub równoważne); zmienia stronę i `pageSize` z widocznym efektem; Usuń widoczny na zamkniętym Interval, brak na otwartym; Usuń → modal → toast; po sukcesie lista i „Statystyki” spójne; zwijany blok „Statystyki” z bar chart; etykiety „Czas pracy” / „Przerwy” / „Projekty”.
+- [ ] `/export` generuje `.xlsx`; `/sheets`: PageHead Aktywne/Wszystkie; tabela z kolumną „Wiersze” (archived = „—”); empty bez credentiala vs pusta lista; zmiana `pageSize` / strony ma efekt; UI zawsze wysyła `page`+`pageSize`; po Usuń refresh z regułą pustej strony; toast `sheets_oauth`.
+- [ ] Switch motywu w menu użytkownika przełącza tokeny na `html` / root (w tym accent teal light/dark); off = `dark`, on = `light`; etykieta wartości pod switchem.
 - [ ] BFF nie zawiera logiki max-1-sesji ani enqueue Sheets.
 - [ ] Tokeny primary / tła są zgodne z tabelą w `docs/frontend_ux.md`, nie z domyślnym szablonem shadcn „purple”.
-- [ ] Na `/employers` i `/projects`: **Dodaj** otwiera/zamyka modal; create/edit tylko w Dialog; **Zapisz**; sukces (create / Edytuj / usuń): toast + pauza 0,5–0,7 s + close + refresh; błąd: toast, modal otwarty; Anuluj/×/overlay zamyka bez zapisu i resetuje formularz.
-- [ ] `/projects`: **Edytuj** otwiera ten sam Dialog wypełniony (metadane); Zapisz → PATCH bez `tasks`; zamknięcie bez zapisu; **brak** sekcji zadań w modalu Edytuj.
+- [ ] Na `/employers` i `/projects`: **Dodaj** otwiera/zamyka modal; create/edit tylko w Dialog; **Zapisz**; sukces (create / Edytuj / usuń): toast + pauza 0,5–0,7 s + close + refresh; błąd: toast, modal otwarty; Anuluj/×/overlay zamyka bez zapisu i resetuje formularz; `/employers` ma opcjonalne `note` (lista + dialog).
+- [ ] `/projects`: **Edytuj** otwiera ten sam Dialog wypełniony (metadane); Zapisz → PATCH bez `tasks`; zamknięcie bez zapisu; **brak** sekcji zadań w modalu Edytuj; lista pokazuje `stack` / ikonę GitHub gdy obecne.
 - [ ] Modal create `/projects`: opcjonalne `stack` / `githubUrl`; puste `githubUrl` nie blokuje submit; sekcja zadań startowych z przewijaniem i widoczną stopką; Enter w sekcji dodaje wiersz; pusty wiersz przy zapisie odrzucany po cichu.
 - [ ] Modal create/edit `/projects`: switch „projekt własny”; select z „bez pracodawcy” na końcu; pracodawca nieobowiązkowy; etykieta „projekt własny” dla systemowego `self`.
 - [ ] `/projects`: przycisk z licznikiem aktywnych zadań na wierszu otwiera Dialog „Zadania”; zapis per wiersz (`PATCH` z samym `tasks[]`); modal zostaje otwarty po zapisie; newest-first; nowy wiersz na górze; „Zapisz” tylko przy dirty; usunięcie zapisanego z potwierdzeniem toastem + soft delete.
-- [ ] `/home`: opcjonalny select aktywnych tasków przy starcie (nie blokuje startu bez wyboru); resume bez UI taska; układ timer → select → statystyki → interwały dobowe; oba bloki domyślnie zwinięte.
+- [ ] `/home`: opcjonalny select aktywnych tasków przy starcie (nie blokuje startu bez wyboru); resume bez UI taska; układ PageHead → timer/controls → select → Ribbon → statystyki → spine; oba bloki collapse domyślnie zwinięte.
 - [ ] Linia kontekstu pod licznikiem: bez taska → `projekt · status {status}` (lub samo `status {status}`); z wybranym `taskId` → `projekt · task · status {status}`; przy running/paused nazwa taska nadal z `taskId` stanu panelu (bez odczytu z payloadu sesji).
 - [ ] Blok „Interwały dobowe”: Dodaj → Dialog (projekt must, data informacyjna, timepickery, podgląd czasu); walidacja blokuje `start >= end` / puste godziny; bez Task w formularzu; Usuń tylko zamknięty → confirm jak sheets; po sukcesie lista i stats odzwierciedlają zmianę bez lokalnego sumowania feedu.
 - [ ] Blok „Statystyki dzienne” nie sumuje feedu lokalnie; przy braku interwałów doby jest ukryty; etykiety „Czas pracy” / „Przerwy” / „Projekty”; brak regresji względem bloku „Statystyki” na `/summary`.
@@ -244,13 +265,16 @@ F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home`: powier
 - [ ] Login UI bez nowych reguł złożoności hasła.
 - [ ] W non-production rejestracja nieaktywna / niedostępna; brak CTA Google login.
 - [ ] W production na `/` widoczne CTA „Zaloguj z Google” oraz formularz login/register (fallback).
-- [ ] Logo: poza `/home` prowadzi do `/home`; na `/home` widoczne bez nawigacji.
-- [ ] Top bar bez osobnych buttonów Wyloguj / Połącz z Sheets i bez osobnego toggle motywu; menu użytkownika z kolejnością: switch motywu → Klucze API (aktywne → modal) → Połącz z Sheets → Wyloguj; pozycje wyrównane do prawej krawędzi panelu.
+- [ ] Brand w railu: poza `/home` prowadzi do `/home`; na `/home` widoczne bez nawigacji.
+- [ ] Shell = rail (nie slim top bar); menu użytkownika z kolejnością: switch motywu → Klucze API (aktywne → modal) → Połącz z Sheets → Wyloguj; bez osobnego toggle motywu poza menu.
 - [ ] Modal „Klucze API”: start = lista / „Brak kluczy API” + Dodaj + Zamknij; po Dodaj = input + Wygeneruj klucz; po create = lista + plaintext + Kopiuj + Zapisz (bez formularza); przy 3 kluczach bez Dodaj + komunikat limitu.
 - [ ] Sześć tras `(app)` ma `metadata.title` zgodny z F-19 / `docs/frontend_ux.md` (w tym wyjątek `/home`).
 - [ ] Gate `/`: żywy access → `/home`; sam refresh → odnowienie, dopiero po sukcesie `/home`; fail → clear + login; brak auto-`/home` na samym `tt_refresh` (F-20).
 - [ ] Gate `(app)` spójny z F-20 / F-11: martwa sesja → clear → `/`; brak pętli redirectów.
-- [ ] Pływający box interwału: widoczny na trasach `(app)` poza `/home`; **brak** na `/` i `/home`; prawy dolny róg; stany otwarty/zminimalizowany + toggle; timer = czas segmentu; disabled buttonów 1:1 z `/home`; `sessionStorage` + default desktop otwarty / mobile zminimalizowany (breakpoint shell / DS v1) (F-21).
+- [ ] Pływający box interwału: widoczny na trasach `(app)` poza `/home`; **brak** na `/` i `/home`; prawy dolny róg; stany otwarty/zminimalizowany + toggle; timer = czas segmentu; disabled buttonów 1:1 z `/home`; `sessionStorage` + default desktop otwarty / mobile zminimalizowany (breakpoint shell / DS); semantyka F-21 nietknięta (F-21).
+- [ ] Tokeny / fonty zgodne z DS mockupu 1 (teal, Space Grotesk, Inter); terracotta / Sora **nie** obowiązują jako accent / display.
+- [ ] UI w pełni używalne w viewportach **320px** oraz **2560px+** (oraz typowych szerokościach pomiędzy): bez poziomego scrolla strony jako jedynego sposobu obsługi; rail/scrim i box działają w tym zakresie (F-6a).
+- [ ] Spełnione kryteria **WCAG 2.2 AA** dla kontrastu, widocznego fokusu i etykiet kontrolek w light i dark (F-6a).
 
 ## Poza zakresem
 

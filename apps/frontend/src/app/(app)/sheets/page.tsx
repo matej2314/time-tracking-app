@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
+import { PageHead } from "@/components/page-head";
 import { SheetsPanel } from "@/features/sheets/sheets-panel";
 import type { SheetsListResult } from "@/features/sheets/sheets.types";
 import { proxyToApi } from "@/lib/api";
@@ -37,10 +38,15 @@ export default async function SheetsPage(): Promise<ReactElement> {
     redirect("/");
   }
   return (
-    <SheetsPanel
-      initialSheets={
-        result.status < 400 ? asSheetsList(result.body) : EMPTY_SHEETS
-      }
-    />
+    <>
+      <PageHead title="Arkusze" />
+      <div className="mx-auto w-full max-w-[var(--measure)] px-[clamp(1rem,3vw,2.2rem)] pt-6">
+        <SheetsPanel
+          initialSheets={
+            result.status < 400 ? asSheetsList(result.body) : EMPTY_SHEETS
+          }
+        />
+      </div>
+    </>
   );
 }

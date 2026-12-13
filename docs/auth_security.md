@@ -1,7 +1,7 @@
 ---
-wersja: 10
+wersja: 11
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-11
+data_modyfikacji: 2026-12-13
 ---
 
 # Auth i bezpieczeństwo — Time Tracking App
@@ -24,7 +24,7 @@ Nie mylić: OAuth Sheets dla kont hasłowych **nie** loguje do UI; Google login 
 - JWT: access TTL **15m**, refresh TTL **7d**; claim `typ`: `access` | `refresh`.
 - Cookies httpOnly: `tt_access`, `tt_refresh`, path `/`.
 - Atrybuty (jak w kodzie): `sameSite: "lax"`; `secure` gdy `COOKIE_SECURE=true`.
-- Endpointy sesji: `POST /auth/login`, `/auth/refresh`, `/auth/logout`; odczyt tożsamości: **`GET /auth/me`** (wymaga ważnej sesji cookie **lub** Bearer) → `{ user: { id, login } }` — bez haseł i tokenów; używane m.in. przez shell (etykieta menu użytkownika).
+- Endpointy sesji: `POST /auth/login`, `/auth/refresh`, `/auth/logout`; odczyt tożsamości: **`GET /auth/me`** (wymaga ważnej sesji cookie **lub** Bearer) → `{ user: { id, login, hasSheetsCredential } }` — `hasSheetsCredential` informuje UI o **obecności** credentiala Sheets w DB (boolean); **bez** haseł, **bez** `googleRefreshToken` / ciphertext / plaintextu tokenów w odpowiedzi; używane m.in. przez shell (etykieta menu) oraz empty state `/sheets`.
 - **Sesja ważna vs obecność cookie:** obecność `tt_access` / `tt_refresh` w jarze **nie** oznacza sesji ważnej. Sesja ważna = udowodniona tożsamość: ważny access (`GET /auth/me` OK) **albo** udane odnowienie przez refresh (BFF → Nest `/auth/refresh`, typowo Route Handler `refresh-redirect` z `Set-Cookie`). Sam `tt_refresh` wymaga odnowienia zanim BFF / layout uzna użytkownika za zalogowanego.
 - **Martwa sesja:** są cookies `tt_*`, ale nie da się ustalić tożsamości (`GET /auth/me` → 401) **i** odnowienie przez refresh się nie udaje (albo jest zablokowane one-shot bounce po nieudanym odzyskaniu). Przy martwej sesji / fail odnowienia BFF **musi** wyczyścić `tt_access`, `tt_refresh` oraz pomocnicze `tt_refresh_bounce`, potem dopiero pokazać logowanie (`/` / redirect na `/`).
 - **Happy path odnowienia:** wygasły access + **ważny** refresh → BFF odnawia sesję → dalsza praca w appce bez pętli redirectów.
@@ -34,6 +34,8 @@ Nie mylić: OAuth Sheets dla kont hasłowych **nie** loguje do UI; Google login 
 **Zmiana względem:** domniemanie „cookie `tt_*` w jarze = zalogowany / wolno wejść do `(app)`”. Obowiązuje: sesja ważna tylko po udowodnionej tożsamości (me OK lub udane odnowienie); fail / martwa sesja → clear cookies przed loginem.
 
 **Zmiana względem:** brak jawnego endpointu odczytu bieżącego użytkownika. Obowiązuje `GET /auth/me` przy ważnej sesji / Bearer.
+
+**Zmiana względem:** `/auth/me` bez sygnału o credentialu Sheets. Obowiązuje `hasSheetsCredential`; zakaz ekspozycji `googleRefreshToken` / ciphertext w odpowiedziach HTTP (w tym `/auth/me`).
 - **Rejestracja (production):** `POST /auth/register` — body: e-mail + hasło; konto od razu aktywne (bez potwierdzenia e-mail); **bez limitu** liczby użytkowników (kolejne rejestracje tworzą kolejne konta; konflikt tylko przy kolizji unikalnego e-mail/login). Endpoint aktywny **tylko** przy `NODE_ENV=production`; poza production niedostępny (dev bez zmian — seed / login jak dziś). Sukces rejestracji **nie** ustawia cookies; użytkownik loguje się osobno przez `POST /auth/login` albo Google login.
 - **Polityka hasła (tylko register):** hasło musi mieć długość **12–32** znaków oraz ≥1 cyfrę `0-9`, ≥1 wielką literę `A-Z` i ≥1 znak specjalny z listy ``!@#$%^&*()_+-=[]{}|;:,.<>?``. Alfabet liter/cyfr: tylko ASCII; klasy nie zastępują się nawzajem; znaki spoza listy specjalnych nie liczą się jako „specjalny”. **Bez** wymogu małej litery. API = SoT odrzucenia (przed hashem/zapisem); BFF może lustrzać te same reguły (jak mismatch haseł). Istniejące konta: bez wymuszonej zmiany hasła.
 - **`POST /auth/login`:** weryfikacja hasła jak dziś (hash / match) — **bez** rewalidacji złożoności; słabsze hasła istniejących kont nadal logują się. Login e-mail+hasło i register pozostają **pełnoprawnym fallbackiem** obok Google.
@@ -67,6 +69,7 @@ Nie mylić: OAuth Sheets dla kont hasłowych **nie** loguje do UI; Google login 
 - **Konta hasłowe:** OAuth Sheets bez zmian — `/integrations/sheets/*`; login hasłem **nie** dostaje scope Sheets.
 - **Zmiana względem:** „tokeny Google w `.env` / `.env.google` (instancja jednoużytkownikowa)”. Obowiązuje: refresh token użytkownika w kolumnie **`User.googleRefreshToken`** (ciphertext at-rest; klucz szyfrowania w env, np. `GOOGLE_TOKEN_ENCRYPTION_KEY`); app client secrets (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`) nadal w `.env` (wspólne dla instancji). Redirect URI: Sheets → `GOOGLE_REDIRECT_URI` (pod `/integrations/sheets/…`); Google login → `GOOGLE_LOGIN_REDIRECT_URI` (pod `/auth/google/callback`). `.env.google` **nie** jest SoT runtime.
 - Nie logować wartości tokenów; nie wkładać ich do cookies sesji UI (`tt_*` ≠ token Sheets).
+- UI poznaje wyłącznie **obecność** credentiala (`hasSheetsCredential` w `/auth/me`) — nigdy samego sekretu.
 
 ## Publiczne i sekrety
 

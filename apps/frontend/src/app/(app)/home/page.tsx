@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
+import { PageHead } from "@/components/page-head";
 import { TrackingPanel } from "@/features/tracking/tracking-panel";
 import {
   projectsFromBody,
@@ -37,6 +38,11 @@ export default async function HomePage(): Promise<ReactElement> {
   const session = sessionFromActive(activeResult.status, activeResult.body);
 
   return (
-    <TrackingPanel initialProjects={projects} initialSession={session} />
+    <>
+      <PageHead title="Tracking" titleClassName="leading-none" />
+      <div className="mx-auto w-full max-w-[var(--measure)] px-[clamp(1rem,3vw,2.2rem)] pt-6">
+        <TrackingPanel initialProjects={projects} initialSession={session} />
+      </div>
+    </>
   );
 }

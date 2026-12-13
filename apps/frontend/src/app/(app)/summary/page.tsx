@@ -6,6 +6,7 @@ import type {
   CatalogEmployer,
   CatalogProject,
 } from "@/features/catalog/catalog.types";
+import { PageHead } from "@/components/page-head";
 import { SummaryPanel } from "@/features/summary/summary-panel";
 import type { IntervalsListResult } from "@/features/summary/summary.types";
 import { proxyToApi } from "@/lib/api";
@@ -58,14 +59,19 @@ export default async function SummaryPage(): Promise<ReactElement> {
   }
 
   return (
-    <SummaryPanel
-      initialEmployers={employersResult.body as CatalogEmployer[]}
-      initialProjects={projectsResult.body as CatalogProject[]}
-      initialIntervals={
-        intervalsResult.status < 400
-          ? asIntervals(intervalsResult.body)
-          : EMPTY_INTERVALS
-      }
-    />
+    <>
+      <PageHead title="Podsumowanie" />
+      <div className="mx-auto w-full max-w-[var(--measure)] px-[clamp(1rem,3vw,2.2rem)] pt-6">
+        <SummaryPanel
+          initialEmployers={employersResult.body as CatalogEmployer[]}
+          initialProjects={projectsResult.body as CatalogProject[]}
+          initialIntervals={
+            intervalsResult.status < 400
+              ? asIntervals(intervalsResult.body)
+              : EMPTY_INTERVALS
+          }
+        />
+      </div>
+    </>
   );
 }

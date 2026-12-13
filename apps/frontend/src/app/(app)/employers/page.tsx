@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
+import { PageHead } from "@/components/page-head";
 import { EmployersPanel } from "@/features/catalog/employers-panel";
 import type { CatalogEmployer } from "@/features/catalog/catalog.types";
 import { proxyToApi } from "@/lib/api";
@@ -21,6 +22,11 @@ export default async function EmployersPage(): Promise<ReactElement> {
   }
 
   return (
-    <EmployersPanel initialEmployers={result.body as CatalogEmployer[]} />
+    <>
+      <PageHead title="Pracodawcy" />
+      <div className="mx-auto w-full max-w-[var(--measure)] px-[clamp(1rem,3vw,2.2rem)] pt-6">
+        <EmployersPanel initialEmployers={result.body as CatalogEmployer[]} />
+      </div>
+    </>
   );
 }

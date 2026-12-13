@@ -1,7 +1,7 @@
 ---
-wersja: 16
+wersja: 17
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-11
+data_modyfikacji: 2026-12-13
 ---
 
 # Słownik — Time Tracking App
@@ -23,7 +23,7 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | **Segment** | Bieżący odcinek licznika **w UI** (praca lub pauza). Resetuje się przy pause/resume; **nie** jest osobną encją DB. |
 | **Pływający box interwału** | Powierzchnia UI na trasach `(app)` **poza** `/home`: info o segmencie (projekt, typ interwału, czas segmentu; w stanie otwartym także opcjonalny task) + sterowanie trackingiem (selecty + Start / Pause / Resume / Stop). Stany UI: **otwarty** / **zminimalizowany** (`sessionStorage`; default desktop otwarty, mobile zminimalizowany). Pozycja: prawy dolny róg viewportu. **Brak** na `/` i `/home`. Ten sam lifecycle API co panel na `/home` — inna powierzchnia. |
 | **IntervalType** | `'work' \| 'pause'` — typ intervala (i prezentacji segmentu). |
-| **Employer (pracodawca / zleceniodawca)** | Encja opisująca, **dla kogo** idzie projekt. Dwa rodzaje: (1) **zwykły rekord** — CRUD użytkownika przez `/employers`; (2) **systemowy `self`** — jeden rekord per `userId`, tworzony przez system (np. lazy przy pierwszym create z flagą `self`); użytkownik **nie** tworzy / nie usuwa / nie edytuje go przez CRUD. W UI i Sheets systemowy `self` ma stałą etykietę **„projekt własny”**. **Zmiana względem:** „`self` = zwykły rekord CRUD / konwencja nazwy”. |
+| **Employer (pracodawca / zleceniodawca)** | Encja opisująca, **dla kogo** idzie projekt. Dwa rodzaje: (1) **zwykły rekord** — CRUD użytkownika przez `/employers`; (2) **systemowy `self`** — jeden rekord per `userId`, tworzony przez system (np. lazy przy pierwszym create z flagą `self`); użytkownik **nie** tworzy / nie usuwa / nie edytuje go przez CRUD. W UI i Sheets systemowy `self` ma stałą etykietę **„projekt własny”**. Zwykły rekord ma opcjonalne pole **`note`** (nullable string — krótka notatka; brak wartości ≠ błąd; UI/API nie wymagają wypełnienia). **Zmiana względem:** „`self` = zwykły rekord CRUD / konwencja nazwy”. **Zmiana względem:** Employer bez pola notatki. |
 | **Project** | Projekt pracy; należy do użytkownika. Powiązanie z employerem jest **opcjonalne** (`employerId` nullable): zwykły employer, brak pracodawcy (`null`) albo FK do systemowego `self` (projekt własny). Project → wiele Task (opcjonalnie zero). Gdy Sheet `active` — arkusz 1:1. Opcjonalne atrybuty katalogowe: **`stack`** (tekst) oraz **`githubUrl`** (URL repozytorium; puste = brak). Bez osobnej encji „repo” i bez wymogu domeny `github.com`. Delete projektu soft-delete’uje taski (nie hard cascade kasujący historię powiązań intervali). |
 | **Sheet** | Metadane arkusza Google w DB (nie treść Spreadsheet API). Status: **`active`** (powiązany projekt istnieje) albo **`archived`** (orphan po delete projektu — Spreadsheet Google zostaje). |
 | **Spreadsheet Google** | Zasób zewnętrzny za portem; lifecycle usuwania tylko ze ścieżki zarządzania arkuszami (`/sheets`), nie przy delete projektu. |

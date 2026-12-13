@@ -129,10 +129,7 @@ export function SheetsPanel({
 
   return (
     <div>
-      <h1 className="font-(family-name:--font-display) text-2xl font-bold tracking-tight">
-        Arkusze
-      </h1>
-      <ul className="mt-4">
+      <ul>
         {result.items.map((sheet) => (
           <li
             key={sheet.id}

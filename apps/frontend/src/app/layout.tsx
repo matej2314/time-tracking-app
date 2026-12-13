@@ -1,4 +1,4 @@
-import localFont from "next/font/local";
+import { Inter, Space_Grotesk } from "next/font/google";
 import { cookies } from "next/headers";
 import { CONFIRM_TOASTER_ID, Toaster } from "@/components/ui/sonner";
 import { THEME_COOKIE, themeFromCookie } from "@/lib/theme";
@@ -7,26 +7,14 @@ import type { Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-const sora = localFont({
-  src: "../../public/fonts/sora/Sora-VariableFont_wght.ttf",
-  weight: "100 800",
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin", "latin-ext"],
   display: "swap",
   variable: "--font-display",
 });
 
-const sourceSans = localFont({
-  src: [
-    {
-      path: "../../public/fonts/source-sans-3/SourceSans3-VariableFont_wght.ttf",
-      weight: "200 900",
-      style: "normal",
-    },
-    {
-      path: "../../public/fonts/source-sans-3/SourceSans3-Italic-VariableFont_wght.ttf",
-      weight: "200 900",
-      style: "italic",
-    },
-  ],
+const inter = Inter({
+  subsets: ["latin", "latin-ext"],
   display: "swap",
   variable: "--font-sans",
 });
@@ -50,8 +38,8 @@ export default async function RootLayout({
       lang="pl"
       className={cn(
         "font-sans",
-        sora.variable,
-        sourceSans.variable,
+        spaceGrotesk.variable,
+        inter.variable,
         theme === "dark" && "dark",
       )}
       suppressHydrationWarning

@@ -1,7 +1,7 @@
 ---
-wersja: 11
+wersja: 12
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-11
+data_modyfikacji: 2026-12-13
 ---
 
 # SPEC — Persistence
@@ -28,7 +28,11 @@ F-3b. Relacja **project → employer** jest **opcjonalna**: `Project.employerId`
 
 F-3c. Systemowy Employer **`self`**: co najwyżej jeden rekord per `userId`; tworzony przez system (np. lazy przy pierwszym create z flagą `self`); **poza** CRUD użytkownika (`/employers` nie tworzy / nie usuwa / nie edytuje tego rekordu). Projekt własny ma FK do tego rekordu (nie `null`). **Bez** wymogu automatycznej migracji historycznych employerów o nazwie „self” (lub równoważnej).
 
+F-3c′. Zwykły Employer ma opcjonalne pole **`note`** (nullable string). Migracja bezpieczna (nullable; **bez** wymaganego backfillu). Brak wartości ≠ błąd; create/update **nie** wymagają `note`.
+
 **Zmiana względem:** obowiązkowa relacja project→employer oraz traktowanie `self` jak zwykłego rekordu CRUD / konwencji nazwy. Obowiązuje nullable FK + systemowy `self` wg `docs/dictionary.md`.
+
+**Zmiana względem:** Employer bez `note`. Obowiązuje opcjonalne `note` wg `docs/dictionary.md`.
 
 F-3d. Encja **Task**: `taskId`, `taskName` (wymagane), `taskDescription` (opcjonalne, nullable); należy do Project. Soft delete (np. `deletedAt` / równoważne): rekord zostaje w DB. Interval typu `work` ma opcjonalne **`taskId` nullable**. Soft delete taska / delete projektu **nie** hard-delete’uje tasków kosztem historii ani **nie** nulluje `taskId` na intervalach „dla porządku”. Delete projektu → soft delete tasków projektu; intervale zostają.
 
@@ -46,9 +50,13 @@ F-6a. Ręczne create zamkniętej sesji (`POST /tracking/manual`): w **jednej tra
 
 **Zmiana względem:** F-6a bez jawnego ograniczenia delete do zamkniętych Interval. Obowiązuje: otwarty Interval poza zakresem `DELETE /intervals/:intervalId`.
 
-F-7. Encja Sheet ma status **`active` | `archived`**. `active` = powiązany projekt istnieje; `archived` = orphan po delete projektu (brak żywego powiązania projektu). Delete projektu: dane trackingu/intervali wg dotychczasowego modelu (intervale i `taskId` zostają); Taski projektu → soft delete; Sheet → **`archived`**; **bez** wymagania usunięcia Spreadsheet Google.
+F-7. Encja Sheet ma status **`active` | `archived`**. `active` = powiązany projekt istnieje; `archived` = orphan po delete projektu (brak żywego powiązania projektu: **`projectId` null** + zachowane denormalizowane **`projectName`**). Delete projektu: dane trackingu/intervali wg dotychczasowego modelu (intervale i `taskId` zostają); Taski projektu → soft delete; Sheet → **`archived`**; **bez** wymagania usunięcia Spreadsheet Google.
+
+**F-7a. Licznik „Wiersze” (dane, nie UI):** dla Sheet `active` = liczba `Tracking` z **`isSynced=true`** powiązanych z `projectId` arkusza; wyliczenie wyłącznie z DB — **bez** Google. Dla `archived` kontrakt listy może zwracać `null` / pominięcie (UI zawsze „—”).
 
 Zmiana względem: wcześniejszy model zakładający trwałe 1:1 sheet↔project bez statusu archive oraz (w docs) cascade delete spreadsheet przy delete projektu. Obowiązuje archive w DB; delete Spreadsheet tylko ze ścieżki `/sheets` (`SPEC-SHEETS.md`).
+
+**Zmiana względem:** brak jawnej normy liczenia synced sesji pod listę `/sheets`. Obowiązuje F-7a.
 
 F-8. Delete metadanych Sheet z UI: przy `active` — odpięcie od projektu + usunięcie rekordu Sheet; przy `archived` — usunięcie rekordu Sheet **bez** weryfikacji / lookupu projektu w DB. Rekordy projektu / trackingów przy delete `active` **zostają**.
 
@@ -108,11 +116,13 @@ F-11. Encja / tabela **`ApiKeys`**: pola `keyId` (brand `ApiKeyId`), `keyName` (
 - [ ] Jedna lokalizacja schematu i migracji: `packages/db`.
 - [ ] Api i worker startują na tym samym wygenerowanym kliencie / schemacie.
 - [ ] Migracja zawiera model intervali z typem `work`/`pause` (gdy zakres produktu jest wdrożony) oraz constraint jednej aktywnej sesji na usera.
-- [ ] Model Sheet zawiera status `active`/`archived` (lub równoważny) zgodny z F-7.
+- [ ] Model Sheet zawiera status `active`/`archived` (lub równoważny) zgodny z F-7; `archived` ⇒ `projectId` null + zachowane `projectName`.
+- [ ] Licznik „Wiersze” dla `active` = count Tracking `isSynced=true` po `projectId` (F-7a); bez Google.
 - [ ] Model User zawiera nullable `googleRefreshToken` (semantyka ciphertext) zgodne z F-9 oraz nullable `passwordHash` zgodne z F-10.
 - [ ] Model Project zawiera nullable `stack` oraz nullable `githubUrl` zgodne z F-3a.
 - [ ] Model Project ma nullable `employerId` (F-3b); migracja nie nadpisuje istniejących FK.
 - [ ] Systemowy Employer `self` per `userId` jest wyrażalny w modelu i poza CRUD użytkownika (F-3c).
+- [ ] Zwykły Employer ma opcjonalne nullable `note` (F-3c′); migracja bez wymaganego backfillu.
 - [ ] Model Task (F-3d): soft delete; Project 1:N Task; Interval opcjonalnie N:1 Task (`taskId` nullable); soft delete / delete projektu nie nulluje `taskId` ani nie kasuje historii intervali.
 - [ ] Test/scenariusz: delete projektu ustawia Sheet `archived`, soft-delete’uje taski i nie wymaga usunięcia Spreadsheet.
 - [ ] Test integracyjny: równoległy drugi `start` przy aktywnej sesji kończy się konfliktem / 403 zgodnym z API — DB nie utrzymuje dwóch aktywnych trackingów **tego samego** usera.

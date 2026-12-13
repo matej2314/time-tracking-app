@@ -1867,6 +1867,216 @@
 
 ---
 
+## Faza 31 — Design system + shell (rail, PageHead, menu) pod mockup 1
+
+**Status:** `WYKONANY`
+
+**Opis:** Redesign względem **Fazy 4** / **Fazy 16** (`WYKONANY`) — nowe tokeny (teal, Space Grotesk / Inter, niski radius) i **rail** boczny zamiast kanonu slim top bara; wspólny **PageHead**; menu użytkownika w railu. **Bez** przepisywania treści faz WYKONANY. Referencja: `mockups/1/`, `docs/frontend_ux.md`, `SPEC-FRONTEND.md` (F-6, F-3a, F-13, F-17, F-18).
+
+**DoD (faza):**
+
+- Tokeny / theme zgodne z DS mockupu 1; terracotta / Sora nie obowiązują jako accent / display.
+- App shell = rail (otwarty/zwinięty) + PageHead na trasach produktowych; nawigacja sześciu widoków bez regresji.
+- Fazy 4 / 16 / 30 nietknięte treścią `WYKONANY`.
+
+### Krok 31.1 — Tokeny / theme mockup 1
+
+**Status:** `WYKONANY`
+
+**Opis:** Wdrożyć CSS variables / Tailwind mapowanie na tokeny z `docs/frontend_ux.md` (accent teal light/dark, fonty Space Grotesk + Inter, niski radius).
+
+**DoD (krok):**
+
+- Primary / tła / typografia obserwowalnie zgodne z tabelą DS; brak terracotta jako obowiązującego accentu.
+
+### Krok 31.2 — App shell: rail + brand
+
+**Status:** `WYKONANY`
+
+**Opis:** Zamienić kanon slim top bara na rail boczny (stany otwarty/zwinięty, pamięć `localStorage`); brand F-17 w railu; nav do sześciu tras.
+
+**DoD (krok):**
+
+- Rail działa desktop/mobile (scrim); nawigacja między trasami bez regresji.
+
+### Krok 31.3 — PageHead wspólny + menu w railu
+
+**Status:** `WYKONANY`
+
+**Opis:** Wspólny PageHead (tytuł / lead / readouty); przenieść menu użytkownika (F-18) do raila — semantyka switch / Klucze API / Połącz z Sheets / Wyloguj bez zmian kontraktu.
+
+**DoD (krok):**
+
+- PageHead na kluczowych trasach; menu w railu; motyw wyłącznie w menu.
+
+### Krok 31.4 — Regresja nawigacji / shell
+
+**Status:** `WYKONANY`
+
+**Opis:** Smoke nawigacji, bramek sesji, pływającego boxa (Faza 30 — semantyka bez zmian).
+
+**DoD (krok):**
+
+- Brak regresji F-20 / F-21; Fazy 4/16/30 nietknięte treścią.
+
+---
+
+## Faza 32 — `/home`: Ribbon, spine, connected controls, stats chart
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Rozszerzenie UX `/home` względem **Fazy 10** / **22** / **23** (`WYKONANY`) — Ribbon (oś doby), spine w feedzie, connected timer controls, bar chart w statystykach. Spójność z pływającym boxem (**Faza 30**, `WYKONANY`) bez zmiany semantyki boxa. Kontrakt: `docs/frontend_ux.md`, `SPEC-FRONTEND.md` (F-3, F-10).
+
+**DoD (faza):**
+
+- `/home` ma PageHead + connected controls + Ribbon + spine + bar chart w „Statystykach dziennych”.
+- Semantyka Fazy 30 (box) bez zmian; Fazy 10/22/23 nietknięte treścią `WYKONANY`.
+
+### Krok 32.1 — Connected controls + PageHead `/home`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Listwa Start/Pause/Resume/Stop; readouty PageHead z `GET /statistics/day`.
+
+**DoD (krok):**
+
+- Controls jako jedna listwa; readouty z DB/API bez Google.
+
+### Krok 32.2 — Ribbon (oś doby)
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Sekcja „Przebieg dnia” z Ribbon — odcinki dnia na wspólnej skali godzinowej.
+
+**DoD (krok):**
+
+- Ribbon renderuje odcinki z danych dnia; bez live Google.
+
+### Krok 32.3 — Spine feed + bar chart stats
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** „Interwały dobowe” w układzie spine; „Statystyki dzienne” z bar chart per projekt (work).
+
+**DoD (krok):**
+
+- Spine + bar chart obserwowalne; SSE / refetch bez regresji; Dodaj/Usuń bez regresji.
+
+### Krok 32.4 — Spójność z boxem (Faza 30)
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Wizualne dopasowanie boxa do DS; semantyka F-21 bez unieważnienia.
+
+**DoD (krok):**
+
+- Box poza `/home` działa 1:1; brak boxa na `/home`.
+
+---
+
+## Faza 33 — Katalog: `Employer.note` + prezentacja stack/GitHub (+ API/BFF)
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Migracja opcjonalnego `Employer.note` (nullable; bez wymaganego backfillu); kontrakt API/BFF create/update/list; UI `/employers` (lista + dialog); prezentacja `stack` / GitHub na liście `/projects` zgodnie z docs/SPEC. Kontrakt: `docs/dictionary.md`, `docs/frontend_ux.md`, `SPEC-PERSISTENCE.md` (F-3c′), `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` (F-8).
+
+**DoD (faza):**
+
+- `note` opcjonalne end-to-end (DB → API → BFF → FE); brak wartości ≠ błąd.
+- Lista `/projects` pokazuje stack / ikonę GitHub gdy obecne.
+
+### Krok 33.1 — Migracja + model `note`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Nullable `note` na Employer; migracja bezpieczna.
+
+**DoD (krok):**
+
+- Schema + migracja; brak wymaganego backfillu.
+
+### Krok 33.2 — API / BFF employers `note`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Body/view create/update/list z opcjonalnym `note`; BFF cienkie proxy.
+
+**DoD (krok):**
+
+- Kontrakt HTTP pokrywa `note`; BFF bez logiki domenowej.
+
+### Krok 33.3 — UI `/employers` + lista `/projects`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Pole notatki w dialogu; prezentacja na liście employers; meta wiersza projektów ze stack/GitHub.
+
+**DoD (krok):**
+
+- Obserwowalne zgodnie z mockupem 1 / docs; brak regresji CRUD.
+
+---
+
+## Faza 34 — `/summary` UX + `/sheets` tabela, meta DB, empty Google
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** UX summary („Wyczyść filtry”, „Skocz do strony”); `/sheets` kolumny + „Wiersze” (`active` = count `isSynced`, `archived` = „—”); `meta.totalActive`; `hasSheetsCredential` w `/auth/me` + empty states; toast `sheets_oauth`. Odniesienie do **Fazy 25** / **8** (`WYKONANY`) — nowy zakres, nie edycja starych kroków. Kontrakt: `docs/frontend_ux.md`, `docs/sheets_integracja.md`, `docs/dokumentacja_komunikacji.md`, `docs/auth_security.md`, `SPEC-FRONTEND.md` (F-4, F-12), `SPEC-KOMUNIKACJA.md` (F-1, F-16), `SPEC-BEZPIECZENSTWO.md`, `SPEC-PERSISTENCE.md` (F-7a).
+
+**DoD (faza):**
+
+- Summary ma UX filtrów/paginacji z mockupu 1.
+- `/sheets`: PageHead Aktywne/Wszystkie; tabela z „Wiersze”; empty bez credentiala vs pusta lista; bez live Google przy liście.
+- Fazy 8 / 25 nietknięte treścią `WYKONANY`.
+
+### Krok 34.1 — `/summary`: Wyczyść filtry + Skocz do strony
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Akcje UX zgodne z `SPEC-FRONTEND.md` F-4 / mockupem 1.
+
+**DoD (krok):**
+
+- Reset filtrów i skok strony obserwowalne; brak regresji Usuń / Statystyki.
+
+### Krok 34.2 — API: `totalActive`, synced count, `hasSheetsCredential`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Rozszerzyć `GET /sheets` (meta + pole wierszy) oraz `GET /auth/me` (`hasSheetsCredential`); BFF forward; bez ekspozycji sekretów.
+
+**DoD (krok):**
+
+- Kontrakt spełnia SPEC; archived → null/pominięcie licznika; brak Google przy GET list.
+
+### Krok 34.3 — UI `/sheets`: tabela + empty states + toast OAuth
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Tabela Arkusz/Projekt/Status/Wiersze/Utworzony; empty wg credentiala; CTA „Połącz z Sheets”; toast `?sheets_oauth=`.
+
+**DoD (krok):**
+
+- Empty bez pustej tabeli; Wiersze archived = „—”; paginacja bez regresji Fazy 25.
+
+### Krok 34.4 — Regresja sheets / auth-me
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Smoke delete `active`/`archived`; menu Połącz z Sheets; brak sekretów w `/auth/me`.
+
+**DoD (krok):**
+
+- DoD fazy spełnione; Fazy 8/25 nietknięte treścią.
+
+---
+
+## MILESTONE — UI zgodne z mockupem 1 (zalegalizowany DS + brakujące powierzchnie)
+
+Milestone bez statusu do osiągnięcia (kotwica po Fazach 31–34). Oznacza: DS mockupu 1 + rail/PageHead + powierzchnie `/home` / katalog / summary / sheets z decyzji legalizacji — gotowe do osobnego feature planu / implementacji.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -1890,4 +2100,8 @@
 | ConfigService / `QUEUE_DRIVER` (Faza 28) | `architektura.md`, `architektura_katalogi_pliki.md`, `deployment.md` | `SPEC-GRANICE.md` F-14, `SPEC-BEZPIECZENSTWO.md` F-10 |
 | Bramki sesji UI / anty-pętla (Faza 29) | `auth_security.md`, `frontend_ux.md`, `testy.md` | `SPEC-BEZPIECZENSTWO.md` F-11, `SPEC-FRONTEND.md` F-20, `SPEC-TESTY.md` F-8 |
 | Pływający box interwału (Faza 30) | `frontend_ux.md`, `dokumentacja_koncepcyjna.md`, `dictionary.md` | `SPEC-FRONTEND.md` F-21 |
+| DS + rail + PageHead (Faza 31; mockup 1) | `frontend_ux.md`, `mockups/1/` | `SPEC-FRONTEND.md` F-6 / F-3a / F-13 / F-17 / F-18 |
+| `/home` Ribbon / spine / controls / chart (Faza 32) | `frontend_ux.md`, `mockups/1/` | `SPEC-FRONTEND.md` F-3 / F-10 |
+| `Employer.note` + stack/GitHub UI (Faza 33) | `dictionary.md`, `frontend_ux.md`, koncepcja | `SPEC-PERSISTENCE.md` F-3c′, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` F-8 |
+| Summary UX + sheets meta/empty Google (Faza 34) | `frontend_ux.md`, `sheets_integracja.md`, komunikacja, `auth_security.md` | `SPEC-FRONTEND.md` F-4 / F-12, `SPEC-KOMUNIKACJA.md` F-16, `SPEC-BEZPIECZENSTWO.md`, `SPEC-PERSISTENCE.md` F-7a |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

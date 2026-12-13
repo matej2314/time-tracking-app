@@ -1,7 +1,7 @@
 ---
-wersja: 16
+wersja: 17
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-11
+data_modyfikacji: 2026-12-13
 ---
 
 # Dokumentacja koncepcyjna — Time Tracking App
@@ -44,7 +44,7 @@ Stan wyjściowy repozytorium to działający monorepo (api, worker, frontend, Po
 - Widok `/export`: ręczne generowanie pliku **`.xlsx` on-demand** z filtrami łączonymi (projekt / pracodawca / zakres dat) — fallback względem syncu Sheets.
 - Widok `/sheets`: lista arkuszy ze statusem `active` / `archived`; delete wg semantyki statusu (patrz Sheets).
 - Obowiązkowa zmiana layoutu aplikacji względem stanu wyjściowego UI.
-- CRUD projektów i pracodawców; **create i edycja** projektu w modalu na `/projects` (pełna parzystość pól, w tym lista tasków); arkusz tworzony przy dodaniu projektu. Zmiana **nazwy** projektu przy Sheet `active` → asynchroniczna aktualizacja **tytułu** Spreadsheet Google (fail-soft); **bez** automatycznego przepisywania nazwy projektu w już zapisanych wierszach arkusza. Delete projektu **archiwizuje** Sheet (`archived`, orphan) oraz soft-delete’uje taski projektu; Spreadsheet Google **zostaje** jako archiwum — bez enqueue `sheets.delete-spreadsheet`; intervale i `taskId` na nich zostają.
+- CRUD projektów i pracodawców (pracodawca: opcjonalna notatka `note`); **create i edycja** projektu w modalu na `/projects` (pełna parzystość pól, w tym lista tasków); arkusz tworzony przy dodaniu projektu. Zmiana **nazwy** projektu przy Sheet `active` → asynchroniczna aktualizacja **tytułu** Spreadsheet Google (fail-soft); **bez** automatycznego przepisywania nazwy projektu w już zapisanych wierszach arkusza. Delete projektu **archiwizuje** Sheet (`archived`, orphan) oraz soft-delete’uje taski projektu; Spreadsheet Google **zostaje** jako archiwum — bez enqueue `sheets.delete-spreadsheet`; intervale i `taskId` na nich zostają.
 - **Zmiana względem:** „CRUD projektów bez ekranu edit / bez Task” oraz „arkusz usuwany przy usunięciu projektu”. Obowiązuje: Task + edycja w modalu; archive Sheet przy delete projektu; tytuł arkusza śledzi nazwę projektu.
 - **Zmiana względem:** edycja nazwy projektu bez efektu w Google. Obowiązuje job tytułu; rewrite komórek wierszy — poza tym zakresem v1 (świadome odłożenie).
 
@@ -94,7 +94,7 @@ Bez osobnych „feature’ów produktowych”, ale jako oczekiwany stan kodu:
 | Tracking | Sesja pracy nad jednym projektem (od start do stop) |
 | Interval | Odcinek `work` lub `pause` w ramach trackingu; `work` może mieć opcjonalny `taskId` |
 | Task | Zadanie w projekcie; opcjonalne przy starcie `work`; soft delete zachowuje historię |
-| Employer | Zwykły zleceniodawca (CRUD) albo systemowy `self` (etykieta „projekt własny”); projekt może też nie mieć pracodawcy |
+| Employer | Zwykły zleceniodawca (CRUD) albo systemowy `self` (etykieta „projekt własny”); projekt może też nie mieć pracodawcy; zwykły rekord — opcjonalne `note` (nullable; brak ≠ błąd) |
 | Sheet | Metadane arkusza Google; status `active` albo `archived` |
 | BFF | Cienka warstwa Next.js proxy/walidacja przed API |
 | MCP | Zewnętrzny klient AI/IDE korzystający z API |

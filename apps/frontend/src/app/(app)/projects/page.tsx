@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
+import { PageHead } from "@/components/page-head";
 import { ProjectsPanel } from "@/features/catalog/projects-panel";
 import type {
   CatalogEmployer,
@@ -33,9 +34,14 @@ export default async function ProjectsPage(): Promise<ReactElement> {
   }
 
   return (
-    <ProjectsPanel
-      initialEmployers={employersResult.body as CatalogEmployer[]}
-      initialProjects={projectsResult.body as CatalogProject[]}
-    />
+    <>
+      <PageHead title="Projekty" />
+      <div className="mx-auto w-full max-w-[var(--measure)] px-[clamp(1rem,3vw,2.2rem)] pt-6">
+        <ProjectsPanel
+          initialEmployers={employersResult.body as CatalogEmployer[]}
+          initialProjects={projectsResult.body as CatalogProject[]}
+        />
+      </div>
+    </>
   );
 }

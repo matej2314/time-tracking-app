@@ -229,11 +229,7 @@ export function SummaryPanel({
 
   return (
     <div className="w-full">
-      <h1 className="font-heading text-3xl font-semibold tracking-tight">
-        Podsumowanie
-      </h1>
-
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:max-md:grid-cols-2 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
+      <div className="grid grid-cols-1 gap-3 sm:max-md:grid-cols-2 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor="summary-project" className={labelClassName}>
             Projekt

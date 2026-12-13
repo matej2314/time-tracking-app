@@ -1,12 +1,16 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactElement, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { ThemeMenuSwitch } from "@/components/theme-menu-switch";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,17 +22,36 @@ import { FloatingIntervalBox } from "@/features/tracking/floating-interval-box";
 import { apiFetch } from "@/lib/api-fetch";
 import { cn } from "@/lib/utils";
 
+const RAIL_STORAGE_KEY = "tt-rail";
+const RAIL_DESKTOP_MQ = "(min-width: 901px)";
+
 const NAV = [
-  { href: "/home", label: "Home" },
-  { href: "/employers", label: "Pracodawcy" },
-  { href: "/projects", label: "Projekty" },
-  { href: "/sheets", label: "Arkusze" },
-  { href: "/summary", label: "Podsumowanie" },
-  { href: "/export", label: "Eksport" },
+  { href: "/home", label: "Tracking", icon: "mdi:timer-outline" },
+  { href: "/employers", label: "Pracodawcy", icon: "mdi:domain" },
+  { href: "/projects", label: "Projekty", icon: "mdi:folder-outline" },
+  { href: "/sheets", label: "Arkusze", icon: "mdi:file-table-outline" },
+  { href: "/summary", label: "Podsumowanie", icon: "mdi:chart-box-outline" },
+  { href: "/export", label: "Eksport", icon: "mdi:download-outline" },
 ] as const;
 
-const edgeX =
-  "pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]";
+function readRailOpenInitial(): boolean {
+  try {
+    const stored = window.localStorage.getItem(RAIL_STORAGE_KEY);
+    if (stored === "open") return true;
+    if (stored === "closed") return false;
+  } catch {
+    /* private mode */
+  }
+  return window.matchMedia(RAIL_DESKTOP_MQ).matches;
+}
+
+function persistRailOpen(open: boolean): void {
+  try {
+    window.localStorage.setItem(RAIL_STORAGE_KEY, open ? "open" : "closed");
+  } catch {
+    /* ignore */
+  }
+}
 
 export function AppShell({
   children,
@@ -39,22 +62,28 @@ export function AppShell({
 }): ReactElement {
   const pathname = usePathname();
   const router = useRouter();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [railOpen, setRailOpen] = useState(true);
+  const [railReady, setRailReady] = useState(false);
   const [apiKeysOpen, setApiKeysOpen] = useState(false);
+  const [narrow, setNarrow] = useState(false);
   const onHome = pathname === "/home";
 
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    function onKey(event: KeyboardEvent): void {
-      if (event.key === "Escape") setMenuOpen(false);
+  useLayoutEffect(() => {
+    setRailOpen(readRailOpenInitial());
+    setNarrow(!window.matchMedia(RAIL_DESKTOP_MQ).matches);
+    setRailReady(true);
+    const mq = window.matchMedia(RAIL_DESKTOP_MQ);
+    function onMq(): void {
+      setNarrow(!mq.matches);
     }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
+    mq.addEventListener("change", onMq);
+    return () => mq.removeEventListener("change", onMq);
+  }, []);
+
+  function setOpen(next: boolean): void {
+    setRailOpen(next);
+    persistRailOpen(next);
+  }
 
   async function logout(): Promise<void> {
     await apiFetch("/api/auth/logout", { method: "POST" });
@@ -62,150 +91,186 @@ export function AppShell({
     router.refresh();
   }
 
-  const logo = (
+  const brandInner = (
     <>
-      <Image
-        src="/tracking-logo.png"
-        alt="Tracking App Logo"
-        width={32}
-        height={32}
-        className="size-8 dark:hidden"
-      />
-      <Image
-        src="/tracking-logo-light.png"
-        alt="Tracking App Logo"
-        width={32}
-        height={32}
-        className="hidden size-8 dark:block"
-      />
+      <span className="font-heading block text-[0.95rem] leading-tight font-semibold">
+        Tracking App
+      </span>
+      <span className="block text-[0.7rem] tracking-[0.08em] text-muted-foreground uppercase">
+        taśma czasu
+      </span>
     </>
   );
 
-  function UserMenu(): ReactElement {
-    return (
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          data-testid="user-menu-trigger"
-          className={cn(
-            buttonVariants({ variant: "outline", size: "sm" }),
-            "inline-flex h-11 items-center gap-2 px-3 md:h-7",
-          )}
+  const showScrim = railReady && railOpen && narrow;
+
+  return (
+    <div
+      className="min-h-dvh overflow-x-clip bg-background text-foreground"
+      data-rail-open={railReady ? (railOpen ? "true" : "false") : undefined}
+    >
+      {showScrim ? (
+        <button
+          type="button"
+          className="fixed inset-0 z-[45] border-0 bg-[rgba(10,16,15,0.5)] p-0"
+          aria-label="Zamknij nawigację"
+          data-testid="rail-scrim"
+          onClick={() => setOpen(false)}
+        />
+      ) : null}
+
+      <aside
+        className={cn(
+          "fixed top-0 right-0 z-50 flex h-dvh w-[min(var(--rail),88vw)] flex-col border-l border-border bg-card transition-transform duration-[340ms] ease-[cubic-bezier(0.22,1,0.36,1)] md:w-[var(--rail)]",
+          railReady && !railOpen && "translate-x-full",
+        )}
+        aria-label="Nawigacja"
+        data-testid="app-rail"
+      >
+        <button
+          type="button"
+          className="absolute top-[1.15rem] left-0 z-2 flex h-[2.35rem] w-[1.55rem] -translate-x-full items-center justify-center border border-r-0 border-border bg-card text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          aria-expanded={railOpen}
+          aria-controls="app-rail-panel"
+          aria-label={railOpen ? "Zamknij nawigację" : "Otwórz nawigację"}
+          data-testid="rail-toggle"
+          onClick={() => setOpen(!railOpen)}
         >
           <Icon
-            icon="mdi:account-circle-outline"
+            icon={railOpen ? "mdi:chevron-right" : "mdi:chevron-left"}
             className="size-4"
             aria-hidden
           />
-          <span className="max-w-40 truncate text-sm">{userLogin}</span>
-          <Icon
-            icon="mdi:chevron-down"
-            className="size-4 transition-transform duration-150 in-data-popup-open:rotate-180"
-            aria-hidden
-          />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-48">
-          <ThemeMenuSwitch />
-          <DropdownMenuItem
-            data-testid="user-menu-api-keys"
-            className="justify-end"
-            onClick={() => setApiKeysOpen(true)}
-          >
-            Klucze API
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            data-testid="user-menu-sheets"
-            className="justify-end"
-            render={<a href="/api/integrations/sheets/start" />}
-          >
-            Połącz z Sheets
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            data-testid="user-menu-logout"
-            className="justify-end"
-            variant="destructive"
-            onClick={() => void logout()}
-          >
-            Wyloguj
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    );
-  }
+        </button>
 
-  return (
-    <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
-      <header className="border-b border-border bg-card pt-[env(safe-area-inset-top)]">
         <div
-          className={cn(
-            "mx-auto flex w-full max-w-240 flex-wrap items-center gap-x-4 py-[0.55rem]",
-            edgeX,
-          )}
+          id="app-rail-panel"
+          className="flex h-full min-w-0 flex-col overflow-hidden"
+          inert={!railOpen ? true : undefined}
+          aria-hidden={!railOpen}
         >
           {onHome ? (
-            <span data-testid="shell-logo" className="inline-flex items-center">
-              {logo}
-            </span>
+            <div
+              data-testid="shell-brand"
+              className="flex flex-col justify-center gap-0.5 border-b border-border px-[1.1rem] pt-[1.15rem] pb-4"
+            >
+              {brandInner}
+            </div>
           ) : (
             <Link
               href="/home"
-              data-testid="shell-logo"
-              className="inline-flex items-center"
-              aria-label="Home"
+              data-testid="shell-brand"
+              aria-label="Przejdź do trackingu"
+              className="flex flex-col justify-center gap-0.5 border-b border-border px-[1.1rem] pt-[1.15rem] pb-4 text-inherit no-underline hover:[&_.font-heading]:text-primary"
             >
-              {logo}
+              {brandInner}
             </Link>
           )}
-          <div className="ml-auto flex items-center gap-2 md:hidden">
-            <UserMenu />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-11 px-3"
-              aria-expanded={menuOpen}
-              aria-controls="app-nav"
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              {menuOpen ? "Zamknij" : "Menu"}
-            </Button>
-          </div>
+
           <nav
-            id="app-nav"
-            className={cn(
-              "basis-full flex-col gap-1 border-t border-border pt-2 text-[0.9rem]",
-              menuOpen ? "flex" : "hidden",
-              "md:ml-4 md:flex md:basis-auto md:flex-row md:gap-[0.85rem] md:border-0 md:pt-0",
-            )}
+            className="flex-1 overflow-y-auto py-3"
+            aria-label="Nawigacja główna"
           >
-            {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                data-testid={`nav-${item.href.slice(1)}`}
-                className={cn(
-                  "inline-flex min-h-11 items-center text-muted-foreground transition-[color,opacity] duration-150 md:min-h-0",
-                  "hover:text-foreground active:opacity-70",
-                  pathname === item.href && "font-semibold text-foreground",
-                )}
-                onClick={() => setMenuOpen(false)}
-              >
-                {item.label}
-              </Link>
-            ))}
+            <p className="px-[1.1rem] pt-1 pb-2 text-[0.68rem] tracking-[0.12em] text-muted-foreground uppercase">
+              Widoki
+            </p>
+            {NAV.map((item) => {
+              const current = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  data-testid={`nav-${item.href.slice(1)}`}
+                  aria-current={current ? "page" : undefined}
+                  className={cn(
+                    "grid grid-cols-[3px_1.15rem_1fr] items-center gap-2.5 py-[0.55rem] pr-[1.1rem] text-muted-foreground no-underline transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    "hover:bg-secondary hover:text-foreground",
+                    current && "bg-accent font-semibold text-foreground",
+                  )}
+                  onClick={() => {
+                    if (narrow) setOpen(false);
+                  }}
+                >
+                  <span
+                    className={cn(
+                      "h-full bg-transparent",
+                      current && "bg-primary",
+                    )}
+                    aria-hidden
+                  />
+                  <Icon icon={item.icon} className="size-[1.15rem]" aria-hidden />
+                  <span className="text-[0.9rem]">{item.label}</span>
+                </Link>
+              );
+            })}
           </nav>
-          <div className="hidden md:ml-auto md:flex md:items-center md:gap-[0.45rem]">
-            <UserMenu />
+
+          <div className="relative border-t border-border p-[0.7rem_0.8rem]">
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                data-testid="user-menu-trigger"
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "sm" }),
+                  "h-auto w-full justify-start gap-2 px-2 py-2",
+                )}
+              >
+                <Icon
+                  icon="mdi:account-circle-outline"
+                  className="size-4 shrink-0"
+                  aria-hidden
+                />
+                <span className="min-w-0 flex-1 truncate text-left text-sm">
+                  {userLogin}
+                </span>
+                <Icon
+                  icon="mdi:chevron-up"
+                  className="size-4 shrink-0 transition-transform duration-150 in-data-popup-open:rotate-180"
+                  aria-hidden
+                />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                side="top"
+                align="end"
+                className="min-w-48"
+              >
+                <ThemeMenuSwitch />
+                <DropdownMenuItem
+                  data-testid="user-menu-api-keys"
+                  className="justify-end"
+                  onClick={() => setApiKeysOpen(true)}
+                >
+                  Klucze API
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  data-testid="user-menu-sheets"
+                  className="justify-end"
+                  render={<a href="/api/integrations/sheets/start" />}
+                >
+                  Połącz z Sheets
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  data-testid="user-menu-logout"
+                  className="justify-end"
+                  variant="destructive"
+                  onClick={() => void logout()}
+                >
+                  Wyloguj
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
-      </header>
-      <div
+      </aside>
+
+      <main
         className={cn(
-          "mx-auto w-full min-w-0 max-w-240 pt-5 pb-[max(3rem,env(safe-area-inset-bottom))]",
-          edgeX,
+          "relative z-1 min-w-0 pb-[max(3rem,env(safe-area-inset-bottom))] transition-[padding] duration-[340ms]",
+          railReady && railOpen && !narrow && "pr-[var(--rail)]",
         )}
       >
         {children}
-      </div>
+      </main>
+
       <ApiKeysDialog open={apiKeysOpen} onOpenChange={setApiKeysOpen} />
       {pathname !== "/home" ? <FloatingIntervalBox /> : null}
     </div>

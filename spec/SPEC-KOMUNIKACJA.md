@@ -1,7 +1,7 @@
 ---
-wersja: 21
+wersja: 22
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-11
+data_modyfikacji: 2026-12-13
 ---
 
 # SPEC — Komunikacja / I/O
@@ -12,7 +12,9 @@ Norma implementacji powierzchni z `docs/dokumentacja_komunikacji.md` oraz orkies
 
 ## Wymagania
 
-F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/login`, `GET /auth/google`, `GET /auth/google/callback`, `/auth/refresh`, `/auth/logout`, **`GET /auth/me`**), **klucze API** (`GET /api-keys`, `POST /api-keys`, `DELETE /api-keys/:keyId` — F-17), tracking (w tym `POST /tracking/manual`, `PATCH` / `DELETE /tracking/:trackingId`), CRUD employers/projects, `GET /intervals`, **`DELETE /intervals/:intervalId`**, **`GET /statistics/day`**, **`GET /statistics/summary`**, `GET /sheets` (dual-mode paginacja — F-16), `DELETE /sheets/:sheetId`, `GET /export`, `GET /events/day-feed` (SSE), OAuth Sheets (Connect) pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`. Google login (`/auth/google*`) **tylko** `NODE_ENV=production`; sukces callback → cookies `tt_*`; przy Google path także zapis `User.googleRefreshToken`. OAuth Sheets `/integrations/sheets/*` pozostaje dla ścieżki hasłowej. `GET /auth/me` wymaga sesji cookie **lub** Bearer (klucz użytkownika) i zwraca `{ user: { id, login } }` (bez sekretów).
+F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/login`, `GET /auth/google`, `GET /auth/google/callback`, `/auth/refresh`, `/auth/logout`, **`GET /auth/me`**), **klucze API** (`GET /api-keys`, `POST /api-keys`, `DELETE /api-keys/:keyId` — F-17), tracking (w tym `POST /tracking/manual`, `PATCH` / `DELETE /tracking/:trackingId`), CRUD employers/projects, `GET /intervals`, **`DELETE /intervals/:intervalId`**, **`GET /statistics/day`**, **`GET /statistics/summary`**, `GET /sheets` (dual-mode paginacja — F-16), `DELETE /sheets/:sheetId`, `GET /export`, `GET /events/day-feed` (SSE), OAuth Sheets (Connect) pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`. Google login (`/auth/google*`) **tylko** `NODE_ENV=production`; sukces callback → cookies `tt_*`; przy Google path także zapis `User.googleRefreshToken`. OAuth Sheets `/integrations/sheets/*` pozostaje dla ścieżki hasłowej. `GET /auth/me` wymaga sesji cookie **lub** Bearer (klucz użytkownika) i zwraca `{ user: { id, login, hasSheetsCredential } }` — `hasSheetsCredential: boolean` = obecność credentiala w DB; **bez** haseł / tokenów / `googleRefreshToken` / ciphertext.
+
+**Employers — note:** body/view create/update/list zwykłego pracodawcy obejmuje opcjonalne **`note`** (nullable string; pominięcie / `null` / pusty ≡ brak; **nie** wymagane).
 
 **Tracking — Task:** `POST /tracking/start` body: `projectId` + opcjonalne `taskId` (`taskId` musi należeć do projektu i **nie** być soft-deleted). `POST /tracking/resume` **dziedziczy** `taskId` z ostatniego zamkniętego `work` tej sesji; **bez** body wyboru taska. Zgodne z `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md`.
 
@@ -27,6 +29,8 @@ F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/
 Zmiana względem: wcześniejsze F-1 bez mutacji Tracking, sheets list/delete, export i SSE oraz bez Google login pod `/auth/*`.
 
 **Zmiana względem:** F-1 bez `GET /auth/me`. Obowiązuje odczyt bieżącego użytkownika wg `docs/dokumentacja_komunikacji.md`.
+
+**Zmiana względem:** `/auth/me` bez `hasSheetsCredential`; employers bez `note`. Obowiązuje flaga credential + opcjonalne `note` wg `docs/dokumentacja_komunikacji.md`.
 
 **Zmiana względem:** F-1 bez opcjonalnych pól katalogu projektu w body. Obowiązuje opcjonalne `stack` / `githubUrl` przy CRUD projects.
 
@@ -83,12 +87,14 @@ F-16. `GET /sheets` ma **opcjonalną** paginację (dual-mode), **inną** semanty
 | Query | Odpowiedź |
 |-------|-----------|
 | Brak `page` **i** `pageSize` | pełna tablica metadanych Sheet (`SheetView[]`) jak dotychczas |
-| Oba obecne | `{ items, meta }` — `meta`: `page`, `pageSize`, `totalItems`, `totalPages` (jak `/intervals`) |
+| Oba obecne | `{ items, meta }` — `meta`: `page`, `pageSize`, `totalItems`, `totalPages`, **`totalActive`** (liczba Sheet `status=active`); pozycje z polem licznika synced (np. `syncedSessionCount`) — dla `archived`: `null` / pominięcie (UI „—”); **bez** wywołania Google |
 | Tylko jeden z parametrów | błąd walidacji (bez domyślania drugiego) |
 
-`page` od 1; poza zakresem — pusta strona / meta spójna z `/intervals`. `pageSize` allowlista: `10` / `25` / `50` / `100`. Paginacja egzekwowana w **api** (query → DB); BFF = forwarding query bez logiki biznesowej. Auth / izolacja per `userId` bez zmian. **Bez** nowego endpointu listującego arkusze.
+`page` od 1; poza zakresem — pusta strona / meta spójna z `/intervals`. `pageSize` allowlista: `10` / `25` / `50` / `100`. Paginacja i wyliczenia z **DB** egzekwowane w **api**; BFF = forwarding query + nowych pól bez logiki domenowej. Auth / izolacja per `userId` bez zmian. **Bez** nowego endpointu listującego arkusze. **Zakaz** live Google przy `GET /sheets`.
 
 **Zmiana względem:** `GET /sheets` = wyłącznie pełna lista bez query. Obowiązuje dual-mode powyżej — wg `docs/dokumentacja_komunikacji.md`.
+
+**Zmiana względem:** meta bez `totalActive` / pozycji bez licznika synced. Obowiązuje `totalActive` + pole wierszy z DB.
 
 F-17. Zarządzanie kluczami API (tylko cookie):
 
@@ -168,7 +174,8 @@ Auth: `/api-keys*` **wyłącznie** cookie — Bearer **nie** zarządza kluczami.
 - [ ] Test/scenariusz: po stopie rekord ma `isSynced=false` zanim job zakończy sukces; błąd adaptera nie usuwa `stoppedAt`.
 - [ ] Odczyt podsumowania i eksport nie wołają SheetsPort ani Google.
 - [ ] `GET /intervals` z `page`/`pageSize` zwraca stronę i meta; niedozwolony `pageSize` → błąd walidacji.
-- [ ] `GET /sheets` bez query → pełna tablica; z poprawnymi `page`+`pageSize` → `{ items, meta }`; tylko jeden parametr / niedozwolony `pageSize` → błąd walidacji; BFF forward bez reguł biznesowych.
+- [ ] `GET /sheets` bez query → pełna tablica; z poprawnymi `page`+`pageSize` → `{ items, meta }` z `totalActive` + polem synced (archived → null/pominięcie); bez live Google; tylko jeden parametr / niedozwolony `pageSize` → błąd walidacji; BFF forward bez reguł biznesowych.
+- [ ] Create/update/list employers przyjmuje opcjonalne `note` (nullable; brak ≠ błąd).
 - [ ] Delete projektu nie publikuje `sheets.delete-spreadsheet`.
 - [ ] `PATCH` nazwy projektu ze Sheet `active` publikuje `sheets.update-spreadsheet-title`; bez zmiany nazwy / bez Sheet `active` — bez tego joba; BFF nie enqueue’uje Sheets.
 - [ ] `GET /export` zwraca `.xlsx`; inne formaty nie są częścią kontraktu v1.
@@ -176,7 +183,7 @@ Auth: `/api-keys*` **wyłącznie** cookie — Bearer **nie** zarządza kluczami.
 - [ ] `GET /statistics/day` (cookie lub Bearer) zwraca sumy `work`/`pause` + listę per projekt dla `work` w zakresie bieżącej doby lokalnej; bez sesji → 401; izolacja per `userId`; BFF proxy bez reguł domenowych.
 - [ ] `GET /statistics/summary` (cookie lub Bearer) zwraca sumy `work`/`pause` + listę per projekt dla `work` w zakresie **całej** historii użytkownika (bez query zakresu); bez sesji → 401; izolacja per `userId`; BFF proxy bez reguł domenowych.
 - [ ] Register z hasłem poniżej polityki → błąd walidacji (envelope), nie 409; 409 tylko przy kolizji e-mail/login.
-- [ ] `GET /auth/me` z ważną sesją (cookie lub Bearer) → `{ user: { id, login } }`; bez sesji → 401 + envelope; odpowiedź bez haseł / tokenów.
+- [ ] `GET /auth/me` z ważną sesją (cookie lub Bearer) → `{ user: { id, login, hasSheetsCredential } }`; bez sesji → 401 + envelope; odpowiedź bez haseł / tokenów / ciphertext Sheets.
 
 ## Poza zakresem
 

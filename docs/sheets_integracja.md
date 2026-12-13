@@ -1,7 +1,7 @@
 ---
-wersja: 9
+wersja: 10
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-09
+data_modyfikacji: 2026-12-13
 ---
 
 # Integracja Google Sheets — Time Tracking App
@@ -13,6 +13,14 @@ Efekt uboczny po sesji i lifecycle arkusza per projekt. Przepływy: `data_flow.m
 - Google Sheets **nie** jest SSOT — tylko eksport / rozliczenia.
 - Wywołania Google **tylko z workera** przez `SheetsPort`.
 - Api: zapis DB + enqueue; BFF/UI: zero Google API.
+
+## Lista UI `/sheets` = wyłącznie DB
+
+- Render listy arkuszy, readoutów PageHead (**Aktywne** / **Wszystkie**) i kolumny **„Wiersze”** = odczyt z PostgreSQL przez `GET /sheets` (tryb paginacji) — **zakaz** live Google / `rowCount` z Spreadsheet API przy `GET /sheets`.
+- **Aktywne** = liczba Sheet ze `status=active` (meta `totalActive`). **Wszystkie** = `totalItems` paginacji.
+- **„Wiersze”:** dla `active` = liczba `Tracking` z `isSynced=true` powiązanych z `projectId` arkusza; dla `archived` = w UI zawsze **„—”** (orphan: `projectId = null`, `projectName` denormalizowane zostaje w DB).
+- Odczyt listy z DB **nie** wymaga credentiala Sheets. Credential jest potrzebny do mutacji sync / OAuth — empty state bez Google vs pusta lista: `frontend_ux.md` (flaga `hasSheetsCredential` w `GET /auth/me`).
+- **Zmiana względem:** domniemanie, że lista / liczniki wierszy mogą pochodzić z Google. Obowiązuje wyłącznie DB powyżej.
 
 ## Port i adaptery
 

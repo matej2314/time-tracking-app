@@ -1,7 +1,7 @@
 ---
-wersja: 22
+wersja: 23
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-11
+data_modyfikacji: 2026-12-13
 ---
 
 # Dokumentacja komunikacji — Time Tracking App
@@ -60,11 +60,13 @@ Wszystkie błędy HTTP API w jednym kształcie:
 | `GET` | `/auth/google/callback` | nie | callback Google login; sukces → cookies `tt_access` / `tt_refresh` (jak po loginie hasłem); upsert/find `User` po e-mailu; przy Google path także zapis refresh tokena Sheets do `User.googleRefreshToken` |
 | `POST` | `/auth/refresh` | refresh cookie | nowe cookies |
 | `POST` | `/auth/logout` | sesja | czyści cookies |
-| `GET` | `/auth/me` | sesja (cookie) **lub** Bearer | bieżący użytkownik: `{ user: { id, login } }`; bez haseł / tokenów; do etykiety menu użytkownika w shellu i innych odczytów tożsamości UI |
+| `GET` | `/auth/me` | sesja (cookie) **lub** Bearer | bieżący użytkownik: `{ user: { id, login, hasSheetsCredential } }`; `hasSheetsCredential: boolean` = obecność credentiala Sheets w DB (**bez** ujawniania tokena / ciphertext); bez haseł / tokenów; do etykiety menu użytkownika i empty `/sheets` |
 
 `POST /auth/register` i Google login poza production są niedostępne. OAuth Google **Sheets** dla kont hasłowych nadal pod `/integrations/sheets/*` (nie mylić z `/auth/google*`).
 
 **Zmiana względem:** brak odczytu bieżącego użytkownika po sesji. Obowiązuje `GET /auth/me` (cookie lub Bearer) → `{ user: { id, login } }`.
+
+**Zmiana względem:** `/auth/me` bez flagi credentiala. Obowiązuje `hasSheetsCredential` (boolean) — bez sekretów w odpowiedzi.
 
 Chronione zasoby (tracking, employers, projects, intervals, statistics, sheets, export, day-feed, start OAuth Sheets) działają w kontekście **zalogowanego** `userId` (cookie lub Bearer klucza użytkownika) — bez wglądu w dane innych użytkowników na tej samej instancji.
 
@@ -130,8 +132,10 @@ Pause/resume to operacje na sesji, nie osobne zasoby REST. Mutacje `PATCH`/`DELE
 
 Standardowy CRUD:
 
-- `GET/POST /employers`, `GET/PATCH/DELETE /employers/:id`
+- `GET/POST /employers`, `GET/PATCH/DELETE /employers/:id` — body/view zwykłego pracodawcy: nazwa + opcjonalne **`note`** (nullable string; pominięcie / `null` / pusty ≡ brak notatki; **nie** wymagane przy create/update)
 - `GET/POST /projects`, `GET/PATCH/DELETE /projects/:id`
+
+**Zmiana względem:** kontrakt employer bez `note`. Obowiązuje opcjonalne `note` end-to-end (DB → API → BFF → FE).
 
 **Body create projektu (`POST /projects`):** **nazwa** wymagana; **`employerId` opcjonalne**; flaga **`self`** (boolean, domyślnie `false`); opcjonalne **`stack`** oraz **`githubUrl`** (poprawny URL; **bez** limitu domeny `github.com`); opcjonalne nested **`tasks[]`** (`taskName` wymagane, `taskDescription` opcjonalne). Brak wartości / puste `githubUrl` → `null` w persistence. Projekt bez tasków jest dozwolony.
 
@@ -176,12 +180,14 @@ Delete projektu → **bez** enqueue delete spreadsheet; efekt uboczny = Sheet �
 | Query | Odpowiedź |
 |-------|-----------|
 | Brak `page` **i** `pageSize` | pełna tablica metadanych Sheet jak dotychczas (`SheetView[]`) |
-| Oba obecne (`page` + `pageSize`) | `{ items, meta }` — `meta`: `page`, `pageSize`, `totalItems`, `totalPages` (jak `/intervals`) |
+| Oba obecne (`page` + `pageSize`) | `{ items, meta }` — `meta`: `page`, `pageSize`, `totalItems`, `totalPages`, **`totalActive`** (liczba Sheet `status=active`); pozycje z polem licznika zsynchronizowanych sesji (np. `syncedSessionCount`) — dla `archived`: `null` / pominięcie z obowiązkiem UI **„—”**; **bez** wywołania Google |
 | Tylko jeden z parametrów | błąd walidacji (bez domyślania drugiego) |
 
-Paginację egzekwuje **api** (query → DB). BFF: cienkie proxy z forwardingiem `page`/`pageSize` — bez reguł biznesowych paginacji w BFF. UI `/sheets` zawsze woła tryb z query (patrz `frontend_ux.md`).
+Paginację i wyliczenie „Wierszy” / `totalActive` egzekwuje **api** (query → DB). BFF: cienkie proxy z forwardingiem `page`/`pageSize` i nowych pól — bez reguł biznesowych w BFF. UI `/sheets` zawsze woła tryb z query (patrz `frontend_ux.md`). **Zakaz** live Google przy `GET /sheets`.
 
 **Zmiana względem:** `GET /sheets` = wyłącznie pełna lista bez query. Obowiązuje dual-mode powyżej; tryb bez parametrów zostaje dla klientów spoza UI `/sheets`.
+
+**Zmiana względem:** meta bez `totalActive` / pozycji bez licznika synced. Obowiązuje `totalActive` + pole wierszy z DB; empty Google — `frontend_ux.md` + `hasSheetsCredential`.
 
 ### Eksport
 

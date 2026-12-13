@@ -34,7 +34,10 @@ test.describe("floating interval box", () => {
       "false",
     );
     await expect
-      .poll(async () => page.sessionStorage.getItem("tt-floating-interval-box"))
+      .poll(
+        async () =>
+          await page.sessionStorage.getItem("tt-floating-interval-box"),
+      )
       .toBe("minimized");
 
     await page.reload();
@@ -51,8 +54,12 @@ test.describe("floating interval box", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await page.sessionStorage.clear();
+    await page.evaluate(() => localStorage.removeItem("tt-rail"));
     await loginAsDemo(page);
+    // Domyślnie rail zamknięty + inert — najpierw otwórz, nav sam zamknie na wąskim.
+    await page.getByTestId("rail-toggle").click();
     await page.getByTestId("nav-export").click();
+    await expect(page).toHaveURL(/\/export/);
     await expect(page.getByTestId("floating-interval-box")).toBeVisible({
       timeout: 15_000,
     });

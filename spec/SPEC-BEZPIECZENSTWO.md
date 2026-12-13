@@ -1,7 +1,7 @@
 ---
-wersja: 11
+wersja: 12
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-11
+data_modyfikacji: 2026-12-13
 ---
 
 # SPEC — Bezpieczeństwo i auth
@@ -12,9 +12,11 @@ Norma implementacji auth i sekretów wg `docs/auth_security.md`. Nie redefiniuje
 
 ## Wymagania
 
-F-1. Auth UI: login/hasło + `PasswordHasher` **oraz** (w production) Google OAuth login; sesja przez cookies JWT `tt_access` / `tt_refresh` (httpOnly, path `/`, `sameSite: lax`, `secure` sterowane `COOKIE_SECURE`). Sukces Google login ustawia **te same** cookies co `POST /auth/login`. Odczyt bieżącej tożsamości: `GET /auth/me` (sesja cookie lub Bearer) → `{ user: { id, login } }` — bez haseł i tokenów w odpowiedzi.
+F-1. Auth UI: login/hasło + `PasswordHasher` **oraz** (w production) Google OAuth login; sesja przez cookies JWT `tt_access` / `tt_refresh` (httpOnly, path `/`, `sameSite: lax`, `secure` sterowane `COOKIE_SECURE`). Sukces Google login ustawia **te same** cookies co `POST /auth/login`. Odczyt bieżącej tożsamości: `GET /auth/me` (sesja cookie lub Bearer) → `{ user: { id, login, hasSheetsCredential } }` — `hasSheetsCredential` = obecność credentiala Sheets w DB (boolean); **bez** haseł, **bez** `googleRefreshToken` / ciphertext / plaintextu tokenów w odpowiedzi.
 
 **Zmiana względem:** F-1 bez jawnego odczytu `/auth/me`. Obowiązuje endpoint tożsamości wg `docs/auth_security.md` / `SPEC-KOMUNIKACJA.md`.
+
+**Zmiana względem:** `/auth/me` bez flagi credentiala. Obowiązuje `hasSheetsCredential`; zakaz ekspozycji sekretów Sheets w HTTP.
 
 F-2. TTL JWT: access **15m**, refresh **7d** (lub równoważne maxAge cookie spójne z TTL).
 
@@ -130,7 +132,7 @@ F-11. **Sesja UI ważna vs obecność cookie:** obecność `tt_access` / `tt_ref
 - [ ] Login ze starym/słabszym hasłem istniejącego konta → bez wymogu spełnienia F-8 przy samym loginie.
 - [ ] Po OAuth Sheets (Connect) lub Google login path refresh token trafia do `User.googleRefreshToken` (zaszyfrowany), nie do `.env.google` jako SoT.
 - [ ] Pierwszy Google login tworzy User; ponowny z tym samym e-mailem loguje istniejące konto.
-- [ ] `GET /auth/me` przy ważnej sesji zwraca `id` + `login`; bez sekretów w body; bez sesji → 401.
+- [ ] `GET /auth/me` przy ważnej sesji zwraca `id` + `login` + `hasSheetsCredential`; bez sekretów / `googleRefreshToken` w body; bez sesji → 401.
 - [ ] Review: helpery OAuth state przyjmują `jwtSecret` z callera; brak `process.env.JWT_SECRET` w module helpera; Nest auth/OAuth czyta sekrety przez ConfigService (F-10).
 - [ ] Fail refresh / martwa sesja: BFF czyści `tt_access`, `tt_refresh`, `tt_refresh_bounce`; użytkownik ląduje na `/` bez pętli; pozostały `tt_refresh` nie pcha z powrotem do `(app)` bez walidacji (F-11).
 - [ ] Wygasły access + ważny refresh → odnowienie → wejście do appki; sam `tt_refresh` bez udanego odnowienia **nie** otwiera `(app)` (F-11).
