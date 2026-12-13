@@ -1923,7 +1923,7 @@
 
 ## Faza 32 — `/home`: Ribbon, spine, connected controls, stats chart
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Rozszerzenie UX `/home` względem **Fazy 10** / **22** / **23** (`WYKONANY`) — Ribbon (oś doby), spine w feedzie, connected timer controls, bar chart w statystykach. Spójność z pływającym boxem (**Faza 30**, `WYKONANY`) bez zmiany semantyki boxa. Kontrakt: `docs/frontend_ux.md`, `SPEC-FRONTEND.md` (F-3, F-10).
 
@@ -1934,7 +1934,7 @@
 
 ### Krok 32.1 — Connected controls + PageHead `/home`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Listwa Start/Pause/Resume/Stop; readouty PageHead z `GET /statistics/day`.
 
@@ -1944,7 +1944,7 @@
 
 ### Krok 32.2 — Ribbon (oś doby)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Sekcja „Przebieg dnia” z Ribbon — odcinki dnia na wspólnej skali godzinowej.
 
@@ -1954,7 +1954,7 @@
 
 ### Krok 32.3 — Spine feed + bar chart stats
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** „Interwały dobowe” w układzie spine; „Statystyki dzienne” z bar chart per projekt (work).
 
@@ -1964,7 +1964,7 @@
 
 ### Krok 32.4 — Spójność z boxem (Faza 30)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Wizualne dopasowanie boxa do DS; semantyka F-21 bez unieważnienia.
 

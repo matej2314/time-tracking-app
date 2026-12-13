@@ -2,10 +2,10 @@
 
 import { Icon } from "@iconify/react";
 import { useEffect, useState, type ReactElement } from "react";
+import type { DayStatistics } from "@time-tracking/shared";
 import { Collapse } from "@/components/ui/collapse";
 import { loadDayStatistics } from "@/features/day-stats/load-day-statistics";
 import { cn } from "@/lib/utils";
-import type { DayStatistics } from "@time-tracking/shared";
 
 function formatDuration(ms: number): string {
   const totalSec = Math.floor(ms / 1000);
@@ -19,19 +19,28 @@ export function DailyStatsBlock({
   visible,
   revision,
   dayKey,
+  stats: statsProp,
+  statsLoading: statsLoadingProp,
 }: {
   visible: boolean;
   revision: number;
   dayKey: string;
+  /** gdy podane z rodzica — bez własnego fetch */
+  stats?: DayStatistics | null;
+  /** tylko z rodzicem; lokalny fetch ma własne loading */
+  statsLoading?: boolean;
 }): ReactElement | null {
   const [open, setOpen] = useState(false);
-  const [stats, setStats] = useState<DayStatistics | null>(null);
+  const [localStats, setLocalStats] = useState<DayStatistics | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!visible) {
-      setStats(null);
+      setLocalStats(null);
       setOpen(false);
+      return;
+    }
+    if (statsProp !== undefined) {
       return;
     }
     let cancelled = false;
@@ -39,7 +48,7 @@ export function DailyStatsBlock({
     void (async () => {
       try {
         const next = await loadDayStatistics();
-        if (!cancelled) setStats(next);
+        if (!cancelled) setLocalStats(next);
       } catch {
         // keep last-good stats on refetch failure
       } finally {
@@ -49,9 +58,15 @@ export function DailyStatsBlock({
     return () => {
       cancelled = true;
     };
-  }, [visible, revision, dayKey]);
+  }, [visible, revision, dayKey, statsProp]);
 
   if (!visible) return null;
+
+  const stats = statsProp !== undefined ? statsProp : localStats;
+  const showLoading =
+    statsProp !== undefined
+      ? Boolean(statsLoadingProp) && stats == null
+      : loading && stats == null;
 
   return (
     <section
@@ -66,7 +81,7 @@ export function DailyStatsBlock({
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="font-(family-name:--font-display) text-lg font-semibold tracking-tight">
+        <span className="font-heading text-lg font-semibold tracking-tight">
           Statystyki dzienne
         </span>
         <Icon
@@ -81,50 +96,67 @@ export function DailyStatsBlock({
 
       <Collapse open={open}>
         <div data-testid="daily-stats-body" className="mt-3 space-y-2 text-sm">
-          {loading && stats == null ? (
+          {showLoading ? (
             <p className="text-muted-foreground">Ładowanie…</p>
           ) : stats == null ? (
             <p className="text-muted-foreground">Nie udało się wczytać</p>
           ) : (
             <>
               <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-[calc(var(--radius)+2px)] border border-border bg-muted/50 px-3 py-3">
+                <div className="rounded-[var(--radius)] border border-border bg-muted/50 px-3 py-3">
                   <div className="text-xs tracking-[0.06em] text-muted-foreground uppercase">
                     Czas pracy
                   </div>
-                  <div className="mt-1 font-(family-name:--font-display) text-lg tabular-nums text-foreground">
+                  <div className="mt-1 font-heading text-lg tabular-nums text-foreground">
                     {formatDuration(stats.workDurationMs)}
                   </div>
                 </div>
-                <div className="rounded-[calc(var(--radius)+2px)] border border-border bg-muted/50 px-3 py-3">
+                <div className="rounded-[var(--radius)] border border-border bg-muted/50 px-3 py-3">
                   <div className="text-xs tracking-[0.06em] text-muted-foreground uppercase">
                     Przerwy
                   </div>
-                  <div className="mt-1 font-(family-name:--font-display) text-lg tabular-nums text-foreground">
+                  <div className="mt-1 font-heading text-lg tabular-nums text-foreground">
                     {formatDuration(stats.pauseDurationMs)}
                   </div>
                 </div>
               </div>
               {stats.projects.length > 0 ? (
-                <div className="mt-2 rounded-[calc(var(--radius)+2px)] border border-border bg-muted/50 px-3 py-3">
+                <div className="mt-2 rounded-[var(--radius)] border border-border bg-muted/50 px-3 py-3">
                   <div className="text-xs tracking-[0.06em] text-muted-foreground uppercase">
                     Projekty
                   </div>
-                  <ul className="mt-2 divide-y divide-border">
-                    {stats.projects.map((p) => (
-                      <li
-                        key={p.projectId}
-                        data-testid="daily-stats-project"
-                        className="flex justify-between gap-3 py-2 first:pt-0 last:pb-0"
-                      >
-                        <span className="min-w-0 truncate text-foreground">
-                          {p.projectName}
-                        </span>
-                        <span className="shrink-0 font-(family-name:--font-display) tabular-nums text-foreground">
-                          {formatDuration(p.workDurationMs)}
-                        </span>
-                      </li>
-                    ))}
+                  <ul className="mt-2 space-y-3">
+                    {(() => {
+                      const max = Math.max(
+                        ...stats.projects.map((p) => p.workDurationMs),
+                        1,
+                      );
+                      return stats.projects.map((p) => (
+                        <li
+                          key={p.projectId}
+                          data-testid="daily-stats-project"
+                          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1"
+                        >
+                          <span className="min-w-0 truncate text-foreground">
+                            {p.projectName}
+                          </span>
+                          <span className="font-heading shrink-0 tabular-nums text-foreground">
+                            {formatDuration(p.workDurationMs)}
+                          </span>
+                          <span
+                            className="col-span-2 h-2 bg-secondary"
+                            aria-hidden
+                          >
+                            <i
+                              className="block h-full bg-primary"
+                              style={{
+                                width: `${Math.max(2, (p.workDurationMs / max) * 100)}%`,
+                              }}
+                            />
+                          </span>
+                        </li>
+                      ));
+                    })()}
                   </ul>
                 </div>
               ) : null}

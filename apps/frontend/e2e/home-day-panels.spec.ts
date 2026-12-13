@@ -10,6 +10,10 @@ test.describe("home day panels", () => {
   test("intervals and stats toggles start collapsed", async ({ page }) => {
     await loginAsDemo(page);
 
+    await expect(page.getByTestId("page-head-readouts")).toBeVisible();
+    await expect(page.getByTestId("tracking-controls")).toBeVisible();
+    await expect(page.getByTestId("day-ribbon")).toBeVisible();
+
     const feedToggle = page.getByTestId("day-feed-toggle");
     await expect(feedToggle).toBeVisible();
     await expect(feedToggle).toContainText("Interwały dobowe");

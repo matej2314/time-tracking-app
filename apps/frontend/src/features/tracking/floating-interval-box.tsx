@@ -121,7 +121,7 @@ export function FloatingIntervalBox(): ReactElement | null {
   }
 
   const controlBtnClass = cn(
-    "h-7 w-7 shrink-0 rounded-full p-0 transition-[width,height]",
+    "h-7 w-7 shrink-0 rounded-[var(--radius)] p-0 transition-[width,height]",
     easeOut,
     expanded && "md:h-7 md:w-7",
   );
@@ -137,8 +137,8 @@ export function FloatingIntervalBox(): ReactElement | null {
         "transition-[width,max-width,padding,border-radius,gap]",
         easeOut,
         expanded
-          ? "w-[min(100vw-1.5rem,33rem)] gap-2 rounded-[calc(var(--radius)+4px)] p-3"
-          : "max-w-[min(100vw-1.5rem,33rem)] gap-0 rounded-full px-2 py-1",
+          ? "w-[min(100vw-1.5rem,33rem)] gap-2 rounded-[var(--radius)] p-3"
+          : "max-w-[min(100vw-1.5rem,33rem)] gap-0 rounded-[var(--radius)] px-2 py-1",
       )}
       aria-label="Pływający box interwału"
     >

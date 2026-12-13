@@ -92,7 +92,7 @@ export function DayFeedList({
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="font-(family-name:--font-display) text-lg font-semibold tracking-tight">
+        <span className="font-heading text-lg font-semibold tracking-tight">
           Interwały dobowe
         </span>
         <Icon
@@ -142,46 +142,46 @@ export function DayFeedList({
               data-testid="day-feed-empty"
               className="mt-4 text-sm text-muted-foreground"
             >
-              Brak zakończonych interwałów w tej dobie
+              Nowa doba, pusta taśma
             </p>
           ) : (
-            <ul className="mt-4 divide-y divide-border border-t border-border">
+            <ul
+              className="relative mt-4 space-y-0 border-t border-border pt-2 before:absolute before:top-2 before:bottom-0 before:left-[0.35rem] before:w-px before:bg-border"
+              data-testid="day-feed-spine"
+            >
               {items.map((item) => (
                 <li
                   key={item.id}
                   data-testid="day-feed-item"
-                  className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
+                  data-type={item.type}
+                  className="relative grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-3 pl-5 before:absolute before:top-4 before:left-0 before:size-2 before:rounded-full before:bg-primary data-[type=pause]:before:bg-muted-foreground"
                 >
-                  <div className="min-w-0">
-                    <div className="text-[1rem] text-foreground">
-                      {item.projectName}
-                      <span className="text-muted-foreground">
-                        {" "}
-                        · {item.employerName === "" ? "—" : item.employerName}
-                      </span>
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {item.type === "work" ? "praca" : "pauza"} ·{" "}
-                      {formatClock(item.startedAt)}–{formatClock(item.endedAt)}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3 self-end sm:self-auto">
-                    <div className="font-(family-name:--font-display) text-sm tabular-nums text-foreground">
-                      {formatDuration(item.durationMs)}
-                    </div>
+                  <span className="font-heading text-sm tabular-nums text-foreground">
+                    {formatClock(item.startedAt)}–{formatClock(item.endedAt)}
+                  </span>
+                  <span className="font-heading text-sm tabular-nums">
+                    {formatDuration(item.durationMs)}
+                  </span>
+                  <span className="col-span-1 min-w-0 text-[0.95rem]">
+                    <span className="font-medium">{item.projectName}</span>
+                    <span className="text-muted-foreground">
+                      {" "}
+                      · {item.type === "work" ? "praca" : "pauza"}
+                    </span>
+                  </span>
+                  <span className="flex items-start justify-end">
                     {item.endedAt ? (
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="md:text-[0.875rem]"
                         data-testid={`day-feed-delete-${item.id}`}
                         onClick={() => confirmDelete(item)}
                       >
                         Usuń
                       </Button>
                     ) : null}
-                  </div>
+                  </span>
                 </li>
               ))}
             </ul>
