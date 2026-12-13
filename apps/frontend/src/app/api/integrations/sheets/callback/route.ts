@@ -70,8 +70,7 @@ export async function GET(request: Request): Promise<Response> {
   );
 
   if (result.status >= 200 && result.status < 300) {
-    // Silent success (incl. R1 already_linked) — toast later.
-    return redirectHome(jar, cookieHeader);
+    return redirectHome(jar, cookieHeader, "success");
   }
 
   return redirectHome(

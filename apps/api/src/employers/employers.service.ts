@@ -15,6 +15,8 @@ export type EmployerView = {
   id: EmployerId;
   name: string;
   note: string | null;
+  /** Liczba projektów przypisanych do pracodawcy (lista UI jak mockup 1). */
+  projectCount: number;
 };
 
 function normalizeNote(note: string | null | undefined): string | null {
@@ -31,12 +33,20 @@ export class EmployersService {
     const rows = await this.prisma.employer.findMany({
       where: { userId, isSystem: false },
       orderBy: { name: "asc" },
+      include: { _count: { select: { projects: true } } },
     });
-    return rows.map(toView);
+    return rows.map((row) => toView(row, row._count.projects));
   }
 
   async get(userId: UserId, id: EmployerId): Promise<EmployerView> {
-    return toView(await this.findOwned(userId, id));
+    const row = await this.prisma.employer.findFirst({
+      where: { id, userId, isSystem: false },
+      include: { _count: { select: { projects: true } } },
+    });
+    if (!row) {
+      throw new NotFoundException("Employer not found");
+    }
+    return toView(row, row._count.projects);
   }
 
   async create(
@@ -52,7 +62,7 @@ export class EmployersService {
         isSystem: false,
       },
     });
-    return toView(row);
+    return toView(row, 0);
   }
 
   async update(
@@ -69,8 +79,9 @@ export class EmployersService {
     const row = await this.prisma.employer.update({
       where: { id },
       data,
+      include: { _count: { select: { projects: true } } },
     });
-    return toView(row);
+    return toView(row, row._count.projects);
   }
 
   async remove(userId: UserId, id: EmployerId): Promise<void> {
@@ -98,10 +109,14 @@ export class EmployersService {
   }
 }
 
-function toView(row: Employer): EmployerView {
+function toView(
+  row: Pick<Employer, "id" | "name" | "note">,
+  projectCount: number,
+): EmployerView {
   return {
     id: asEmployerId(row.id),
     name: row.name,
     note: row.note ?? null,
+    projectCount,
   };
 }

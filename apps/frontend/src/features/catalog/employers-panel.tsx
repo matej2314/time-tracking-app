@@ -25,6 +25,17 @@ import type { CatalogEmployer } from "@/features/catalog/catalog.types";
 
 const SUCCESS_CLOSE_MS = 600;
 
+/** Polska odmiana jak w mockupie 1: 1 projekt, 2–4 projekty, 5+ projektów. */
+function projectCountLabel(count: number): string {
+  if (count === 1) return "1 projekt";
+  const last = count % 10;
+  const teens = count % 100;
+  if (last >= 2 && last <= 4 && (teens < 12 || teens > 14)) {
+    return `${count} projekty`;
+  }
+  return `${count} projektów`;
+}
+
 function errorMessage(body: unknown, status: number): string {
   if (
     body != null &&
@@ -165,15 +176,21 @@ export function EmployersPanel({
         {employers.map((employer) => (
           <li
             key={employer.id}
-            className="flex items-center justify-between gap-3 border-b border-border py-3"
+            data-testid={`employer-item-${employer.id}`}
+            className="flex items-center justify-between gap-3 border-b border-border px-2 py-3 transition-colors duration-[120ms] ease-[cubic-bezier(0.4,0,0.3,1)] hover:bg-secondary"
           >
             <div className="min-w-0 flex-1">
-              <div className="wrap-break-word text-[1.125rem]">{employer.name}</div>
-              {employer.note ? (
-                <div className="mt-0.5 text-sm text-muted-foreground wrap-break-word">
-                  {employer.note}
-                </div>
-              ) : null}
+              <div className="wrap-break-word font-semibold text-[1.125rem]">
+                {employer.name}
+              </div>
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[0.83rem] text-muted-foreground">
+                <span data-testid="employer-project-count">
+                  {projectCountLabel(employer.projectCount ?? 0)}
+                </span>
+                {employer.note ? (
+                  <span className="wrap-break-word">{employer.note}</span>
+                ) : null}
+              </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <Button

@@ -36,11 +36,11 @@ export function DayRibbon({
 
   return (
     <section
-      className="mt-6 text-left"
+      className="mt-7 text-left"
       aria-label="Przebieg dnia"
       data-testid="day-ribbon-section"
     >
-      <h2 className="font-heading border-t-2 border-foreground pt-3 text-lg font-semibold tracking-tight">
+      <h2 className="font-heading border-t-2 border-foreground pt-7 text-lg font-semibold tracking-tight">
         Przebieg dnia
       </h2>
       <div className="mt-3" data-testid="day-ribbon">

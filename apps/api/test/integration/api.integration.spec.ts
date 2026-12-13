@@ -166,10 +166,20 @@ describe("API integration", () => {
       headers: { cookie },
     });
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { user: { id: string; login: string } };
+    const body = (await res.json()) as {
+      user: {
+        id: string;
+        login: string;
+        hasSheetsCredential: boolean;
+      };
+    };
     expect(body.user.login).toBe(SEED.login);
     expect(typeof body.user.id).toBe("string");
     expect(body.user.id.length).toBeGreaterThan(0);
+    expect(typeof body.user.hasSheetsCredential).toBe("boolean");
+    const userKeys = Object.keys(body.user).sort();
+    expect(userKeys).toEqual(["hasSheetsCredential", "id", "login"].sort());
+    expect(JSON.stringify(body)).not.toMatch(/googleRefreshToken/i);
   });
 
   it("integration_auth_me_rejects_without_session", async () => {
@@ -589,12 +599,13 @@ describe("API integration", () => {
     });
     expect(res.status).toBe(200);
     const body = (await res.json()) as {
-      items: unknown[];
+      items: Array<{ syncedSessionCount: number | null; status: string }>;
       meta: {
         page: number;
         pageSize: number;
         totalItems: number;
         totalPages: number;
+        totalActive: number;
       };
     };
     expect(Array.isArray(body.items)).toBe(true);
@@ -602,6 +613,14 @@ describe("API integration", () => {
     expect(body.meta.pageSize).toBe(10);
     expect(typeof body.meta.totalItems).toBe("number");
     expect(typeof body.meta.totalPages).toBe("number");
+    expect(typeof body.meta.totalActive).toBe("number");
+    expect(
+      body.items.every((row) =>
+        row.status === "archived"
+          ? row.syncedSessionCount === null
+          : typeof row.syncedSessionCount === "number",
+      ),
+    ).toBe(true);
   });
 
   it("integration_sheets_list_only_page_returns_400", async () => {

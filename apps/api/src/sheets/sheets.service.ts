@@ -16,6 +16,8 @@ export type SheetView = {
   projectName: string | null;
   syncedAt: string | null;
   createdAt: string;
+  /** active: count Tracking isSynced; archived: null */
+  syncedSessionCount: number | null;
 };
 
 export type SheetsListResult = {
@@ -25,6 +27,7 @@ export type SheetsListResult = {
     pageSize: SheetPageSize;
     totalItems: number;
     totalPages: number;
+    totalActive: number;
   };
 };
 
@@ -35,6 +38,10 @@ export type ListSheetsPagination = {
 
 type SheetListRow = Sheet & {
   project: { name: string } | null;
+};
+
+type SyncedCountOpts = {
+  syncedSessionCount: number | null;
 };
 
 @Injectable()
@@ -66,7 +73,12 @@ export class SheetsService {
         include,
         orderBy,
       });
-      return rows.map(toView);
+      const syncedByProject = await this.syncedCountsForRows(userId, rows);
+      return rows.map((row) =>
+        toView(row, {
+          syncedSessionCount: syncedCountForRow(row, syncedByProject),
+        }),
+      );
     }
 
     const { page, pageSize } = pagination;
@@ -81,10 +93,19 @@ export class SheetsService {
       }),
     ]);
 
+    const totalActive = await this.prisma.sheet.count({
+      where: { userId, status: "active" },
+    });
+
+    const syncedByProject = await this.syncedCountsForRows(userId, rows);
     const totalPages = totalItems === 0 ? 0 : Math.ceil(totalItems / pageSize);
     return {
-      items: rows.map(toView),
-      meta: { page, pageSize, totalItems, totalPages },
+      items: rows.map((row) =>
+        toView(row, {
+          syncedSessionCount: syncedCountForRow(row, syncedByProject),
+        }),
+      ),
+      meta: { page, pageSize, totalItems, totalPages, totalActive },
     };
   }
 
@@ -109,9 +130,47 @@ export class SheetsService {
       ...(projectId !== undefined ? { projectId } : {}),
     });
   }
+
+  private async syncedCountsForRows(
+    userId: UserId,
+    rows: SheetListRow[],
+  ): Promise<Map<string, number>> {
+    const activeProjectIds = rows
+      .filter((r) => r.status === "active" && r.projectId != null)
+      .map((r) => r.projectId as string);
+
+    const syncedByProject = new Map<string, number>();
+    if (activeProjectIds.length === 0) {
+      return syncedByProject;
+    }
+
+    const grouped = await this.prisma.tracking.groupBy({
+      by: ["projectId"],
+      where: {
+        userId,
+        isSynced: true,
+        projectId: { in: activeProjectIds },
+      },
+      _count: { _all: true },
+    });
+    for (const g of grouped) {
+      syncedByProject.set(g.projectId, g._count._all);
+    }
+    return syncedByProject;
+  }
 }
 
-function toView(row: SheetListRow): SheetView {
+function syncedCountForRow(
+  row: SheetListRow,
+  syncedByProject: Map<string, number>,
+): number | null {
+  if (row.status === "archived" || row.projectId == null) {
+    return null;
+  }
+  return syncedByProject.get(row.projectId) ?? 0;
+}
+
+function toView(row: SheetListRow, opts: SyncedCountOpts): SheetView {
   return {
     id: asSheetId(row.id),
     status: row.status,
@@ -121,5 +180,6 @@ function toView(row: SheetListRow): SheetView {
     projectName: row.project?.name ?? row.projectName ?? null,
     syncedAt: row.syncedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
+    syncedSessionCount: opts.syncedSessionCount,
   };
 }

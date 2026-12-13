@@ -4,3 +4,5 @@ export type AuthUser = {
   id: UserId;
   login: string;
 };
+
+export type AuthMeUser = AuthUser & { hasSheetsCredential: boolean };

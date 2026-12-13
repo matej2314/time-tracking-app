@@ -89,11 +89,11 @@ test.describe("floating interval box", () => {
     await page.getByTestId("nav-home").click();
     await expect(page.getByTestId("floating-interval-box")).toHaveCount(0);
     await expect(page.getByTestId("tracking-segment-label")).toContainText(
-      "praca",
+      "Praca w toku",
     );
     await page.getByTestId("tracking-stop").click();
     await expect(page.getByTestId("tracking-segment-label")).toContainText(
-      "idle",
+      "Brak segmentu",
     );
   });
 });

@@ -17,7 +17,7 @@ import { REFRESH_COOKIE } from "./auth.constants";
 import { AuthGuard } from "./auth.guard";
 import { CurrentUser } from "./current-user.decorator";
 import { Throttle } from "@nestjs/throttler";
-import type { AuthUser } from "./auth-user";
+import type { AuthMeUser, AuthUser } from "./auth-user";
 import type { Request, Response } from "express";
 import {
   GOOGLE_LOGIN_CODE,
@@ -75,8 +75,19 @@ export class AuthController {
 
   @Get("me")
   @UseGuards(AuthGuard)
-  me(@CurrentUser() user: AuthUser): { user: AuthUser } {
-    return { user };
+  async me(
+    @CurrentUser() user: AuthUser,
+  ): Promise<{ user: AuthMeUser }> {
+    const hasSheetsCredential = await this.auth.findUserCredentialFlag(
+      user.id,
+    );
+    return {
+      user: {
+        id: user.id,
+        login: user.login,
+        hasSheetsCredential,
+      },
+    };
   }
 
   @Throttle({ default: { limit: 5, ttl: 60000 } })

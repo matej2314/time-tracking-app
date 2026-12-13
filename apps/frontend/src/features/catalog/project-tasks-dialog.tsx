@@ -252,7 +252,6 @@ export function ProjectTasksDialog({
               type="button"
               variant="outline"
               size="sm"
-              className="h-11 md:h-7"
               data-testid="project-tasks-dialog-add"
               disabled={busy || project === null}
               onClick={addRow}
@@ -317,7 +316,6 @@ export function ProjectTasksDialog({
                         <Button
                           type="button"
                           size="sm"
-                          className="h-11 md:h-7"
                           data-testid="project-tasks-dialog-save"
                           disabled={busy}
                           onClick={() => void saveRow(row.key)}
@@ -327,9 +325,8 @@ export function ProjectTasksDialog({
                       ) : null}
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="destructive"
                         size="sm"
-                        className="h-11 md:h-7"
                         data-testid="project-tasks-dialog-remove"
                         disabled={busy}
                         onClick={() => {
@@ -355,7 +352,6 @@ export function ProjectTasksDialog({
               <Button
                 type="button"
                 variant="outline"
-                className="h-11 rounded-full text-[1rem] md:h-8"
                 data-testid="project-tasks-dialog-close"
                 disabled={busy}
               />

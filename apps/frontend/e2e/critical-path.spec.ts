@@ -12,28 +12,28 @@ test.describe("critical path", () => {
     if (await stop.isEnabled()) {
       await stop.click();
       await expect(page.getByTestId("tracking-segment-label")).toContainText(
-        "idle",
+        "Brak segmentu",
       );
     }
 
     await page.getByTestId("tracking-start").click();
     await expect(page.getByTestId("tracking-segment-label")).toContainText(
-      "praca",
+      "Praca w toku",
     );
 
     await page.getByTestId("tracking-pause").click();
     await expect(page.getByTestId("tracking-segment-label")).toContainText(
-      "pauza",
+      "Przerwa",
     );
 
     await page.getByTestId("tracking-resume").click();
     await expect(page.getByTestId("tracking-segment-label")).toContainText(
-      "praca",
+      "Praca w toku",
     );
 
     await page.getByTestId("tracking-stop").click();
     await expect(page.getByTestId("tracking-segment-label")).toContainText(
-      "idle",
+      "Brak segmentu",
     );
 
     await page.getByTestId("nav-summary").click();

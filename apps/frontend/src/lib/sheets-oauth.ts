@@ -1,5 +1,6 @@
-/** Query values for `/home?sheets_oauth=` — toast UI later. */
+/** Query values for `/home?sheets_oauth=` — toast UI. */
 export type SheetsOauthQueryCode =
+  | "success"
   | "denied"
   | "google_error"
   | "invalid_state"

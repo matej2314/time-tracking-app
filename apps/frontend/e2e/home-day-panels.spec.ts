@@ -35,12 +35,12 @@ test.describe("home day panels", () => {
 
     await page.getByTestId("tracking-start").click();
     await expect(page.getByTestId("tracking-segment-label")).toContainText(
-      "praca",
+      "Praca w toku",
     );
     await page.waitForTimeout(1200);
     await page.getByTestId("tracking-stop").click();
     await expect(page.getByTestId("tracking-segment-label")).toContainText(
-      "idle",
+      "Brak segmentu",
     );
 
     await expect(page.getByTestId("daily-stats")).toBeVisible({

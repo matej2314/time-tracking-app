@@ -21,12 +21,29 @@ function createHarness() {
   const prisma = {
     employer: {
       findMany: jest.fn(
-        async ({ where }: { where: { userId: string; isSystem?: boolean } }) =>
-          employers.filter(
-            (e) =>
-              e.userId === where.userId &&
-              (where.isSystem === undefined || e.isSystem === where.isSystem),
-          ),
+        async ({
+          where,
+          include,
+        }: {
+          where: { userId: string; isSystem?: boolean };
+          include?: { _count: { select: { projects: true } } };
+        }) =>
+          employers
+            .filter(
+              (e) =>
+                e.userId === where.userId &&
+                (where.isSystem === undefined || e.isSystem === where.isSystem),
+            )
+            .map((e) =>
+              include?._count
+                ? {
+                    ...e,
+                    _count: {
+                      projects: projectCountByEmployer.get(e.id) ?? 0,
+                    },
+                  }
+                : e,
+            ),
       ),
       findFirst: jest.fn(
         async ({
@@ -80,15 +97,25 @@ function createHarness() {
         async ({
           where,
           data,
+          include,
         }: {
           where: { id: string };
           data: { name: string; note?: string | null };
+          include?: { _count: { select: { projects: true } } };
         }) => {
           const row = employers.find((e) => e.id === where.id);
           if (!row) throw new Error("missing");
           row.name = data.name;
           if (data.note !== undefined) {
             row.note = data.note;
+          }
+          if (include?._count) {
+            return {
+              ...row,
+              _count: {
+                projects: projectCountByEmployer.get(row.id) ?? 0,
+              },
+            };
           }
           return row;
         },

@@ -9,7 +9,7 @@ import {
 import { ConfigService } from "@nestjs/config";
 import { JwtSigner, JwtVerifier, PasswordHasher } from "@nestjs/authentication";
 import { Prisma } from "@prisma/client";
-import { asUserId } from "@time-tracking/shared";
+import { asUserId, type UserId } from "@time-tracking/shared";
 import type { Response } from "express";
 import { ApiKeysService } from "../api-keys/api-keys.service";
 import { PrismaService } from "../prisma/prisma.service";
@@ -163,6 +163,14 @@ export class AuthService {
   /** Sesja UI (login hasłem, refresh, Google callback) — te same flagi cookies. */
   establishSession(res: Response, userId: string): void {
     this.setAuthCookies(res, userId);
+  }
+
+  async findUserCredentialFlag(userId: UserId): Promise<boolean> {
+    const row = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { googleRefreshToken: true },
+    });
+    return row?.googleRefreshToken != null && row.googleRefreshToken !== "";
   }
 
   private requireJwtSecret(): string {

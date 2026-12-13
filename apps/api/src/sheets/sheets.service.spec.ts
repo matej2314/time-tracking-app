@@ -44,6 +44,12 @@ function createHarness() {
     };
   }
 
+  const trackings: Array<{
+    userId: string;
+    projectId: string;
+    isSynced: boolean;
+  }> = [];
+
   const prisma = {
     sheet: {
       findMany: jest.fn(
@@ -64,9 +70,21 @@ function createHarness() {
           return rows;
         },
       ),
-      count: jest.fn(async ({ where }: { where: { userId: string } }) => {
-        return filteredSorted(where).length;
-      }),
+      count: jest.fn(
+        async ({
+          where,
+        }: {
+          where: { userId: string; status?: "active" | "archived" };
+        }) => {
+          return sheets.filter((s) => {
+            if (s.userId !== where.userId) return false;
+            if (where.status !== undefined && s.status !== where.status) {
+              return false;
+            }
+            return true;
+          }).length;
+        },
+      ),
       findFirst: jest.fn(
         async ({ where }: { where: { id: string; userId: string } }) => {
           const row = sheets.find(
@@ -81,6 +99,36 @@ function createHarness() {
         const [removed] = sheets.splice(idx, 1);
         return removed;
       }),
+    },
+    tracking: {
+      groupBy: jest.fn(
+        async ({
+          where,
+        }: {
+          by: ["projectId"];
+          where: {
+            userId: string;
+            isSynced: boolean;
+            projectId: { in: string[] };
+          };
+          _count: { _all: true };
+        }) => {
+          const counts = new Map<string, number>();
+          for (const t of trackings) {
+            if (
+              t.userId === where.userId &&
+              t.isSynced === where.isSynced &&
+              where.projectId.in.includes(t.projectId)
+            ) {
+              counts.set(t.projectId, (counts.get(t.projectId) ?? 0) + 1);
+            }
+          }
+          return [...counts.entries()].map(([projectId, n]) => ({
+            projectId,
+            _count: { _all: n },
+          }));
+        },
+      ),
     },
     project: {
       findUnique: jest.fn(async (args: unknown) => {
@@ -112,7 +160,15 @@ function createHarness() {
   };
 
   const service = new SheetsService(prisma as never, queue as never);
-  return { service, sheets, deleteJobs, projectFindCalls, prisma, queue };
+  return {
+    service,
+    sheets,
+    trackings,
+    deleteJobs,
+    projectFindCalls,
+    prisma,
+    queue,
+  };
 }
 
 describe("sheets_list_returns_active_and_archived_for_owner", () => {
@@ -171,10 +227,12 @@ describe("sheets_list_returns_active_and_archived_for_owner", () => {
       projectName: "Demo App",
       syncedAt: "2026-01-03T00:00:00.000Z",
       createdAt: "2026-01-01T00:00:00.000Z",
+      syncedSessionCount: 0,
     });
     expect(listed[1]).toMatchObject({
       status: "archived",
       projectName: "Former App",
+      syncedSessionCount: null,
     });
   });
 });
@@ -204,11 +262,54 @@ describe("sheets_list_paginated_returns_items_meta", () => {
       pageSize: 10,
       totalItems: 3,
       totalPages: 1,
+      totalActive: 3,
     });
     expect(prisma.sheet.count).toHaveBeenCalled();
     expect(prisma.sheet.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ skip: 0, take: 10 }),
     );
+  });
+});
+
+describe("sheets_list_synced_session_count_and_total_active", () => {
+  it("counts synced trackings for active sheets; archived → null", async () => {
+    const { service, sheets, trackings } = createHarness();
+    const projectId = "33333333-3333-4333-8333-333333333333";
+    sheets.push(
+      {
+        id: "44444444-4444-4444-8444-444444444430",
+        userId: "user-1",
+        status: "active",
+        spreadsheetId: "ss-a",
+        spreadsheetUrl: "https://example.test/a",
+        projectId,
+        projectName: "Active",
+        syncedAt: null,
+        createdAt: new Date("2026-01-02T00:00:00.000Z"),
+      },
+      {
+        id: "44444444-4444-4444-8444-444444444431",
+        userId: "user-1",
+        status: "archived",
+        spreadsheetId: "ss-b",
+        spreadsheetUrl: "https://example.test/b",
+        projectId: null,
+        projectName: "Old",
+        syncedAt: null,
+        createdAt: new Date("2026-01-01T00:00:00.000Z"),
+      },
+    );
+    trackings.push(
+      { userId: "user-1", projectId, isSynced: true },
+      { userId: "user-1", projectId, isSynced: true },
+      { userId: "user-1", projectId, isSynced: false },
+    );
+
+    const result = await service.list("user-1", { page: 1, pageSize: 10 });
+    expect(result.meta.totalActive).toBe(1);
+    expect(result.meta.totalItems).toBe(2);
+    expect(result.items[0]?.syncedSessionCount).toBe(2);
+    expect(result.items[1]?.syncedSessionCount).toBeNull();
   });
 });
 
@@ -234,6 +335,7 @@ describe("sheets_list_paginated_page_out_of_range", () => {
       pageSize: 10,
       totalItems: 1,
       totalPages: 1,
+      totalActive: 1,
     });
   });
 });

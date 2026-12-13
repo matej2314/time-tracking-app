@@ -306,10 +306,11 @@ export function ProjectsPanel({
       <div className="flex justify-end">
         <Button
           type="button"
+          size="sm"
           data-testid="project-add"
-          className="h-11 rounded-full text-[1rem] md:h-8"
           onClick={openCreate}
         >
+          <Icon icon="mdi:plus" className="size-4" aria-hidden />
           Dodaj
         </Button>
       </div>
@@ -319,7 +320,7 @@ export function ProjectsPanel({
           <li
             key={project.id}
             data-testid={`project-item-${project.id}`}
-            className="flex items-center justify-between gap-3 border-b border-border py-3"
+            className="flex items-center justify-between gap-3 border-b border-border px-2 py-3 transition-colors duration-[120ms] ease-[cubic-bezier(0.4,0,0.3,1)] hover:bg-secondary"
           >
             <div className="min-w-0 flex-1">
               <div className="wrap-break-word text-[1.125rem]">
@@ -354,7 +355,6 @@ export function ProjectsPanel({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-11 md:h-7 md:text-[0.875rem]"
                 data-testid="project-tasks-open"
                 onClick={() => setTasksProjectId(project.id)}
               >
@@ -364,7 +364,6 @@ export function ProjectsPanel({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-11 md:h-7 md:text-[0.875rem]"
                 data-testid="project-edit"
                 onClick={() => openEdit(project)}
               >
@@ -372,9 +371,8 @@ export function ProjectsPanel({
               </Button>
               <Button
                 type="button"
-                variant="outline"
+                variant="destructive"
                 size="sm"
-                className="h-11 md:h-7 md:text-[0.875rem]"
                 onClick={() => void deleteProject(project.id, project.name)}
               >
                 Usuń
@@ -508,7 +506,7 @@ export function ProjectsPanel({
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-11 shrink-0 md:h-7"
+                      className="shrink-0"
                       data-testid="project-task-add"
                       disabled={submitting}
                       onClick={addCreateTaskRow}
@@ -569,9 +567,9 @@ export function ProjectsPanel({
                           />
                           <Button
                             type="button"
-                            variant="outline"
+                            variant="destructive"
                             size="sm"
-                            className="h-11 self-end md:h-7"
+                            className="self-end"
                             data-testid="project-task-remove"
                             disabled={submitting}
                             onClick={() =>
@@ -595,7 +593,6 @@ export function ProjectsPanel({
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-11 rounded-full text-[1rem] md:h-8"
                     disabled={submitting}
                   />
                 }
@@ -605,7 +602,6 @@ export function ProjectsPanel({
               <Button
                 type="submit"
                 data-testid="project-submit"
-                className="h-11 rounded-full text-[1rem] md:h-8"
                 disabled={submitting || !name.trim()}
               >
                 Zapisz

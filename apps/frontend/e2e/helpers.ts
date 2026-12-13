@@ -31,7 +31,7 @@ export async function stopIfActive(page: Page): Promise<void> {
   if (await stop.isEnabled()) {
     await stop.click();
     await expect(page.getByTestId("tracking-segment-label")).toContainText(
-      "idle",
+      "Brak segmentu",
     );
   }
 }

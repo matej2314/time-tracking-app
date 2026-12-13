@@ -55,6 +55,15 @@ type Filters = {
   pageSize: PageSize;
 };
 
+const DEFAULT_FILTERS: Filters = {
+  projectId: "",
+  employerId: "",
+  type: "",
+  from: "",
+  to: "",
+  pageSize: 25,
+};
+
 function errorMessage(body: unknown, status: number): string {
   if (
     body != null &&
@@ -385,6 +394,22 @@ export function SummaryPanel({
             </SelectContent>
           </Select>
         </div>
+
+        <div className="mt-2 flex flex-wrap justify-end gap-2 sm:col-span-full">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="summary-clear-filters"
+            disabled={loading}
+            onClick={() => {
+              setFilters(DEFAULT_FILTERS);
+              void load(DEFAULT_FILTERS, 1);
+            }}
+          >
+            Wyczyść filtry
+          </Button>
+        </div>
       </div>
 
       <SummaryStatsBlock revision={statsRevision} />
@@ -515,8 +540,45 @@ export function SummaryPanel({
         >
           Następna
         </Button>
+        <form
+          className="flex items-center gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const raw = new FormData(e.currentTarget).get("page");
+            const n = typeof raw === "string" ? Number.parseInt(raw, 10) : NaN;
+            if (!Number.isFinite(n) || n < 1 || n > totalPages) {
+              toast.error("Nieprawidłowy numer strony");
+              return;
+            }
+            void load(filters, n);
+          }}
+        >
+          <Label htmlFor="summary-jump-page" className="sr-only">
+            Skocz do strony
+          </Label>
+          <input
+            id="summary-jump-page"
+            name="page"
+            type="number"
+            min={1}
+            max={totalPages}
+            defaultValue={page}
+            key={page}
+            className="h-8 w-16 border border-border bg-background px-2 text-sm tabular-nums"
+            data-testid="summary-jump-page"
+            disabled={loading || totalPages <= 1}
+          />
+          <Button
+            type="submit"
+            variant="outline"
+            size="sm"
+            data-testid="summary-jump-submit"
+            disabled={loading || totalPages <= 1}
+          >
+            Skocz do strony
+          </Button>
+        </form>
       </div>
-
     </div>
   );
 }

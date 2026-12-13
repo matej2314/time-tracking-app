@@ -121,7 +121,9 @@ export function FloatingIntervalBox(): ReactElement | null {
   }
 
   const controlBtnClass = cn(
-    "h-7 w-7 shrink-0 rounded-[var(--radius)] p-0 transition-[width,height]",
+    "h-7 w-7 shrink-0 rounded-[var(--radius)] p-0",
+    // expand + hover kolorów (sam width/height gasił transition tła)
+    "transition-[width,height,background-color,color,opacity]",
     easeOut,
     expanded && "md:h-7 md:w-7",
   );
@@ -132,7 +134,7 @@ export function FloatingIntervalBox(): ReactElement | null {
       data-floating-interval-box=""
       data-expanded={expanded ? "true" : "false"}
       className={cn(
-        "fixed right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex flex-col",
+        "fixed right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[60] flex flex-col",
         "border border-border bg-card shadow-md",
         "transition-[width,max-width,padding,border-radius,gap]",
         easeOut,

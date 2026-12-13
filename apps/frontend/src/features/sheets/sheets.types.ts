@@ -9,6 +9,7 @@ export type CatalogSheet = {
   projectName: string | null;
   syncedAt: string | null;
   createdAt: string;
+  syncedSessionCount: number | null;
 };
 
 export type SheetsListResult = {
@@ -18,5 +19,6 @@ export type SheetsListResult = {
     pageSize: 10 | 25 | 50 | 100;
     totalItems: number;
     totalPages: number;
+    totalActive: number;
   };
 };

@@ -311,3 +311,52 @@ describe("auth_register", () => {
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 });
+
+describe("auth_me_has_sheets_credential_flag", () => {
+  it("returns true when googleRefreshToken is set; never exposes the token", async () => {
+    const prisma = {
+      user: {
+        findUnique: jest.fn(
+          async ({
+            where,
+            select,
+          }: {
+            where: { id: string };
+            select: { googleRefreshToken: true };
+          }) => {
+            expect(where.id).toBe("11111111-1111-4111-8111-111111111111");
+            expect(select).toEqual({ googleRefreshToken: true });
+            return { googleRefreshToken: "encrypted-secret" };
+          },
+        ),
+      },
+    };
+    const service = new AuthService(prisma as never, noopApiKeys, unitConfig());
+    const flag = await service.findUserCredentialFlag(
+      "11111111-1111-4111-8111-111111111111" as never,
+    );
+    expect(flag).toBe(true);
+  });
+
+  it("returns false when googleRefreshToken is null or empty", async () => {
+    const prisma = {
+      user: {
+        findUnique: jest
+          .fn()
+          .mockResolvedValueOnce({ googleRefreshToken: null })
+          .mockResolvedValueOnce({ googleRefreshToken: "" }),
+      },
+    };
+    const service = new AuthService(prisma as never, noopApiKeys, unitConfig());
+    await expect(
+      service.findUserCredentialFlag(
+        "11111111-1111-4111-8111-111111111111" as never,
+      ),
+    ).resolves.toBe(false);
+    await expect(
+      service.findUserCredentialFlag(
+        "11111111-1111-4111-8111-111111111111" as never,
+      ),
+    ).resolves.toBe(false);
+  });
+});

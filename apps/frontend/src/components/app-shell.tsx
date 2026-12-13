@@ -4,11 +4,13 @@ import { Icon } from "@iconify/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Suspense,
   useLayoutEffect,
   useState,
   type ReactElement,
   type ReactNode,
 } from "react";
+import { SheetsOauthToast } from "@/components/sheets-oauth-toast";
 import { ThemeMenuSwitch } from "@/components/theme-menu-switch";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -97,7 +99,7 @@ export function AppShell({
         Tracking App
       </span>
       <span className="block text-[0.7rem] tracking-[0.08em] text-muted-foreground uppercase">
-        taśma czasu
+        czas pod kontrolą
       </span>
     </>
   );
@@ -172,7 +174,7 @@ export function AppShell({
             aria-label="Nawigacja główna"
           >
             <p className="px-[1.1rem] pt-1 pb-2 text-[0.68rem] tracking-[0.12em] text-muted-foreground uppercase">
-              Widoki
+              Menu
             </p>
             {NAV.map((item) => {
               const current = pathname === item.href;
@@ -262,17 +264,15 @@ export function AppShell({
         </div>
       </aside>
 
-      <main
-        className={cn(
-          "relative z-1 min-w-0 pb-[max(3rem,env(safe-area-inset-bottom))] transition-[padding] duration-[340ms]",
-          railReady && railOpen && !narrow && "pr-[var(--rail)]",
-        )}
-      >
+      <main className="relative z-1 min-w-0 pb-[max(3rem,env(safe-area-inset-bottom))]">
         {children}
       </main>
 
       <ApiKeysDialog open={apiKeysOpen} onOpenChange={setApiKeysOpen} />
       {pathname !== "/home" ? <FloatingIntervalBox /> : null}
+      <Suspense fallback={null}>
+        <SheetsOauthToast />
+      </Suspense>
     </div>
   );
 }
