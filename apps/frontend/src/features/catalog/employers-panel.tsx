@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { CONFIRM_TOASTER_ID } from "@/components/ui/sonner";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -44,12 +45,16 @@ export function EmployersPanel({
   const router = useRouter();
   const [employers, setEmployers] = useState(initialEmployers);
   const [name, setName] = useState("");
+  const [note, setNote] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const closeGenerationRef = useRef(0);
 
   function resetForm(): void {
     setName("");
+    setNote("");
+    setEditingId(null);
   }
 
   function handleOpenChange(next: boolean): void {
@@ -60,6 +65,11 @@ export function EmployersPanel({
     }
   }
 
+  function openCreate(): void {
+    resetForm();
+    setOpen(true);
+  }
+
   async function refresh(): Promise<void> {
     const res = await apiFetch("/api/employers");
     if (res.ok) {
@@ -68,16 +78,24 @@ export function EmployersPanel({
     }
   }
 
-  async function createEmployer(e: FormEvent): Promise<void> {
+  async function submitEmployer(e: FormEvent): Promise<void> {
     e.preventDefault();
     setSubmitting(true);
     const closeGen = closeGenerationRef.current;
+    const payload = {
+      name,
+      note: note.trim() ? note.trim() : null,
+    };
     try {
-      const res = await apiFetch("/api/employers", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name }),
-      });
+      const isEdit = editingId !== null;
+      const res = await apiFetch(
+        isEdit ? `/api/employers/${editingId}` : "/api/employers",
+        {
+          method: isEdit ? "PATCH" : "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+      );
       if (closeGen !== closeGenerationRef.current) {
         return;
       }
@@ -87,7 +105,7 @@ export function EmployersPanel({
         );
         return;
       }
-      toast.success("Dodano pracodawcę.");
+      toast.success(isEdit ? "Zaktualizowano pracodawcę." : "Dodano pracodawcę.");
       await new Promise<void>((resolve) => {
         window.setTimeout(resolve, SUCCESS_CLOSE_MS);
       });
@@ -137,7 +155,7 @@ export function EmployersPanel({
         <Button
           type="button"
           className="h-11 rounded-full text-[1rem] md:h-8"
-          onClick={() => handleOpenChange(!open)}
+          onClick={openCreate}
         >
           Dodaj
         </Button>
@@ -149,18 +167,40 @@ export function EmployersPanel({
             key={employer.id}
             className="flex items-center justify-between gap-3 border-b border-border py-3"
           >
-            <span className="min-w-0 flex-1 wrap-break-word text-[1.125rem]">
-              {employer.name}
-            </span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-11 shrink-0 md:h-7 md:text-[0.875rem]"
-              onClick={() => void deleteEmployer(employer.id, employer.name)}
-            >
-              Usuń
-            </Button>
+            <div className="min-w-0 flex-1">
+              <div className="wrap-break-word text-[1.125rem]">{employer.name}</div>
+              {employer.note ? (
+                <div className="mt-0.5 text-sm text-muted-foreground wrap-break-word">
+                  {employer.note}
+                </div>
+              ) : null}
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-11 md:h-7 md:text-[0.875rem]"
+                data-testid="employer-edit"
+                onClick={() => {
+                  setEditingId(employer.id);
+                  setName(employer.name);
+                  setNote(employer.note ?? "");
+                  setOpen(true);
+                }}
+              >
+                Edytuj
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-11 shrink-0 md:h-7 md:text-[0.875rem]"
+                onClick={() => void deleteEmployer(employer.id, employer.name)}
+              >
+                Usuń
+              </Button>
+            </div>
           </li>
         ))}
         {employers.length === 0 ? (
@@ -173,11 +213,13 @@ export function EmployersPanel({
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Nowy pracodawca</DialogTitle>
+            <DialogTitle>
+              {editingId ? "Edytuj pracodawcę" : "Nowy pracodawca"}
+            </DialogTitle>
           </DialogHeader>
           <form
             className="flex flex-col gap-3"
-            onSubmit={(e) => void createEmployer(e)}
+            onSubmit={(e) => void submitEmployer(e)}
           >
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="employer-name">Nazwa</Label>
@@ -190,7 +232,30 @@ export function EmployersPanel({
                 disabled={submitting}
               />
             </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="employer-note">Notatka (opcjonalnie)</Label>
+              <Input
+                id="employer-note"
+                data-testid="employer-note"
+                value={note}
+                onChange={(ev) => setNote(ev.target.value)}
+                disabled={submitting}
+                maxLength={500}
+              />
+            </div>
             <DialogFooter>
+              <DialogClose
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11 rounded-full text-[1rem] md:h-8"
+                    disabled={submitting}
+                  />
+                }
+              >
+                Anuluj
+              </DialogClose>
               <Button
                 type="submit"
                 className="h-11 rounded-full text-[1rem] md:h-8"

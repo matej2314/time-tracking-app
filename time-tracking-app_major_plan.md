@@ -1976,7 +1976,7 @@
 
 ## Faza 33 — Katalog: `Employer.note` + prezentacja stack/GitHub (+ API/BFF)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Migracja opcjonalnego `Employer.note` (nullable; bez wymaganego backfillu); kontrakt API/BFF create/update/list; UI `/employers` (lista + dialog); prezentacja `stack` / GitHub na liście `/projects` zgodnie z docs/SPEC. Kontrakt: `docs/dictionary.md`, `docs/frontend_ux.md`, `SPEC-PERSISTENCE.md` (F-3c′), `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` (F-8).
 
@@ -1987,7 +1987,7 @@
 
 ### Krok 33.1 — Migracja + model `note`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Nullable `note` na Employer; migracja bezpieczna.
 
@@ -1997,7 +1997,7 @@
 
 ### Krok 33.2 — API / BFF employers `note`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Body/view create/update/list z opcjonalnym `note`; BFF cienkie proxy.
 
@@ -2007,7 +2007,7 @@
 
 ### Krok 33.3 — UI `/employers` + lista `/projects`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Pole notatki w dialogu; prezentacja na liście employers; meta wiersza projektów ze stack/GitHub.
 

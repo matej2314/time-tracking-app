@@ -321,12 +321,34 @@ export function ProjectsPanel({
             data-testid={`project-item-${project.id}`}
             className="flex items-center justify-between gap-3 border-b border-border py-3"
           >
-            <span className="min-w-0 flex-1 wrap-break-word text-[1.125rem]">
-              {project.name}{" "}
-              <span className="text-muted-foreground">
-                ({displayEmployerName(project.employerName)})
-              </span>
-            </span>
+            <div className="min-w-0 flex-1">
+              <div className="wrap-break-word text-[1.125rem]">
+                {project.name}{" "}
+                <span className="text-muted-foreground">
+                  ({displayEmployerName(project.employerName)})
+                </span>
+              </div>
+              {(project.stack || project.githubUrl) && (
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                  {project.stack ? (
+                    <span data-testid="project-stack">{project.stack}</span>
+                  ) : null}
+                  {project.githubUrl ? (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      data-testid="project-github"
+                      className="inline-flex items-center gap-1 text-primary hover:underline"
+                      aria-label="Repozytorium GitHub"
+                    >
+                      <Icon icon="mdi:github" className="size-4" aria-hidden />
+                      GitHub
+                    </a>
+                  ) : null}
+                </div>
+              )}
+            </div>
             <div className="flex shrink-0 items-center gap-2">
               <Button
                 type="button"

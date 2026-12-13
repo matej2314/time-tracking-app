@@ -14,7 +14,14 @@ import { PrismaService } from "../prisma/prisma.service";
 export type EmployerView = {
   id: EmployerId;
   name: string;
+  note: string | null;
 };
+
+function normalizeNote(note: string | null | undefined): string | null {
+  if (note == null) return null;
+  const trimmed = note.trim();
+  return trimmed === "" ? null : trimmed;
+}
 
 @Injectable()
 export class EmployersService {
@@ -32,9 +39,18 @@ export class EmployersService {
     return toView(await this.findOwned(userId, id));
   }
 
-  async create(userId: UserId, name: string): Promise<EmployerView> {
+  async create(
+    userId: UserId,
+    name: string,
+    note?: string | null,
+  ): Promise<EmployerView> {
     const row = await this.prisma.employer.create({
-      data: { userId, name, isSystem: false },
+      data: {
+        userId,
+        name,
+        note: normalizeNote(note),
+        isSystem: false,
+      },
     });
     return toView(row);
   }
@@ -43,11 +59,16 @@ export class EmployersService {
     userId: UserId,
     id: EmployerId,
     name: string,
+    note?: string | null,
   ): Promise<EmployerView> {
     await this.findOwned(userId, id);
+    const data: { name: string; note?: string | null } = { name };
+    if (note !== undefined) {
+      data.note = normalizeNote(note);
+    }
     const row = await this.prisma.employer.update({
       where: { id },
-      data: { name },
+      data,
     });
     return toView(row);
   }
@@ -78,5 +99,9 @@ export class EmployersService {
 }
 
 function toView(row: Employer): EmployerView {
-  return { id: asEmployerId(row.id), name: row.name };
+  return {
+    id: asEmployerId(row.id),
+    name: row.name,
+    note: row.note ?? null,
+  };
 }

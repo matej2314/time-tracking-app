@@ -36,6 +36,7 @@ model ApiKey {
 model Employer {
   id        String    @id @default(uuid()) @db.Uuid
   name      String
+  note      String?
   isSystem  Boolean   @default(false)
   userId    String    @db.Uuid
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)

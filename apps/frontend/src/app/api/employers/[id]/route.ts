@@ -6,6 +6,7 @@ import { cookieHeaderFrom } from "@/lib/cookies";
 
 const UpdateEmployerBody = z.object({
   name: z.string().min(1).max(120),
+  note: z.string().max(500).nullable().optional(),
 });
 
 type RouteContext = { params: Promise<{ id: string }> };

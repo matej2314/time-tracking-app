@@ -6,6 +6,7 @@ type EmployerRow = {
   id: string;
   userId: string;
   name: string;
+  note: string | null;
   isSystem: boolean;
 };
 
@@ -57,12 +58,18 @@ function createHarness() {
         async ({
           data,
         }: {
-          data: { userId: string; name: string; isSystem?: boolean };
+          data: {
+            userId: string;
+            name: string;
+            note?: string | null;
+            isSystem?: boolean;
+          };
         }) => {
           const row: EmployerRow = {
             id: nextId(),
             userId: data.userId,
             name: data.name,
+            note: data.note ?? null,
             isSystem: data.isSystem ?? false,
           };
           employers.push(row);
@@ -75,11 +82,14 @@ function createHarness() {
           data,
         }: {
           where: { id: string };
-          data: { name: string };
+          data: { name: string; note?: string | null };
         }) => {
           const row = employers.find((e) => e.id === where.id);
           if (!row) throw new Error("missing");
           row.name = data.name;
+          if (data.note !== undefined) {
+            row.note = data.note;
+          }
           return row;
         },
       ),
@@ -99,8 +109,28 @@ describe("employer_create_and_list_returns_created", () => {
   it("create then list contains entry", async () => {
     const { service } = createHarness();
     const created = await service.create("user-1", "Acme");
+    expect(created.note).toBeNull();
     const list = await service.list("user-1");
     expect(list).toEqual([created]);
+    expect(list[0]?.note).toBeNull();
+  });
+});
+
+describe("employer_note_normalize", () => {
+  it("create with padded note trims; update empty clears to null", async () => {
+    const { service } = createHarness();
+    const created = await service.create("user-1", "Acme", "  x  ");
+    expect(created.note).toBe("x");
+
+    const kept = await service.update("user-1", created.id, "Acme Renamed");
+    expect(kept.note).toBe("x");
+    expect(kept.name).toBe("Acme Renamed");
+
+    const updated = await service.update("user-1", created.id, "Acme", "");
+    expect(updated.note).toBeNull();
+
+    const list = await service.list("user-1");
+    expect(list[0]?.note).toBeNull();
   });
 });
 
@@ -112,6 +142,7 @@ describe("employer_list_hides_system_self", () => {
       id: "11111111-1111-4111-8111-000000009999",
       userId: "user-1",
       name: "self",
+      note: null,
       isSystem: true,
     });
 

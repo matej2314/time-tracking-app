@@ -1,6 +1,7 @@
 export type CatalogEmployer = {
   id: string;
   name: string;
+  note: string | null;
 };
 
 export type CatalogProjectTask = {

@@ -33,7 +33,7 @@ export class EmployersController {
     @CurrentUser() user: AuthUser,
     @Body() body: CreateEmployerDto,
   ): Promise<EmployerView> {
-    return this.employers.create(user.id, body.name);
+    return this.employers.create(user.id, body.name, body.note);
   }
 
   @Get(":id")
@@ -50,7 +50,12 @@ export class EmployersController {
     @Param("id", ParseUUIDPipe) id: string,
     @Body() body: UpdateEmployerDto,
   ): Promise<EmployerView> {
-    return this.employers.update(user.id, asEmployerId(id), body.name);
+    return this.employers.update(
+      user.id,
+      asEmployerId(id),
+      body.name,
+      body.note,
+    );
   }
 
   @Delete(":id")
