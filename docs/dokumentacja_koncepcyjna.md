@@ -1,7 +1,7 @@
 ---
-wersja: 17
+wersja: 18
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-13
+data_modyfikacji: 2026-12-14
 ---
 
 # Dokumentacja koncepcyjna — Time Tracking App
@@ -23,7 +23,7 @@ Stan wyjściowy repozytorium to działający monorepo (api, worker, frontend, Po
 | Segment | Potrzeba |
 |---------|----------|
 | **Użytkownik konta (na wspólnej instancji)** | Start/pauza/wznowienie/stop pracy nad własnymi projektami; zarządzanie własnymi projektami i pracodawcami; podgląd historii intervali i podsumowań; feed dnia na `/home`; sterowanie trackingiem także z **pływającego boxa interwału** poza `/home`; eksport `.xlsx`; zarządzanie arkuszami — w izolacji od innych kont. |
-| **Warstwa UI (Next.js + BFF)** | Cienki klient HTTP do API: walidacja wejścia, proxy, licznik segmentowy (panel `/home` + pływający box poza `/home`), widoki zarządzania, podsumowania, eksportu i arkuszy; odbiór SSE feedu dnia. |
+| **Warstwa UI (Next.js + BFF)** | Cienki klient HTTP do API: walidacja wejścia, proxy, licznik segmentowy (panel `/home` + pływający box poza `/home`), widoki zarządzania, podsumowania, eksportu i arkuszy; odbiór SSE feedu dnia. Chrome UI dwujęzyczny (`pl` / `en`); treść użytkownika bez i18n; API nie jest źródłem prawdy tekstów UI. |
 | **Przyszły klient MCP (osobne repozytorium)** | Te same operacje trackingu i CRUD oraz odczyt kontekstu z bazy — przez API z unikalnym kluczem w nagłówku. |
 | **Integracja Google Sheets** | Automatyczny arkusz przy projekcie; wiersz z wynikiem sesji po stop; aktualizacja/usuwanie wiersza po mutacji sesji; właścicielem arkuszy jest zalogowany użytkownik; credential per konto (`User.googleRefreshToken`) — przy Google login (production) z tego samego consentu, przy koncie hasłowym przez osobne „Połącz Sheets”. |
 
@@ -77,6 +77,7 @@ Bez osobnych „feature’ów produktowych”, ale jako oczekiwany stan kodu:
 | Eksport w formatach innych niż `.xlsx` | Poza pierwszą kompletną wersją |
 | Polling / WebSocket jako kanon feedu `/home` | Poza produktem (kanon = SSE) |
 | Pełny widok `/stats` (wykresy, filtry historii) | Poza tym etapem — na `/home` zwijane „Statystyki dzienne”; na `/summary` zwijane „Statystyki” (cała historia) |
+| Tłumaczenie treści użytkownika / i18n API jako SoT tekstów UI | Poza produktem — tylko chrome aplikacji PL/EN (`frontend_ux.md`) |
 
 ## Główne założenia
 

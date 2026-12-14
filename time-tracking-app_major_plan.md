@@ -2073,7 +2073,7 @@
 
 ## Faza 35 — Ribbon: szczegóły odcinka + Task w feedzie / manual
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Rozszerzenie względem **Fazy 32** (Ribbon — `WYKONANY`), **Fazy 21** (Task — `WYKONANY`), **Fazy 10** (day-feed — `WYKONANY`) oraz **Fazy 20.6** (manual bez Task — `WYKONANY`): klikalne odcinki taśmy na `/home` → Dialog szczegółów (Projekt, Pracodawca, Task, Stan); legenda z hintem; ekspozycja opcjonalnego `taskId`/`taskName` w day-feed / `GET /intervals` / SSE upsert; opcjonalne `taskId` w `POST /tracking/manual` + select Task w Dialogu „Dodaj”. **Bez** nowego endpointu „details”. Historia faz źródłowych **nietknięta**. Kontrakt: `docs/frontend_ux.md`, `docs/dokumentacja_komunikacji.md`, `docs/data_flow.md`, `docs/dictionary.md`, `SPEC-FRONTEND.md` (F-10), `SPEC-KOMUNIKACJA.md` (F-1, F-11, F-12).
 
@@ -2085,7 +2085,7 @@
 
 ### Krok 35.1 — Shared + API: Task w day-feed / intervals / manual
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** `DayFeedInterval` + upsert SSE oraz pozycje `GET /intervals`: opcjonalne `taskId`/`taskName`; `POST /tracking/manual` z opcjonalnym `taskId` (walidacja jak `start`); BFF Zod + proxy; bez endpointu details.
 
@@ -2095,7 +2095,7 @@
 
 ### Krok 35.2 — Frontend: Ribbon click + Dialog + Dodaj z Taskiem
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Odcinki Ribbon jako kontrolki klikalne; Dialog szczegółów; hint w legendzie; Dialog Dodaj — opcjonalny select Task (aktywne taski projektu).
 
@@ -2115,7 +2115,63 @@
 
 ## MILESTONE — Ribbon: szczegóły odcinka + Task w feedzie / manual
 
-**Opis:** Bramka po **Fazie 35** (`NIE_ROZPOCZĘTY`). Odniesienie do milestone’u **UI zgodne z mockupem 1** (`OSIĄGNIĘTY`, Fazy 31–34) — nowy zakres (klikalne odcinki Ribbon → Dialog; `taskId`/`taskName` w feedzie/liście; opcjonalny Task w manual / Dodaj), bez przepisywania historii milestone’u 31–34. Status `OSIĄGNIĘTY` dopiero po DoD Fazy 35.
+**Status:** `OSIĄGNIĘTY`
+
+**Opis:** Bramka po **Fazie 35** (`WYKONANY`). Odniesienie do milestone’u **UI zgodne z mockupem 1** (`OSIĄGNIĘTY`, Fazy 31–34) — nowy zakres (klikalne odcinki Ribbon → Dialog; `taskId`/`taskName` w feedzie/liście; opcjonalny Task w manual / Dodaj), bez przepisywania historii milestone’u 31–34.
+
+---
+
+## Faza 36 — i18n frontendu (PL / EN, next-intl)
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Rozszerzenie względem **Fazy 31** (menu użytkownika / rail — `WYKONANY`): switcher języka w dropdownie (kolejność: motyw → język → Klucze API → Sheets → Wyloguj), bez przepisywania kroków 31.x. Dwujęzyczny chrome UI (`pl` / `en`) z `next-intl`, katalogiem `apps/frontend/locale`, routingiem `as-needed`, preferencją przeglądarki + fallback `en`, cookie (bez pola języka w profilu API). Milestone mockup 1 (`OSIĄGNIĘTY`) — **bez zmian**. Kontrakt: `docs/frontend_ux.md`, `docs/architektura_katalogi_pliki.md`, `docs/dictionary.md`, `docs/dokumentacja_koncepcyjna.md`, `SPEC-FRONTEND.md` (F-22 / F-18), `SPEC-GRANICE.md`.
+
+**DoD (faza):**
+
+- `pl` bez prefixu URL; `en` z `/en`; switcher w menu działa (cookie).
+- Copy UI + login w `pl.json` / `en.json`; treść użytkownika nietłumaczona.
+- Znane envelope `code` mapowane na klucze i18n; Faza 31 / milestone mockup 1 nietknięte treścią `WYKONANY` / `OSIĄGNIĘTY`.
+
+### Krok 36.1 — Katalog locale + wiring next-intl
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** `apps/frontend/locale` + `next-intl`: routing `as-needed`, preferencja przeglądarki, fallback `en`, cookie.
+
+**DoD (krok):**
+
+- Locale `pl`/`en` działa wg SPEC-FRONTEND F-22; brak pola języka w profilu API.
+
+### Krok 36.2 — Migracja copy UI do katalogu
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Migracja tekstów aplikacji (chrome, etykiety, toasty UI, login `/`, `metadata.title`) do `pl.json` / `en.json` — **bez** treści użytkownika.
+
+**DoD (krok):**
+
+- Po migracji brak hardcodu copy UI poza katalogiem; treść użytkownika nietłumaczona.
+
+### Krok 36.3 — Switcher języka w menu użytkownika
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Switcher w dropdownie menu użytkownika (kolejność jak w kontrakcie). Odniesienie do **Fazy 31** (`WYKONANY`) — rozszerzenie menu, bez przepisywania 31.x.
+
+**DoD (krok):**
+
+- Obserwowalne: zmiana języka przez menu + cookie; kolejność motyw → język → Klucze API → Sheets → Wyloguj.
+
+### Krok 36.4 — Mapowanie envelope `code` → i18n
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Znane `code` z envelope API mapowane na klucze i18n po stronie UI; surowy message API poza kanonem tłumaczenia.
+
+**DoD (krok):**
+
+- Typowe błędy/sukcesy z znanym `code` pokazują tekst z katalogu, nie surowy message API jako SoT.
 
 ---
 
@@ -2147,4 +2203,5 @@
 | `Employer.note` + stack/GitHub UI (Faza 33) | `dictionary.md`, `frontend_ux.md`, koncepcja | `SPEC-PERSISTENCE.md` F-3c′, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` F-8 |
 | Summary UX + sheets meta/empty Google (Faza 34) | `frontend_ux.md`, `sheets_integracja.md`, komunikacja, `auth_security.md` | `SPEC-FRONTEND.md` F-4 / F-12, `SPEC-KOMUNIKACJA.md` F-16, `SPEC-BEZPIECZENSTWO.md`, `SPEC-PERSISTENCE.md` F-7a |
 | Ribbon szczegóły odcinka + Task feed/manual (Faza 35) | `frontend_ux.md`, komunikacja, `data_flow.md`, `dictionary.md` | `SPEC-FRONTEND.md` F-10, `SPEC-KOMUNIKACJA.md` F-1 / F-11 / F-12 |
+| i18n UI PL/EN (Faza 36; rozszerzenie Fazy 31) | `frontend_ux.md`, `architektura_katalogi_pliki.md`, `dictionary.md`, koncepcja | `SPEC-FRONTEND.md` F-22 / F-18, `SPEC-GRANICE.md` |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

@@ -1,7 +1,7 @@
 ---
-wersja: 10
+wersja: 11
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-11
+data_modyfikacji: 2026-12-14
 ---
 
 # SPEC — Granice i monorepo
@@ -65,6 +65,7 @@ F-14. Start procesów **api** i **worker**: `ConfigModule.forRoot` + walidacja e
 - Adaptery i handlery Sheets: wyłącznie `apps/worker/src/sheets/`; sweeper: `apps/worker/src/sync/`.
 - BFF: wyłącznie `apps/frontend/src/app/api/`.
 - UI obszarowe: `apps/frontend/src/features/<obszar>/` (komponenty + hooki + `*.types.ts`); `components/` tylko na współdzielone UI bez reguł domenowych.
+- Message catalog UI: wyłącznie `apps/frontend/locale/` (`pl.json`, `en.json`) — proces frontendu; **bez** równoległego katalogu tłumaczeń UI w `apps/api` / `apps/worker`.
 
 ### Brand types (ID)
 
@@ -92,6 +93,7 @@ F-14. Start procesów **api** i **worker**: `ConfigModule.forRoot` + walidacja e
 - Wywoływać Google Sheets API z procesu api lub frontend.
 - Trzymać implementację adaptera Sheets poza `apps/worker/src/sheets/`.
 - Trzymać route’y BFF poza `apps/frontend/src/app/api/`.
+- Trzymać message catalog UI (pliki `.json` tłumaczeń chrome) poza `apps/frontend/locale/` albo jako wspólny katalog współdzielony z api/worker.
 - Dodawać Zod / class-validator do `packages/shared`.
 - Używać gołego `string` w nowych sygnaturach domenowych tam, gdzie kontrakt wymaga brandowanego ID.
 - Castować `as*` poza granicą zaufania albo brandować typy spoza listy v1 bez aktualizacji `docs/brand_types.md` i tego SPEC.
@@ -122,7 +124,8 @@ F-14. Start procesów **api** i **worker**: `ConfigModule.forRoot` + walidacja e
 - [ ] Test lub review: niedozwolone przejście sesji odrzucone poza warstwą UI.
 - [ ] Worker obsługuje joby Sheets wyłącznie przez port; api nie zawiera wywołań Google API.
 - [ ] Brak Zod i class-validator w `packages/shared` (grep / lint granicy pakietu).
-- [ ] Po refaktorach katalogowych: obecne są (lub jawny plan w toku do) `api/src/{logging,config,common,statistics,day-feed}`, `frontend/src/features/*` (w tym `day-feed` / `day-stats`), `shared/src/{ids,session,sheets,day-feed,statistics}` zgodnie z docs katalogów.
+- [ ] Po refaktorach katalogowych: obecne są (lub jawny plan w toku do) `api/src/{logging,config,common,statistics,day-feed}`, `frontend/src/features/*` (w tym `day-feed` / `day-stats`), `frontend/locale/{pl,en}.json`, `shared/src/{ids,session,sheets,day-feed,statistics}` zgodnie z docs katalogów.
+- [ ] Message catalog UI wyłącznie w `apps/frontend/locale/` — brak równoległego katalogu tłumaczeń UI w api/worker.
 - [ ] Review TS: serwisy trackingu/projektów przyjmują brandowane ID; `as*` tylko na granicach.
 - [ ] Api i worker: pino podpięte pod Nest logger; `/metrics` odpowiada tekstem Prometheus na obu procesach.
 - [ ] `pnpm dev:stack:up` używa `-f docker-compose.dev.yml` i `apps/*/Dockerfile.dev`; root `docker-compose.yml` nie uruchamia seed i używa Dockerfile prod + `Dockerfile.migrate`.

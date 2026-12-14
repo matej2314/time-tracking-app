@@ -1,5 +1,5 @@
 ---
-wersja: 32
+wersja: 33
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-14
 ---
@@ -58,6 +58,8 @@ Bramki sesji UI BFF (`/` i `(app)`): cookie ≠ sesja ważna; odnowienie przed `
 
 **Responsywność + WCAG:** pełna używalność UI w viewportach **320px–2560px+** oraz **WCAG 2.2 AA** — `docs/frontend_ux.md` (Ogólne warunki), `SPEC-FRONTEND.md` F-6a.
 
+**i18n UI (PL/EN):** `next-intl`, katalog `apps/frontend/locale`, routing `as-needed`, switcher w menu, tylko teksty aplikacji — normy w `SPEC-FRONTEND.md` (F-22, F-18), granica katalogu w `SPEC-GRANICE.md`; kanon: `docs/frontend_ux.md`.
+
 ## Spis obszarów
 
 | SPEC | Docs (główne) | Zakres normy |
@@ -68,7 +70,7 @@ Bramki sesji UI BFF (`/` i `(app)`): cookie ≠ sesja ważna; odnowienie przed `
 | `SPEC-TESTY.md` | `testy.md` | Jest, integracja, Playwright E2E; scenariusze ręczne create/delete interwału dnia; scenariusz modalu „Zadania” na `/projects`; kryteria kontraktu kluczy API (create/list/delete cookie; Bearer per-user; limit 3; unique `keyName`); **anty-pętla sesji UI** (F-8: fail refresh → login + clear; happy path odnowienia) |
 | `SPEC-BEZPIECZENSTWO.md` | `auth_security.md` | Cookie JWT, Google login production, `GET /auth/me` (+ `hasSheetsCredential`; zakaz ekspozycji tokenów Sheets), Bearer = klucz użytkownika (`keyHash` bez polityki scrypt w DB; **bez** env API key), CRUD kluczy tylko cookie, OAuth Sheets / `googleRefreshToken` w DB, register production bez limitu; OAuth state helpers + ConfigService (F-10); **sesja ważna vs cookie** + BFF clear przy martwej sesji (F-11) |
 | `SPEC-SHEETS.md` | `sheets_integracja.md` | Port (append/update/delete wiersza), HOW Google dla nowego wiersza = `values.update` (zakaz `append` przy ukrytej A; F-4a), joby (w tym trigger sync po manual create; update/delete-row po delete Interval), credentials per właściciel (Connect **lub** Google login), szablon z ukrytym `Tracking.id` + kolumna Task (`taskName`), statusy, delete spreadsheet tylko z `/sheets`; kolumna pracodawcy: „projekt własny” vs puste przy `null` |
-| `SPEC-FRONTEND.md` | `frontend_ux.md` (referencja: `mockups/1/`) | Trasy (w tym `/export`, `/sheets` PageHead + empty Google + kolumna „Wiersze”), **rail** + PageHead, Ribbon (klikalne odcinki → Dialog szczegółów) / spine / connected controls / bar chart na `/home`, opcjonalny Task w Dialogu „Dodaj”, „Wyczyść filtry” / „Skocz do strony” na `/summary`, opcjonalny select taska przy starcie, DS mockup 1 (teal; Space Grotesk / Inter), **pełna responsywność 320–2560px+** + **WCAG 2.2 AA** (F-6a), dark mode przez switch w menu w railu, BFF, create/**Edytuj** katalogu + opcjonalne `note` employers + prezentacja `stack`/GitHub, toast Sonner (w tym `sheets_oauth`), show/hide hasła, rejestracja + CTA Google login (production); **bramki sesji** `/` i `(app)` (F-20); **pływający box interwału** poza `/home` (F-21 — semantyka bez unieważnienia) |
+| `SPEC-FRONTEND.md` | `frontend_ux.md` (referencja: `mockups/1/`) | Trasy (w tym `/export`, `/sheets` PageHead + empty Google + kolumna „Wiersze”), **rail** + PageHead, Ribbon (klikalne odcinki → Dialog szczegółów) / spine / connected controls / bar chart na `/home`, opcjonalny Task w Dialogu „Dodaj”, „Wyczyść filtry” / „Skocz do strony” na `/summary`, opcjonalny select taska przy starcie, DS mockup 1 (teal; Space Grotesk / Inter), **pełna responsywność 320–2560px+** + **WCAG 2.2 AA** (F-6a), dark mode przez switch w menu w railu, **i18n PL/EN** (`next-intl`, F-22; switcher języka w F-18), BFF, create/**Edytuj** katalogu + opcjonalne `note` employers + prezentacja `stack`/GitHub, toast Sonner (w tym `sheets_oauth`), show/hide hasła, rejestracja + CTA Google login (production); **bramki sesji** `/` i `(app)` (F-20); **pływający box interwału** poza `/home` (F-21 — semantyka bez unieważnienia) |
 
 ## Docs bez osobnego SPEC
 

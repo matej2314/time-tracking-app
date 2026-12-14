@@ -1,5 +1,5 @@
 ---
-wersja: 32
+wersja: 33
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-14
 ---
@@ -20,7 +20,9 @@ Warstwa UI i doświadczenie użytkownika. Granice BFF: `dokumentacja_komunikacji
 | `/export` | Ręczne generowanie eksportu `.xlsx` (filtry łączone) |
 | `/sheets` | PageHead (Aktywne / Wszystkie); tabela Arkusz/Projekt/Status/Wiersze/Utworzony; empty states wg credentiala; select `pageSize` + nawigacja; delete |
 
-**Zmiana względem:** wcześniejszy zestaw czterech tras po zalogowaniu bez `/export` i `/sheets`. Obowiązuje: shell z **railem** bocznym + nawigacją między `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + **menu użytkownika** (w railu — w tym switch motywu; patrz Design system).
+**Zmiana względem:** wcześniejszy zestaw czterech tras po zalogowaniu bez `/export` i `/sheets`. Obowiązuje: shell z **railem** bocznym + nawigacją między `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + **menu użytkownika** (w railu — w tym switch motywu i języka; patrz Design system oraz **Język UI (i18n)**).
+
+Ścieżki w tabeli to kanon dla locale **`pl`** (bez prefixu URL). Wariant **`en`** używa prefixu `/en` (np. `/en/home`) — patrz **Język UI (i18n)**.
 
 ### Bramki sesji UI (`/` i `(app)`)
 
@@ -40,11 +42,11 @@ Definicja sesji ważnej / martwej oraz clear cookies: `auth_security.md`. Ta sam
 
 ### Document title (`metadata.title`)
 
-Tytuł zakładki przeglądarki dla tras po zalogowaniu (`(app)`). **Bez** zmiany widocznych `<h1>` w panelach ani etykiet nawigacji w shellu.
+Tytuł zakładki przeglądarki dla tras po zalogowaniu (`(app)`). **Bez** zmiany widocznych `<h1>` w panelach ani etykiet nawigacji w shellu. Wartości pochodzą z katalogu tłumaczeń wg aktywnego locale (patrz **Język UI (i18n)**).
 
-Szablon: `{Widok} = Tracking App`. Wyjątek: `/home` → stały `Tracking - Tracking App` (nie `Home`, nie szablon z `=`). Trasa `/` (login/register) **poza** tą normą.
+Szablon (locale `pl`): `{Widok} = Tracking App`. Wyjątek: `/home` → stały `Tracking - Tracking App` (nie `Home`, nie szablon z `=`). Trasa `/` (login/register) **poza** tą normą tytułów — teksty loginu też z katalogu, ale bez wymogu szablonu `{Widok} = …`.
 
-| Ścieżka | Tytuł zakładki |
+| Ścieżka (`pl`) | Tytuł zakładki (`pl`) |
 |---------|----------------|
 | `/home` | `Tracking - Tracking App` |
 | `/employers` | `Pracodawcy = Tracking App` |
@@ -53,7 +55,9 @@ Szablon: `{Widok} = Tracking App`. Wyjątek: `/home` → stały `Tracking - Trac
 | `/export` | `Eksport = Tracking App` |
 | `/sheets` | `Arkusze = Tracking App` |
 
-**Zmiana względem:** brak normy tytułów zakładek w docs. Obowiązuje kanon powyżej.
+Dla `/en/...` te same klucze, tekst z `en.json`.
+
+**Zmiana względem:** brak normy tytułów zakładek w docs. Obowiązuje kanon powyżej + locale.
 
 ## Ogólne warunki (responsywność i dostępność)
 
@@ -170,11 +174,30 @@ Bez domyślnego stacku systemowego jako jedynej typografii produktu. **Bez** Sor
 - **Shell — rail:** stała szyna po prawej (desktop); stany **otwarty** / **zwinięty** (pamięć `localStorage`, klucz typu `tt-rail`); toggle na krawędzi raila; na mobile — overlay + scrim przy otwartym railu. Nav: sześć widoków po zalogowaniu (ikona + etykieta). **Bez** slim top bara jako kanonu nawigacji.
 - **Brand w railu:** nazwa produktu; poza `/home` → link do `/home`; na `/home` brand widoczny **bez** nawigacji do innej trasy (lub bez sensownego self-linka).
 - **Mini sesja w railu (opcjonalny readout):** skrót stanu trackingu (np. czas segmentu) — wyłącznie z danych sesji UI / API, bez Google.
-- **Menu użytkownika:** w stopce raila; trigger = ikona użytkownika (iconify) + login/e-mail (z **`GET /auth/me`** przez BFF, w tym flaga `hasSheetsCredential` do empty `/sheets`) + animowana strzałka. Dropdown, kolejność: **switch motywu** → **Klucze API** → **Połącz z Sheets** → **Wyloguj**.
+- **Menu użytkownika:** w stopce raila; trigger = ikona użytkownika (iconify) + login/e-mail (z **`GET /auth/me`** przez BFF, w tym flaga `hasSheetsCredential` do empty `/sheets`) + animowana strzałka. Dropdown, kolejność: **switch motywu** → **język** → **Klucze API** → **Połącz z Sheets** → **Wyloguj**.
   - **Motyw:** Switch (shadcn); **off** = `dark`, **on** = `light`; pod switchem drobny tekst wartości (`dark` / `light`); **bez** osobnego labela „Motyw”.
+  - **Język:** switcher locale `pl` / `en` (cookie next-intl); szczegóły w **Język UI (i18n)**.
   - **Klucze API:** pozycja **aktywna** — modal jak dotychczas (lista → create → reveal plaintext; limit **3**).
   - **Połącz z Sheets** / **Wyloguj:** semantyka bez zmian — lokalizacja w dropdownie raila; ta sama akcja OAuth co CTA empty `/sheets` bez credentiala.
-  - **Zmiana względem:** slim top bar + logo w top barze. Obowiązuje rail boczny + menu w railu.
+  - **Zmiana względem:** slim top bar + logo w top barze; kolejność menu bez pozycji języka. Obowiązuje rail + menu z językiem po motywie.
+
+## Język UI (i18n)
+
+Dwujęzyczny chrome aplikacji: locale **`pl`** i **`en`**. Biblioteka produktowa: **`next-intl`** (bez HOW w docs).
+
+| Temat | Kanon |
+|-------|--------|
+| Routing URL | `localePrefix: 'as-needed'` — `pl` bez prefixu (`/home`); `en` z prefixem (`/en/home`) |
+| Preferencja początkowa | Język przeglądarki (`navigator.language` / równoważny sygnał); brak bezpośredniego wsparcia → **`en`** |
+| Persystencja wyboru | Cookie next-intl; **bez** pola języka w profilu API |
+| Zmiana po pierwszej wizycie | Switcher w dropdownie menu użytkownika (kolejność jak wyżej) |
+| Pliki tłumaczeń | `apps/frontend/locale/pl.json`, `apps/frontend/locale/en.json` |
+
+**Zakres tłumaczeń:** teksty aplikacji — chrome (nav, menu, PageHead), etykiety, toasty UI, tytuły zakładek (`metadata.title`), login `/`. Znane `code` z envelope API mapowane na klucze i18n po stronie UI; surowy tekst z API **nie** jest kanonem tłumaczenia.
+
+**Poza zakresem i18n:** treść wprowadzona przez użytkownika (nazwy projektów, tasków, notatki, input) — **bez** tłumaczenia i bez wrzucania do katalogu message.
+
+**Zmiana względem:** UI traktowany jako wyłącznie PL (trasy bez wariantu `/en`, brak switchera języka). Obowiązuje PL/EN jak wyżej.
 
 ### Komponenty
 
@@ -190,4 +213,4 @@ Bez domyślnego stacku systemowego jako jedynej typografii produktu. **Bez** Sor
 
 ## Poza v1
 
-Osobny brand book PDF, i18n, unit testy komponentów, RBAC; formaty eksportu inne niż `.xlsx`; polling / WebSocket jako kanon feedu `/home`; live Google przy liście `/sheets`.
+Osobny brand book PDF, unit testy komponentów, RBAC; dodatkowe locale poza `pl`/`en`; tłumaczenie treści użytkownika; formaty eksportu inne niż `.xlsx`; polling / WebSocket jako kanon feedu `/home`; live Google przy liście `/sheets`.

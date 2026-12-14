@@ -1,5 +1,5 @@
 ---
-wersja: 18
+wersja: 19
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-14
 ---
@@ -56,6 +56,9 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | **MCP** | Zewnętrzny klient AI/IDE (osobne repo) wołający to samo HTTP API z `Authorization: Bearer` (klucz API użytkownika); implementacja serwera MCP **nie** jest w tym monorepo. |
 | **OAuth Sheets** | Autoryzacja Google pod dostęp do arkuszy użytkownika; **osobna** od loginu UI (hasło + JWT). |
 | **Brand ID** | Nominalne typy ID encji (`UserId`, `ProjectId`, `TaskId`, `ApiKeyId`, …) — patrz `brand_types.md`. |
+| **Locale** | Kod języka UI: `pl` albo `en`. Routing `as-needed`: `pl` bez prefixu URL, `en` z `/en`. Preferencja początkowa z przeglądarki; fallback `en`. Szczegóły: `frontend_ux.md`. |
+| **Message catalog / katalog tłumaczeń** | Pliki `apps/frontend/locale/{pl,en}.json` — teksty chrome aplikacji (etykiety, toasty UI, tytuły). Nie współdzielić z api/worker. |
+| **Teksty aplikacji (i18n)** | Copy produktu (nav, menu, PageHead, login `/`, toasty UI, `metadata.title`, mapowanie znanych envelope `code`). **Nie** obejmuje treści wprowadzonej przez użytkownika (nazwy projektów/tasków, notatki, input). |
 
 ## Anty-synonimy (łatwo pomylić)
 
@@ -81,3 +84,5 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | Statystyki (`/summary`) | Tabela historii `/summary` / przyszły `/stats` |
 | Delete Interval (`DELETE /intervals/:intervalId`, `/home` **i** `/summary`) | Delete Tracking (`DELETE /tracking/:trackingId`, Faza 9) |
 | Ręczne dodanie zamkniętej sesji (`POST /tracking/manual`) | Osierocony Interval poza Tracking |
+| Teksty aplikacji (i18n) | Treść użytkownika (nazwy projektów / tasków / notatki — bez tłumaczenia) |
+| Message catalog (`apps/frontend/locale`) | Envelope message API / i18n w api lub worker |

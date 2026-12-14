@@ -1,5 +1,5 @@
 ---
-wersja: 32
+wersja: 33
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-14
 ---
@@ -12,7 +12,7 @@ Norma implementacji UI wg `docs/frontend_ux.md` (design system mockup 1 + zachow
 
 ## Wymagania
 
-F-1. Trasy App Router: `/` (login), `/home` (PageHead + tracking + Ribbon + zwijane „Statystyki dzienne” + zwijane „Interwały dobowe” / spine), `/employers` (opcjonalne `note`), `/projects` (lista ze `stack`/GitHub), `/summary` (PageHead + „Wyczyść filtry” + zwijane „Statystyki” + tabela / „Skocz do strony”), `/export`, `/sheets` (PageHead Aktywne/Wszystkie + tabela + empty states credential).
+F-1. Trasy App Router: `/` (login), `/home` (PageHead + tracking + Ribbon + zwijane „Statystyki dzienne” + zwijane „Interwały dobowe” / spine), `/employers` (opcjonalne `note`), `/projects` (lista ze `stack`/GitHub), `/summary` (PageHead + „Wyczyść filtry” + zwijane „Statystyki” + tabela / „Skocz do strony”), `/export`, `/sheets` (PageHead Aktywne/Wszystkie + tabela + empty states credential). Ścieżki bez prefixu = locale **`pl`**; wariant **`en`** = prefix `/en` (F-22).
 
 Zmiana względem: wcześniejsze F-1 z zestawem `/`, `/home`, `/employers`, `/projects`, `/summary` bez `/export` i `/sheets` oraz bez feedu/mutacji na tych trasach.
 
@@ -120,7 +120,9 @@ F-16. Na `/` pola **hasło (login)**, **hasło (register)** i **powtórz hasło*
 
 F-17. Brand w **railu** (po zalogowaniu): poza `/home` → nawigacja do `/home`; na `/home` brand widoczny **bez** nawigacji do innej trasy.
 
-F-18. Menu użytkownika w **railu**: trigger = ikona użytkownika (iconify) + login/e-mail zalogowanego (z **`GET /auth/me`** przez BFF / layout — w tym `hasSheetsCredential` dla F-12) + animowana strzałka (otwarty/zamknięty). Dropdown w kolejności: **switch motywu** (off = `dark`, on = `light`; pod switchem tekst `dark` / `light`; **bez** labela „Motyw”) → **Klucze API** (**aktywne** — otwiera modal zarządzania) → **Połącz z Sheets** → **Wyloguj**. Semantyka Sheets / logout bez zmian — lokalizacja w railu; ta sama akcja OAuth co CTA empty `/sheets` (F-12). Motyw wyłącznie w tym menu (F-5).
+F-18. Menu użytkownika w **railu**: trigger = ikona użytkownika (iconify) + login/e-mail zalogowanego (z **`GET /auth/me`** przez BFF / layout — w tym `hasSheetsCredential` dla F-12) + animowana strzałka (otwarty/zamknięty). Dropdown w kolejności: **switch motywu** (off = `dark`, on = `light`; pod switchem tekst `dark` / `light`; **bez** labela „Motyw”) → **język** (switcher `pl` / `en`, F-22) → **Klucze API** (**aktywne** — otwiera modal zarządzania) → **Połącz z Sheets** → **Wyloguj**. Semantyka Sheets / logout bez zmian — lokalizacja w railu; ta sama akcja OAuth co CTA empty `/sheets` (F-12). Motyw wyłącznie w tym menu (F-5).
+
+**Zmiana względem:** F-18 z kolejnością bez pozycji języka (motyw → Klucze API → …). Obowiązuje język po motywie, przed Klucze API — wg `docs/frontend_ux.md`.
 
 **Modal „Klucze API”:** trzy stany (zgodne z `docs/frontend_ux.md`; BFF → `GET`/`POST`/`DELETE /api-keys`, tylko cookie — `SPEC-KOMUNIKACJA.md` F-17):
 
@@ -138,9 +140,9 @@ F-18. Menu użytkownika w **railu**: trigger = ikona użytkownika (iconify) + lo
 
 **Zmiana względem:** F-18 z formularzem nazwy + „Wygeneruj klucz” widocznymi od otwarcia oraz inputem po create. Obowiązuje trzy stany: lista (**Dodaj** / **Zamknij**) → create (input + **Wygeneruj klucz**) → reveal (plaintext + **Kopiuj** + **Zapisz** bez formularza).
 
-F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu): `/home` → `Tracking - Tracking App`; `/employers` → `Pracodawcy = Tracking App`; `/projects` → `Projekty = Tracking App`; `/summary` → `Podsumowanie = Tracking App`; `/export` → `Eksport = Tracking App`; `/sheets` → `Arkusze = Tracking App`. Szablon `{Widok} = Tracking App`; wyjątek `/home` jak wyżej. Trasa `/` **poza** tym wymaganiem. Norma dotyczy wyłącznie tytułu zakładki — **bez** wymogu zmiany widocznych `<h1>` ani etykiet nav.
+F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu) — wartości z katalogu tłumaczeń wg aktywnego locale (F-22). Kanon `pl`: `/home` → `Tracking - Tracking App`; `/employers` → `Pracodawcy = Tracking App`; `/projects` → `Projekty = Tracking App`; `/summary` → `Podsumowanie = Tracking App`; `/export` → `Eksport = Tracking App`; `/sheets` → `Arkusze = Tracking App`. Szablon `{Widok} = Tracking App`; wyjątek `/home` jak wyżej. Trasa `/` **poza** tym wymaganiem tytułów (teksty loginu z katalogu — F-22). Norma dotyczy wyłącznie tytułu zakładki — **bez** wymogu zmiany widocznych `<h1>` ani etykiet nav poza i18n.
 
-**Zmiana względem:** brak wymogu document title w SPEC-FRONTEND. Obowiązuje kanon z `docs/frontend_ux.md`.
+**Zmiana względem:** brak wymogu document title w SPEC-FRONTEND. Obowiązuje kanon z `docs/frontend_ux.md` + locale.
 
 F-20. **Bramki sesji UI** (`/` i layout `(app)`) — ta sama polityka co `SPEC-BEZPIECZENSTWO.md` F-11 / `docs/frontend_ux.md` / `docs/auth_security.md`:
 
@@ -157,6 +159,10 @@ F-20. **Bramki sesji UI** (`/` i layout `(app)`) — ta sama polityka co `SPEC-B
 **Zmiana względem:** brzmienie pozwalające (implicit) wejść do apki / `/home` po samym `has(tt_access|tt_refresh)`. Obowiązuje walidacja / odnowienie + clear przy fail.
 
 F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home`: powierzchnia `position: fixed` w **prawym dolnym** rogu viewportu — info o segmencie + sterowanie trackingiem. **Brak** boxa na `/` oraz na `/home` (także w idle). Semantyka boxa **bez zmian**; wizualnie dopasowany do DS mockupu 1 (connected controls jak F-3) — **bez** unieważniania tej normy.
+
+F-22. **Język UI (i18n):** locale **`pl`** i **`en`**; biblioteka **`next-intl`**; pliki `apps/frontend/locale/pl.json` oraz `apps/frontend/locale/en.json`. Routing: `localePrefix: 'as-needed'` (`pl` bez prefixu; `en` → `/en/...`). Preferencja początkowa: język przeglądarki; brak bezpośredniego wsparcia → **`en`**. Persystencja: cookie next-intl; **bez** pola języka w profilu API. Switcher w menu użytkownika (F-18). Po migracji: **zakaz** hardcodu copy UI poza katalogiem (chrome, etykiety, toasty UI, login `/`, `metadata.title`). Znane envelope `code` → klucze i18n po stronie UI; surowy message API **nie** jest kanonem tłumaczenia. **Poza tą normą:** tłumaczenie treści użytkownika (nazwy projektów/tasków, notatki, input).
+
+**Zmiana względem:** UI „tylko PL” / i18n w „Poza zakresem” SPEC-FRONTEND. Obowiązuje PL/EN + katalog + switcher wg `docs/frontend_ux.md`.
 
 - **Stany UI:** **otwarty** / **zminimalizowany**. Toggle minimize/expand = osobna kontrolka boxa — **nie** pause/resume.
 - **Otwarty:** treść = projekt; task (opcjonalnie, gdy wybrany); typ interwału; czas **bieżącego segmentu** (jak F-3). Sterowanie 1:1 z `/home`: select Projekt/(Task) + Start / Pause / Resume / Stop; selecty Projekt i Task **mogą** stać **obok siebie**.
@@ -175,7 +181,8 @@ F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home`: powier
 - PageHead / Ribbon / spine / connected controls / bar chart — wzorce z `mockups/1/` i `docs/frontend_ux.md`.
 - Pływający box (F-21): montaż w shellu / layoutcie app; widoczność wg trasy; `sessionStorage` expand/collapse; te same komendy BFF co panel `/home`.
 - Bramki `/` i `(app)`: wspólna definicja sesji ważnej / martwej; clear przy fail; cele `/home` vs `/` (F-20).
-- Komunikat błędu aktywnej sesji mapowany z envelope API (403).
+- Komunikat błędu aktywnej sesji mapowany z envelope API (403); znane `code` → klucze i18n (F-22).
+- i18n: `next-intl` + `apps/frontend/locale/{pl,en}.json`; routing `as-needed`; switcher w F-18 (F-22).
 - Układ i tokeny kolorów **zgodne** z DS w `docs/frontend_ux.md` — nie równoległy zestaw barw „na oko”; **nie** terracotta jako accent.
 - Responsywność 320–2560px+ oraz WCAG 2.2 AA (F-6a) — weryfikowalne na kluczowych trasach; light i dark.
 - Create / edit katalogu: Dialog z `components/ui`; bez inline create/edit na stronie; `/projects` Edytuj = ten sam modal co create (prefill metadanych); zadania istniejącego projektu = osobny Dialog „Zadania” (F-8a).
@@ -190,6 +197,7 @@ F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home`: powier
 ### Wolno
 
 - Persystować preferencję dark mode i stan raila w `localStorage` (lub równoważne).
+- Persystować wybór locale w cookie next-intl (bez pola języka w profilu API) — F-22.
 - Używać wspólnych komponentów shadcn w `components/ui` (w tym Dialog do create katalogu oraz Sonner / `Toaster` w layout).
 - Stopniowo przenosić panele ze stanu wyjściowego do `features/*`.
 - Traktować `mockups/1/` jako referencję wizualną przy implementacji DS tej legalizacji; `docs/mockups/` — podpowiedź historyczna.
@@ -236,13 +244,18 @@ F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home`: powier
 - Wprowadzać nowych endpointów trackingu wyłącznie pod box (F-21 / F-2).
 - Traktować UI jako „desktop-only” albo zawężać używalność poza wybranymi breakpointami w zakresie 320–2560px+ (F-6a).
 - Ignorować WCAG 2.2 AA (kontrast / fokus / etykiety) w light lub dark (F-6a).
+- Hardcodować copy UI poza `apps/frontend/locale/{pl,en}.json` po migracji i18n (F-22).
+- Traktować surowy message z envelope API jako kanon tekstu UI zamiast mapowania znanych `code` → klucze i18n (F-22).
+- Tłumaczyć treść użytkownika (nazwy projektów/tasków, notatki, input) albo wrzucać ją do katalogu message (F-22).
+- Trzymać równoległy katalog tłumaczeń UI w api/worker albo pole języka w profilu API (F-22).
 
 ### Zatwierdzony stack (obszar)
 
-- Next.js (App Router), React, Tailwind, shadcn/ui (w tym Sonner), iconify/react, Zod.
+- Next.js (App Router), React, Tailwind, shadcn/ui (w tym Sonner), iconify/react, Zod, **next-intl**.
 - Fonty: Space Grotesk, Inter via `next/font` (lub równoważne).
 - Palette / layout: tabela tokenów i DS mockupu 1 w `docs/frontend_ux.md` (referencja `mockups/1/`).
 - SSE (EventSource) dla feedu dnia.
+- Message catalog: `apps/frontend/locale/pl.json`, `apps/frontend/locale/en.json`.
 
 ## Kryteria akceptacji
 
@@ -272,7 +285,8 @@ F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home`: powier
 - [ ] W non-production rejestracja nieaktywna / niedostępna; brak CTA Google login.
 - [ ] W production na `/` widoczne CTA „Zaloguj z Google” oraz formularz login/register (fallback).
 - [ ] Brand w railu: poza `/home` prowadzi do `/home`; na `/home` widoczne bez nawigacji.
-- [ ] Shell = rail (nie slim top bar); menu użytkownika z kolejnością: switch motywu → Klucze API (aktywne → modal) → Połącz z Sheets → Wyloguj; bez osobnego toggle motywu poza menu.
+- [ ] Shell = rail (nie slim top bar); menu użytkownika z kolejnością: switch motywu → język → Klucze API (aktywne → modal) → Połącz z Sheets → Wyloguj; bez osobnego toggle motywu poza menu.
+- [ ] i18n (F-22): `pl` bez prefixu URL, `en` z `/en`; switcher zmienia locale + cookie; copy UI z `locale/*.json`; treść użytkownika nietłumaczona; znane envelope `code` mapowane na klucze i18n.
 - [ ] Modal „Klucze API”: start = lista / „Brak kluczy API” + Dodaj + Zamknij; po Dodaj = input + Wygeneruj klucz; po create = lista + plaintext + Kopiuj + Zapisz (bez formularza); przy 3 kluczach bez Dodaj + komunikat limitu.
 - [ ] Sześć tras `(app)` ma `metadata.title` zgodny z F-19 / `docs/frontend_ux.md` (w tym wyjątek `/home`).
 - [ ] Gate `/`: żywy access → `/home`; sam refresh → odnowienie, dopiero po sukcesie `/home`; fail → clear + login; brak auto-`/home` na samym `tt_refresh` (F-20).
@@ -284,7 +298,7 @@ F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home`: powier
 
 ## Poza zakresem
 
-- i18n, osobny brand book, RBAC.
+- Osobny brand book, RBAC; dodatkowe locale poza `pl`/`en`; tłumaczenie treści użytkownika; i18n API/worker jako SoT tekstów UI.
 - Visual regression / Storybook jako wymóg v1.
 - Edycja plików w `docs/mockups/` jako warunek zmiany układu.
 - Formaty eksportu inne niż `.xlsx`; polling / WebSocket jako kanon feedu `/home`.
