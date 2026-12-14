@@ -210,7 +210,7 @@ export function EmployersPanel({
               </Button>
               <Button
                 type="button"
-                variant="outline"
+                variant="destructive"
                 size="sm"
                 className="h-11 shrink-0 md:h-7 md:text-[0.875rem]"
                 onClick={() => void deleteEmployer(employer.id, employer.name)}

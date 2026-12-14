@@ -1,7 +1,7 @@
 ---
-wersja: 15
+wersja: 16
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-11
+data_modyfikacji: 2026-12-14
 ---
 
 # Przepływy danych — Time Tracking App
@@ -194,12 +194,14 @@ UI (po SSE) → BFF → GET /statistics/day (refetch agregatu)
 
 | Krok | Reguła |
 |------|--------|
-| Body | `projectId` + `startedAt` / `stoppedAt` + **`from` / `to`** (granice bieżącej doby lokalnej klienta, jak feed/stats); **bez** `taskId` w tym zakresie |
+| Body | `projectId` + `startedAt` / `stoppedAt` + **`from` / `to`** (granice bieżącej doby lokalnej klienta, jak feed/stats) + **opcjonalne** `taskId` (walidacja jak `start`; brak → null) |
 | Walidacja | `from` **wcześniejszy** niż `to`; oba czasy sesji ∈ `[from, to]`; `startedAt` **wcześniejszy** niż `stoppedAt`; overlap z istniejącym interwałem użytkownika → odrzucenie walidacyjne |
 | Aktywna sesja | jak drugi `start` → **403** + envelope |
 | DB | transakcja: Tracking z `stoppedAt` + jeden zamknięty Interval `work`; `isSynced=false` gdy sync dotyczy |
 | Sheets | ten sam `sheets.sync-row` co po stopie (gdy arkusz podpięty); fail-soft — błąd Google nie cofa DB |
 | Feed / stats | emisja day-feed → istniejący refetch `GET /statistics/day` na `/home` |
+
+**Zmiana względem:** body manual **bez** `taskId`. Obowiązuje opcjonalne `taskId` (walidacja jak `start`).
 
 ---
 
@@ -275,6 +277,7 @@ UI ──BFF (opcjonalny snapshot)──► API ──► DB (interwały bieżą
 - Transport: **SSE** — bez pollingu jako kanonu.
 - Nowa doba lokalna = pusta lista (do pojawienia się nowych zdarzeń).
 - Emisja m.in. po domknięciu interwału / stopie oraz po mutacjach trackingu dnia bieżącego.
+- Kształt `DayFeedInterval` / upsert: jak lista dnia — w tym opcjonalne `taskId` / `taskName` (spójnie z `GET /intervals`); **bez** osobnego HTTP „details”.
 
 ---
 

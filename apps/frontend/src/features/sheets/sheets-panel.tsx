@@ -233,7 +233,7 @@ export function SheetsPanel({
                     <TableCell className="text-right">
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="destructive"
                         size="sm"
                         className="h-11 shrink-0 md:h-7 md:text-[0.875rem]"
                         data-testid={`sheet-delete-${sheet.id}`}

@@ -4,6 +4,12 @@ function isIntervalType(value: unknown): value is "work" | "pause" {
   return value === "work" || value === "pause";
 }
 
+function optionalStringOrNull(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value === "string") return value;
+  return null;
+}
+
 export function parseDayFeedItem(raw: unknown): DayFeedListItem | null {
   if (typeof raw !== "object" || raw === null) return null;
   const r = raw as Record<string, unknown>;
@@ -28,6 +34,8 @@ export function parseDayFeedItem(raw: unknown): DayFeedListItem | null {
     projectName: r.projectName,
     employerId: r.employerId,
     employerName: r.employerName,
+    taskId: optionalStringOrNull(r.taskId),
+    taskName: optionalStringOrNull(r.taskName),
     type: r.type,
     startedAt: r.startedAt,
     endedAt: r.endedAt,

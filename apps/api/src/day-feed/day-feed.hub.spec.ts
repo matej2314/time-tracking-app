@@ -23,6 +23,8 @@ function sampleUpsert(): Extract<DayFeedEvent, { op: "upsert" }> {
       projectName: "P",
       employerId: asEmployerId("00000000-0000-4000-8000-0000000000e1"),
       employerName: "E",
+      taskId: null,
+      taskName: null,
       type: "work",
       startedAt: "2026-12-03T10:00:00.000Z",
       endedAt: "2026-12-03T11:00:00.000Z",

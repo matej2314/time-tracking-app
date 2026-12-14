@@ -1,7 +1,12 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import { useEffect, useState, type ReactElement } from "react";
+import {
+  useEffect,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+} from "react";
 import type { DayStatistics, TrackingSession } from "@time-tracking/shared";
 import { PageHead } from "@/components/page-head";
 import { Button } from "@/components/ui/button";
@@ -14,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { DayRibbon } from "@/features/day-feed/day-ribbon";
 import { DayFeedList } from "@/features/day-feed/day-feed-list";
+import type { DayFeedOpenSegment } from "@/features/day-feed/day-feed.types";
 import { useDayFeed } from "@/features/day-feed/use-day-feed";
 import { DailyStatsBlock } from "@/features/day-stats/daily-stats-block";
 import { loadDayStatistics } from "@/features/day-stats/load-day-statistics";
@@ -64,7 +70,7 @@ function FieldLabel({
         <span
           id={infoId}
           role="tooltip"
-          className="pointer-events-none absolute bottom-[calc(100%+0.45rem)] left-1/2 z-20 w-max max-w-[min(18rem,70vw)] -translate-x-1/2 border border-[color:var(--border-strong)] bg-card px-2.5 py-2 text-left text-[0.78rem] leading-snug font-normal tracking-normal text-muted-foreground normal-case opacity-0 invisible transition-[opacity,visibility] duration-120 peer-hover:opacity-100 peer-hover:visible peer-focus-visible:opacity-100 peer-focus-visible:visible"
+          className="pointer-events-none absolute bottom-[calc(100%+0.45rem)] left-1/2 z-20 w-max max-w-[min(18rem,70vw)] -translate-x-1/2 border border-(--border-strong) bg-card px-2.5 py-2 text-left text-[0.78rem] leading-snug font-normal tracking-normal text-muted-foreground normal-case opacity-0 invisible transition-[opacity,visibility] duration-120 peer-hover:opacity-100 peer-hover:visible peer-focus-visible:opacity-100 peer-focus-visible:visible"
         >
           {info}
         </span>
@@ -78,14 +84,7 @@ function openSegmentFromSession(
   projectName: string,
   employerName: string,
   taskName: string,
-): {
-  id: string;
-  type: "work" | "pause";
-  startedAt: Date;
-  projectName: string;
-  employerName: string;
-  taskName: string;
-} | null {
+): DayFeedOpenSegment | null {
   if (
     session == null ||
     (session.status !== "running" && session.status !== "paused")
@@ -167,9 +166,12 @@ export function TrackingPanel({
   const projectInfo = canStart
     ? "Wybór projektu odblokowuje Start."
     : "Projekt zablokowany na czas trwania sesji.";
-  const taskInfo = canStart
-    ? "Brak wyboru nie blokuje startu."
-    : "Przy Resume task dziedziczy się po sesji.";
+  const taskInfo =
+    selectedProject != null && selectedTasks.length === 0
+      ? "Ten projekt nie ma aktywnych zadań."
+      : canStart
+        ? "Brak wyboru nie blokuje startu."
+        : "Przy Resume task dziedziczy się po sesji.";
   const showTaskSelect = selectedProject != null && selectedTasks.length > 0;
   const showTaskEmpty = selectedProject != null && selectedTasks.length === 0;
 
@@ -190,31 +192,26 @@ export function TrackingPanel({
         ]}
       />
 
-      <div className="mx-auto w-full max-w-[var(--measure)] px-[clamp(1rem,3vw,2.2rem)] pt-6 pb-8">
+      <div className="mx-auto w-full max-w-(--measure) px-[clamp(1rem,3vw,2.2rem)] pt-6 pb-8">
         <section className="w-full min-w-0" aria-label="Licznik">
-          <div className="grid grid-cols-1 items-end gap-x-8 gap-y-6 border-b border-border pb-5 md:grid-cols-[minmax(0,1fr)_auto]">
-            <div>
-              <p
-                data-testid="tracking-segment-label"
-                className="text-[0.7rem] tracking-[0.14em] text-muted-foreground uppercase"
-              >
-                {segmentLabel(session)}
-              </p>
-              <p
-                data-testid="tracking-timer"
-                data-state={status}
-                className={cn(
-                  "mt-1 font-heading text-[clamp(3.4rem,9vw,5.6rem)] leading-[0.95] font-semibold tracking-[-0.03em] tabular-nums",
-                  status === "paused" && "text-muted-foreground",
-                )}
-              >
-                {displayFormatted}
-              </p>
+          <div className="border-b border-border pb-5">
+            <p
+              data-testid="tracking-segment-label"
+              className="text-[0.7rem] tracking-[0.14em] text-muted-foreground uppercase"
+            >
+              {segmentLabel(session)}
+            </p>
+            {/* Slot zawsze w DOM — bez skoku wysokości przy starcie sesji */}
+            <p
+              data-testid="tracking-context-line"
+              className={cn(
+                "mt-1.5 min-h-[1.4em] text-[0.95rem] leading-[1.4] text-muted-foreground",
+                !activeSegment && "invisible",
+              )}
+              aria-hidden={!activeSegment}
+            >
               {activeSegment ? (
-                <p
-                  data-testid="tracking-context-line"
-                  className="mt-2.5 text-[0.95rem] text-muted-foreground"
-                >
+                <>
                   {selectedProject ? (
                     <strong className="font-semibold text-foreground">
                       {selectedProject.name}
@@ -231,84 +228,105 @@ export function TrackingPanel({
                     className={cn(
                       "font-semibold",
                       status === "paused"
-                        ? "text-[color:var(--warn-ink)]"
+                        ? "text-(--warn-ink)"
                         : "text-accent-foreground",
                     )}
                   >
                     status {status}
                   </span>
-                </p>
-              ) : null}
-            </div>
-
+                </>
+              ) : (
+                "\u00a0"
+              )}
+            </p>
+            {/* Wspólny wiersz: dolne krawędzie cyfr i boxa kontroli (offset: descent Space Grotesk) */}
             <div
-              role="group"
-              aria-label="Sterowanie sesją"
-              data-testid="tracking-controls"
-              className="flex w-fit flex-nowrap border border-[color:var(--border-strong)] bg-card md:w-auto md:flex-wrap"
+              className="mt-1 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-8"
+              style={
+                {
+                  "--timer-size": "clamp(3.4rem, 9vw, 5.6rem)",
+                } as CSSProperties
+              }
             >
-              <Button
-                type="button"
-                data-testid="tracking-start"
-                variant="ghost"
+              <p
+                data-testid="tracking-timer"
+                data-state={status}
                 className={cn(
-                  "h-auto gap-1.5 rounded-none border-0 border-r border-border p-[0.6rem] text-[14px] font-medium md:px-[1.05rem] md:py-[0.7rem] md:text-[0.9375rem]",
-                  controlHover,
-                  canStart &&
-                  "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground",
+                  "font-heading text-(length:--timer-size) leading-none font-semibold tracking-[-0.03em] tabular-nums",
+                  status === "paused" && "text-muted-foreground",
                 )}
-                disabled={!canStart}
-                onClick={() => void call("start")}
               >
-                <Icon icon="mdi:play" className="size-4 md:size-6" aria-hidden />
-                Start
-              </Button>
-              <Button
-                type="button"
-                data-testid="tracking-pause"
-                variant="ghost"
-                className={cn(
-                  "h-auto gap-1.5 rounded-none border-0 border-r border-border p-[0.6rem] text-[14px] font-medium md:px-[1.05rem] md:py-[0.7rem] md:text-[0.9375rem]",
-                  controlHover,
-                )}
-                disabled={!canPause}
-                onClick={() => void call("pause")}
+                {displayFormatted}
+              </p>
+              <div
+                role="group"
+                aria-label="Sterowanie sesją"
+                data-testid="tracking-controls"
+                className="flex w-fit shrink-0 flex-nowrap self-end border border-(--border-strong) bg-card sm:mb-[calc(var(--timer-size)*0.16)]"
               >
-                <Icon icon="mdi:pause" className="size-4 md:size-6" aria-hidden />
-                Pause
-              </Button>
-              <Button
-                type="button"
-                data-testid="tracking-resume"
-                variant="ghost"
-                className={cn(
-                  "h-auto gap-1.5 rounded-none border-0 border-r border-border p-[0.6rem] text-[14px] font-medium md:px-[1.05rem] md:py-[0.7rem] md:text-[0.9375rem]",
-                  controlHover,
-                )}
-                disabled={!canResume}
-                onClick={() => void call("resume")}
-              >
-                <Icon
-                  icon="mdi:play-outline"
-                  className="size-4 md:size-6"
-                  aria-hidden
-                />
-                Resume
-              </Button>
-              <Button
-                type="button"
-                data-testid="tracking-stop"
-                variant="ghost"
-                className={cn(
-                  "h-auto gap-1.5 rounded-none border-0 p-[0.6rem] text-[14px] font-medium text-destructive hover:bg-destructive/10 md:px-[1.05rem] md:py-[0.7rem] md:text-[0.9375rem]",
-                  controlHover,
-                )}
-                disabled={!canStop}
-                onClick={() => void call("stop")}
-              >
-                <Icon icon="mdi:stop" className="size-4 md:size-6" aria-hidden />
-                Stop
-              </Button>
+                <Button
+                  type="button"
+                  data-testid="tracking-start"
+                  variant="ghost"
+                  className={cn(
+                    "h-auto gap-1.5 rounded-none border-0 border-r border-border p-[0.6rem] text-[14px] font-medium md:px-[1.05rem] md:py-[0.7rem] md:text-[0.9375rem]",
+                    controlHover,
+                    canStart &&
+                    "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground",
+                  )}
+                  disabled={!canStart}
+                  onClick={() => void call("start")}
+                >
+                  <Icon icon="mdi:play" className="size-4 md:size-6" aria-hidden />
+                  Start
+                </Button>
+                <Button
+                  type="button"
+                  data-testid="tracking-pause"
+                  variant="ghost"
+                  className={cn(
+                    "h-auto gap-1.5 rounded-none border-0 border-r border-border p-[0.6rem] text-[14px] font-medium md:px-[1.05rem] md:py-[0.7rem] md:text-[0.9375rem]",
+                    controlHover,
+                  )}
+                  disabled={!canPause}
+                  onClick={() => void call("pause")}
+                >
+                  <Icon icon="mdi:pause" className="size-4 md:size-6" aria-hidden />
+                  Pause
+                </Button>
+                <Button
+                  type="button"
+                  data-testid="tracking-resume"
+                  variant="ghost"
+                  className={cn(
+                    "h-auto gap-1.5 rounded-none border-0 border-r border-border p-[0.6rem] text-[14px] font-medium md:px-[1.05rem] md:py-[0.7rem] md:text-[0.9375rem]",
+                    controlHover,
+                  )}
+                  disabled={!canResume}
+                  onClick={() => void call("resume")}
+                >
+                  <Icon
+                    icon="mdi:play-outline"
+                    className="size-4 md:size-6"
+                    aria-hidden
+                  />
+                  Resume
+                </Button>
+                <Button
+                  type="button"
+                  data-testid="tracking-stop"
+                  variant="ghost"
+                  className={cn(
+                    "h-auto gap-1.5 rounded-none border-0 p-[0.6rem] text-[14px] font-medium text-destructive hover:bg-destructive/10 md:px-[1.05rem] md:py-[0.7rem] md:text-[0.9375rem]",
+                    controlHover,
+                  )}
+                  disabled={!canStop}
+                  onClick={() => void call("stop")}
+                >
+                  <Icon icon="mdi:stop" className="size-4 md:size-6" aria-hidden />
+                  Stop
+                </Button>
+              </div>
             </div>
           </div>
 
@@ -371,14 +389,14 @@ export function TrackingPanel({
               </Select>
             </div>
 
-            {showTaskSelect ? (
-              <div className="grid min-w-0 gap-1.5">
-                <FieldLabel
-                  htmlFor="tracking-task"
-                  label="Task (opcjonalnie)"
-                  info={taskInfo}
-                  infoId="tracking-task-info"
-                />
+            <div className="grid min-w-0 gap-1.5">
+              <FieldLabel
+                htmlFor="tracking-task"
+                label="Task (opcjonalnie)"
+                info={taskInfo}
+                infoId="tracking-task-info"
+              />
+              {showTaskSelect ? (
                 <Select
                   value={taskId === "" ? TASK_EMPTY : taskId}
                   onValueChange={(value) => {
@@ -410,19 +428,19 @@ export function TrackingPanel({
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-            ) : null}
-
-            {showTaskEmpty ? (
-              <div className="grid min-w-0 gap-1.5">
-                <FieldLabel
-                  htmlFor="tracking-task-empty"
-                  label="Task"
-                  info="Ten projekt nie ma aktywnych zadań."
-                  infoId="tracking-task-empty-info"
-                />
-              </div>
-            ) : null}
+              ) : (
+                <p
+                  id="tracking-task"
+                  data-testid="tracking-task-empty"
+                  className="flex h-11 items-center text-base text-muted-foreground"
+                  aria-live="polite"
+                >
+                  {showTaskEmpty
+                    ? "Projekt nie ma przypisanych zadań"
+                    : "\u00a0"}
+                </p>
+              )}
+            </div>
           </div>
         </section>
 

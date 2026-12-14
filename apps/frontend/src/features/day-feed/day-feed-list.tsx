@@ -7,7 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Collapse } from "@/components/ui/collapse";
 import { CONFIRM_TOASTER_ID } from "@/components/ui/sonner";
 import { AddIntervalDialog } from "@/features/day-feed/add-interval-dialog";
-import type { DayFeedListItem } from "@/features/day-feed/day-feed.types";
+import type {
+  DayFeedListItem,
+  DayFeedOpenSegment,
+} from "@/features/day-feed/day-feed.types";
 import {
   formatHumanDuration,
   pluralOdcinki,
@@ -16,14 +19,7 @@ import type { TrackingProjectOption } from "@/features/tracking/tracking.types";
 import { apiFetch } from "@/lib/api-fetch";
 import { cn } from "@/lib/utils";
 
-export type DayFeedOpenSegment = {
-  id: string;
-  type: "work" | "pause";
-  startedAt: Date;
-  projectName: string;
-  employerName: string;
-  taskName: string;
-};
+export type { DayFeedOpenSegment };
 
 function formatClock(isoOrDate: string | Date): string {
   const d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
@@ -130,7 +126,7 @@ function OpenSpineItem({
 }
 
 function ClosedSpineItem({ item }: { item: DayFeedListItem }): ReactElement {
-  const sub = subtitleParts("", item.employerName);
+  const sub = subtitleParts(item.taskName ?? "", item.employerName);
   return (
     <li
       data-testid="day-feed-item"
@@ -173,9 +169,9 @@ function ClosedSpineItem({ item }: { item: DayFeedListItem }): ReactElement {
         </span>
         <Button
           type="button"
-          variant="ghost"
+          variant="destructive"
           size="sm"
-          className="col-span-full h-7 justify-self-end px-2 text-[0.8rem] text-destructive hover:bg-destructive/10 hover:text-destructive"
+          className="col-span-full h-7 justify-self-end px-2 text-[0.8rem]"
           data-testid={`day-feed-delete-${item.id}`}
           onClick={() => confirmDelete(item)}
         >

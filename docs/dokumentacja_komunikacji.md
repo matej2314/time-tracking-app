@@ -1,7 +1,7 @@
 ---
-wersja: 23
+wersja: 24
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-13
+data_modyfikacji: 2026-12-14
 ---
 
 # Dokumentacja komunikacji — Time Tracking App
@@ -90,7 +90,7 @@ Bearer **nie** jest dozwolony na `/api-keys*`. BFF = cienkie proxy tych ścieże
 | `POST` | `/tracking/pause` | domyka interval `work`, otwiera `pause` |
 | `POST` | `/tracking/resume` | domyka `pause`, otwiera `work` z **odziedziczonym** `taskId` z ostatniego zamkniętego `work` tej sesji; **bez** body wyboru taska |
 | `POST` | `/tracking/stop` | domyka otwarty interval + `stoppedAt`; enqueue sync (payload z DB obejmuje nazwę taska sesji, nie ID) |
-| `POST` | `/tracking/manual` | ręczne dodanie **zamkniętej** sesji pracy: body `projectId` + `startedAt` / `stoppedAt` + **`from` / `to`** (granice bieżącej doby lokalnej klienta); `from` **wcześniejszy** niż `to`; oba czasy sesji ∈ `[from, to]`; `startedAt` **wcześniejszy** niż `stoppedAt`; **bez** `taskId` w tym zakresie; commit Tracking zatrzymany + jeden zamknięty Interval `work` → enqueue `sheets.sync-row` → emisja day-feed; 403 przy aktywnej sesji (jak drugi `start`); overlap z istniejącym interwałem użytkownika → błąd walidacji |
+| `POST` | `/tracking/manual` | ręczne dodanie **zamkniętej** sesji pracy: body `projectId` + `startedAt` / `stoppedAt` + **`from` / `to`** (granice bieżącej doby lokalnej klienta) + **opcjonalne** `taskId` (walidacja jak przy `start`: task projektu, nie soft-deleted; brak / `null` → Interval bez taska); `from` **wcześniejszy** niż `to`; oba czasy sesji ∈ `[from, to]`; `startedAt` **wcześniejszy** niż `stoppedAt`; commit Tracking zatrzymany + jeden zamknięty Interval `work` → enqueue `sheets.sync-row` → emisja day-feed; 403 przy aktywnej sesji (jak drugi `start`); overlap z istniejącym interwałem użytkownika → błąd walidacji |
 | `GET` | `/tracking/active` | aktywna sesja lub pusty wynik |
 | `PATCH` | `/tracking/:trackingId` | edycja sesji: body `startedAt` / `stoppedAt` → przeliczenie czasu pracy; **bez** zmiany projektu; enqueue `sheets.update-row` |
 | `DELETE` | `/tracking/:trackingId` | usunięcie sesji (+ intervali); enqueue `sheets.delete-row` |
@@ -100,6 +100,8 @@ Pause/resume to operacje na sesji, nie osobne zasoby REST. Mutacje `PATCH`/`DELE
 **Zmiana względem:** start tylko z `projectId`; resume bez dziedziczenia taska. Obowiązuje: opcjonalny `taskId` przy starcie; dziedziczenie przy resume.
 
 **Zmiana względem:** mutacje tylko przez lifecycle start/pause/resume/stop oraz `PATCH`/`DELETE /tracking/:trackingId`. Obowiązuje także `POST /tracking/manual` (zamknięta sesja) oraz `DELETE /intervals/:intervalId` (sekcja Interwały).
+
+**Zmiana względem:** `POST /tracking/manual` **bez** `taskId`. Obowiązuje opcjonalne `taskId` (walidacja jak `start`).
 
 ### Interwały / podsumowanie
 
@@ -126,7 +128,7 @@ Pause/resume to operacje na sesji, nie osobne zasoby REST. Mutacje `PATCH`/`DELE
 | `pageSize` | liczba wierszy na stronę; dozwolone wartości ustalone w API (np. 10 / 25 / 50); wybór także w UI `/summary` |
 
 **Odpowiedź (semantyka):** lista elementów strony + meta paginacji (`page`, `pageSize`, `totalItems` / `totalPages` lub równoważne).  
-**Element listy:** nazwa projektu, nazwa pracodawcy, typ interwału, czas trwania, data — spójnie z widokiem podsumowania.
+**Element listy:** nazwa projektu, nazwa pracodawcy, typ interwału, czas trwania, data — spójnie z widokiem podsumowania; oraz opcjonalne **`taskId`** / **`taskName`** (`null` / brak → UI „—”; preferuj `taskName` z join, gdy rekord Task istnieje — także soft-deleted).
 
 ### Employers / projects
 
@@ -200,6 +202,10 @@ Paginację i wyliczenie „Wierszy” / `totalActive` egzekwuje **api** (query �
 | Metoda | Ścieżka | Opis |
 |--------|---------|------|
 | `GET` | `/events/day-feed` | strumień SSE zdarzeń feedu dnia dla `/home` (interwały bieżącej doby lokalnej, wszystkie projekty) |
+
+**Payload (`DayFeedInterval` / upsert):** ten sam kształt co element listy dnia — m.in. projekt, pracodawca, typ, czasy, oraz opcjonalne **`taskId`** / **`taskName`** (`null` / brak → UI „—”). Upsert SSE niesie te same pola taska co snapshot / lista. **Bez** osobnego endpointu HTTP „szczegóły odcinka” — Dialog Ribbon czyta feed + panel trackingu.
+
+**Zmiana względem:** feed / `GET /intervals` bez ekspozycji Task. Obowiązuje opcjonalne `taskId` + `taskName` w day-feed i pozycjach listy.
 
 ### Statystyki (agregaty)
 

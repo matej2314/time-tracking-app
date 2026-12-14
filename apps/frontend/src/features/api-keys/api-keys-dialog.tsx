@@ -202,7 +202,7 @@ export function ApiKeysDialog({
                 </div>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="destructive"
                   size="sm"
                   disabled={busy}
                   onClick={() => confirmDelete(item)}

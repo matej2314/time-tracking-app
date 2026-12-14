@@ -24,6 +24,7 @@ import { apiFetch } from "@/lib/api-fetch";
 import type { TrackingProjectOption } from "@/features/tracking/tracking.types";
 
 const SUCCESS_CLOSE_MS = 600;
+const TASK_EMPTY = "__none__";
 
 function errorMessage(body: unknown, status: number): string {
   if (
@@ -58,6 +59,7 @@ export function AddIntervalDialog({
 }): ReactElement {
   const bounds = useMemo(() => localDayBounds(), [open]);
   const [projectId, setProjectId] = useState(projects[0]?.id ?? "");
+  const [taskId, setTaskId] = useState("");
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -68,8 +70,14 @@ export function AddIntervalDialog({
       !projects.some((p) => p.id === projectId)
     ) {
       setProjectId(projects[0]?.id ?? "");
+      setTaskId("");
     }
   }, [projects, projectId]);
+
+  const selectedTasks =
+    projects.find((p) => p.id === projectId)?.tasks ?? [];
+  const showTaskSelect = projectId !== "" && selectedTasks.length > 0;
+  const showTaskEmpty = projectId !== "" && selectedTasks.length === 0;
 
   const startedAt = combineLocalDayTime(bounds.dayKey, startTime);
   const stoppedAt = combineLocalDayTime(bounds.dayKey, endTime);
@@ -87,12 +95,20 @@ export function AddIntervalDialog({
     value: p.id,
     label: p.name,
   }));
+  const taskItems = [
+    { value: TASK_EMPTY, label: "Bez taska" },
+    ...selectedTasks.map((t) => ({
+      value: t.id,
+      label: t.taskName,
+    })),
+  ];
 
   function handleOpenChange(next: boolean): void {
     onOpenChange(next);
     if (!next) {
       setStartTime("");
       setEndTime("");
+      setTaskId("");
     }
   }
 
@@ -106,6 +122,7 @@ export function AddIntervalDialog({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           projectId,
+          ...(taskId ? { taskId } : {}),
           startedAt: startedAt.toISOString(),
           stoppedAt: stoppedAt.toISOString(),
           from: bounds.from,
@@ -137,7 +154,9 @@ export function AddIntervalDialog({
               <Select
                 value={projectId}
                 onValueChange={(value) => {
-                  if (typeof value === "string") setProjectId(value);
+                  if (typeof value !== "string") return;
+                  setProjectId(value);
+                  setTaskId("");
                 }}
                 items={projectItems}
                 disabled={projects.length === 0 || submitting}
@@ -158,6 +177,41 @@ export function AddIntervalDialog({
                 </SelectContent>
               </Select>
             </div>
+            {showTaskSelect ? (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="manual-task">Task (opcjonalnie)</Label>
+                <Select
+                  value={taskId === "" ? TASK_EMPTY : taskId}
+                  onValueChange={(value) => {
+                    if (typeof value !== "string") return;
+                    setTaskId(value === TASK_EMPTY ? "" : value);
+                  }}
+                  items={taskItems}
+                  disabled={submitting}
+                >
+                  <SelectTrigger
+                    id="manual-task"
+                    data-testid="manual-task"
+                    className="h-11 w-full"
+                  >
+                    <SelectValue placeholder="Wybierz task" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={TASK_EMPTY}>Bez taska</SelectItem>
+                    {selectedTasks.map((t) => (
+                      <SelectItem key={t.id} value={t.id}>
+                        {t.taskName}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : null}
+            {showTaskEmpty ? (
+              <p className="text-sm text-muted-foreground">
+                Ten projekt nie ma aktywnych zadań.
+              </p>
+            ) : null}
             <p className="text-sm text-muted-foreground" data-testid="manual-day">
               Dzień: {bounds.dayKey}
             </p>

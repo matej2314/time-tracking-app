@@ -6,11 +6,13 @@ import {
 import {
   asEmployerId,
   asProjectId,
+  asTaskId,
   asTrackingId,
   asTrackingIntervalId,
   employerPresentationLabel,
   type EmployerId,
   type ProjectId,
+  type TaskId,
   type TrackingId,
   type TrackingIntervalId,
   type UserId,
@@ -28,6 +30,8 @@ export type IntervalListItem = {
   projectName: string;
   employerId: EmployerId | null;
   employerName: string;
+  taskId: TaskId | null;
+  taskName: string | null;
   type: "work" | "pause";
   startedAt: string;
   endedAt: string | null;
@@ -94,6 +98,7 @@ export class IntervalsService {
       this.prisma.trackingInterval.findMany({
         where,
         include: {
+          task: true,
           tracking: {
             include: {
               project: { include: { employer: true } },
@@ -118,6 +123,8 @@ export class IntervalsService {
           ? asEmployerId(row.tracking.project.employerId)
           : null,
         employerName: employerPresentationLabel(row.tracking.project.employer),
+        taskId: row.taskId ? asTaskId(row.taskId) : null,
+        taskName: row.task?.taskName ?? null,
         type: row.type,
         startedAt: row.startedAt.toISOString(),
         endedAt: row.endedAt ? row.endedAt.toISOString() : null,

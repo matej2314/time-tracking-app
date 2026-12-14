@@ -6,6 +6,7 @@ import { cookieHeaderFrom } from "@/lib/cookies";
 
 const ManualBody = z.object({
   projectId: z.string().uuid(),
+  taskId: z.string().uuid().optional(),
   startedAt: z.iso.datetime({ offset: true }),
   stoppedAt: z.iso.datetime({ offset: true }),
   from: z.iso.datetime({ offset: true }),

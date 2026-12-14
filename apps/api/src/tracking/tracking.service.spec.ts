@@ -36,8 +36,19 @@ function createHarness() {
   const nextId = (): string =>
     `00000000-0000-4000-8000-${String(idSeq++).padStart(12, "0")}`;
 
-  const tasks = new Map<string, { id: string; projectId: string; deletedAt: Date | null }>([
+  const tasks = new Map<
+    string,
+    { id: string; projectId: string; deletedAt: Date | null }
+  >([
     ["task-1", { id: "task-1", projectId: "proj-1", deletedAt: null }],
+    [
+      "task-deleted",
+      { id: "task-deleted", projectId: "proj-1", deletedAt: new Date() },
+    ],
+    [
+      "task-foreign",
+      { id: "task-foreign", projectId: "other-proj", deletedAt: null },
+    ],
   ]);
   let projectDeletedAt: Date | null = null;
 
@@ -53,7 +64,11 @@ function createHarness() {
             if (where.deletedAt === null && projectDeletedAt !== null) {
               return null;
             }
-            return { id: "proj-1", userId: "user-1", deletedAt: projectDeletedAt };
+            return {
+              id: "proj-1",
+              userId: "user-1",
+              deletedAt: projectDeletedAt,
+            };
           }
           return null;
         },
@@ -250,6 +265,7 @@ function createHarness() {
         if (!interval) continue;
         return {
           ...interval,
+          task: interval.taskId ? { taskName: "Demo task" } : null,
           tracking: {
             userId: t.userId,
             projectId: t.projectId,
@@ -327,7 +343,9 @@ describe("tracking_resume_inherits_taskId", () => {
     await service.start(userId, projectId, "task-1" as never);
     await service.pause(userId);
     await service.resume(userId);
-    const workIntervals = trackings[0]?.intervals.filter((i) => i.type === "work");
+    const workIntervals = trackings[0]?.intervals.filter(
+      (i) => i.type === "work",
+    );
     expect(workIntervals?.[0]?.taskId).toBe("task-1");
     expect(workIntervals?.[1]?.taskId).toBe("task-1");
   });
@@ -609,6 +627,65 @@ describe("tracking_manual_unknown_project_returns_404", () => {
     await expect(
       service.manual(userId, {
         projectId: asProjectId("00000000-0000-4000-8000-000000000099"),
+        startedAt: manualStarted,
+        stoppedAt: manualStopped,
+        dayFrom,
+        dayTo,
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+});
+
+describe("tracking_manual_stores_taskId", () => {
+  it("stores taskId on the closed work interval", async () => {
+    const { service, trackings } = createHarness();
+    await service.manual(userId, {
+      projectId,
+      taskId: "task-1" as never,
+      startedAt: manualStarted,
+      stoppedAt: manualStopped,
+      dayFrom,
+      dayTo,
+    });
+    expect(trackings[0]?.intervals[0]?.taskId).toBe("task-1");
+  });
+});
+
+describe("tracking_manual_rejects_unknown_or_foreign_task", () => {
+  it("rejects unknown task", async () => {
+    const { service } = createHarness();
+    await expect(
+      service.manual(userId, {
+        projectId,
+        taskId: "missing" as never,
+        startedAt: manualStarted,
+        stoppedAt: manualStopped,
+        dayFrom,
+        dayTo,
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it("rejects soft-deleted task", async () => {
+    const { service } = createHarness();
+    await expect(
+      service.manual(userId, {
+        projectId,
+        taskId: "task-deleted" as never,
+        startedAt: manualStarted,
+        stoppedAt: manualStopped,
+        dayFrom,
+        dayTo,
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it("rejects task from another project", async () => {
+    const { service } = createHarness();
+    await expect(
+      service.manual(userId, {
+        projectId,
+        taskId: "task-foreign" as never,
         startedAt: manualStarted,
         stoppedAt: manualStopped,
         dayFrom,

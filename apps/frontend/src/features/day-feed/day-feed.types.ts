@@ -5,10 +5,21 @@ export type DayFeedListItem = {
   projectName: string;
   employerId: string | null;
   employerName: string;
+  taskId: string | null;
+  taskName: string | null;
   type: "work" | "pause";
   startedAt: string;
   endedAt: string;
   durationMs: number;
+};
+
+export type DayFeedOpenSegment = {
+  id: string;
+  type: "work" | "pause";
+  startedAt: Date;
+  projectName: string;
+  employerName: string;
+  taskName: string;
 };
 
 export type DayFeedUpsertEvent = {

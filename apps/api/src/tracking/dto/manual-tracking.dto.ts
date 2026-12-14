@@ -1,9 +1,13 @@
-import { IsISO8601, IsNotEmpty, IsUUID } from "class-validator";
+import { IsISO8601, IsNotEmpty, IsOptional, IsUUID } from "class-validator";
 
 export class ManualTrackingDto {
   @IsUUID()
   @IsNotEmpty()
   projectId!: string;
+
+  @IsOptional()
+  @IsUUID()
+  taskId?: string;
 
   @IsISO8601()
   startedAt!: string;

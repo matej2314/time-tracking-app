@@ -441,7 +441,7 @@ export function SummaryPanel({
                 <div className="mt-2">
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="destructive"
                     size="sm"
                     className="md:text-[0.875rem]"
                     data-testid={`summary-delete-${item.id}-mobile`}
@@ -495,7 +495,7 @@ export function SummaryPanel({
                     {item.endedAt ? (
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="destructive"
                         size="sm"
                         className="md:text-[0.875rem]"
                         data-testid={`summary-delete-${item.id}-desktop`}

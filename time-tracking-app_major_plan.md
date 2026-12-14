@@ -2071,11 +2071,51 @@
 
 ---
 
+## Faza 35 — Ribbon: szczegóły odcinka + Task w feedzie / manual
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Rozszerzenie względem **Fazy 32** (Ribbon — `WYKONANY`), **Fazy 21** (Task — `WYKONANY`), **Fazy 10** (day-feed — `WYKONANY`) oraz **Fazy 20.6** (manual bez Task — `WYKONANY`): klikalne odcinki taśmy na `/home` → Dialog szczegółów (Projekt, Pracodawca, Task, Stan); legenda z hintem; ekspozycja opcjonalnego `taskId`/`taskName` w day-feed / `GET /intervals` / SSE upsert; opcjonalne `taskId` w `POST /tracking/manual` + select Task w Dialogu „Dodaj”. **Bez** nowego endpointu „details”. Historia faz źródłowych **nietknięta**. Kontrakt: `docs/frontend_ux.md`, `docs/dokumentacja_komunikacji.md`, `docs/data_flow.md`, `docs/dictionary.md`, `SPEC-FRONTEND.md` (F-10), `SPEC-KOMUNIKACJA.md` (F-1, F-11, F-12).
+
+**DoD (faza):**
+
+- Klik odcinka Ribbon otwiera Dialog zgodny z mockupem 1 (w tym Task gdy znany; „—” gdy brak).
+- Feed / lista / SSE niosą opcjonalne `taskId`/`taskName`; manual przyjmuje opcjonalne `taskId`; UI Dodaj ma opcjonalny select Task.
+- Brak osobnego HTTP „details”; Fazy 32 / 21 / 10 / 20.6 nietknięte treścią `WYKONANY`.
+
+### Krok 35.1 — Shared + API: Task w day-feed / intervals / manual
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** `DayFeedInterval` + upsert SSE oraz pozycje `GET /intervals`: opcjonalne `taskId`/`taskName`; `POST /tracking/manual` z opcjonalnym `taskId` (walidacja jak `start`); BFF Zod + proxy; bez endpointu details.
+
+**DoD (krok):**
+
+- Kontrakt I/O zgodny ze SPEC-KOMUNIKACJA; brak regresji guardów manual (sesja / overlap / okno doby).
+
+### Krok 35.2 — Frontend: Ribbon click + Dialog + Dodaj z Taskiem
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Odcinki Ribbon jako kontrolki klikalne; Dialog szczegółów; hint w legendzie; Dialog Dodaj — opcjonalny select Task (aktywne taski projektu).
+
+**DoD (krok):**
+
+- Obserwowalne zgodnie z `SPEC-FRONTEND.md` F-10 / mockupem 1; dane dialogu z feedu + panelu trackingu.
+
+---
+
 ## MILESTONE — UI zgodne z mockupem 1 (zalegalizowany DS + brakujące powierzchnie)
 
 **Status:** `OSIĄGNIĘTY`
 
 **Opis:** Bramka po Fazach 31–34. DS mockupu 1 + rail/PageHead + powierzchnie `/home` / katalog / summary / sheets z decyzji legalizacji — wdrożone.
+
+---
+
+## MILESTONE — Ribbon: szczegóły odcinka + Task w feedzie / manual
+
+**Opis:** Bramka po **Fazie 35** (`NIE_ROZPOCZĘTY`). Odniesienie do milestone’u **UI zgodne z mockupem 1** (`OSIĄGNIĘTY`, Fazy 31–34) — nowy zakres (klikalne odcinki Ribbon → Dialog; `taskId`/`taskName` w feedzie/liście; opcjonalny Task w manual / Dodaj), bez przepisywania historii milestone’u 31–34. Status `OSIĄGNIĘTY` dopiero po DoD Fazy 35.
 
 ---
 
@@ -2106,4 +2146,5 @@
 | `/home` Ribbon / spine / controls / chart (Faza 32) | `frontend_ux.md`, `mockups/1/` | `SPEC-FRONTEND.md` F-3 / F-10 |
 | `Employer.note` + stack/GitHub UI (Faza 33) | `dictionary.md`, `frontend_ux.md`, koncepcja | `SPEC-PERSISTENCE.md` F-3c′, `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` F-8 |
 | Summary UX + sheets meta/empty Google (Faza 34) | `frontend_ux.md`, `sheets_integracja.md`, komunikacja, `auth_security.md` | `SPEC-FRONTEND.md` F-4 / F-12, `SPEC-KOMUNIKACJA.md` F-16, `SPEC-BEZPIECZENSTWO.md`, `SPEC-PERSISTENCE.md` F-7a |
+| Ribbon szczegóły odcinka + Task feed/manual (Faza 35) | `frontend_ux.md`, komunikacja, `data_flow.md`, `dictionary.md` | `SPEC-FRONTEND.md` F-10, `SPEC-KOMUNIKACJA.md` F-1 / F-11 / F-12 |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

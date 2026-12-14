@@ -1,6 +1,7 @@
 import type {
   EmployerId,
   ProjectId,
+  TaskId,
   TrackingId,
   TrackingIntervalId,
 } from "../ids";
@@ -14,6 +15,10 @@ export type DayFeedInterval = {
   projectName: string;
   employerId: EmployerId | null;
   employerName: string;
+  /** `null` gdy Interval bez taska. */
+  taskId: TaskId | null;
+  /** Nazwa z join Task (także soft-deleted); brak relacji → `null`. */
+  taskName: string | null;
   type: IntervalType;
   startedAt: string;
   endedAt: string;

@@ -160,6 +160,8 @@ describe("IntervalsService", () => {
         type: "work" as const,
         startedAt,
         endedAt,
+        taskId: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+        task: { taskName: "Design" },
         tracking: {
           projectId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
           project: {
@@ -201,6 +203,8 @@ describe("IntervalsService", () => {
       projectName: "Demo",
       employerId: asEmployerId("dddddddd-dddd-4ddd-8ddd-dddddddddddd"),
       employerName: "Acme",
+      taskId: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+      taskName: "Design",
       type: "work",
       durationMs: 3_600_000,
     });
@@ -209,6 +213,48 @@ describe("IntervalsService", () => {
       pageSize: 25,
       totalItems: 1,
       totalPages: 1,
+    });
+  });
+
+  it("maps missing task to null taskId/taskName", async () => {
+    const startedAt = new Date("2026-01-15T10:00:00.000Z");
+    const endedAt = new Date("2026-01-15T11:00:00.000Z");
+    const prisma = {
+      $transaction: jest.fn(async (ops: Promise<unknown>[]) =>
+        Promise.all(ops),
+      ),
+      trackingInterval: {
+        count: jest.fn(async () => 1),
+        findMany: jest.fn(async () => [
+          {
+            id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            trackingId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+            type: "work" as const,
+            startedAt,
+            endedAt,
+            taskId: null,
+            task: null,
+            tracking: {
+              projectId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+              project: {
+                name: "Demo",
+                employerId: null,
+                employer: null,
+              },
+            },
+          },
+        ]),
+      },
+    };
+    const service = new IntervalsService(
+      prisma as never,
+      {} as never,
+      {} as never,
+    );
+    const result = await service.list(userId, { page: 1, pageSize: 25 });
+    expect(result.items[0]).toMatchObject({
+      taskId: null,
+      taskName: null,
     });
   });
 

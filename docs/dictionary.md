@@ -1,7 +1,7 @@
 ---
-wersja: 17
+wersja: 18
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-13
+data_modyfikacji: 2026-12-14
 ---
 
 # Słownik — Time Tracking App
@@ -17,10 +17,10 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | **googleRefreshToken** | Pole na User: **zaszyfrowany** (odwracalnie) refresh token OAuth Google Sheets; nullable do podłączenia OAuth. **Nie** jest hashem hasła (`passwordHash`) ani loginem Google do UI. |
 | **Sesja (auth)** | Stan runtime zalogowania (JWT / cookie). Istnieje, gdy użytkownik jest zalogowany — **nie** mylić z trackingiem. |
 | **Tracking / sesja trackingu** | Encja sesji pracy nad jednym projektem: od `start` do `stop`, z ciągami intervali `work` / `pause`. Powstaje też przy **ręcznym dodaniu** zamkniętej sesji (`POST /tracking/manual`) — nadal pełnoprawny Tracking w SSOT, nie „osierocony” Interval poza sesją. |
-| **Ręczne dodanie sesji** | Utworzenie zatrzymanego Tracking + jednego zamkniętego Interval `work` z podanymi czasami oraz granicami doby lokalnej klienta (`from` / `to`) z `/home` — omija lifecycle start→stop; ten sam sync Sheets (`sync-row`) co po `stop`. |
+| **Ręczne dodanie sesji** | Utworzenie zatrzymanego Tracking + jednego zamkniętego Interval `work` z podanymi czasami oraz granicami doby lokalnej klienta (`from` / `to`) z `/home` — omija lifecycle start→stop; opcjonalne `taskId` (jak przy `start`); ten sam sync Sheets (`sync-row`) co po `stop`. |
 | **Task** | Zadanie w ramach projektu: `taskId`, `taskName` (wymagane), `taskDescription` (opcjonalne, nullable). Project → wiele Task; Interval `work` może wskazywać opcjonalnie jeden Task (`taskId` **nullable**). Soft delete (np. `deletedAt`): rekord zostaje w DB; soft-deleted **nie** pojawia się w selectcie przy `start`; powiązane intervale **zachowują** `taskId` (historia w DB). Projekt **bez** tasków jest dozwolony. Scope: przez Project (właściciel = `userId` projektu). |
-| **Interval** | Trwały rekord w DB: odcinek `work` albo `pause` w ramach jednego trackingu. Log sesji (praca–przerwa–praca…). Przy `work` opcjonalne `taskId` (nullable) → Task projektu. Soft delete taska / delete projektu **nie** nulluje `taskId` „dla porządku”. Usunięcie = `DELETE /intervals/:intervalId` wyłącznie dla **zamkniętego** Interval (`endedAt` ustawione); otwarty → odrzucenie. Powierzchnie UI: feed `/home` **oraz** tabela `/summary` (ten sam endpoint). Nie mylić z delete całej sesji Tracking (`DELETE /tracking/:trackingId`, Faza 9). |
-| **Segment** | Bieżący odcinek licznika **w UI** (praca lub pauza). Resetuje się przy pause/resume; **nie** jest osobną encją DB. |
+| **Interval** | Trwały rekord w DB: odcinek `work` albo `pause` w ramach jednego trackingu. Log sesji (praca–przerwa–praca…). Przy `work` opcjonalne `taskId` (nullable) → Task projektu. Soft delete taska / delete projektu **nie** nulluje `taskId` „dla porządku”. Usunięcie = `DELETE /intervals/:intervalId` wyłącznie dla **zamkniętego** Interval (`endedAt` ustawione); otwarty → odrzucenie. Powierzchnie UI: feed `/home` **oraz** tabela `/summary` (ten sam endpoint). Na taśmie Ribbon klik odcinka → Dialog szczegółów (dane z feedu / listy + panel trackingu; **bez** nowej encji ani endpointu details). Nie mylić z delete całej sesji Tracking (`DELETE /tracking/:trackingId`, Faza 9) ani z **Segmentem** (licznik UI). |
+| **Segment** | Bieżący odcinek licznika **w UI** (praca lub pauza). Resetuje się przy pause/resume; **nie** jest osobną encją DB. **Nie** mylić z Dialogiem szczegółów odcinka na Ribbon (to prezentacja Interval / aktywnego odcinka, nie Segment). |
 | **Pływający box interwału** | Powierzchnia UI na trasach `(app)` **poza** `/home`: info o segmencie (projekt, typ interwału, czas segmentu; w stanie otwartym także opcjonalny task) + sterowanie trackingiem (selecty + Start / Pause / Resume / Stop). Stany UI: **otwarty** / **zminimalizowany** (`sessionStorage`; default desktop otwarty, mobile zminimalizowany). Pozycja: prawy dolny róg viewportu. **Brak** na `/` i `/home`. Ten sam lifecycle API co panel na `/home` — inna powierzchnia. |
 | **IntervalType** | `'work' \| 'pause'` — typ intervala (i prezentacji segmentu). |
 | **Employer (pracodawca / zleceniodawca)** | Encja opisująca, **dla kogo** idzie projekt. Dwa rodzaje: (1) **zwykły rekord** — CRUD użytkownika przez `/employers`; (2) **systemowy `self`** — jeden rekord per `userId`, tworzony przez system (np. lazy przy pierwszym create z flagą `self`); użytkownik **nie** tworzy / nie usuwa / nie edytuje go przez CRUD. W UI i Sheets systemowy `self` ma stałą etykietę **„projekt własny”**. Zwykły rekord ma opcjonalne pole **`note`** (nullable string — krótka notatka; brak wartości ≠ błąd; UI/API nie wymagają wypełnienia). **Zmiana względem:** „`self` = zwykły rekord CRUD / konwencja nazwy”. **Zmiana względem:** Employer bez pola notatki. |
@@ -30,7 +30,7 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | **Aktywna sesja trackingu** | Tracking bez `stoppedAt` (otwarty). Co najwyżej jedna na użytkownika; kolejny `start` → 403. |
 | **Czas pracy sesji** | Suma zamkniętych (i domkniętego przy stop) intervali typu `work`; pauzy nie wchodzą do sumy rozliczeniowej. |
 | **isSynced** | Flaga na trackingu po stop: czy wynik sesji został dostarczony do Sheets. `false` → kolejka / sweeper. |
-| **Feed dnia / Interwały dobowe** | Lista interwałów **bieżącej doby lokalnej** na `/home` (wszystkie projekty); kolejność: najnowszy zakończony na górze; UI: zwijany blok **„Interwały dobowe”** (domyślnie zwinięty); transport SSE. |
+| **Feed dnia / Interwały dobowe** | Lista interwałów **bieżącej doby lokalnej** na `/home` (wszystkie projekty); kolejność: najnowszy zakończony na górze; UI: zwijany blok **„Interwały dobowe”** (domyślnie zwinięty); transport SSE; payload z opcjonalnym `taskId` / `taskName`. Ribbon („Przebieg dnia”) wizualizuje te same odcinki — klik → Dialog szczegółów. |
 | **Statystyki dzienne** | Zwijany blok na `/home` (między selectem a „Interwały dobowe”): gotowy agregat bieżącej doby lokalnej z API (`GET /statistics/day`); etykiety UI: **„Czas pracy”** (`work`), **„Przerwy”** (`pause`), **„Projekty”** (per projekt tylko `work`). **Nie** zastępuje bloku **„Statystyki”** na `/summary` ani przyszłego pełnego widoku `/stats`. |
 | **Statystyki** | Zwijany blok na `/summary` (pod filtrami, nad tabelą): gotowy agregat **całej** historii użytkownika z API (`GET /statistics/summary`); te same etykiety UI co dzienne; **niezależny** od filtrów / paginacji listy. **Nie** mylić ze **Statystykami dziennymi** ani z przyszłym `/stats`. |
 | **Eksport `.xlsx`** | Ręczne, on-demand generowanie pliku z DB (filtry łączone); **nie** jest automatycznym syncem Sheets. |
@@ -62,7 +62,8 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | Nie mylić | Z |
 |-----------|---|
 | Sesja (auth) | Tracking / sesja trackingu |
-| Segment (UI) | Interval (DB) |
+| Segment (UI) | Interval (DB) / Dialog szczegółów odcinka na Ribbon |
+| Dialog szczegółów odcinka (Ribbon) | Segment (UI) / osobny endpoint „details” |
 | Pływający box interwału (poza `/home`) | Panel / timer trackingu na `/home` (ten sam lifecycle; box **nie** na `/home`) |
 | Pływający box interwału | Segment (UI) / Interval (DB) — box to powierzchnia, nie encja |
 | Task (encja DB) | Segment (UI) / kolumna „Task” w Sheets (nazwa, nie ID) |

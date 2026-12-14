@@ -9,6 +9,7 @@ import {
   assertSessionTransition,
   asEmployerId,
   asProjectId,
+  asTaskId,
   asTrackingId,
   asTrackingIntervalId,
   employerPresentationLabel,
@@ -200,6 +201,7 @@ export class TrackingService {
     userId: UserId,
     input: {
       projectId: ProjectId;
+      taskId?: TaskId;
       startedAt: Date;
       stoppedAt: Date;
       dayFrom: Date;
@@ -211,6 +213,21 @@ export class TrackingService {
     });
     if (!project) {
       throw new NotFoundException("Project not found");
+    }
+
+    let resolvedTaskId: string | null = null;
+    if (input.taskId !== undefined) {
+      const task = await this.prisma.task.findFirst({
+        where: {
+          id: input.taskId,
+          projectId: input.projectId,
+          deletedAt: null,
+        },
+      });
+      if (!task) {
+        throw new NotFoundException("Task not found");
+      }
+      resolvedTaskId = task.id;
     }
 
     const active = await this.findActiveRaw(userId);
@@ -267,6 +284,7 @@ export class TrackingService {
               type: "work",
               startedAt: input.startedAt,
               endedAt: input.stoppedAt,
+              taskId: resolvedTaskId,
             },
           ],
         },
@@ -367,6 +385,7 @@ export class TrackingService {
     const row = await this.prisma.trackingInterval.findUnique({
       where: { id: intervalId },
       include: {
+        task: true,
         tracking: {
           include: { project: { include: { employer: true } } },
         },
@@ -388,6 +407,8 @@ export class TrackingService {
         ? asEmployerId(row.tracking.project.employerId)
         : null,
       employerName: employerPresentationLabel(row.tracking.project.employer),
+      taskId: row.taskId ? asTaskId(row.taskId) : null,
+      taskName: row.task?.taskName ?? null,
       type: row.type,
       startedAt: row.startedAt.toISOString(),
       endedAt: endedAt.toISOString(),

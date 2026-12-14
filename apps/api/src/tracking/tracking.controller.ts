@@ -46,6 +46,7 @@ export class TrackingController {
   ): Promise<TrackingSession> {
     return this.tracking.manual(user.id, {
       projectId: asProjectId(body.projectId),
+      taskId: body.taskId !== undefined ? asTaskId(body.taskId) : undefined,
       startedAt: new Date(body.startedAt),
       stoppedAt: new Date(body.stoppedAt),
       dayFrom: new Date(body.from),
