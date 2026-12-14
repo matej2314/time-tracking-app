@@ -156,6 +156,65 @@ export function AppShell({
             )}
           </div>
 
+          <div
+            className="relative border-b border-border p-[0.7rem_0.8rem]"
+            inert={!railOpen ? true : undefined}
+            aria-hidden={!railOpen}
+          >
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                data-testid="user-menu-trigger"
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "sm" }),
+                  "h-auto w-full justify-start gap-2 px-2 py-2",
+                )}
+              >
+                <Icon
+                  icon="mdi:account-circle-outline"
+                  className="size-4 shrink-0"
+                  aria-hidden
+                />
+                <span className="min-w-0 flex-1 truncate text-left text-sm">
+                  {userLogin}
+                </span>
+                <Icon
+                  icon="mdi:chevron-down"
+                  className="size-4 shrink-0 transition-transform duration-150 in-data-popup-open:rotate-180"
+                  aria-hidden
+                />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                side="bottom"
+                align="end"
+                className="min-w-48"
+              >
+                <ThemeMenuSwitch />
+                <DropdownMenuItem
+                  data-testid="user-menu-api-keys"
+                  className="justify-end"
+                  onClick={() => setApiKeysOpen(true)}
+                >
+                  Klucze API
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  data-testid="user-menu-sheets"
+                  className="justify-end"
+                  render={<a href="/api/integrations/sheets/start" />}
+                >
+                  Połącz z Sheets
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  data-testid="user-menu-logout"
+                  className="justify-end"
+                  variant="destructive"
+                  onClick={() => void logout()}
+                >
+                  Wyloguj
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+
           <div className="shrink-0 pt-3">
             <div className="relative">
               <button
@@ -218,65 +277,6 @@ export function AppShell({
               );
             })}
           </nav>
-
-          <div
-            className="relative border-t border-border p-[0.7rem_0.8rem]"
-            inert={!railOpen ? true : undefined}
-            aria-hidden={!railOpen}
-          >
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                data-testid="user-menu-trigger"
-                className={cn(
-                  buttonVariants({ variant: "ghost", size: "sm" }),
-                  "h-auto w-full justify-start gap-2 px-2 py-2",
-                )}
-              >
-                <Icon
-                  icon="mdi:account-circle-outline"
-                  className="size-4 shrink-0"
-                  aria-hidden
-                />
-                <span className="min-w-0 flex-1 truncate text-left text-sm">
-                  {userLogin}
-                </span>
-                <Icon
-                  icon="mdi:chevron-up"
-                  className="size-4 shrink-0 transition-transform duration-150 in-data-popup-open:rotate-180"
-                  aria-hidden
-                />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                side="top"
-                align="end"
-                className="min-w-48"
-              >
-                <ThemeMenuSwitch />
-                <DropdownMenuItem
-                  data-testid="user-menu-api-keys"
-                  className="justify-end"
-                  onClick={() => setApiKeysOpen(true)}
-                >
-                  Klucze API
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  data-testid="user-menu-sheets"
-                  className="justify-end"
-                  render={<a href="/api/integrations/sheets/start" />}
-                >
-                  Połącz z Sheets
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  data-testid="user-menu-logout"
-                  className="justify-end"
-                  variant="destructive"
-                  onClick={() => void logout()}
-                >
-                  Wyloguj
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
         </div>
       </aside>
 

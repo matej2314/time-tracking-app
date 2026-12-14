@@ -40298,7 +40298,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/components/app-shell.tsx",
-      "source_location": "L231",
+      "source_location": "L168",
       "weight": 1.0
     },
     {
@@ -95388,5 +95388,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "2b6417266894f98daebfab690e3f36ca676cc607"
+  "built_at_commit": "77d90daac22c57b76bbda14fae515e7ebffb0337"
 }
