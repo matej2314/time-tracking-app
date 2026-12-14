@@ -177,7 +177,7 @@ export function TrackingPanel({
     <div className="w-full">
       <PageHead
         title="Tracking"
-        titleClassName="leading-none"
+        titleClassName="text-[16px] leading-none md:text-[1.6rem]"
         readouts={[
           {
             label: "Czas pracy dziś",
@@ -245,14 +245,14 @@ export function TrackingPanel({
               role="group"
               aria-label="Sterowanie sesją"
               data-testid="tracking-controls"
-              className="flex flex-wrap border border-[color:var(--border-strong)] bg-card"
+              className="flex w-fit flex-nowrap border border-[color:var(--border-strong)] bg-card md:w-auto md:flex-wrap"
             >
               <Button
                 type="button"
                 data-testid="tracking-start"
                 variant="ghost"
                 className={cn(
-                  "h-auto gap-1.5 rounded-none border-0 border-r border-border px-[1.05rem] py-[0.7rem] text-[0.9375rem] font-medium",
+                  "h-auto gap-1.5 rounded-none border-0 border-r border-border p-[0.6rem] text-[14px] font-medium md:px-[1.05rem] md:py-[0.7rem] md:text-[0.9375rem]",
                   controlHover,
                   canStart &&
                   "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground",
@@ -260,7 +260,7 @@ export function TrackingPanel({
                 disabled={!canStart}
                 onClick={() => void call("start")}
               >
-                <Icon icon="mdi:play" className="size-6" aria-hidden />
+                <Icon icon="mdi:play" className="size-4 md:size-6" aria-hidden />
                 Start
               </Button>
               <Button
@@ -268,13 +268,13 @@ export function TrackingPanel({
                 data-testid="tracking-pause"
                 variant="ghost"
                 className={cn(
-                  "h-auto gap-1.5 rounded-none border-0 border-r border-border px-[1.05rem] py-[0.7rem] text-[0.9375rem] font-medium",
+                  "h-auto gap-1.5 rounded-none border-0 border-r border-border p-[0.6rem] text-[14px] font-medium md:px-[1.05rem] md:py-[0.7rem] md:text-[0.9375rem]",
                   controlHover,
                 )}
                 disabled={!canPause}
                 onClick={() => void call("pause")}
               >
-                <Icon icon="mdi:pause" className="size-6" aria-hidden />
+                <Icon icon="mdi:pause" className="size-4 md:size-6" aria-hidden />
                 Pause
               </Button>
               <Button
@@ -282,13 +282,17 @@ export function TrackingPanel({
                 data-testid="tracking-resume"
                 variant="ghost"
                 className={cn(
-                  "h-auto gap-1.5 rounded-none border-0 border-r border-border px-[1.05rem] py-[0.7rem] text-[0.9375rem] font-medium",
+                  "h-auto gap-1.5 rounded-none border-0 border-r border-border p-[0.6rem] text-[14px] font-medium md:px-[1.05rem] md:py-[0.7rem] md:text-[0.9375rem]",
                   controlHover,
                 )}
                 disabled={!canResume}
                 onClick={() => void call("resume")}
               >
-                <Icon icon="mdi:play-outline" className="size-6" aria-hidden />
+                <Icon
+                  icon="mdi:play-outline"
+                  className="size-4 md:size-6"
+                  aria-hidden
+                />
                 Resume
               </Button>
               <Button
@@ -296,13 +300,13 @@ export function TrackingPanel({
                 data-testid="tracking-stop"
                 variant="ghost"
                 className={cn(
-                  "h-auto gap-1.5 rounded-none border-0 px-[1.05rem] py-[0.7rem] text-[0.9375rem] font-medium text-destructive hover:bg-destructive/10",
+                  "h-auto gap-1.5 rounded-none border-0 p-[0.6rem] text-[14px] font-medium text-destructive hover:bg-destructive/10 md:px-[1.05rem] md:py-[0.7rem] md:text-[0.9375rem]",
                   controlHover,
                 )}
                 disabled={!canStop}
                 onClick={() => void call("stop")}
               >
-                <Icon icon="mdi:stop" className="size-6" aria-hidden />
+                <Icon icon="mdi:stop" className="size-4 md:size-6" aria-hidden />
                 Stop
               </Button>
             </div>

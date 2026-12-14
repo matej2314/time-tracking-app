@@ -49,7 +49,7 @@ export default async function RootLayout({
         <Toaster />
         <Toaster
           id={CONFIRM_TOASTER_ID}
-          className="toaster group toaster-confirm"
+          className="toaster group"
           position="top-center"
         />
       </body>

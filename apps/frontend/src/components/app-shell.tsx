@@ -99,7 +99,7 @@ export function AppShell({
         Tracking App
       </span>
       <span className="block text-[0.7rem] tracking-[0.08em] text-muted-foreground uppercase">
-        czas pod kontrolą
+        taśma czasu
       </span>
     </>
   );
@@ -129,53 +129,65 @@ export function AppShell({
         aria-label="Nawigacja"
         data-testid="app-rail"
       >
-        <button
-          type="button"
-          className="absolute top-[1.15rem] left-0 z-2 flex h-[2.35rem] w-[1.55rem] -translate-x-full items-center justify-center border border-r-0 border-border bg-card text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          aria-expanded={railOpen}
-          aria-controls="app-rail-panel"
-          aria-label={railOpen ? "Zamknij nawigację" : "Otwórz nawigację"}
-          data-testid="rail-toggle"
-          onClick={() => setOpen(!railOpen)}
-        >
-          <Icon
-            icon={railOpen ? "mdi:chevron-right" : "mdi:chevron-left"}
-            className="size-4"
-            aria-hidden
-          />
-        </button>
-
         <div
           id="app-rail-panel"
-          className="flex h-full min-w-0 flex-col overflow-hidden"
-          inert={!railOpen ? true : undefined}
-          aria-hidden={!railOpen}
+          className="flex h-full min-w-0 flex-col"
         >
-          {onHome ? (
-            <div
-              data-testid="shell-brand"
-              className="flex flex-col justify-center gap-0.5 border-b border-border px-[1.1rem] pt-[1.15rem] pb-4"
-            >
-              {brandInner}
+          <div
+            inert={!railOpen ? true : undefined}
+            aria-hidden={!railOpen}
+          >
+            {onHome ? (
+              <div
+                data-testid="shell-brand"
+                className="flex flex-col justify-center gap-0.5 border-b border-border px-[1.1rem] pt-[1.15rem] pb-4"
+              >
+                {brandInner}
+              </div>
+            ) : (
+              <Link
+                href="/home"
+                data-testid="shell-brand"
+                aria-label="Przejdź do trackingu"
+                className="flex flex-col justify-center gap-0.5 border-b border-border px-[1.1rem] pt-[1.15rem] pb-4 text-inherit no-underline hover:[&_.font-heading]:text-primary"
+              >
+                {brandInner}
+              </Link>
+            )}
+          </div>
+
+          <div className="shrink-0 pt-3">
+            <div className="relative">
+              <button
+                type="button"
+                className="absolute top-1/2 left-0 z-2 flex h-[2.35rem] w-[1.55rem] -translate-x-full -translate-y-1/2 items-center justify-center border border-r-0 border-border bg-card text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                aria-expanded={railOpen}
+                aria-controls="app-rail-panel"
+                aria-label={railOpen ? "Zamknij nawigację" : "Otwórz nawigację"}
+                data-testid="rail-toggle"
+                onClick={() => setOpen(!railOpen)}
+              >
+                <Icon
+                  icon={railOpen ? "mdi:chevron-right" : "mdi:chevron-left"}
+                  className="size-4"
+                  aria-hidden
+                />
+              </button>
+              <p
+                className="px-[1.1rem] pt-1 pb-2 text-[0.68rem] tracking-[0.12em] text-muted-foreground uppercase"
+                aria-hidden={!railOpen}
+              >
+                Menu
+              </p>
             </div>
-          ) : (
-            <Link
-              href="/home"
-              data-testid="shell-brand"
-              aria-label="Przejdź do trackingu"
-              className="flex flex-col justify-center gap-0.5 border-b border-border px-[1.1rem] pt-[1.15rem] pb-4 text-inherit no-underline hover:[&_.font-heading]:text-primary"
-            >
-              {brandInner}
-            </Link>
-          )}
+          </div>
 
           <nav
-            className="flex-1 overflow-y-auto py-3"
+            className="min-h-0 flex-1 overflow-y-auto pb-3"
             aria-label="Nawigacja główna"
+            inert={!railOpen ? true : undefined}
+            aria-hidden={!railOpen}
           >
-            <p className="px-[1.1rem] pt-1 pb-2 text-[0.68rem] tracking-[0.12em] text-muted-foreground uppercase">
-              Menu
-            </p>
             {NAV.map((item) => {
               const current = pathname === item.href;
               return (
@@ -207,7 +219,11 @@ export function AppShell({
             })}
           </nav>
 
-          <div className="relative border-t border-border p-[0.7rem_0.8rem]">
+          <div
+            className="relative border-t border-border p-[0.7rem_0.8rem]"
+            inert={!railOpen ? true : undefined}
+            aria-hidden={!railOpen}
+          >
             <DropdownMenu>
               <DropdownMenuTrigger
                 data-testid="user-menu-trigger"

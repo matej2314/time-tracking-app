@@ -7,10 +7,9 @@ import {
   type ReactElement,
 } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "@iconify/react";
 import { meetsRegisterPasswordPolicy } from "@time-tracking/shared";
-import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { toast } from "sonner";
-import { GoogleSignInLink } from "@/components/google-sign-in-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +21,43 @@ type LoginFormProps = {
   registrationEnabled: boolean;
   googleLoginEnabled: boolean;
 };
+
+const fieldLabelClass =
+  "text-[0.78rem] font-medium tracking-[0.06em] text-muted-foreground uppercase";
+
+const fieldInputClass =
+  "h-auto rounded-none border-[color:var(--border-strong)] bg-card px-[0.6rem] py-[0.5rem] text-[0.9375rem] md:text-[0.9375rem] dark:bg-card";
+
+function PasswordToggle({
+  shown,
+  onToggle,
+  labelShow,
+  labelHide,
+  disabled,
+}: {
+  shown: boolean;
+  onToggle: () => void;
+  labelShow: string;
+  labelHide: string;
+  disabled?: boolean;
+}): ReactElement {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      className="absolute top-px right-px bottom-px flex w-[2.4rem] items-center justify-center border-0 border-l border-border bg-secondary text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+      aria-label={shown ? labelHide : labelShow}
+      aria-pressed={shown}
+      onClick={onToggle}
+    >
+      <Icon
+        icon={shown ? "mdi:eye-off-outline" : "mdi:eye-outline"}
+        className="size-[1.1rem]"
+        aria-hidden
+      />
+    </button>
+  );
+}
 
 export function LoginForm({
   registrationEnabled,
@@ -123,10 +159,11 @@ export function LoginForm({
   }
 
   return (
-    <div className="w-full">
+    <div className="flex w-full max-w-[27rem] flex-col gap-[1.1rem]">
       <div
-        className="mb-5 inline-flex gap-1 rounded-full border border-border bg-card p-[0.2rem]"
+        className="flex border-b border-[color:var(--border-strong)]"
         role="tablist"
+        aria-label="Logowanie i rejestracja"
       >
         <button
           type="button"
@@ -134,14 +171,14 @@ export function LoginForm({
           aria-selected={tab === "login"}
           disabled={pending}
           className={cn(
-            "inline-flex min-h-11 items-center rounded-full px-[0.95rem] py-[0.45rem] text-sm text-muted-foreground md:min-h-0",
-            tab === "login" && "bg-foreground font-semibold text-background",
+            "-mb-px border-b-2 border-transparent px-[0.9rem] py-[0.6rem] text-[0.9375rem] font-medium text-muted-foreground transition-[color,border-color] duration-[120ms] ease-[cubic-bezier(0.4,0,0.3,1)] hover:text-foreground",
+            tab === "login" && "border-primary text-foreground",
           )}
           onClick={() => {
             setTab("login");
           }}
         >
-          Logowanie
+          Zaloguj
         </button>
         <button
           type="button"
@@ -149,178 +186,187 @@ export function LoginForm({
           aria-selected={tab === "register"}
           disabled={pending}
           className={cn(
-            "inline-flex min-h-11 items-center rounded-full px-[0.95rem] py-[0.45rem] text-sm text-muted-foreground md:min-h-0",
-            tab === "register" && "bg-foreground font-semibold text-background",
+            "-mb-px border-b-2 border-transparent px-[0.9rem] py-[0.6rem] text-[0.9375rem] font-medium text-muted-foreground transition-[color,border-color] duration-[120ms] ease-[cubic-bezier(0.4,0,0.3,1)] hover:text-foreground",
+            tab === "register" && "border-primary text-foreground",
           )}
           onClick={() => {
             setTab("register");
           }}
         >
-          Rejestracja
+          Utwórz konto
         </button>
       </div>
 
       {tab === "login" ? (
-        <form onSubmit={onSubmit} className="flex w-full flex-col gap-3">
-          {googleLoginEnabled ? (
-            <>
-              <GoogleSignInLink href="/api/auth/google" />
-              <p className="text-center text-[0.85rem] text-muted-foreground">
-                lub:
-              </p>
-            </>
-          ) : null}
-          <div className="flex flex-col gap-[0.35rem]">
-            <Label htmlFor="login">Login</Label>
+        <form onSubmit={onSubmit} className="grid gap-4">
+          <p className="grid gap-[0.3rem]">
+            <Label htmlFor="login" className={fieldLabelClass}>
+              E-mail
+            </Label>
             <Input
               id="login"
               data-testid="login-input"
-              className="h-11 rounded-xl px-3 md:h-10"
+              type="text"
+              inputMode="email"
+              className={fieldInputClass}
               value={login}
               onChange={(e) => setLogin(e.target.value)}
               autoComplete="username"
               required
             />
-          </div>
-          <div className="flex flex-col gap-[0.35rem]">
-            <Label htmlFor="password">Hasło</Label>
-            <div className="relative">
+          </p>
+          <p className="grid gap-[0.3rem]">
+            <Label htmlFor="password" className={fieldLabelClass}>
+              Hasło
+            </Label>
+            <span className="relative flex">
               <Input
                 id="password"
                 data-testid="login-password"
                 type={showLoginPassword ? "text" : "password"}
-                className="h-11 rounded-xl px-3 pr-11 md:h-10"
+                className={cn(fieldInputClass, "pr-[2.6rem]")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
                 required
               />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                className="absolute top-1/2 right-1.5 h-8 w-8 -translate-y-1/2"
-                aria-label={
-                  showLoginPassword ? "Ukryj hasło" : "Pokaż hasło"
-                }
-                aria-pressed={showLoginPassword}
-                onClick={() => setShowLoginPassword((v) => !v)}
-              >
-                {showLoginPassword ? (
-                  <EyeOffIcon className="size-4" />
-                ) : (
-                  <EyeIcon className="size-4" />
-                )}
-              </Button>
-            </div>
-          </div>
+              <PasswordToggle
+                shown={showLoginPassword}
+                onToggle={() => setShowLoginPassword((v) => !v)}
+                labelShow="Pokaż hasło"
+                labelHide="Ukryj hasło"
+              />
+            </span>
+          </p>
           <Button
             type="submit"
             data-testid="login-submit"
             disabled={pending}
-            className="mt-1 h-11 rounded-full px-4 md:h-10"
+            className="w-full justify-center rounded-none"
           >
             {pending ? "Logowanie…" : "Zaloguj"}
           </Button>
+          {googleLoginEnabled ? (
+            <>
+              <p className="flex items-center gap-[0.7rem] text-[0.8rem] tracking-[0.1em] text-muted-foreground uppercase before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+                lub
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full justify-center rounded-none"
+                data-testid="google-login"
+                disabled={pending}
+                onClick={() => {
+                  window.location.href = "/api/auth/google";
+                }}
+              >
+                <Icon icon="mdi:google" className="size-4" aria-hidden />
+                Zaloguj się przez Google
+              </Button>
+            </>
+          ) : null}
         </form>
       ) : (
-        <form onSubmit={onRegisterSubmit} className="flex w-full flex-col gap-3">
-          <div className="flex flex-col gap-[0.35rem]">
-            <Label htmlFor="reg-email">E-mail</Label>
+        <form onSubmit={onRegisterSubmit} className="grid gap-4">
+          <p className="grid gap-[0.3rem]">
+            <Label htmlFor="reg-email" className={fieldLabelClass}>
+              E-mail
+            </Label>
             <Input
               id="reg-email"
               data-testid="register-email"
               type="email"
-              className="h-11 rounded-xl px-3 md:h-10"
+              className={fieldInputClass}
               value={regEmail}
               onChange={(e) => setRegEmail(e.target.value)}
               autoComplete="username"
               required
               disabled={!registrationEnabled}
             />
-          </div>
-          <div className="flex flex-col gap-[0.35rem]">
-            <Label htmlFor="reg-password">Hasło</Label>
-            <div className="relative">
+          </p>
+          <p className="grid gap-[0.3rem]">
+            <span className="inline-flex items-center gap-[0.3rem]">
+              <Label htmlFor="reg-password" className={fieldLabelClass}>
+                Hasło
+              </Label>
+              {registrationEnabled ? (
+                <button
+                  type="button"
+                  className="group relative inline-flex size-[1.15rem] items-center justify-center border-0 bg-transparent p-0 text-muted-foreground hover:text-accent-foreground focus-visible:text-accent-foreground"
+                  aria-describedby="reg-password-policy"
+                  aria-label="Wymagania hasła"
+                >
+                  <Icon
+                    icon="mdi:help-circle-outline"
+                    className="size-[1.05rem]"
+                    aria-hidden
+                  />
+                  <span
+                    id="reg-password-policy"
+                    role="tooltip"
+                    className="pointer-events-none invisible absolute bottom-[calc(100%+0.45rem)] left-1/2 z-20 w-max max-w-[min(18rem,70vw)] -translate-x-1/2 border border-[color:var(--border-strong)] bg-card px-[0.65rem] py-[0.55rem] text-left text-[0.78rem] leading-[1.4] font-normal tracking-normal text-muted-foreground normal-case opacity-0 transition-[opacity,visibility] duration-[120ms] ease-[cubic-bezier(0.4,0,0.3,1)] group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100 after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-[5px] after:border-transparent after:border-t-[color:var(--border-strong)]"
+                  >
+                    12–32 znaki, co najmniej jedna cyfra, jedna wielka litera i
+                    jeden znak specjalny z zestawu{" "}
+                    <code className="text-[0.72rem] break-all">
+                      !@#$%^&*()_+-=[]{ }|;:,.&lt;&gt;?
+                    </code>
+                  </span>
+                </button>
+              ) : null}
+            </span>
+            <span className="relative flex">
               <Input
                 id="reg-password"
                 data-testid="register-password"
                 type={showRegPassword ? "text" : "password"}
-                className="h-11 rounded-xl px-3 pr-11 md:h-10"
+                className={cn(fieldInputClass, "pr-[2.6rem]")}
                 value={regPassword}
                 onChange={(e) => setRegPassword(e.target.value)}
                 autoComplete="new-password"
                 required
                 disabled={!registrationEnabled}
               />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                className="absolute top-1/2 right-1.5 h-8 w-8 -translate-y-1/2"
-                aria-label={
-                  showRegPassword
-                    ? "Ukryj hasło rejestracji"
-                    : "Pokaż hasło rejestracji"
-                }
-                aria-pressed={showRegPassword}
+              <PasswordToggle
+                shown={showRegPassword}
+                onToggle={() => setShowRegPassword((v) => !v)}
+                labelShow="Pokaż hasło"
+                labelHide="Ukryj hasło"
                 disabled={!registrationEnabled}
-                onClick={() => setShowRegPassword((v) => !v)}
-              >
-                {showRegPassword ? (
-                  <EyeOffIcon className="size-4" />
-                ) : (
-                  <EyeIcon className="size-4" />
-                )}
-              </Button>
-            </div>
-            {registrationEnabled ? (
-              <p className="text-[0.85rem] text-muted-foreground">
-                {`12–32 znaków; cyfra; wielka litera A–Z; znak z !@#$%^&*()_+-=[]{}|;:,.<>?`}
-              </p>
-            ) : null}
-          </div>
-          <div className="flex flex-col gap-[0.35rem]">
-            <Label htmlFor="reg-password2">Powtórz hasło</Label>
-            <div className="relative">
+              />
+            </span>
+          </p>
+          <p className="grid gap-[0.3rem]">
+            <Label htmlFor="reg-password2" className={fieldLabelClass}>
+              Powtórz hasło
+            </Label>
+            <span className="relative flex">
               <Input
                 id="reg-password2"
                 data-testid="register-password-confirm"
                 type={showRegPasswordConfirm ? "text" : "password"}
-                className="h-11 rounded-xl px-3 pr-11 md:h-10"
+                className={cn(fieldInputClass, "pr-[2.6rem]")}
                 value={regPasswordConfirm}
                 onChange={(e) => setRegPasswordConfirm(e.target.value)}
                 autoComplete="new-password"
                 required
                 disabled={!registrationEnabled}
               />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                className="absolute top-1/2 right-1.5 h-8 w-8 -translate-y-1/2"
-                aria-label={
-                  showRegPasswordConfirm
-                    ? "Ukryj powtórzone hasło"
-                    : "Pokaż powtórzone hasło"
-                }
-                aria-pressed={showRegPasswordConfirm}
+              <PasswordToggle
+                shown={showRegPasswordConfirm}
+                onToggle={() => setShowRegPasswordConfirm((v) => !v)}
+                labelShow="Pokaż powtórzone hasło"
+                labelHide="Ukryj powtórzone hasło"
                 disabled={!registrationEnabled}
-                onClick={() => setShowRegPasswordConfirm((v) => !v)}
-              >
-                {showRegPasswordConfirm ? (
-                  <EyeOffIcon className="size-4" />
-                ) : (
-                  <EyeIcon className="size-4" />
-                )}
-              </Button>
-            </div>
-          </div>
+              />
+            </span>
+          </p>
           <Button
             type="submit"
             data-testid="register-submit"
             disabled={!registrationEnabled || pending}
-            className="mt-1 h-11 rounded-full px-4 md:h-10"
+            className="w-full justify-center rounded-none"
           >
             {pending ? "Tworzenie…" : "Utwórz konto"}
           </Button>

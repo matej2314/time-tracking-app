@@ -24,15 +24,29 @@ export function DayRibbon({
     projectName: string;
   } | null;
 }): ReactElement {
-  const [now, setNow] = useState(() => new Date());
+  // null do mountu — unika hydration mismatch (TZ/zegar serwera ≠ klienta)
+  const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
+    setNow(new Date());
     const id = window.setInterval(() => setNow(new Date()), 30_000);
     return () => window.clearInterval(id);
   }, []);
 
-  const segments = segmentsFromFeed({ items, now, open: openSegment });
-  const nowLeft = clampPos(minutesOfDay(now));
+  const segments = segmentsFromFeed({
+    items,
+    now: now ?? new Date(0),
+    open: now == null ? null : openSegment,
+  });
+
+  const dayNote =
+    now == null
+      ? null
+      : `${now.toLocaleDateString("pl-PL", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })} · czas lokalny`;
 
   return (
     <section
@@ -40,15 +54,25 @@ export function DayRibbon({
       aria-label="Przebieg dnia"
       data-testid="day-ribbon-section"
     >
-      <h2 className="font-heading border-t-2 border-foreground pt-7 text-lg font-semibold tracking-tight">
-        Przebieg dnia
-      </h2>
+      <div className="border-t-2 border-foreground pt-7">
+        <h2 className="font-heading text-lg font-semibold tracking-tight">
+          Przebieg dnia
+        </h2>
+        {dayNote != null ? (
+          <p
+            className="mt-1 text-[0.8rem] text-muted-foreground"
+            data-testid="day-ribbon-note"
+          >
+            {dayNote}
+          </p>
+        ) : null}
+      </div>
       <div className="mt-3" data-testid="day-ribbon">
         <div className="relative h-[1.3rem] border-b border-border" aria-hidden>
           {ribbonTicks().map((m) => (
             <span
               key={m}
-              className="absolute bottom-0 -translate-x-1/2 pb-0.5 text-[0.7rem] text-muted-foreground tabular-nums"
+              className="absolute bottom-0 -translate-x-1/2 pb-0.5 text-[0.7rem] text-muted-foreground tabular-nums after:absolute after:bottom-[-1px] after:left-1/2 after:h-[5px] after:w-px after:bg-[color:var(--border-strong)]"
               style={{ left: `${clampPos(m)}%` }}
             >
               {formatHm(m)}
@@ -73,7 +97,7 @@ export function DayRibbon({
                   !seg.open && seg.type === "work" && "bg-primary",
                   !seg.open &&
                   seg.type === "pause" &&
-                  "border-y border-border bg-[repeating-linear-gradient(135deg,var(--border)_0_3px,transparent_3px_7px)]",
+                  "border-y border-[color:var(--border-strong)] bg-[repeating-linear-gradient(135deg,var(--border-strong)_0_3px,transparent_3px_7px)]",
                 )}
                 style={{ left: style.left, width: style.width }}
               >
@@ -81,20 +105,40 @@ export function DayRibbon({
               </span>
             );
           })}
-          <span
-            className="absolute top-0 bottom-0 w-px bg-foreground"
-            style={{ left: `${nowLeft}%` }}
-            data-testid="day-ribbon-now"
-          >
-            <span className="absolute top-full left-1/2 mt-0.5 -translate-x-1/2 text-[0.65rem] text-muted-foreground tabular-nums">
-              {formatHm(minutesOfDay(now))}
+          {now != null ? (
+            <span
+              className="absolute -top-[1.3rem] bottom-0 w-0.5 bg-destructive"
+              style={{ left: `${clampPos(minutesOfDay(now))}%` }}
+              data-testid="day-ribbon-now"
+            >
+              <span className="absolute top-0 left-1 translate-x-0 text-[0.68rem] whitespace-nowrap text-destructive tabular-nums">
+                {formatHm(minutesOfDay(now))}
+              </span>
             </span>
-          </span>
+          ) : null}
         </div>
-        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          <span>praca</span>
-          <span>przerwa</span>
-          <span>odcinek otwarty</span>
+        <p className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[0.8rem] text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <i
+              aria-hidden
+              className="inline-block h-2.5 w-[18px] shrink-0 border border-[color:var(--border-strong)] bg-primary"
+            />
+            praca
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <i
+              aria-hidden
+              className="inline-block h-2.5 w-[18px] shrink-0 border border-[color:var(--border-strong)] bg-[repeating-linear-gradient(135deg,var(--border-strong)_0_3px,transparent_3px_7px)]"
+            />
+            przerwa
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <i
+              aria-hidden
+              className="inline-block h-2.5 w-[18px] shrink-0 border border-dashed border-primary bg-accent"
+            />
+            odcinek otwarty
+          </span>
         </p>
       </div>
     </section>

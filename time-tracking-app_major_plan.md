@@ -2019,7 +2019,7 @@
 
 ## Faza 34 — `/summary` UX + `/sheets` tabela, meta DB, empty Google
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** UX summary („Wyczyść filtry”, „Skocz do strony”); `/sheets` kolumny + „Wiersze” (`active` = count `isSynced`, `archived` = „—”); `meta.totalActive`; `hasSheetsCredential` w `/auth/me` + empty states; toast `sheets_oauth`. Odniesienie do **Fazy 25** / **8** (`WYKONANY`) — nowy zakres, nie edycja starych kroków. Kontrakt: `docs/frontend_ux.md`, `docs/sheets_integracja.md`, `docs/dokumentacja_komunikacji.md`, `docs/auth_security.md`, `SPEC-FRONTEND.md` (F-4, F-12), `SPEC-KOMUNIKACJA.md` (F-1, F-16), `SPEC-BEZPIECZENSTWO.md`, `SPEC-PERSISTENCE.md` (F-7a).
 
@@ -2031,7 +2031,7 @@
 
 ### Krok 34.1 — `/summary`: Wyczyść filtry + Skocz do strony
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Akcje UX zgodne z `SPEC-FRONTEND.md` F-4 / mockupem 1.
 
@@ -2041,7 +2041,7 @@
 
 ### Krok 34.2 — API: `totalActive`, synced count, `hasSheetsCredential`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Rozszerzyć `GET /sheets` (meta + pole wierszy) oraz `GET /auth/me` (`hasSheetsCredential`); BFF forward; bez ekspozycji sekretów.
 
@@ -2051,7 +2051,7 @@
 
 ### Krok 34.3 — UI `/sheets`: tabela + empty states + toast OAuth
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Tabela Arkusz/Projekt/Status/Wiersze/Utworzony; empty wg credentiala; CTA „Połącz z Sheets”; toast `?sheets_oauth=`.
 
@@ -2061,7 +2061,7 @@
 
 ### Krok 34.4 — Regresja sheets / auth-me
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Smoke delete `active`/`archived`; menu Połącz z Sheets; brak sekretów w `/auth/me`.
 
@@ -2073,7 +2073,9 @@
 
 ## MILESTONE — UI zgodne z mockupem 1 (zalegalizowany DS + brakujące powierzchnie)
 
-Milestone bez statusu do osiągnięcia (kotwica po Fazach 31–34). Oznacza: DS mockupu 1 + rail/PageHead + powierzchnie `/home` / katalog / summary / sheets z decyzji legalizacji — gotowe do osobnego feature planu / implementacji.
+**Status:** `OSIĄGNIĘTY`
+
+**Opis:** Bramka po Fazach 31–34. DS mockupu 1 + rail/PageHead + powierzchnie `/home` / katalog / summary / sheets z decyzji legalizacji — wdrożone.
 
 ---
 

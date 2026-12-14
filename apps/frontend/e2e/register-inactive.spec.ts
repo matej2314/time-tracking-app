@@ -5,7 +5,7 @@ test.describe("register (non-production)", () => {
     await page.goto("/");
     await expect(page.getByTestId("login-submit")).toBeVisible();
     await expect(page.getByTestId("google-login")).toHaveCount(0);
-    await page.getByRole("tab", { name: "Rejestracja" }).click();
+    await page.getByRole("tab", { name: "Utwórz konto" }).click();
     await expect(page.getByTestId("register-submit")).toBeDisabled();
     await expect(
       page.getByText("Rejestracja dostępna tylko w production."),

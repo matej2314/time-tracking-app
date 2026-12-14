@@ -158,13 +158,3 @@
     right: calc(0.75rem + var(--rail));
   }
 }
-
-/* Potwierdzenia delete — środek viewportu jak window.confirm; zwykłe toasty bez zmian */
-[data-sonner-toaster].toaster-confirm {
-  top: 50% !important;
-  bottom: auto !important;
-  left: 50% !important;
-  right: auto !important;
-  width: var(--width) !important;
-  transform: translate(-50%, -50%) !important;
-}
