@@ -1,23 +1,29 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { usePathname, useRouter } from "@/i18n/navigation";
 
-const MESSAGES: Record<string, { kind: "success" | "error"; text: string }> = {
-  success: { kind: "success", text: "Połączono z Google Sheets." },
-  denied: { kind: "error", text: "Odrzucono zgodę Google Sheets." },
-  google_error: { kind: "error", text: "Błąd Google przy łączeniu Sheets." },
-  invalid_state: { kind: "error", text: "Nieprawidłowy stan OAuth Sheets." },
-  no_refresh_token: {
-    kind: "error",
-    text: "Brak refresh tokena Sheets — spróbuj ponownie.",
-  },
-  config: { kind: "error", text: "Sheets OAuth niedostępne (konfiguracja)." },
-  failed: { kind: "error", text: "Nie udało się połączyć z Sheets." },
-};
+const SHEETS_OAUTH_CODES = [
+  "success",
+  "denied",
+  "google_error",
+  "invalid_state",
+  "no_refresh_token",
+  "config",
+  "failed",
+] as const;
+
+type SheetsOauthCode = (typeof SHEETS_OAUTH_CODES)[number];
+
+function isSheetsOauthCode(code: string): code is SheetsOauthCode {
+  return (SHEETS_OAUTH_CODES as readonly string[]).includes(code);
+}
 
 export function SheetsOauthToast(): null {
+  const t = useTranslations("sheetsOauth");
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -29,15 +35,15 @@ export function SheetsOauthToast(): null {
     if (seen.current === code) return;
     seen.current = code;
 
-    const msg = MESSAGES[code] ?? MESSAGES.failed;
-    if (msg.kind === "success") toast.success(msg.text);
-    else toast.error(msg.text);
+    const message = isSheetsOauthCode(code) ? t(code) : t("failed");
+    if (code === "success") toast.success(message);
+    else toast.error(message);
 
     const next = new URLSearchParams(searchParams.toString());
     next.delete("sheets_oauth");
     const qs = next.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname);
-  }, [searchParams, router, pathname]);
+  }, [searchParams, router, pathname, t]);
 
   return null;
 }

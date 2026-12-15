@@ -1,21 +1,37 @@
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { redirect as nextRedirect } from "next/navigation";
+import { setRequestLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
+import { hasLocale } from "next-intl";
+import { routing, type AppLocale } from "@/i18n/routing";
 import type { ReactElement } from "react";
 import { LoginForm } from "@/components/login-form";
 import { decideUiSession } from "@/lib/ui-session";
+import { notFound } from "next/navigation";
 
-export default async function Page(): Promise<ReactElement> {
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<ReactElement> {
+  const { locale: localeParam } = await params;
+  if (!hasLocale(routing.locales, localeParam)) {
+    notFound();
+  }
+  const locale = localeParam as AppLocale;
+  setRequestLocale(locale);
+
   const jar = await cookies();
   const decision = await decideUiSession(jar);
 
   if (decision.kind === "authed") {
-    redirect("/home");
+    redirect({ href: "/home", locale });
   }
   if (decision.kind === "renew") {
-    redirect("/api/auth/refresh-redirect?next=%2Fhome");
+    nextRedirect("/api/auth/refresh-redirect?next=%2Fhome");
   }
   if (decision.kind === "dead") {
-    redirect("/api/auth/clear-session");
+    nextRedirect("/api/auth/clear-session");
   }
 
   return (

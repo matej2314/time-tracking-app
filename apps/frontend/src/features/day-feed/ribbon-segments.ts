@@ -34,6 +34,13 @@ export function formatHm(minute: number): string {
   return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
 }
 
+export type RibbonSegmentLabels = {
+  pauseClosed: (from: string, to: string) => string;
+  workClosed: (project: string, from: string, to: string) => string;
+  pauseOpen: (from: string) => string;
+  workOpen: (project: string, from: string) => string;
+};
+
 export function segmentsFromFeed(args: {
   items: readonly {
     id: string;
@@ -43,6 +50,7 @@ export function segmentsFromFeed(args: {
     projectName: string;
   }[];
   now: Date;
+  labels: RibbonSegmentLabels;
   /** otwarty odcinek sesji — gdy running/paused */
   open?: {
     id: string;
@@ -63,8 +71,12 @@ export function segmentsFromFeed(args: {
       toMin: to,
       label:
         item.type === "pause"
-          ? `Przerwa ${formatHm(from)}–${formatHm(to)}`
-          : `${item.projectName} ${formatHm(from)}–${formatHm(to)}`,
+          ? args.labels.pauseClosed(formatHm(from), formatHm(to))
+          : args.labels.workClosed(
+              item.projectName,
+              formatHm(from),
+              formatHm(to),
+            ),
     };
   });
 
@@ -81,8 +93,8 @@ export function segmentsFromFeed(args: {
       toMin: nowMin,
       label:
         args.open.type === "pause"
-          ? `Przerwa ${formatHm(from)}–teraz`
-          : `${args.open.projectName} ${formatHm(from)}–teraz`,
+          ? args.labels.pauseOpen(formatHm(from))
+          : args.labels.workOpen(args.open.projectName, formatHm(from)),
     },
   ];
 }

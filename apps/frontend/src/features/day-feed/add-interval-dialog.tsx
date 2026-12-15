@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactElement } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { envelopeToastMessage } from "@/lib/envelope-message";
 import { TimePicker } from "@/components/time-picker";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,18 +28,6 @@ import type { TrackingProjectOption } from "@/features/tracking/tracking.types";
 const SUCCESS_CLOSE_MS = 600;
 const TASK_EMPTY = "__none__";
 
-function errorMessage(body: unknown, status: number): string {
-  if (
-    typeof body === "object" &&
-    body !== null &&
-    "message" in body &&
-    typeof (body as { message: unknown }).message === "string"
-  ) {
-    return (body as { message: string }).message;
-  }
-  return `Błąd ${status}`;
-}
-
 function combineLocalDayTime(dayKey: string, hhmm: string): Date | null {
   const match = /^(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/.exec(hhmm);
   if (match == null) return null;
@@ -57,6 +47,10 @@ export function AddIntervalDialog({
   onOpenChange: (open: boolean) => void;
   projects: TrackingProjectOption[];
 }): ReactElement {
+  const t = useTranslations("dayFeed");
+  const tTracking = useTranslations("tracking");
+  const tCommon = useTranslations("common");
+  const tErrors = useTranslations("errors");
   const bounds = useMemo(() => localDayBounds(), [open]);
   const [projectId, setProjectId] = useState(projects[0]?.id ?? "");
   const [taskId, setTaskId] = useState("");
@@ -96,7 +90,7 @@ export function AddIntervalDialog({
     label: p.name,
   }));
   const taskItems = [
-    { value: TASK_EMPTY, label: "Bez taska" },
+    { value: TASK_EMPTY, label: t("noTask") },
     ...selectedTasks.map((t) => ({
       value: t.id,
       label: t.taskName,
@@ -130,10 +124,16 @@ export function AddIntervalDialog({
         }),
       });
       if (!res.ok) {
-        toast.error(errorMessage(await res.json().catch(() => null), res.status));
+        toast.error(
+          envelopeToastMessage(
+            tErrors,
+            await res.json().catch(() => null),
+            res.status,
+          ),
+        );
         return;
       }
-      toast.success("Dodano wpis dnia.");
+      toast.success(t("addSuccess"));
       await new Promise<void>((r) => window.setTimeout(r, SUCCESS_CLOSE_MS));
       handleOpenChange(false);
     } finally {
@@ -146,11 +146,11 @@ export function AddIntervalDialog({
       <DialogContent data-testid="add-interval-dialog">
         <form onSubmit={(e) => void onSubmit(e)}>
           <DialogHeader>
-            <DialogTitle>Dodaj czas pracy</DialogTitle>
+            <DialogTitle>{t("manualTitle")}</DialogTitle>
           </DialogHeader>
           <div className="mt-4 flex flex-col gap-3">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="manual-project">Projekt</Label>
+              <Label htmlFor="manual-project">{t("detailProject")}</Label>
               <Select
                 value={projectId}
                 onValueChange={(value) => {
@@ -166,7 +166,7 @@ export function AddIntervalDialog({
                   data-testid="manual-project"
                   className="h-11 w-full"
                 >
-                  <SelectValue placeholder="Wybierz projekt" />
+                  <SelectValue placeholder={t("pickProject")} />
                 </SelectTrigger>
                 <SelectContent>
                   {projects.map((p) => (
@@ -179,7 +179,7 @@ export function AddIntervalDialog({
             </div>
             {showTaskSelect ? (
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="manual-task">Task (opcjonalnie)</Label>
+                <Label htmlFor="manual-task">{tTracking("taskOptional")}</Label>
                 <Select
                   value={taskId === "" ? TASK_EMPTY : taskId}
                   onValueChange={(value) => {
@@ -194,10 +194,10 @@ export function AddIntervalDialog({
                     data-testid="manual-task"
                     className="h-11 w-full"
                   >
-                    <SelectValue placeholder="Wybierz task" />
+                    <SelectValue placeholder={t("pickTask")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={TASK_EMPTY}>Bez taska</SelectItem>
+                    <SelectItem value={TASK_EMPTY}>{t("noTask")}</SelectItem>
                     {selectedTasks.map((t) => (
                       <SelectItem key={t.id} value={t.id}>
                         {t.taskName}
@@ -209,15 +209,15 @@ export function AddIntervalDialog({
             ) : null}
             {showTaskEmpty ? (
               <p className="text-sm text-muted-foreground">
-                Ten projekt nie ma aktywnych zadań.
+                {tTracking("noActiveTasks")}
               </p>
             ) : null}
             <p className="text-sm text-muted-foreground" data-testid="manual-day">
-              Dzień: {bounds.dayKey}
+              {t("dayLabel", { day: bounds.dayKey })}
             </p>
             <div className="grid grid-cols-2 gap-3">
               <div className="flex min-w-0 flex-col gap-1.5">
-                <Label htmlFor="manual-start">from</Label>
+                <Label htmlFor="manual-start">{t("from")}</Label>
                 <TimePicker
                   id="manual-start"
                   data-testid="manual-start"
@@ -226,7 +226,7 @@ export function AddIntervalDialog({
                 />
               </div>
               <div className="flex min-w-0 flex-col gap-1.5">
-                <Label htmlFor="manual-end">to</Label>
+                <Label htmlFor="manual-end">{t("to")}</Label>
                 <TimePicker
                   id="manual-end"
                   data-testid="manual-end"
@@ -239,10 +239,12 @@ export function AddIntervalDialog({
               className="text-sm tabular-nums text-muted-foreground"
               data-testid="manual-preview"
             >
-              Czas:{" "}
-              {previewMs == null
-                ? "—"
-                : new Date(previewMs).toISOString().substring(11, 19)}
+              {t("durationLabel", {
+                value:
+                  previewMs == null
+                    ? tCommon("dash")
+                    : new Date(previewMs).toISOString().substring(11, 19),
+              })}
             </p>
           </div>
           <DialogFooter className="mt-6">
@@ -251,10 +253,10 @@ export function AddIntervalDialog({
               variant="outline"
               onClick={() => handleOpenChange(false)}
             >
-              Anuluj
+              {tCommon("cancel")}
             </Button>
             <Button type="submit" disabled={!canSubmit} data-testid="manual-submit">
-              Zapisz
+              {tCommon("save")}
             </Button>
           </DialogFooter>
         </form>

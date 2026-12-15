@@ -6,8 +6,10 @@ import {
   type FormEvent,
   type ReactElement,
 } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useRouter } from "@/i18n/navigation";
+import { envelopeToastMessage } from "@/lib/envelope-message";
 import { Button } from "@/components/ui/button";
 import { CONFIRM_TOASTER_ID } from "@/components/ui/sonner";
 import {
@@ -25,34 +27,14 @@ import type { CatalogEmployer } from "@/features/catalog/catalog.types";
 
 const SUCCESS_CLOSE_MS = 600;
 
-/** Polska odmiana jak w mockupie 1: 1 projekt, 2–4 projekty, 5+ projektów. */
-function projectCountLabel(count: number): string {
-  if (count === 1) return "1 projekt";
-  const last = count % 10;
-  const teens = count % 100;
-  if (last >= 2 && last <= 4 && (teens < 12 || teens > 14)) {
-    return `${count} projekty`;
-  }
-  return `${count} projektów`;
-}
-
-function errorMessage(body: unknown, status: number): string {
-  if (
-    body != null &&
-    typeof body === "object" &&
-    "message" in body &&
-    typeof (body as { message: unknown }).message === "string"
-  ) {
-    return (body as { message: string }).message;
-  }
-  return `Błąd ${status}`;
-}
-
 export function EmployersPanel({
   initialEmployers,
 }: {
   initialEmployers: CatalogEmployer[];
 }): ReactElement {
+  const t = useTranslations("employers");
+  const tCommon = useTranslations("common");
+  const tErrors = useTranslations("errors");
   const router = useRouter();
   const [employers, setEmployers] = useState(initialEmployers);
   const [name, setName] = useState("");
@@ -112,11 +94,15 @@ export function EmployersPanel({
       }
       if (!res.ok) {
         toast.error(
-          errorMessage(await res.json().catch(() => null), res.status),
+          envelopeToastMessage(
+            tErrors,
+            await res.json().catch(() => null),
+            res.status,
+          ),
         );
         return;
       }
-      toast.success(isEdit ? "Zaktualizowano pracodawcę." : "Dodano pracodawcę.");
+      toast.success(isEdit ? t("updated") : t("created"));
       await new Promise<void>((resolve) => {
         window.setTimeout(resolve, SUCCESS_CLOSE_MS);
       });
@@ -132,12 +118,12 @@ export function EmployersPanel({
   }
 
   function deleteEmployer(id: string, employerName: string): void {
-    toast(`Usunąć pracodawcę „${employerName}”?`, {
+    toast(t("deleteConfirm", { name: employerName }), {
       id: "confirm-delete-employer",
       toasterId: CONFIRM_TOASTER_ID,
       duration: Infinity,
       action: {
-        label: "Usuń",
+        label: tCommon("delete"),
         onClick: () => {
           void (async () => {
             const res = await apiFetch(`/api/employers/${id}`, {
@@ -145,7 +131,11 @@ export function EmployersPanel({
             });
             if (!res.ok && res.status !== 204) {
               toast.error(
-                errorMessage(await res.json().catch(() => null), res.status),
+                envelopeToastMessage(
+                  tErrors,
+                  await res.json().catch(() => null),
+                  res.status,
+                ),
               );
               return;
             }
@@ -154,7 +144,7 @@ export function EmployersPanel({
         },
       },
       cancel: {
-        label: "Anuluj",
+        label: tCommon("cancel"),
         onClick: () => undefined,
       },
     });
@@ -168,7 +158,7 @@ export function EmployersPanel({
           className="h-11 rounded-full text-[1rem] md:h-8"
           onClick={openCreate}
         >
-          Dodaj
+          {tCommon("add")}
         </Button>
       </div>
 
@@ -185,7 +175,7 @@ export function EmployersPanel({
               </div>
               <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[0.83rem] text-muted-foreground">
                 <span data-testid="employer-project-count">
-                  {projectCountLabel(employer.projectCount ?? 0)}
+                  {t("projectCount", { count: employer.projectCount ?? 0 })}
                 </span>
                 {employer.note ? (
                   <span className="wrap-break-word">{employer.note}</span>
@@ -206,7 +196,7 @@ export function EmployersPanel({
                   setOpen(true);
                 }}
               >
-                Edytuj
+                {tCommon("edit")}
               </Button>
               <Button
                 type="button"
@@ -215,14 +205,14 @@ export function EmployersPanel({
                 className="h-11 shrink-0 md:h-7 md:text-[0.875rem]"
                 onClick={() => void deleteEmployer(employer.id, employer.name)}
               >
-                Usuń
+                {tCommon("delete")}
               </Button>
             </div>
           </li>
         ))}
         {employers.length === 0 ? (
           <li className="border-b border-border py-3 text-[1.125rem] text-muted-foreground">
-            Brak pracodawców
+            {t("empty")}
           </li>
         ) : null}
       </ul>
@@ -231,7 +221,7 @@ export function EmployersPanel({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {editingId ? "Edytuj pracodawcę" : "Nowy pracodawca"}
+              {editingId ? t("editTitle") : t("createTitle")}
             </DialogTitle>
           </DialogHeader>
           <form
@@ -239,10 +229,10 @@ export function EmployersPanel({
             onSubmit={(e) => void submitEmployer(e)}
           >
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="employer-name">Nazwa</Label>
+              <Label htmlFor="employer-name">{t("name")}</Label>
               <Input
                 id="employer-name"
-                placeholder="np. self"
+                placeholder={t("namePlaceholder")}
                 value={name}
                 onChange={(ev) => setName(ev.target.value)}
                 required
@@ -250,7 +240,7 @@ export function EmployersPanel({
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="employer-note">Notatka (opcjonalnie)</Label>
+              <Label htmlFor="employer-note">{tCommon("noteOptional")}</Label>
               <Input
                 id="employer-note"
                 data-testid="employer-note"
@@ -271,14 +261,14 @@ export function EmployersPanel({
                   />
                 }
               >
-                Anuluj
+                {tCommon("cancel")}
               </DialogClose>
               <Button
                 type="submit"
                 className="h-11 rounded-full text-[1rem] md:h-8"
                 disabled={submitting}
               >
-                Zapisz
+                {tCommon("save")}
               </Button>
             </DialogFooter>
           </form>

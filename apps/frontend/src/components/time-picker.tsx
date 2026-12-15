@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { Popover } from "@base-ui/react/popover";
 import { ClockIcon } from "lucide-react";
@@ -58,6 +59,7 @@ export function TimePicker({
   className?: string;
   "data-testid"?: string;
 }): ReactElement {
+  const t = useTranslations("timePicker");
   const [open, setOpen] = useState(false);
   const parsed = parseHm(value);
   const [draftHour, setDraftHour] = useState(parsed?.hour ?? 0);
@@ -110,7 +112,7 @@ export function TimePicker({
         )}
       >
         <span className="truncate tabular-nums">
-          {value === "" ? "hh:mm" : value}
+          {value === "" ? t("placeholder") : value}
         </span>
         <ClockIcon className="size-4 shrink-0 opacity-70" />
       </Popover.Trigger>
@@ -132,7 +134,7 @@ export function TimePicker({
             <div className="grid grid-cols-2 gap-2">
               <div className="flex flex-col gap-1">
                 <p className="px-1 text-center text-xs text-muted-foreground">
-                  Godz.
+                  {t("hours")}
                 </p>
                 <div
                   ref={hoursRef}
@@ -161,7 +163,7 @@ export function TimePicker({
               </div>
               <div className="flex flex-col gap-1">
                 <p className="px-1 text-center text-xs text-muted-foreground">
-                  Min.
+                  {t("minutes")}
                 </p>
                 <div
                   ref={minutesRef}

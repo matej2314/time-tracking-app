@@ -5,7 +5,9 @@ import {
   currentSegmentDurationMs,
   type TrackingSession,
 } from "@time-tracking/shared";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { envelopeToastMessage } from "@/lib/envelope-message";
 import {
   projectsFromBody,
   sessionFromActive,
@@ -54,6 +56,8 @@ export type UseTrackingSessionResult = {
 export function useTrackingSession(
   source: UseTrackingSessionSource,
 ): UseTrackingSessionResult {
+  const t = useTranslations("tracking");
+  const tErrors = useTranslations("errors");
   const provided =
     source.kind === "provided"
       ? source
@@ -151,17 +155,14 @@ export function useTrackingSession(
       return;
     }
     if (!res.ok) {
-      const data = (await res.json().catch(() => null)) as {
-        message?: string;
-        code?: string;
-      } | null;
-      toast.error(data?.message ?? `Błąd ${res.status}`);
+      const body: unknown = await res.json().catch(() => null);
+      toast.error(envelopeToastMessage(tErrors, body, res.status));
       return;
     }
     const data: unknown = await res.json().catch(() => null);
     const next = sessionFromBody(data);
     if (next == null) {
-      toast.error("Nieprawidłowa odpowiedź sesji");
+      toast.error(t("invalidSessionBody"));
       return;
     }
     setSession(next);

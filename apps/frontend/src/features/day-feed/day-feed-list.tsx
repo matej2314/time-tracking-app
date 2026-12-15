@@ -1,8 +1,10 @@
 "use client";
 
 import { Icon } from "@iconify/react";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type ReactElement } from "react";
 import { toast } from "sonner";
+import { envelopeToastMessage } from "@/lib/envelope-message";
 import { Button } from "@/components/ui/button";
 import { Collapse } from "@/components/ui/collapse";
 import { CONFIRM_TOASTER_ID } from "@/components/ui/sonner";
@@ -12,8 +14,7 @@ import type {
   DayFeedOpenSegment,
 } from "@/features/day-feed/day-feed.types";
 import {
-  formatHumanDuration,
-  pluralOdcinki,
+  formatHumanDurationI18n,
 } from "@/features/tracking/tracking-format";
 import type { TrackingProjectOption } from "@/features/tracking/tracking.types";
 import { apiFetch } from "@/lib/api-fetch";
@@ -21,51 +22,16 @@ import { cn } from "@/lib/utils";
 
 export type { DayFeedOpenSegment };
 
-function formatClock(isoOrDate: string | Date): string {
+function formatClock(
+  isoOrDate: string | Date,
+  locale: string,
+): string {
   const d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
   if (Number.isNaN(d.getTime())) return String(isoOrDate);
-  return d.toLocaleTimeString("pl-PL", {
+  return d.toLocaleTimeString(locale, {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-  });
-}
-
-function errorMessage(body: unknown, status: number): string {
-  if (
-    typeof body === "object" &&
-    body !== null &&
-    "message" in body &&
-    typeof (body as { message: unknown }).message === "string"
-  ) {
-    return (body as { message: string }).message;
-  }
-  return `Błąd ${status}`;
-}
-
-function confirmDelete(item: DayFeedListItem): void {
-  toast(`Czy na pewno chcesz usunąć ten interwał?`, {
-    id: `confirm-delete-interval-${item.id}`,
-    toasterId: CONFIRM_TOASTER_ID,
-    duration: Infinity,
-    action: {
-      label: "Usuń",
-      onClick: () => {
-        void (async () => {
-          const res = await apiFetch(`/api/intervals/${item.id}`, {
-            method: "DELETE",
-          });
-          if (!res.ok && res.status !== 204) {
-            toast.error(
-              errorMessage(await res.json().catch(() => null), res.status),
-            );
-            return;
-          }
-          toast.success("Usunięto interwał.");
-        })();
-      },
-    },
-    cancel: { label: "Anuluj", onClick: () => undefined },
   });
 }
 
@@ -80,6 +46,9 @@ function OpenSpineItem({
   segment: DayFeedOpenSegment;
   now: Date;
 }): ReactElement {
+  const t = useTranslations("dayFeed");
+  const tCommon = useTranslations("common");
+  const locale = useLocale();
   const durationMs = Math.max(0, now.getTime() - segment.startedAt.getTime());
   const sub = subtitleParts(segment.taskName, segment.employerName);
   return (
@@ -93,7 +62,9 @@ function OpenSpineItem({
       )}
     >
       <span className="font-heading text-[0.95rem] tabular-nums">
-        {formatClock(segment.startedAt)}–teraz
+        {t("timeRangeNow", {
+          from: formatClock(segment.startedAt, locale),
+        })}
       </span>
       <span className="min-w-0">
         <b className="font-semibold">{segment.projectName}</b>
@@ -112,20 +83,29 @@ function OpenSpineItem({
               : "text-[color:var(--warn-ink)]",
           )}
         >
-          {segment.type === "work" ? "praca" : "przerwa"}
+          {segment.type === "work" ? t("typeWork") : t("typePause")}
         </span>
         <span className="font-heading tabular-nums">
-          {formatHumanDuration(durationMs)}
+          {formatHumanDurationI18n(durationMs, tCommon)}
         </span>
         <span className="col-span-full justify-self-end text-[0.8rem] text-muted-foreground">
-          odcinek otwarty
+          {t("openSegment")}
         </span>
       </div>
     </li>
   );
 }
 
-function ClosedSpineItem({ item }: { item: DayFeedListItem }): ReactElement {
+function ClosedSpineItem({
+  item,
+  onConfirmDelete,
+}: {
+  item: DayFeedListItem;
+  onConfirmDelete: (item: DayFeedListItem) => void;
+}): ReactElement {
+  const t = useTranslations("dayFeed");
+  const tCommon = useTranslations("common");
+  const locale = useLocale();
   const sub = subtitleParts(item.taskName ?? "", item.employerName);
   return (
     <li
@@ -141,7 +121,8 @@ function ClosedSpineItem({ item }: { item: DayFeedListItem }): ReactElement {
       )}
     >
       <span className="font-heading text-[0.95rem] tabular-nums">
-        {formatClock(item.startedAt)}–{formatClock(item.endedAt)}
+        {formatClock(item.startedAt, locale)}–
+        {formatClock(item.endedAt, locale)}
       </span>
       <span className="min-w-0">
         <b className="font-semibold">{item.projectName}</b>
@@ -150,7 +131,9 @@ function ClosedSpineItem({ item }: { item: DayFeedListItem }): ReactElement {
             {sub}
           </span>
         ) : (
-          <span className="block text-[0.82rem] text-muted-foreground">—</span>
+          <span className="block text-[0.82rem] text-muted-foreground">
+            {tCommon("dash")}
+          </span>
         )}
       </span>
       <div className="grid grid-cols-[auto_auto] items-center justify-items-end gap-x-4 gap-y-1.5">
@@ -162,10 +145,10 @@ function ClosedSpineItem({ item }: { item: DayFeedListItem }): ReactElement {
               : "text-[color:var(--warn-ink)]",
           )}
         >
-          {item.type === "work" ? "praca" : "przerwa"}
+          {item.type === "work" ? t("typeWork") : t("typePause")}
         </span>
         <span className="font-heading tabular-nums">
-          {formatHumanDuration(item.durationMs)}
+          {formatHumanDurationI18n(item.durationMs, tCommon)}
         </span>
         <Button
           type="button"
@@ -173,9 +156,9 @@ function ClosedSpineItem({ item }: { item: DayFeedListItem }): ReactElement {
           size="sm"
           className="col-span-full h-7 justify-self-end px-2 text-[0.8rem]"
           data-testid={`day-feed-delete-${item.id}`}
-          onClick={() => confirmDelete(item)}
+          onClick={() => onConfirmDelete(item)}
         >
-          Usuń
+          {tCommon("delete")}
         </Button>
       </div>
     </li>
@@ -193,6 +176,9 @@ export function DayFeedList({
   projects: TrackingProjectOption[];
   openSegment?: DayFeedOpenSegment | null;
 }): ReactElement {
+  const t = useTranslations("dayFeed");
+  const tCommon = useTranslations("common");
+  const tErrors = useTranslations("errors");
   const [open, setOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
@@ -205,11 +191,41 @@ export function DayFeedList({
 
   const totalCount = items.length + (openSegment != null ? 1 : 0);
 
+  function confirmDelete(item: DayFeedListItem): void {
+    toast(t("deleteIntervalConfirm"), {
+      id: `confirm-delete-interval-${item.id}`,
+      toasterId: CONFIRM_TOASTER_ID,
+      duration: Infinity,
+      action: {
+        label: tCommon("delete"),
+        onClick: () => {
+          void (async () => {
+            const res = await apiFetch(`/api/intervals/${item.id}`, {
+              method: "DELETE",
+            });
+            if (!res.ok && res.status !== 204) {
+              toast.error(
+                envelopeToastMessage(
+                  tErrors,
+                  await res.json().catch(() => null),
+                  res.status,
+                ),
+              );
+              return;
+            }
+            toast.success(t("deleteSuccess"));
+          })();
+        },
+      },
+      cancel: { label: tCommon("cancel"), onClick: () => undefined },
+    });
+  }
+
   return (
     <section
       data-testid="day-feed"
       className="mt-0 border-t border-border text-left"
-      aria-label="Interwały dobowe"
+      aria-label={t("title")}
     >
       <button
         type="button"
@@ -226,9 +242,9 @@ export function DayFeedList({
           )}
           aria-hidden
         />
-        Interwały dobowe
+        {t("title")}
         <span className="ml-auto font-sans text-[0.85rem] font-normal text-muted-foreground tabular-nums">
-          {pluralOdcinki(totalCount)}
+          {t("segmentCount", { count: totalCount })}
         </span>
       </button>
 
@@ -251,7 +267,7 @@ export function DayFeedList({
               onClick={() => setAddOpen(true)}
             >
               <Icon icon="mdi:plus" className="size-4" aria-hidden />
-              Dodaj
+              {t("addEntry")}
             </Button>
           </div>
 
@@ -260,7 +276,7 @@ export function DayFeedList({
               data-testid="day-feed-loading"
               className="text-sm text-muted-foreground"
             >
-              Ładowanie…
+              {tCommon("loading")}
             </p>
           ) : totalCount === 0 ? (
             <div
@@ -268,11 +284,9 @@ export function DayFeedList({
               className="border-t border-border px-2 py-6 text-muted-foreground"
             >
               <strong className="mb-1 block font-heading text-foreground">
-                Nowa doba, pusta taśma
+                {t("emptyTitle")}
               </strong>
-              <p className="text-sm">
-                Wystartuj sesję albo dodaj czas ręcznie przyciskiem „Dodaj”.
-              </p>
+              <p className="text-sm">{t("emptyBody")}</p>
             </div>
           ) : (
             <ul
@@ -283,7 +297,11 @@ export function DayFeedList({
                 <OpenSpineItem segment={openSegment} now={now} />
               ) : null}
               {items.map((item) => (
-                <ClosedSpineItem key={item.id} item={item} />
+                <ClosedSpineItem
+                  key={item.id}
+                  item={item}
+                  onConfirmDelete={confirmDelete}
+                />
               ))}
             </ul>
           )}

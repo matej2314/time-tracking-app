@@ -1,8 +1,7 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   Suspense,
   useLayoutEffect,
@@ -10,6 +9,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { LocaleMenuSwitch } from "@/components/locale-menu-switch";
 import { SheetsOauthToast } from "@/components/sheets-oauth-toast";
 import { ThemeMenuSwitch } from "@/components/theme-menu-switch";
 import { buttonVariants } from "@/components/ui/button";
@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ApiKeysDialog } from "@/features/api-keys/api-keys-dialog";
 import { FloatingIntervalBox } from "@/features/tracking/floating-interval-box";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { apiFetch } from "@/lib/api-fetch";
 import { cn } from "@/lib/utils";
 
@@ -28,12 +29,12 @@ const RAIL_STORAGE_KEY = "tt-rail";
 const RAIL_DESKTOP_MQ = "(min-width: 901px)";
 
 const NAV = [
-  { href: "/home", label: "Tracking", icon: "mdi:timer-outline" },
-  { href: "/employers", label: "Pracodawcy", icon: "mdi:domain" },
-  { href: "/projects", label: "Projekty", icon: "mdi:folder-outline" },
-  { href: "/sheets", label: "Arkusze", icon: "mdi:file-table-outline" },
-  { href: "/summary", label: "Podsumowanie", icon: "mdi:chart-box-outline" },
-  { href: "/export", label: "Eksport", icon: "mdi:download-outline" },
+  { href: "/home", labelKey: "home", icon: "mdi:timer-outline" },
+  { href: "/employers", labelKey: "employers", icon: "mdi:domain" },
+  { href: "/projects", labelKey: "projects", icon: "mdi:folder-outline" },
+  { href: "/sheets", labelKey: "sheets", icon: "mdi:file-table-outline" },
+  { href: "/summary", labelKey: "summary", icon: "mdi:chart-box-outline" },
+  { href: "/export", labelKey: "export", icon: "mdi:download-outline" },
 ] as const;
 
 function readRailOpenInitial(): boolean {
@@ -62,6 +63,9 @@ export function AppShell({
   children: ReactNode;
   userLogin: string;
 }): ReactElement {
+  const tNav = useTranslations("nav");
+  const tMenu = useTranslations("menu");
+  const tBrand = useTranslations("brand");
   const pathname = usePathname();
   const router = useRouter();
   const [railOpen, setRailOpen] = useState(true);
@@ -96,10 +100,10 @@ export function AppShell({
   const brandInner = (
     <>
       <span className="font-heading block text-[0.95rem] leading-tight font-semibold">
-        Tracking App
+        {tBrand("name")}
       </span>
       <span className="block text-[0.7rem] tracking-[0.08em] text-muted-foreground uppercase">
-        taśma czasu
+        {tBrand("tagline")}
       </span>
     </>
   );
@@ -115,7 +119,7 @@ export function AppShell({
         <button
           type="button"
           className="fixed inset-0 z-[45] border-0 bg-[rgba(10,16,15,0.5)] p-0"
-          aria-label="Zamknij nawigację"
+          aria-label={tNav("closeRail")}
           data-testid="rail-scrim"
           onClick={() => setOpen(false)}
         />
@@ -126,7 +130,7 @@ export function AppShell({
           "fixed top-0 right-0 z-50 flex h-dvh w-[min(var(--rail),88vw)] flex-col border-l border-border bg-card transition-transform duration-[340ms] ease-[cubic-bezier(0.22,1,0.36,1)] md:w-[var(--rail)]",
           railReady && !railOpen && "translate-x-full",
         )}
-        aria-label="Nawigacja"
+        aria-label={tNav("ariaRail")}
         data-testid="app-rail"
       >
         <div
@@ -148,7 +152,7 @@ export function AppShell({
               <Link
                 href="/home"
                 data-testid="shell-brand"
-                aria-label="Przejdź do trackingu"
+                aria-label={tNav("goTracking")}
                 className="flex flex-col justify-center gap-0.5 border-b border-border px-[1.1rem] pt-[1.15rem] pb-4 text-inherit no-underline hover:[&_.font-heading]:text-primary"
               >
                 {brandInner}
@@ -189,19 +193,20 @@ export function AppShell({
                 className="min-w-48"
               >
                 <ThemeMenuSwitch />
+                <LocaleMenuSwitch />
                 <DropdownMenuItem
                   data-testid="user-menu-api-keys"
                   className="justify-end"
                   onClick={() => setApiKeysOpen(true)}
                 >
-                  Klucze API
+                  {tMenu("apiKeys")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   data-testid="user-menu-sheets"
                   className="justify-end"
                   render={<a href="/api/integrations/sheets/start" />}
                 >
-                  Połącz z Sheets
+                  {tMenu("connectSheets")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   data-testid="user-menu-logout"
@@ -209,7 +214,7 @@ export function AppShell({
                   variant="destructive"
                   onClick={() => void logout()}
                 >
-                  Wyloguj
+                  {tMenu("logout")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -222,7 +227,7 @@ export function AppShell({
                 className="absolute top-1/2 left-0 z-2 flex h-[2.35rem] w-[1.55rem] -translate-x-full -translate-y-1/2 items-center justify-center border border-r-0 border-border bg-card text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 aria-expanded={railOpen}
                 aria-controls="app-rail-panel"
-                aria-label={railOpen ? "Zamknij nawigację" : "Otwórz nawigację"}
+                aria-label={railOpen ? tNav("closeRail") : tNav("openRail")}
                 data-testid="rail-toggle"
                 onClick={() => setOpen(!railOpen)}
               >
@@ -236,14 +241,14 @@ export function AppShell({
                 className="px-[1.1rem] pt-1 pb-2 text-[0.68rem] tracking-[0.12em] text-muted-foreground uppercase"
                 aria-hidden={!railOpen}
               >
-                Menu
+                {tNav("section")}
               </p>
             </div>
           </div>
 
           <nav
             className="min-h-0 flex-1 overflow-y-auto pb-3"
-            aria-label="Nawigacja główna"
+            aria-label={tNav("ariaMain")}
             inert={!railOpen ? true : undefined}
             aria-hidden={!railOpen}
           >
@@ -272,7 +277,9 @@ export function AppShell({
                     aria-hidden
                   />
                   <Icon icon={item.icon} className="size-[1.15rem]" aria-hidden />
-                  <span className="text-[0.9rem]">{item.label}</span>
+                  <span className="text-[0.9rem]">
+                    {tNav(item.labelKey)}
+                  </span>
                 </Link>
               );
             })}

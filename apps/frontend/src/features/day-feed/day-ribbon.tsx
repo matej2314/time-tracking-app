@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type ReactElement } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -21,7 +22,7 @@ import {
   segmentStyle,
   segmentsFromFeed,
 } from "@/features/day-feed/ribbon-segments";
-import { formatHumanDuration } from "@/features/tracking/tracking-format";
+import { formatHumanDurationI18n } from "@/features/tracking/tracking-format";
 import { cn } from "@/lib/utils";
 
 type RibbonDetails = {
@@ -67,13 +68,13 @@ function resolveDetails(
   };
 }
 
-function dash(value: string): string {
-  return value.trim().length > 0 ? value : "—";
+function dash(value: string, empty: string): string {
+  return value.trim().length > 0 ? value : empty;
 }
 
-function formatClock(d: Date): string {
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleTimeString("pl-PL", {
+function formatClock(d: Date, locale: string, empty: string): string {
+  if (Number.isNaN(d.getTime())) return empty;
+  return d.toLocaleTimeString(locale, {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -87,6 +88,9 @@ export function DayRibbon({
   items: readonly DayFeedListItem[];
   openSegment: DayFeedOpenSegment | null;
 }): ReactElement {
+  const t = useTranslations("dayFeed");
+  const tCommon = useTranslations("common");
+  const locale = useLocale();
   // null do mountu — unika hydration mismatch (TZ/zegar serwera ≠ klienta)
   const [now, setNow] = useState<Date | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -98,9 +102,22 @@ export function DayRibbon({
   }, []);
 
   const clock = now ?? new Date(0);
+  const segmentLabels = useMemo(
+    () => ({
+      pauseClosed: (from: string, to: string) =>
+        t("ribbonPauseClosed", { from, to }),
+      workClosed: (project: string, from: string, to: string) =>
+        t("ribbonWorkClosed", { project, from, to }),
+      pauseOpen: (from: string) => t("ribbonPauseOpen", { from }),
+      workOpen: (project: string, from: string) =>
+        t("ribbonWorkOpen", { project, from }),
+    }),
+    [t],
+  );
   const segments = segmentsFromFeed({
     items,
     now: clock,
+    labels: segmentLabels,
     open: now == null ? null : openSegment,
   });
 
@@ -112,21 +129,21 @@ export function DayRibbon({
   const dayNote =
     now == null
       ? null
-      : `${now.toLocaleDateString("pl-PL", {
+      : `${now.toLocaleDateString(locale, {
         day: "numeric",
         month: "long",
         year: "numeric",
-      })} · czas lokalny`;
+      })} · ${t("dayNoteSuffix")}`;
 
   return (
     <section
       className="mt-7 text-left"
-      aria-label="Przebieg dnia"
+      aria-label={t("ribbonTitle")}
       data-testid="day-ribbon-section"
     >
       <div className="border-t-2 border-foreground pt-7">
         <h2 className="font-heading text-lg font-semibold tracking-tight">
-          Przebieg dnia
+          {t("ribbonTitle")}
         </h2>
         {dayNote != null ? (
           <p
@@ -152,7 +169,7 @@ export function DayRibbon({
         <div
           className="relative h-14 border border-t-0 border-border bg-secondary"
           role="group"
-          aria-label="Przebieg bieżącego dnia, 06:00–22:00"
+          aria-label={t("ribbonLead")}
         >
           {segments.map((seg) => {
             const style = segmentStyle(seg);
@@ -196,34 +213,34 @@ export function DayRibbon({
               aria-hidden
               className="inline-block h-2.5 w-4.5 shrink-0 border border-(--border-strong) bg-primary"
             />
-            praca
+            {t("legendWork")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <i
               aria-hidden
               className="inline-block h-2.5 w-4.5 shrink-0 border border-(--border-strong) bg-[repeating-linear-gradient(135deg,var(--border-strong)_0_3px,transparent_3px_7px)]"
             />
-            przerwa
+            {t("legendPause")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <i
               aria-hidden
               className="inline-block h-2.5 w-4.5 shrink-0 border border-dashed border-primary bg-accent"
             />
-            odcinek otwarty
+            {t("openSegment")}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <i
               aria-hidden
               className="inline-block h-2.5 w-0.5 shrink-0 bg-destructive"
             />
-            aktualna godzina
+            {t("legendNow")}
           </span>
           <span
             className="basis-full text-[0.75rem] text-muted-foreground sm:basis-auto"
             data-testid="day-ribbon-click-hint"
           >
-            Kliknij odcinek, żeby zobaczyć szczegóły.
+            {t("clickHint")}
           </span>
         </p>
       </div>
@@ -239,33 +256,41 @@ export function DayRibbon({
             <>
               <DialogHeader>
                 <DialogTitle>
-                  {details.type === "work" ? "Odcinek pracy" : "Przerwa"}
+                  {details.type === "work"
+                    ? t("workSegment")
+                    : t("breakSegment")}
                 </DialogTitle>
               </DialogHeader>
               <p className="mt-2 text-sm text-muted-foreground tabular-nums">
-                {formatClock(details.startedAt)}–
+                {formatClock(details.startedAt, locale, tCommon("dash"))}–
                 {details.endedAt == null
-                  ? "teraz"
-                  : formatClock(details.endedAt)}{" "}
-                · {formatHumanDuration(details.durationMs)}
+                  ? t("now")
+                  : formatClock(details.endedAt, locale, tCommon("dash"))}{" "}
+                · {formatHumanDurationI18n(details.durationMs, tCommon)}
               </p>
               <dl className="mt-4 grid gap-2 text-sm">
                 <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2">
-                  <dt className="text-muted-foreground">Projekt</dt>
-                  <dd>{dash(details.projectName)}</dd>
-                </div>
-                <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2">
-                  <dt className="text-muted-foreground">Pracodawca</dt>
-                  <dd>{dash(details.employerName)}</dd>
-                </div>
-                <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2">
-                  <dt className="text-muted-foreground">Task</dt>
-                  <dd>{dash(details.taskName)}</dd>
-                </div>
-                <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2">
-                  <dt className="text-muted-foreground">Stan</dt>
+                  <dt className="text-muted-foreground">{t("detailProject")}</dt>
                   <dd>
-                    {details.open ? "odcinek otwarty" : "zamknięty"}
+                    {dash(details.projectName, tCommon("dash"))}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2">
+                  <dt className="text-muted-foreground">
+                    {t("detailEmployer")}
+                  </dt>
+                  <dd>
+                    {dash(details.employerName, tCommon("dash"))}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2">
+                  <dt className="text-muted-foreground">{t("detailTask")}</dt>
+                  <dd>{dash(details.taskName, tCommon("dash"))}</dd>
+                </div>
+                <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2">
+                  <dt className="text-muted-foreground">{t("detailState")}</dt>
+                  <dd>
+                    {details.open ? t("openSegment") : t("closedSegment")}
                   </dd>
                 </div>
               </dl>
@@ -275,7 +300,7 @@ export function DayRibbon({
                   variant="outline"
                   onClick={() => setSelectedId(null)}
                 >
-                  Zamknij
+                  {tCommon("close")}
                 </Button>
               </DialogFooter>
             </>

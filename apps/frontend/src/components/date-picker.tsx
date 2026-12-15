@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, type ReactElement } from "react";
 import { Popover } from "@base-ui/react/popover";
 import {
@@ -10,7 +11,7 @@ import {
 import { cn } from "cn";
 import { Button, buttonVariants } from "@/components/ui/button";
 
-const WEEKDAY_LABELS = ["pn", "wt", "śr", "cz", "pt", "so", "nd"] as const;
+const WEEKDAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
 function parseIsoDate(iso: string): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
@@ -44,18 +45,30 @@ function sameDay(a: Date, b: Date): boolean {
   );
 }
 
-function formatDisplay(iso: string): string {
+function formatDisplay(iso: string, locale: string): string {
   const date = parseIsoDate(iso);
   if (date == null) return "";
-  return date.toLocaleDateString("pl-PL", {
+  return date.toLocaleDateString(locale, {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
   });
 }
 
-function monthLabel(view: Date): string {
-  return view.toLocaleDateString("pl-PL", { month: "long", year: "numeric" });
+function monthLabel(view: Date, locale: string): string {
+  return view.toLocaleDateString(locale, { month: "long", year: "numeric" });
+}
+
+function weekdayLabels(locale: string): string[] {
+  const monday = new Date(2024, 0, 1);
+  const formatter = new Intl.DateTimeFormat(locale, { weekday: "short" });
+  const labels: string[] = [];
+  for (let i = 0; i < 7; i += 1) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    labels.push(formatter.format(d).replace(/\.$/, ""));
+  }
+  return labels;
 }
 
 function buildMonthCells(view: Date): Array<Date | null> {
@@ -88,7 +101,11 @@ export function DatePicker({
   className?: string;
   "data-testid"?: string;
 }): ReactElement {
+  const t = useTranslations("datePicker");
+  const tCommon = useTranslations("common");
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
+  const weekdays = useMemo(() => weekdayLabels(locale), [locale]);
   const selected = useMemo(() => parseIsoDate(value), [value]);
   const [view, setView] = useState(() => {
     const base = selected ?? new Date();
@@ -127,7 +144,7 @@ export function DatePicker({
         )}
       >
         <span className="truncate">
-          {value === "" ? "dd.mm.rrrr" : formatDisplay(value)}
+          {value === "" ? t("placeholder") : formatDisplay(value, locale)}
         </span>
         <CalendarIcon className="size-4 shrink-0 opacity-70" />
       </Popover.Trigger>
@@ -151,7 +168,7 @@ export function DatePicker({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Poprzedni miesiąc"
+                aria-label={t("prevMonth")}
                 onClick={() =>
                   setView(
                     (v) => new Date(v.getFullYear(), v.getMonth() - 1, 1),
@@ -161,13 +178,13 @@ export function DatePicker({
                 <ChevronLeftIcon />
               </Button>
               <p className="min-w-0 flex-1 truncate text-center text-sm font-medium capitalize">
-                {monthLabel(view)}
+                {monthLabel(view, locale)}
               </p>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Następny miesiąc"
+                aria-label={t("nextMonth")}
                 onClick={() =>
                   setView(
                     (v) => new Date(v.getFullYear(), v.getMonth() + 1, 1),
@@ -179,9 +196,9 @@ export function DatePicker({
             </div>
 
             <div className="grid grid-cols-7 gap-0.5 text-center text-[0.7rem] text-muted-foreground">
-              {WEEKDAY_LABELS.map((label) => (
-                <span key={label} className="py-1 font-medium">
-                  {label}
+              {WEEKDAY_KEYS.map((key, index) => (
+                <span key={key} className="py-1 font-medium">
+                  {weekdays[index]}
                 </span>
               ))}
             </div>
@@ -223,7 +240,7 @@ export function DatePicker({
                   setOpen(false);
                 }}
               >
-                Wyczyść
+                {tCommon("clear")}
               </Button>
               <Button
                 type="button"
@@ -231,7 +248,7 @@ export function DatePicker({
                 size="xs"
                 onClick={() => selectDay(today)}
               >
-                Dzisiaj
+                {tCommon("today")}
               </Button>
             </div>
           </Popover.Popup>

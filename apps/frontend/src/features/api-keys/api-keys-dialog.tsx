@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState, type ReactElement } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { envelopeToastMessage } from "@/lib/envelope-message";
 import { Button } from "@/components/ui/button";
 import { CONFIRM_TOASTER_ID } from "@/components/ui/sonner";
 import {
@@ -19,24 +21,12 @@ const LIMIT = 3;
 
 type ViewMode = "list" | "create" | "revealed";
 
-function errorMessage(body: unknown, status: number): string {
-  if (
-    body != null &&
-    typeof body === "object" &&
-    "message" in body &&
-    typeof (body as { message: unknown }).message === "string"
-  ) {
-    return (body as { message: string }).message;
-  }
-  return `Błąd ${status}`;
-}
-
-function formatCreatedAt(iso: string): string {
+function formatCreatedAt(iso: string, locale: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) {
     return iso;
   }
-  return d.toLocaleString("pl-PL");
+  return d.toLocaleString(locale);
 }
 
 export function ApiKeysDialog({
@@ -46,6 +36,10 @@ export function ApiKeysDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }): ReactElement {
+  const t = useTranslations("apiKeys");
+  const tCommon = useTranslations("common");
+  const tErrors = useTranslations("errors");
+  const locale = useLocale();
   const [items, setItems] = useState<ApiKeyListItem[]>([]);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -65,7 +59,7 @@ export function ApiKeysDialog({
         return;
       }
       if (!res.ok) {
-        toast.error(errorMessage(body, res.status));
+        toast.error(envelopeToastMessage(tErrors, body, res.status));
         return;
       }
       setItems(Array.isArray(body) ? (body as ApiKeyListItem[]) : []);
@@ -92,7 +86,7 @@ export function ApiKeysDialog({
       });
       const body: unknown = await res.json().catch(() => null);
       if (!res.ok) {
-        toast.error(errorMessage(body, res.status));
+        toast.error(envelopeToastMessage(tErrors, body, res.status));
         return;
       }
       const created = body as ApiKeyCreated;
@@ -107,23 +101,23 @@ export function ApiKeysDialog({
       setRevealed(created.plaintext);
       setName("");
       setMode("revealed");
-      toast.success("Wygenerowano klucz API.");
+      toast.success(t("created"));
     } finally {
       setBusy(false);
     }
   }
 
   function confirmDelete(item: ApiKeyListItem): void {
-    toast("Usunąć ten klucz API?", {
+    toast(t("deleteConfirm"), {
       id: `api-key-del-${item.keyId}`,
       toasterId: CONFIRM_TOASTER_ID,
       action: {
-        label: "Usuń",
+        label: tCommon("delete"),
         onClick: () => {
           void deleteKey(item);
         },
       },
-      cancel: { label: "Anuluj", onClick: () => undefined },
+      cancel: { label: tCommon("cancel"), onClick: () => undefined },
     });
   }
 
@@ -135,14 +129,14 @@ export function ApiKeysDialog({
       });
       if (res.status !== 204 && !res.ok) {
         const body: unknown = await res.json().catch(() => null);
-        toast.error(errorMessage(body, res.status));
+        toast.error(envelopeToastMessage(tErrors, body, res.status));
         return;
       }
       setItems((prev) => prev.filter((k) => k.keyId !== item.keyId));
       setRevealed(null);
       setMode("list");
       setName("");
-      toast.success("Usunięto klucz API.");
+      toast.success(t("deleted"));
     } finally {
       setBusy(false);
     }
@@ -154,9 +148,9 @@ export function ApiKeysDialog({
     }
     try {
       await navigator.clipboard.writeText(revealed);
-      toast.success("Skopiowano do schowka.");
+      toast.success(t("copied"));
     } catch {
-      toast.error("Nie udało się skopiować.");
+      toast.error(t("copyFailed"));
     }
   }
 
@@ -164,7 +158,7 @@ export function ApiKeysDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent data-testid="api-keys-dialog" className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Klucze API</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
         </DialogHeader>
 
         {mode === "list" && !atLimit ? (
@@ -180,14 +174,14 @@ export function ApiKeysDialog({
                 setMode("create");
               }}
             >
-              Dodaj
+              {t("add")}
             </Button>
           </div>
         ) : null}
 
         <ul className="flex max-h-48 flex-col gap-2 overflow-y-auto text-sm">
           {items.length === 0 ? (
-            <li className="text-muted-foreground">Brak kluczy API</li>
+            <li className="text-muted-foreground">{t("empty")}</li>
           ) : (
             items.map((item) => (
               <li
@@ -197,7 +191,7 @@ export function ApiKeysDialog({
                 <div className="min-w-0">
                   <div className="truncate font-medium">{item.keyName}</div>
                   <div className="text-muted-foreground">
-                    {formatCreatedAt(item.createdAt)}
+                    {formatCreatedAt(item.createdAt, locale)}
                   </div>
                 </div>
                 <Button
@@ -207,7 +201,7 @@ export function ApiKeysDialog({
                   disabled={busy}
                   onClick={() => confirmDelete(item)}
                 >
-                  Usuń
+                  {tCommon("delete")}
                 </Button>
               </li>
             ))
@@ -217,7 +211,7 @@ export function ApiKeysDialog({
         {mode === "create" ? (
           <Input
             data-testid="api-key-name-input"
-            placeholder="Nazwa klucza"
+            placeholder={t("keyName")}
             value={name}
             disabled={busy}
             onChange={(e) => setName(e.target.value)}
@@ -233,7 +227,7 @@ export function ApiKeysDialog({
         {mode === "revealed" && revealed ? (
           <div className="space-y-2 rounded-md border border-border p-3 text-sm">
             <p className="text-muted-foreground">
-              Skopiuj klucz teraz — nie pokażemy go ponownie.
+              {t("revealWarning")}
             </p>
             <code
               data-testid="api-key-plaintext"
@@ -242,14 +236,14 @@ export function ApiKeysDialog({
               {revealed}
             </code>
             <Button type="button" size="sm" onClick={() => void copyPlaintext()}>
-              Kopiuj do schowka
+              {t("copyToClipboard")}
             </Button>
           </div>
         ) : null}
 
         {atLimit && mode === "list" ? (
           <p className="text-sm text-muted-foreground">
-            Osiągnięto maksymalną liczbę kluczy (3).
+            {t("limitReached")}
           </p>
         ) : null}
 
@@ -260,7 +254,7 @@ export function ApiKeysDialog({
               data-testid="api-key-close"
               onClick={() => onOpenChange(false)}
             >
-              Zamknij
+              {tCommon("close")}
             </Button>
           ) : null}
           {mode === "create" ? (
@@ -270,7 +264,7 @@ export function ApiKeysDialog({
               disabled={busy || name.trim().length === 0}
               onClick={() => void createKey()}
             >
-              Wygeneruj klucz
+              {t("generate")}
             </Button>
           ) : null}
           {mode === "revealed" ? (
@@ -279,7 +273,7 @@ export function ApiKeysDialog({
               data-testid="api-key-save"
               onClick={() => onOpenChange(false)}
             >
-              Zapisz
+              {tCommon("save")}
             </Button>
           ) : null}
         </DialogFooter>

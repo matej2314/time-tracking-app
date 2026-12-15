@@ -7,7 +7,9 @@ import {
   useState,
   type ReactElement,
 } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { envelopeToastMessage } from "@/lib/envelope-message";
 import { DatePicker } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -64,18 +66,6 @@ const DEFAULT_FILTERS: Filters = {
   pageSize: 25,
 };
 
-function errorMessage(body: unknown, status: number): string {
-  if (
-    body != null &&
-    typeof body === "object" &&
-    "message" in body &&
-    typeof (body as { message: unknown }).message === "string"
-  ) {
-    return (body as { message: string }).message;
-  }
-  return `Błąd ${status}`;
-}
-
 function formatDuration(ms: number): string {
   const totalSec = Math.floor(ms / 1000);
   const h = Math.floor(totalSec / 3600);
@@ -116,36 +106,6 @@ function fromFilterValue(value: string): string {
   return value === FILTER_ALL ? "" : value;
 }
 
-function confirmDeleteInterval(
-  item: IntervalListItem,
-  onDeleted: () => void,
-): void {
-  toast(`Czy na pewno chcesz usunąć ten interwał?`, {
-    id: `confirm-delete-summary-interval-${item.id}`,
-    toasterId: CONFIRM_TOASTER_ID,
-    duration: Infinity,
-    action: {
-      label: "Usuń",
-      onClick: () => {
-        void (async () => {
-          const res = await apiFetch(`/api/intervals/${item.id}`, {
-            method: "DELETE",
-          });
-          if (!res.ok && res.status !== 204) {
-            toast.error(
-              errorMessage(await res.json().catch(() => null), res.status),
-            );
-            return;
-          }
-          toast.success("Usunięto interwał.");
-          onDeleted();
-        })();
-      },
-    },
-    cancel: { label: "Anuluj", onClick: () => undefined },
-  });
-}
-
 export function SummaryPanel({
   initialEmployers,
   initialProjects,
@@ -155,6 +115,12 @@ export function SummaryPanel({
   initialProjects: CatalogProject[];
   initialIntervals: IntervalsListResult;
 }): ReactElement {
+  const t = useTranslations("summary");
+  const tTracking = useTranslations("tracking");
+  const tProjects = useTranslations("projects");
+  const tDay = useTranslations("dayFeed");
+  const tCommon = useTranslations("common");
+  const tErrors = useTranslations("errors");
   const [employers] = useState(initialEmployers);
   const [projects] = useState(initialProjects);
   const [result, setResult] = useState(initialIntervals);
@@ -171,6 +137,40 @@ export function SummaryPanel({
   const [statsRevision, setStatsRevision] = useState(0);
   const loadSeq = useRef(0);
 
+  function confirmDeleteInterval(
+    item: IntervalListItem,
+    onDeleted: () => void,
+  ): void {
+    toast(t("deleteIntervalConfirm"), {
+      id: `confirm-delete-summary-interval-${item.id}`,
+      toasterId: CONFIRM_TOASTER_ID,
+      duration: Infinity,
+      action: {
+        label: tCommon("delete"),
+        onClick: () => {
+          void (async () => {
+            const res = await apiFetch(`/api/intervals/${item.id}`, {
+              method: "DELETE",
+            });
+            if (!res.ok && res.status !== 204) {
+              toast.error(
+                envelopeToastMessage(
+                  tErrors,
+                  await res.json().catch(() => null),
+                  res.status,
+                ),
+              );
+              return;
+            }
+            toast.success(t("deleted"));
+            onDeleted();
+          })();
+        },
+      },
+      cancel: { label: tCommon("cancel"), onClick: () => undefined },
+    });
+  }
+
   const load = useCallback(
     async (nextFilters: Filters, nextPage: number): Promise<void> => {
       const seq = ++loadSeq.current;
@@ -182,19 +182,19 @@ export function SummaryPanel({
         const body: unknown = await res.json().catch(() => null);
         if (seq !== loadSeq.current) return;
         if (!res.ok) {
-          toast.error(errorMessage(body, res.status));
+          toast.error(envelopeToastMessage(tErrors, body, res.status));
           return;
         }
         setResult(body as IntervalsListResult);
         setPage(nextPage);
       } catch {
         if (seq !== loadSeq.current) return;
-        toast.error("Nie udało się pobrać intervali");
+        toast.error(t("loadFailed"));
       } finally {
         if (seq === loadSeq.current) setLoading(false);
       }
     },
-    [],
+    [t, tErrors],
   );
 
   useEffect(() => {
@@ -213,23 +213,23 @@ export function SummaryPanel({
 
   const totalPages = Math.max(1, result.meta.totalPages);
   const projectItems = [
-    { value: FILTER_ALL, label: "Wszystkie" },
+    { value: FILTER_ALL, label: tCommon("all") },
     ...projects.map((project) => ({
       value: project.id,
       label: project.name,
     })),
   ];
   const employerItems = [
-    { value: FILTER_ALL, label: "Wszystkie" },
+    { value: FILTER_ALL, label: tCommon("all") },
     ...employers.map((employer) => ({
       value: employer.id,
       label: employer.name,
     })),
   ];
   const typeItems = [
-    { value: FILTER_ALL, label: "wszystkie" },
-    { value: "work", label: "work" },
-    { value: "pause", label: "pause" },
+    { value: FILTER_ALL, label: tCommon("all") },
+    { value: "work", label: tDay("typeWork") },
+    { value: "pause", label: tDay("typePause") },
   ];
   const pageSizeItems = PAGE_SIZES.map((size) => ({
     value: String(size),
@@ -241,7 +241,7 @@ export function SummaryPanel({
       <div className="grid grid-cols-1 gap-3 sm:max-md:grid-cols-2 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor="summary-project" className={labelClassName}>
-            Projekt
+            {tTracking("project")}
           </Label>
           <Select
             value={asFilterValue(filters.projectId)}
@@ -261,7 +261,7 @@ export function SummaryPanel({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={FILTER_ALL}>Wszystkie</SelectItem>
+              <SelectItem value={FILTER_ALL}>{tCommon("all")}</SelectItem>
               {projects.map((project) => (
                 <SelectItem key={project.id} value={project.id}>
                   {project.name}
@@ -273,7 +273,7 @@ export function SummaryPanel({
 
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor="summary-employer" className={labelClassName}>
-            Pracodawca
+            {tProjects("employer")}
           </Label>
           <Select
             value={asFilterValue(filters.employerId)}
@@ -293,7 +293,7 @@ export function SummaryPanel({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={FILTER_ALL}>Wszystkie</SelectItem>
+              <SelectItem value={FILTER_ALL}>{tCommon("all")}</SelectItem>
               {employers.map((employer) => (
                 <SelectItem key={employer.id} value={employer.id}>
                   {employer.name}
@@ -305,7 +305,7 @@ export function SummaryPanel({
 
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor="summary-type" className={labelClassName}>
-            Typ
+            {t("type")}
           </Label>
           <Select
             value={asFilterValue(filters.type)}
@@ -327,16 +327,16 @@ export function SummaryPanel({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={FILTER_ALL}>wszystkie</SelectItem>
-              <SelectItem value="work">work</SelectItem>
-              <SelectItem value="pause">pause</SelectItem>
+              <SelectItem value={FILTER_ALL}>{tCommon("all")}</SelectItem>
+              <SelectItem value="work">{tDay("typeWork")}</SelectItem>
+              <SelectItem value="pause">{tDay("typePause")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor="summary-from" className={labelClassName}>
-            Od
+            {tDay("from")}
           </Label>
           <DatePicker
             id="summary-from"
@@ -350,7 +350,7 @@ export function SummaryPanel({
 
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor="summary-to" className={labelClassName}>
-            Do
+            {tDay("to")}
           </Label>
           <DatePicker
             id="summary-to"
@@ -364,7 +364,7 @@ export function SummaryPanel({
 
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor="summary-page-size" className={labelClassName}>
-            pageSize
+            {tCommon("pageSize")}
           </Label>
           <Select
             value={String(filters.pageSize)}
@@ -407,7 +407,7 @@ export function SummaryPanel({
               void load(DEFAULT_FILTERS, 1);
             }}
           >
-            Wyczyść filtry
+            {tCommon("clearFilters")}
           </Button>
         </div>
       </div>
@@ -417,7 +417,7 @@ export function SummaryPanel({
       <ul className="mt-4 flex flex-col gap-2 md:hidden">
         {result.items.length === 0 ? (
           <li className="border-b border-border py-3 text-muted-foreground">
-            Brak intervali
+            {t("emptyIntervals")}
           </li>
         ) : (
           result.items.map((item) => (
@@ -434,8 +434,10 @@ export function SummaryPanel({
                 </span>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                {item.employerName === "" ? "—" : item.employerName} ·{" "}
-                {item.type} · {formatStartDateTime(item.startedAt)}
+                {item.employerName === "" ? tCommon("dash") : item.employerName}{" "}
+                ·{" "}
+                {item.type === "work" ? tDay("typeWork") : tDay("typePause")} ·{" "}
+                {formatStartDateTime(item.startedAt)}
               </p>
               {item.endedAt ? (
                 <div className="mt-2">
@@ -453,7 +455,7 @@ export function SummaryPanel({
                       })
                     }
                   >
-                    Usuń
+                    {tCommon("delete")}
                   </Button>
                 </div>
               ) : null}
@@ -466,11 +468,11 @@ export function SummaryPanel({
         <Table data-testid="summary-table">
           <TableHeader>
             <TableRow>
-              <TableHead>Projekt</TableHead>
-              <TableHead>Pracodawca</TableHead>
-              <TableHead>Typ</TableHead>
-              <TableHead>Czas</TableHead>
-              <TableHead>Start</TableHead>
+              <TableHead>{tTracking("project")}</TableHead>
+              <TableHead>{tProjects("employer")}</TableHead>
+              <TableHead>{t("type")}</TableHead>
+              <TableHead>{t("colDuration")}</TableHead>
+              <TableHead>{t("colStart")}</TableHead>
               <TableHead />
             </TableRow>
           </TableHeader>
@@ -478,7 +480,7 @@ export function SummaryPanel({
             {result.items.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="text-muted-foreground">
-                  Brak intervali
+                  {t("emptyIntervals")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -486,9 +488,15 @@ export function SummaryPanel({
                 <TableRow key={item.id}>
                   <TableCell>{item.projectName}</TableCell>
                   <TableCell>
-                    {item.employerName === "" ? "—" : item.employerName}
+                    {item.employerName === ""
+                      ? tCommon("dash")
+                      : item.employerName}
                   </TableCell>
-                  <TableCell>{item.type}</TableCell>
+                  <TableCell>
+                    {item.type === "work"
+                      ? tDay("typeWork")
+                      : tDay("typePause")}
+                  </TableCell>
                   <TableCell>{formatDuration(item.durationMs)}</TableCell>
                   <TableCell>{formatStartDateTime(item.startedAt)}</TableCell>
                   <TableCell className="text-right">
@@ -507,7 +515,7 @@ export function SummaryPanel({
                           })
                         }
                       >
-                        Usuń
+                        {tCommon("delete")}
                       </Button>
                     ) : null}
                   </TableCell>
@@ -526,10 +534,10 @@ export function SummaryPanel({
           disabled={loading || page <= 1}
           onClick={() => void load(filters, page - 1)}
         >
-          Poprzednia
+          {tCommon("prevPage")}
         </Button>
         <span className="text-muted-foreground">
-          Strona {page} / {totalPages}
+          {tCommon("pageOf", { page, total: totalPages })}
         </span>
         <Button
           type="button"
@@ -538,7 +546,7 @@ export function SummaryPanel({
           disabled={loading || page >= totalPages}
           onClick={() => void load(filters, page + 1)}
         >
-          Następna
+          {tCommon("nextPage")}
         </Button>
         <form
           className="flex items-center gap-2"
@@ -547,14 +555,14 @@ export function SummaryPanel({
             const raw = new FormData(e.currentTarget).get("page");
             const n = typeof raw === "string" ? Number.parseInt(raw, 10) : NaN;
             if (!Number.isFinite(n) || n < 1 || n > totalPages) {
-              toast.error("Nieprawidłowy numer strony");
+              toast.error(tCommon("invalidPage"));
               return;
             }
             void load(filters, n);
           }}
         >
           <Label htmlFor="summary-jump-page" className="sr-only">
-            Skocz do strony
+            {tCommon("pageJump")}
           </Label>
           <input
             id="summary-jump-page"
@@ -575,7 +583,7 @@ export function SummaryPanel({
             data-testid="summary-jump-submit"
             disabled={loading || totalPages <= 1}
           >
-            Skocz do strony
+            {tCommon("pageJump")}
           </Button>
         </form>
       </div>

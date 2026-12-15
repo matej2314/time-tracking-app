@@ -2175,6 +2175,58 @@
 
 ---
 
+## Faza 37 — `/home` UX: Łącznie, paski work/pause, paginacja; mobile Usuń na `/summary`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Rozszerzenie powierzchni `/home` (Statystyki dzienne + Interwały dobowe) oraz alignmentu mobilnego Usuń na `/summary` — bez przepisywania Faz **20.5** / **20.7** / **32** / **34** / **36** (`WYKONANY` / istniejące kroki). API: rozszerzenie `GET /statistics/day` + typów `DayStatistics*` o `pauseDurationMs` per projekt i uporządkowane segmenty (typ + ms) — baza = kontrakt statistics z Fazy **20.5**. UI `/home`: metryka **„Łącznie”**; paski projektów jak Ribbon (13px; łącznie na końcu; praca/przerwy pod pracodawcą); paginacja client-side Interwałów (10); listwa do lewej i metryki 2×2 na `&lt; md` — odniesienie do Faz **32** / **20.5** oraz katalogu i18n z Fazy **36**. UI `/summary` mobile: Usuń do prawej — odniesienie do powierzchni summary (Fazy **20.7** / **34**). **Bez** parity pasków summary vs home; **bez** zmian API feedu / `GET /statistics/summary`. Kontrakt: `docs/frontend_ux.md`, `docs/dictionary.md`, `docs/data_flow.md` (6a′), `docs/dokumentacja_komunikacji.md`, `SPEC-FRONTEND.md` (F-4 / F-6a / F-10 / F-22), `SPEC-KOMUNIKACJA.md` (F-14 / F-15).
+
+**DoD (faza):**
+
+- Day zwraca pause + segmenty per projekt; UI `/home` czyta agregat (nie sumuje feedu).
+- Statystyki dzienne: Łącznie → Czas pracy → Przerwy → Udział przerw; paski 13px wg kontraktu; Interwały: paginacja 10 + clamp strony.
+- Mobile `&lt; md`: listwa do lewej + metryki 2×2 na `/home`; Usuń do prawej na `/summary`.
+- Nowe etykiety w katalogu PL/EN; summary bars bez cichej parity z home.
+- Żadnego nadpisania treści kroków `WYKONANY` z Faz 20.5 / 32 / 34 / 36.
+
+### Krok 37.1 — API / shared: rozszerzenie `GET /statistics/day`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Rozszerzenie odpowiedzi day i typów `DayStatistics*` o sumę `pause` per projekt oraz uporządkowane segmenty (typ `work`\|`pause` + ms). Odniesienie do **Fazy 20.5** (`WYKONANY`) jako bazy kontraktu statistics — **bez** przepisywania kroków 20.5.x. `GET /statistics/summary` bez tych samych segmentów w tej fazie.
+
+**DoD (krok):**
+
+- Kontrakt day zgodny z `data_flow` 6a′ / `SPEC-KOMUNIKACJA` F-14; BFF cienkie proxy; F-15 bez cichego rozszerzenia.
+
+### Krok 37.2 — UI `/home`: Łącznie, paski, paginacja, alignment mobile
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Statystyki dzienne (Łącznie; paski 13px work+pause; łącznie na końcu; praca/przerwy pod pracodawcą; metryki 2×2 na `&lt; md`); Interwały dobowe — paginacja client-side 10 + clamp; listwa sterowania do lewej na `&lt; md`. Odniesienie do Faz **32** / **20.5** (`WYKONANY`) oraz założenie katalogu i18n z Fazy **36** — bez przepisywania ich kroków.
+
+**DoD (krok):**
+
+- Obserwowalne wg `SPEC-FRONTEND` F-10 / F-6a / F-22; UI nie buduje sum/segmentów z feedu.
+
+### Krok 37.3 — UI `/summary` mobile: Usuń do prawej
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Viewport `&lt; md`: buttony Usuń w wierszach tabeli wyrównane do prawej; desktop bez zmian. Odniesienie do powierzchni summary (Fazy **20.7** / **34**) — bez przepisywania `WYKONANY`; bez zmiany wzorca paska „Statystyki” na summary.
+
+**DoD (krok):**
+
+- Alignment Usuń zgodny z `SPEC-FRONTEND` F-4 / F-6a; drift pasków summary vs home pozostaje jawny.
+
+---
+
+## MILESTONE — `/home` UX: Łącznie, paski work/pause, paginacja (+ mobile Usuń `/summary`)
+
+**Opis:** Bramka po **Fazie 37**. Domknięcie powierzchni UX `/home` (Łącznie, paski, paginacja Interwałów, alignment mobile) oraz Usuń do prawej na `/summary` mobile — bez parity pasków summary. Status `OSIĄGNIĘTY` dopiero po DoD Fazy 37 (poza legalizacją aux).
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -2204,4 +2256,5 @@
 | Summary UX + sheets meta/empty Google (Faza 34) | `frontend_ux.md`, `sheets_integracja.md`, komunikacja, `auth_security.md` | `SPEC-FRONTEND.md` F-4 / F-12, `SPEC-KOMUNIKACJA.md` F-16, `SPEC-BEZPIECZENSTWO.md`, `SPEC-PERSISTENCE.md` F-7a |
 | Ribbon szczegóły odcinka + Task feed/manual (Faza 35) | `frontend_ux.md`, komunikacja, `data_flow.md`, `dictionary.md` | `SPEC-FRONTEND.md` F-10, `SPEC-KOMUNIKACJA.md` F-1 / F-11 / F-12 |
 | i18n UI PL/EN (Faza 36; rozszerzenie Fazy 31) | `frontend_ux.md`, `architektura_katalogi_pliki.md`, `dictionary.md`, koncepcja | `SPEC-FRONTEND.md` F-22 / F-18, `SPEC-GRANICE.md` |
+| `/home` UX Łącznie / paski / paginacja + mobile Usuń `/summary` (Faza 37; baza 20.5 / 32 / 34 / 36) | `frontend_ux.md`, `dictionary.md`, `data_flow.md`, komunikacja | `SPEC-FRONTEND.md` F-4 / F-6a / F-10 / F-22, `SPEC-KOMUNIKACJA.md` F-14 / F-15 |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

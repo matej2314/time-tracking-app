@@ -8,9 +8,11 @@ import {
   type KeyboardEvent,
   type ReactElement,
 } from "react";
-import { useRouter } from "next/navigation";
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useRouter } from "@/i18n/navigation";
+import { envelopeToastMessage } from "@/lib/envelope-message";
 import { Button } from "@/components/ui/button";
 import { Collapse } from "@/components/ui/collapse";
 import { CONFIRM_TOASTER_ID } from "@/components/ui/sonner";
@@ -56,20 +58,8 @@ function newDraftKey(): string {
   return `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function displayEmployerName(name: string): string {
-  return name === "" ? "—" : name;
-}
-
-function errorMessage(body: unknown, status: number): string {
-  if (
-    body != null &&
-    typeof body === "object" &&
-    "message" in body &&
-    typeof (body as { message: unknown }).message === "string"
-  ) {
-    return (body as { message: string }).message;
-  }
-  return `Błąd ${status}`;
+function displayEmployerName(name: string, dash: string): string {
+  return name === "" ? dash : name;
 }
 
 export function ProjectsPanel({
@@ -79,6 +69,10 @@ export function ProjectsPanel({
   initialEmployers: CatalogEmployer[];
   initialProjects: CatalogProject[];
 }): ReactElement {
+  const t = useTranslations("projects");
+  const tTasks = useTranslations("tasks");
+  const tCommon = useTranslations("common");
+  const tErrors = useTranslations("errors");
   const router = useRouter();
   const [employers, setEmployers] = useState(initialEmployers);
   const [projects, setProjects] = useState(initialProjects);
@@ -245,11 +239,15 @@ export function ProjectsPanel({
       }
       if (!res.ok) {
         toast.error(
-          errorMessage(await res.json().catch(() => null), res.status),
+          envelopeToastMessage(
+            tErrors,
+            await res.json().catch(() => null),
+            res.status,
+          ),
         );
         return;
       }
-      toast.success(isEdit ? "Zaktualizowano projekt." : "Dodano projekt.");
+      toast.success(isEdit ? t("updated") : t("created"));
       await new Promise<void>((resolve) => {
         window.setTimeout(resolve, SUCCESS_CLOSE_MS);
       });
@@ -265,12 +263,12 @@ export function ProjectsPanel({
   }
 
   function deleteProject(id: string, projectName: string): void {
-    toast(`Usunąć projekt „${projectName}”?`, {
+    toast(t("deleteConfirm", { name: projectName }), {
       id: "confirm-delete-project",
       toasterId: CONFIRM_TOASTER_ID,
       duration: Infinity,
       action: {
-        label: "Usuń",
+        label: tCommon("delete"),
         onClick: () => {
           void (async () => {
             const res = await apiFetch(`/api/projects/${id}`, {
@@ -278,7 +276,11 @@ export function ProjectsPanel({
             });
             if (!res.ok && res.status !== 204) {
               toast.error(
-                errorMessage(await res.json().catch(() => null), res.status),
+                envelopeToastMessage(
+            tErrors,
+            await res.json().catch(() => null),
+            res.status,
+          ),
               );
               return;
             }
@@ -287,7 +289,7 @@ export function ProjectsPanel({
         },
       },
       cancel: {
-        label: "Anuluj",
+        label: tCommon("cancel"),
         onClick: () => undefined,
       },
     });
@@ -298,7 +300,7 @@ export function ProjectsPanel({
       value: employer.id,
       label: employer.name,
     })),
-    { value: EMPLOYER_NONE, label: "bez pracodawcy" },
+    { value: EMPLOYER_NONE, label: t("noEmployer") },
   ];
 
   return (
@@ -311,7 +313,7 @@ export function ProjectsPanel({
           onClick={openCreate}
         >
           <Icon icon="mdi:plus" className="size-4" aria-hidden />
-          Dodaj
+          {tCommon("add")}
         </Button>
       </div>
 
@@ -326,7 +328,7 @@ export function ProjectsPanel({
               <div className="wrap-break-word text-[1.125rem]">
                 {project.name}{" "}
                 <span className="text-muted-foreground">
-                  ({displayEmployerName(project.employerName)})
+                  ({displayEmployerName(project.employerName, tCommon("dash"))})
                 </span>
               </div>
               {(project.stack || project.githubUrl) && (
@@ -341,7 +343,7 @@ export function ProjectsPanel({
                       rel="noreferrer"
                       data-testid="project-github"
                       className="inline-flex items-center gap-1 text-primary hover:underline"
-                      aria-label="Repozytorium GitHub"
+                      aria-label={t("githubAria")}
                     >
                       <Icon icon="mdi:github" className="size-4" aria-hidden />
                       GitHub
@@ -358,7 +360,7 @@ export function ProjectsPanel({
                 data-testid="project-tasks-open"
                 onClick={() => setTasksProjectId(project.id)}
               >
-                Zadania ({(project.tasks ?? []).length})
+                {t("tasks")} ({(project.tasks ?? []).length})
               </Button>
               <Button
                 type="button"
@@ -367,7 +369,7 @@ export function ProjectsPanel({
                 data-testid="project-edit"
                 onClick={() => openEdit(project)}
               >
-                Edytuj
+                {tCommon("edit")}
               </Button>
               <Button
                 type="button"
@@ -375,14 +377,14 @@ export function ProjectsPanel({
                 size="sm"
                 onClick={() => void deleteProject(project.id, project.name)}
               >
-                Usuń
+                {tCommon("delete")}
               </Button>
             </div>
           </li>
         ))}
         {projects.length === 0 ? (
           <li className="border-b border-border py-3 text-[1.125rem] text-muted-foreground">
-            Brak projektów
+            {t("empty")}
           </li>
         ) : null}
       </ul>
@@ -391,7 +393,7 @@ export function ProjectsPanel({
         <DialogContent className="flex flex-col overflow-hidden">
           <DialogHeader className="shrink-0">
             <DialogTitle>
-              {mode.kind === "edit" ? "Edytuj projekt" : "Nowy projekt"}
+              {mode.kind === "edit" ? t("editTitle") : t("createTitle")}
             </DialogTitle>
           </DialogHeader>
           <form
@@ -400,11 +402,11 @@ export function ProjectsPanel({
           >
             <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto pr-1">
               <div className="flex flex-col gap-1.5 text-[0.95rem]">
-                <Label htmlFor="project-name">Nazwa projektu</Label>
+                <Label htmlFor="project-name">{t("name")}</Label>
                 <Input
                   id="project-name"
                   data-testid="project-name"
-                  placeholder="Nazwa"
+                  placeholder={t("namePlaceholder")}
                   value={name}
                   onChange={(ev) => setName(ev.target.value)}
                   required
@@ -412,7 +414,7 @@ export function ProjectsPanel({
                 />
               </div>
               <div className="flex items-center justify-between gap-3 text-[0.95rem]">
-                <Label htmlFor="project-self">Projekt własny</Label>
+                <Label htmlFor="project-self">{t("self")}</Label>
                 <Switch
                   id="project-self"
                   data-testid="project-self"
@@ -424,7 +426,7 @@ export function ProjectsPanel({
                 />
               </div>
               <div className="flex flex-col gap-1.5 text-[0.95rem]">
-                <Label htmlFor="project-employer">Pracodawca</Label>
+                <Label htmlFor="project-employer">{t("employer")}</Label>
                 <Select
                   value={employerId}
                   onValueChange={(value) => {
@@ -440,7 +442,7 @@ export function ProjectsPanel({
                     data-testid="project-employer"
                     className="w-full"
                   >
-                    <SelectValue placeholder="Wybierz pracodawcę" />
+                    <SelectValue placeholder={t("pickEmployer")} />
                   </SelectTrigger>
                   <SelectContent>
                     {employers.map((employer) => (
@@ -449,25 +451,23 @@ export function ProjectsPanel({
                       </SelectItem>
                     ))}
                     <SelectItem value={EMPLOYER_NONE}>
-                      bez pracodawcy
+                      {t("noEmployer")}
                     </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="flex flex-col gap-1.5 text-[0.95rem]">
-                <Label htmlFor="project-stack">Stack (opcjonalnie)</Label>
+                <Label htmlFor="project-stack">{t("stack")}</Label>
                 <Input
                   id="project-stack"
-                  placeholder="Nest / Next"
+                  placeholder={t("stackPlaceholder")}
                   value={stack}
                   onChange={(ev) => setStack(ev.target.value)}
                   disabled={submitting}
                 />
               </div>
               <div className="flex flex-col gap-1.5 text-[0.95rem]">
-                <Label htmlFor="project-github-url">
-                  URL repozytorium (opcjonalnie)
-                </Label>
+                <Label htmlFor="project-github-url">{t("github")}</Label>
                 <Input
                   id="project-github-url"
                   data-testid="project-github-url"
@@ -492,7 +492,7 @@ export function ProjectsPanel({
                       disabled={submitting}
                       onClick={() => setTasksOpen((v) => !v)}
                     >
-                      <span>Taski</span>
+                      <span>{t("tasks")}</span>
                       <Icon
                         icon="lucide:chevron-down"
                         className={cn(
@@ -511,7 +511,7 @@ export function ProjectsPanel({
                       disabled={submitting}
                       onClick={addCreateTaskRow}
                     >
-                      Dodaj task
+                      {tTasks("addTask")}
                     </Button>
                   </div>
                   <Collapse open={tasksOpen}>
@@ -521,7 +521,7 @@ export function ProjectsPanel({
                     >
                       {draftTasks.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
-                          Brak tasków — dodaj opcjonalnie.
+                          {tTasks("emptyHint")}
                         </p>
                       ) : null}
                       {draftTasks.map((task) => (
@@ -532,7 +532,7 @@ export function ProjectsPanel({
                         >
                           <Input
                             data-testid="project-task-name"
-                            placeholder="Nazwa taska"
+                            placeholder={t("taskNamePlaceholder")}
                             value={task.taskName}
                             autoFocus={task.key === createTaskFocusKey}
                             onChange={(ev) => {
@@ -550,7 +550,7 @@ export function ProjectsPanel({
                           />
                           <Input
                             data-testid="project-task-description"
-                            placeholder="Opis (opcjonalnie)"
+                            placeholder={t("taskDescOptional")}
                             value={task.taskDescription}
                             onChange={(ev) => {
                               const value = ev.target.value;
@@ -578,7 +578,7 @@ export function ProjectsPanel({
                               )
                             }
                           >
-                            Usuń
+                            {tCommon("delete")}
                           </Button>
                         </div>
                       ))}
@@ -597,14 +597,14 @@ export function ProjectsPanel({
                   />
                 }
               >
-                Anuluj
+                {tCommon("cancel")}
               </DialogClose>
               <Button
                 type="submit"
                 data-testid="project-submit"
                 disabled={submitting || !name.trim()}
               >
-                Zapisz
+                {tCommon("save")}
               </Button>
             </DialogFooter>
           </form>

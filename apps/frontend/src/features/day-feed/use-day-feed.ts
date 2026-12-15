@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { isInLocalDay, localDayBounds } from "@/features/day-feed/day-bounds";
 import type {
@@ -13,7 +14,6 @@ import { refreshSession } from "@/lib/api-fetch";
 
 /** Toast only after sustained disconnect; EventSource reconnects alone. */
 const SOFT_FAIL_MS = 8_000;
-const SOFT_FAIL_MSG = "Połączenie feedu chwilowo niedostępne";
 const DAY_FEED_URL = "/api/events/day-feed";
 
 function mergeUpsert(
@@ -53,6 +53,7 @@ export function useDayFeed(): {
   dayKey: string;
   revision: number;
 } {
+  const t = useTranslations("dayFeed");
   const [items, setItems] = useState<DayFeedListItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -142,8 +143,9 @@ export function useDayFeed(): {
           softFailTimer = undefined;
           if (cancelled) return;
           softFailToasted = true;
-          setError(SOFT_FAIL_MSG);
-          toast.error(SOFT_FAIL_MSG);
+          const msg = t("softFail");
+          setError(msg);
+          toast.error(msg);
         }, SOFT_FAIL_MS);
       };
     }
@@ -154,7 +156,7 @@ export function useDayFeed(): {
       const ok = await applySnapshot();
       if (cancelled) return;
       if (!ok) {
-        const msg = "Nie udało się wczytać feedu dnia";
+        const msg = t("loadFailed");
         setError(msg);
         toast.error(msg);
       }
@@ -197,7 +199,7 @@ export function useDayFeed(): {
       source?.close();
       if (rolloverTimer !== undefined) window.clearTimeout(rolloverTimer);
     };
-  }, []);
+  }, [t]);
 
   return { items, error, loading, dayKey, revision };
 }

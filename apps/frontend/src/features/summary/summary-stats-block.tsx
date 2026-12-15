@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import { useEffect, useState, type ReactElement } from "react";
 import { Collapse } from "@/components/ui/collapse";
 import { loadSummaryStatistics } from "@/features/summary/load-summary-statistics";
@@ -28,6 +29,8 @@ export function SummaryStatsBlock({
 }: {
   revision: number;
 }): ReactElement | null {
+  const t = useTranslations("summary");
+  const tStats = useTranslations("dayStats");
   const [open, setOpen] = useState(false);
   const [stats, setStats] = useState<DayStatistics | null>(null);
   const [ready, setReady] = useState(false);
@@ -55,7 +58,7 @@ export function SummaryStatsBlock({
     <section
       data-testid="summary-stats"
       className="mt-5 text-left"
-      aria-label="Statystyki"
+      aria-label={t("stats")}
     >
       <button
         type="button"
@@ -65,7 +68,7 @@ export function SummaryStatsBlock({
         onClick={() => setOpen((v) => !v)}
       >
         <span className="font-(family-name:--font-display) text-lg font-semibold tracking-tight">
-          Statystyki
+          {t("stats")}
         </span>
         <Icon
           icon="lucide:chevron-down"
@@ -82,7 +85,7 @@ export function SummaryStatsBlock({
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-[calc(var(--radius)+2px)] border border-border bg-muted/50 px-3 py-3">
               <div className="text-xs tracking-[0.06em] text-muted-foreground uppercase">
-                Czas pracy
+                {tStats("workTime")}
               </div>
               <div className="mt-1 font-(family-name:--font-display) text-lg tabular-nums text-foreground">
                 {formatDuration(stats.workDurationMs)}
@@ -90,7 +93,7 @@ export function SummaryStatsBlock({
             </div>
             <div className="rounded-[calc(var(--radius)+2px)] border border-border bg-muted/50 px-3 py-3">
               <div className="text-xs tracking-[0.06em] text-muted-foreground uppercase">
-                Przerwy
+                {tStats("breaks")}
               </div>
               <div className="mt-1 font-(family-name:--font-display) text-lg tabular-nums text-foreground">
                 {formatDuration(stats.pauseDurationMs)}
@@ -100,7 +103,7 @@ export function SummaryStatsBlock({
           {stats.projects.length > 0 ? (
             <div className="mt-2 rounded-[calc(var(--radius)+2px)] border border-border bg-muted/50 px-3 py-3">
               <div className="text-xs tracking-[0.06em] text-muted-foreground uppercase">
-                Projekty
+                {tStats("projectsSection")}
               </div>
               <ul className="mt-2 divide-y divide-border">
                 {stats.projects.map((p) => (

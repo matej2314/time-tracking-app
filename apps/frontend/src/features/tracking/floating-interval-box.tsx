@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import {
   useEffect,
   useState,
@@ -73,6 +74,10 @@ function readExpandedInitial(): boolean {
 }
 
 export function FloatingIntervalBox(): ReactElement | null {
+  const t = useTranslations("tracking");
+  const tFloat = useTranslations("floating");
+  const tDay = useTranslations("dayFeed");
+  const tCommon = useTranslations("common");
   const tracking = useTrackingSession({ kind: "fetch" });
   // null do pierwszego mounta klienta — unikamy SSR zawsze „open” (md/matchMedia).
   const [expanded, setExpanded] = useState<boolean | null>(null);
@@ -113,8 +118,14 @@ export function FloatingIntervalBox(): ReactElement | null {
     call,
   } = tracking;
 
-  const projectName = selectedProject?.name ?? "—";
-  const typeLabel = intervalTypeLabel(session);
+  const projectName = selectedProject?.name ?? tCommon("dash");
+  const typeKey = intervalTypeLabel(session);
+  const typeLabel =
+    typeKey === "idle"
+      ? t("noSegment")
+      : typeKey === "pause"
+        ? t("break")
+        : t("workInProgress");
 
   function toggleExpanded(): void {
     setExpanded((v) => !v);
@@ -142,7 +153,7 @@ export function FloatingIntervalBox(): ReactElement | null {
           ? "w-[min(100vw-1.5rem,33rem)] gap-2 rounded-[var(--radius)] p-3"
           : "max-w-[min(100vw-1.5rem,33rem)] gap-0 rounded-[var(--radius)] px-2 py-1",
       )}
-      aria-label="Pływający box interwału"
+      aria-label={tFloat("ariaBox")}
     >
       <div className="flex min-w-0 items-center gap-1.5">
         <div className="min-w-0 flex-1">
@@ -190,8 +201,8 @@ export function FloatingIntervalBox(): ReactElement | null {
             size="sm"
             className={controlBtnClass}
             disabled={!canStart}
-            title="Start"
-            aria-label="Start"
+            title={t("start")}
+            aria-label={t("start")}
             onClick={() => void call("start")}
           >
             <Icon icon="mdi:play" className="size-4" aria-hidden />
@@ -202,8 +213,8 @@ export function FloatingIntervalBox(): ReactElement | null {
             size="sm"
             className={controlBtnClass}
             disabled={!canPause}
-            title="Pause"
-            aria-label="Pause"
+            title={t("pause")}
+            aria-label={t("pause")}
             onClick={() => void call("pause")}
           >
             <Icon icon="mdi:pause" className="size-4" aria-hidden />
@@ -214,8 +225,8 @@ export function FloatingIntervalBox(): ReactElement | null {
             size="sm"
             className={controlBtnClass}
             disabled={!canResume}
-            title="Resume"
-            aria-label="Resume"
+            title={t("resume")}
+            aria-label={t("resume")}
             onClick={() => void call("resume")}
           >
             <Icon
@@ -234,8 +245,8 @@ export function FloatingIntervalBox(): ReactElement | null {
               "bg-destructive/15 hover:bg-destructive/25",
             )}
             disabled={!canStop}
-            title="Stop"
-            aria-label="Stop"
+            title={t("stop")}
+            aria-label={t("stop")}
             onClick={() => void call("stop")}
           >
             <Icon icon="mdi:stop" className="size-4" aria-hidden />
@@ -249,8 +260,8 @@ export function FloatingIntervalBox(): ReactElement | null {
           data-testid="floating-interval-toggle"
           className={cn("h-7 shrink-0 px-1.5")}
           aria-expanded={expanded}
-          aria-label={expanded ? "Zminimalizuj box" : "Rozwiń box"}
-          title={expanded ? "Zminimalizuj box" : "Rozwiń box"}
+          aria-label={expanded ? tFloat("minimize") : tFloat("expand")}
+          title={expanded ? tFloat("minimize") : tFloat("expand")}
           onClick={toggleExpanded}
         >
           <Icon
@@ -274,10 +285,10 @@ export function FloatingIntervalBox(): ReactElement | null {
               }}
               items={
                 projects.length === 0
-                  ? [{ value: PROJECT_EMPTY, label: "Brak projektów" }]
+                  ? [{ value: PROJECT_EMPTY, label: tFloat("noProjects") }]
                   : projects.map((p) => ({
                     value: p.id,
-                    label: `${p.name} (${p.employerName === "" ? "—" : p.employerName})`,
+                    label: `${p.name} (${p.employerName === "" ? tCommon("dash") : p.employerName})`,
                   }))
               }
               disabled={projectLocked || projects.length === 0}
@@ -286,15 +297,19 @@ export function FloatingIntervalBox(): ReactElement | null {
                 data-testid="floating-tracking-project"
                 className="h-9 w-full min-w-0 data-[size=default]:h-9 text-sm"
               >
-                <SelectValue placeholder="Projekt" />
+                <SelectValue placeholder={tFloat("project")} />
               </SelectTrigger>
               <SelectContent>
                 {projects.length === 0 ? (
-                  <SelectItem value={PROJECT_EMPTY}>Brak projektów</SelectItem>
+                  <SelectItem value={PROJECT_EMPTY}>
+                    {tFloat("noProjects")}
+                  </SelectItem>
                 ) : (
                   projects.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
-                      {p.name} ({p.employerName === "" ? "—" : p.employerName})
+                      {p.name} (
+                      {p.employerName === "" ? tCommon("dash") : p.employerName}
+                      )
                     </SelectItem>
                   ))
                 )}
@@ -310,7 +325,7 @@ export function FloatingIntervalBox(): ReactElement | null {
                   setTaskId(value === TASK_EMPTY ? "" : value);
                 }}
                 items={[
-                  { value: TASK_EMPTY, label: "bez taska" },
+                  { value: TASK_EMPTY, label: tDay("noTask") },
                   ...selectedTasks.map((t) => ({
                     value: t.id,
                     label: t.taskName,
@@ -321,10 +336,10 @@ export function FloatingIntervalBox(): ReactElement | null {
                   data-testid="floating-tracking-task"
                   className="h-9 w-full min-w-0 data-[size=default]:h-9 text-sm"
                 >
-                  <SelectValue placeholder="Task" />
+                  <SelectValue placeholder={tFloat("task")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={TASK_EMPTY}>bez taska</SelectItem>
+                  <SelectItem value={TASK_EMPTY}>{tDay("noTask")}</SelectItem>
                   {selectedTasks.map((t) => (
                     <SelectItem key={t.id} value={t.id}>
                       {t.taskName}

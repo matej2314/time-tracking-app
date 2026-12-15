@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState, type ReactElement } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { envelopeToastMessage } from "@/lib/envelope-message";
 import { PageHead } from "@/components/page-head";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -27,18 +29,6 @@ import type { SheetsListResult } from "@/features/sheets/sheets.types";
 
 const PAGE_SIZES = [10, 25, 50, 100] as const;
 type PageSize = (typeof PAGE_SIZES)[number];
-
-function errorMessage(body: unknown, status: number): string {
-  if (
-    body != null &&
-    typeof body === "object" &&
-    "message" in body &&
-    typeof (body as { message: unknown }).message === "string"
-  ) {
-    return (body as { message: string }).message;
-  }
-  return `Błąd ${status}`;
-}
 
 function parseSheetsList(body: unknown): SheetsListResult | null {
   if (
@@ -71,6 +61,10 @@ export function SheetsPanel({
   initialSheets: SheetsListResult;
   hasSheetsCredential: boolean;
 }): ReactElement {
+  const t = useTranslations("sheets");
+  const tMenu = useTranslations("menu");
+  const tCommon = useTranslations("common");
+  const tErrors = useTranslations("errors");
   const [result, setResult] = useState(initialSheets);
   const [page, setPage] = useState(initialSheets.meta.page);
   const [pageSize, setPageSize] = useState<PageSize>(
@@ -97,13 +91,17 @@ export function SheetsPanel({
       const res = await apiFetch(`/api/sheets?${qs.toString()}`);
       if (!res.ok) {
         toast.error(
-          errorMessage(await res.json().catch(() => null), res.status),
+          envelopeToastMessage(
+            tErrors,
+            await res.json().catch(() => null),
+            res.status,
+          ),
         );
         return null;
       }
       const parsed = parseSheetsList(await res.json());
       if (parsed == null) {
-        toast.error("Nieprawidłowa odpowiedź listy arkuszy");
+        toast.error(t("invalidList"));
         return null;
       }
       setResult(parsed);
@@ -126,12 +124,12 @@ export function SheetsPanel({
   }
 
   function deleteSheet(id: string, projectName: string): void {
-    toast(`Czy na pewno chcesz usunąć arkusz dla projektu ${projectName}?`, {
+    toast(t("deleteConfirm", { project: projectName }), {
       id: "confirm-delete-sheet",
       toasterId: CONFIRM_TOASTER_ID,
       duration: Infinity,
       action: {
-        label: "Usuń",
+        label: tCommon("delete"),
         onClick: () => {
           void (async () => {
             const res = await apiFetch(`/api/sheets/${id}`, {
@@ -139,7 +137,11 @@ export function SheetsPanel({
             });
             if (!res.ok && res.status !== 204) {
               toast.error(
-                errorMessage(await res.json().catch(() => null), res.status),
+                envelopeToastMessage(
+                  tErrors,
+                  await res.json().catch(() => null),
+                  res.status,
+                ),
               );
               return;
             }
@@ -148,7 +150,7 @@ export function SheetsPanel({
         },
       },
       cancel: {
-        label: "Anuluj",
+        label: tCommon("cancel"),
         onClick: () => undefined,
       },
     });
@@ -160,10 +162,10 @@ export function SheetsPanel({
   return (
     <div>
       <PageHead
-        title="Arkusze"
+        title={t("pageTitle")}
         readouts={[
-          { label: "Aktywne", value: result.meta.totalActive },
-          { label: "Wszystkie", value: result.meta.totalItems },
+          { label: t("active"), value: result.meta.totalActive },
+          { label: t("all"), value: result.meta.totalItems },
         ]}
       />
 
@@ -173,18 +175,18 @@ export function SheetsPanel({
             className="border-b border-border py-6"
             data-testid="sheets-empty"
           >
-            <p className="text-[1.125rem]">Brak arkuszy</p>
+            <p className="text-[1.125rem]">{t("emptyNoCredentialTitle")}</p>
             {!hasSheetsCredential ? (
               <>
                 <p className="mt-2 max-w-[52ch] text-muted-foreground">
-                  Aby móc zarządzać arkuszami - zsynchronizuj Google Sheets
+                  {t("emptyNoCredentialBody")}
                 </p>
                 <a
                   href="/api/integrations/sheets/start"
                   className={cn(buttonVariants(), "mt-4")}
                   data-testid="sheets-connect-cta"
                 >
-                  Połącz z Sheets
+                  {tMenu("connectSheets")}
                 </a>
               </>
             ) : null}
@@ -194,11 +196,11 @@ export function SheetsPanel({
             <Table data-testid="sheets-table">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Arkusz</TableHead>
-                  <TableHead>Projekt</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Wiersze</TableHead>
-                  <TableHead>Utworzony</TableHead>
+                  <TableHead>{t("colSheet")}</TableHead>
+                  <TableHead>{t("colProject")}</TableHead>
+                  <TableHead>{t("colStatus")}</TableHead>
+                  <TableHead>{t("colRows")}</TableHead>
+                  <TableHead>{t("colCreated")}</TableHead>
                   <TableHead />
                 </TableRow>
               </TableHeader>
@@ -218,15 +220,19 @@ export function SheetsPanel({
                         {spreadsheetLabel(sheet.spreadsheetId)}
                       </a>
                     </TableCell>
-                    <TableCell>{sheet.projectName ?? "—"}</TableCell>
+                    <TableCell>
+                      {sheet.projectName ?? tCommon("dash")}
+                    </TableCell>
                     <TableCell>
                       <span data-testid={`sheet-status-${sheet.id}`}>
-                        {sheet.status}
+                        {sheet.status === "active"
+                          ? t("statusActive")
+                          : t("statusArchived")}
                       </span>
                     </TableCell>
                     <TableCell className="tabular-nums">
                       {sheet.syncedSessionCount == null
-                        ? "—"
+                        ? tCommon("dash")
                         : String(sheet.syncedSessionCount)}
                     </TableCell>
                     <TableCell>{formatCreatedAt(sheet.createdAt)}</TableCell>
@@ -241,11 +247,11 @@ export function SheetsPanel({
                         onClick={() =>
                           void deleteSheet(
                             sheet.id,
-                            sheet.projectName ?? "Projekt usunięty",
+                            sheet.projectName ?? t("projectDeleted"),
                           )
                         }
                       >
-                        Usuń
+                        {tCommon("delete")}
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -256,7 +262,7 @@ export function SheetsPanel({
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <div className="flex min-w-0 flex-col gap-1.5">
                 <Label htmlFor="sheets-page-size" className="text-[0.875rem]">
-                  pageSize
+                  {tCommon("pageSize")}
                 </Label>
                 <Select
                   value={String(pageSize)}
@@ -297,10 +303,13 @@ export function SheetsPanel({
                 data-testid="sheets-page-prev"
                 onClick={() => void load(page - 1, pageSize)}
               >
-                Poprzednia
+                {tCommon("prevPage")}
               </Button>
               <span className="text-muted-foreground">
-                Strona {page} / {totalPagesDisplay}
+                {tCommon("pageOf", {
+                  page,
+                  total: totalPagesDisplay,
+                })}
               </span>
               <Button
                 type="button"
@@ -310,7 +319,7 @@ export function SheetsPanel({
                 data-testid="sheets-page-next"
                 onClick={() => void load(page + 1, pageSize)}
               >
-                Następna
+                {tCommon("nextPage")}
               </Button>
               <form
                 className="flex items-center gap-2"
@@ -324,14 +333,14 @@ export function SheetsPanel({
                     n < 1 ||
                     n > totalPagesDisplay
                   ) {
-                    toast.error("Nieprawidłowy numer strony");
+                    toast.error(tCommon("invalidPage"));
                     return;
                   }
                   void load(n, pageSize);
                 }}
               >
                 <Label htmlFor="sheets-jump-page" className="sr-only">
-                  Skocz do strony
+                  {tCommon("pageJump")}
                 </Label>
                 <input
                   id="sheets-jump-page"
@@ -352,7 +361,7 @@ export function SheetsPanel({
                   data-testid="sheets-jump-submit"
                   disabled={loading || totalPagesDisplay <= 1}
                 >
-                  Skocz do strony
+                  {tCommon("pageJump")}
                 </Button>
               </form>
             </div>

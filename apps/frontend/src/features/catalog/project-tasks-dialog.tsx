@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { envelopeToastMessage } from "@/lib/envelope-message";
 import { Button } from "@/components/ui/button";
 import { CONFIRM_TOASTER_ID } from "@/components/ui/sonner";
 import {
@@ -30,18 +32,6 @@ type RowDraft = {
 
 function newDraftKey(): string {
   return `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-function errorMessage(body: unknown, status: number): string {
-  if (
-    body != null &&
-    typeof body === "object" &&
-    "message" in body &&
-    typeof (body as { message: unknown }).message === "string"
-  ) {
-    return (body as { message: string }).message;
-  }
-  return `Błąd ${status}`;
 }
 
 function rowsFromProject(tasks: CatalogProjectTask[]): RowDraft[] {
@@ -91,6 +81,9 @@ export function ProjectTasksDialog({
   onOpenChange: (open: boolean) => void;
   onSaved: (updated: CatalogProject) => void;
 }): ReactElement {
+  const t = useTranslations("tasks");
+  const tCommon = useTranslations("common");
+  const tErrors = useTranslations("errors");
   const [rows, setRows] = useState<RowDraft[]>([]);
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [focusKey, setFocusKey] = useState<string | null>(null);
@@ -141,7 +134,11 @@ export function ProjectTasksDialog({
     });
     if (!res.ok) {
       toast.error(
-        errorMessage(await res.json().catch(() => null), res.status),
+        envelopeToastMessage(
+          tErrors,
+          await res.json().catch(() => null),
+          res.status,
+        ),
       );
       return null;
     }
@@ -154,7 +151,7 @@ export function ProjectTasksDialog({
       return;
     }
     if (!row.taskName.trim()) {
-      toast.error("Nazwa zadania jest wymagana.");
+      toast.error(t("nameRequired"));
       return;
     }
     setSavingKey(key);
@@ -177,7 +174,7 @@ export function ProjectTasksDialog({
       if (updated === null) {
         return;
       }
-      toast.success("Zapisano zadanie.");
+      toast.success(t("saved"));
       setRows(rowsFromProject(updated.tasks ?? []));
       onSaved(updated);
     } finally {
@@ -194,12 +191,12 @@ export function ProjectTasksDialog({
       removeLocal(row.key);
       return;
     }
-    toast(`Usunąć zadanie „${row.taskName || row.baselineName}”?`, {
+    toast(t("deleteConfirm", { name: row.taskName || row.baselineName }), {
       id: `confirm-delete-task-${row.taskId}`,
       toasterId: CONFIRM_TOASTER_ID,
       duration: Infinity,
       action: {
-        label: "Usuń",
+        label: tCommon("delete"),
         onClick: () => {
           void (async () => {
             setSavingKey(row.key);
@@ -215,7 +212,7 @@ export function ProjectTasksDialog({
               if (updated === null) {
                 return;
               }
-              toast.success("Usunięto zadanie.");
+              toast.success(t("deleted"));
               const drafts = rows.filter(
                 (r) => r.taskId === undefined && r.key !== row.key,
               );
@@ -228,7 +225,7 @@ export function ProjectTasksDialog({
         },
       },
       cancel: {
-        label: "Anuluj",
+        label: tCommon("cancel"),
         onClick: () => undefined,
       },
     });
@@ -244,7 +241,11 @@ export function ProjectTasksDialog({
         data-testid="project-tasks-dialog"
       >
         <DialogHeader className="shrink-0">
-          <DialogTitle>Zadania{titleName ? ` — ${titleName}` : ""}</DialogTitle>
+          <DialogTitle>
+            {titleName
+              ? t("titleWithProject", { name: titleName })
+              : t("title")}
+          </DialogTitle>
         </DialogHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-2">
           <div className="flex shrink-0 justify-end">
@@ -256,7 +257,7 @@ export function ProjectTasksDialog({
               disabled={busy || project === null}
               onClick={addRow}
             >
-              Dodaj zadanie
+              {t("addTask")}
             </Button>
           </div>
           <div
@@ -265,7 +266,7 @@ export function ProjectTasksDialog({
           >
             {rows.length === 0 ? (
               <p className="py-2 text-sm text-muted-foreground">
-                Brak zadań — dodaj opcjonalnie.
+                {t("emptyHint")}
               </p>
             ) : null}
             <ul className="flex flex-col gap-2">
@@ -282,7 +283,7 @@ export function ProjectTasksDialog({
                   >
                     <Input
                       data-testid="project-tasks-dialog-name"
-                      placeholder="Nazwa zadania"
+                      placeholder={t("name")}
                       value={row.taskName}
                       disabled={busy}
                       autoFocus={row.key === focusKey}
@@ -297,7 +298,7 @@ export function ProjectTasksDialog({
                     />
                     <Input
                       data-testid="project-tasks-dialog-description"
-                      placeholder="Opis (opcjonalnie)"
+                      placeholder={t("descOptional")}
                       value={row.taskDescription}
                       disabled={busy}
                       onChange={(ev) => {
@@ -320,7 +321,7 @@ export function ProjectTasksDialog({
                           disabled={busy}
                           onClick={() => void saveRow(row.key)}
                         >
-                          Zapisz
+                          {tCommon("save")}
                         </Button>
                       ) : null}
                       <Button
@@ -337,7 +338,7 @@ export function ProjectTasksDialog({
                           confirmDeleteSaved(row);
                         }}
                       >
-                        Usuń
+                        {tCommon("delete")}
                       </Button>
                     </div>
                   </li>
@@ -357,7 +358,7 @@ export function ProjectTasksDialog({
               />
             }
           >
-            Zamknij
+            {tCommon("close")}
           </DialogClose>
         </DialogFooter>
       </DialogContent>

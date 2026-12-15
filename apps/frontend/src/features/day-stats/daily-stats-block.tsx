@@ -1,11 +1,12 @@
 "use client";
 
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import { useEffect, useState, type ReactElement } from "react";
 import type { DayStatistics } from "@time-tracking/shared";
 import { Collapse } from "@/components/ui/collapse";
 import { loadDayStatistics } from "@/features/day-stats/load-day-statistics";
-import { formatHumanDuration } from "@/features/tracking/tracking-format";
+import { formatHumanDurationI18n } from "@/features/tracking/tracking-format";
 import type { TrackingProjectOption } from "@/features/tracking/tracking.types";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,8 @@ export function DailyStatsBlock({
   statsLoading?: boolean;
   projects?: readonly TrackingProjectOption[];
 }): ReactElement | null {
+  const t = useTranslations("dayStats");
+  const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [localStats, setLocalStats] = useState<DayStatistics | null>(null);
   const [loading, setLoading] = useState(false);
@@ -73,13 +76,16 @@ export function DailyStatsBlock({
   const summary =
     stats == null
       ? ""
-      : `praca ${formatHumanDuration(stats.workDurationMs)} · przerwy ${formatHumanDuration(stats.pauseDurationMs)}`;
+      : t("summaryLine", {
+          work: formatHumanDurationI18n(stats.workDurationMs, tCommon),
+          breaks: formatHumanDurationI18n(stats.pauseDurationMs, tCommon),
+        });
 
   return (
     <section
       data-testid="daily-stats"
       className="mt-5 border-t border-border text-left"
-      aria-label="Statystyki dzienne"
+      aria-label={t("title")}
     >
       <button
         type="button"
@@ -96,7 +102,7 @@ export function DailyStatsBlock({
           )}
           aria-hidden
         />
-        Statystyki dzienne
+        {t("title")}
         {summary ? (
           <span className="ml-auto font-sans text-[0.85rem] font-normal text-muted-foreground tabular-nums">
             {summary}
@@ -110,31 +116,31 @@ export function DailyStatsBlock({
           className="px-1 pt-1 pb-4 text-sm"
         >
           {showLoading ? (
-            <p className="text-muted-foreground">Ładowanie…</p>
+            <p className="text-muted-foreground">{tCommon("loading")}</p>
           ) : stats == null ? (
-            <p className="text-muted-foreground">Nie udało się wczytać</p>
+            <p className="text-muted-foreground">{t("loadFailed")}</p>
           ) : (
             <div className="grid gap-4">
               <dl className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-x-6 gap-y-3.5 border-b border-border pb-3.5">
                 <div>
                   <dt className="text-[0.68rem] tracking-[0.12em] text-muted-foreground uppercase">
-                    Czas pracy
+                    {t("workTime")}
                   </dt>
                   <dd className="mt-0.5 font-heading text-[1.45rem] tabular-nums">
-                    {formatHumanDuration(stats.workDurationMs)}
+                    {formatHumanDurationI18n(stats.workDurationMs, tCommon)}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-[0.68rem] tracking-[0.12em] text-muted-foreground uppercase">
-                    Przerwy
+                    {t("breaks")}
                   </dt>
                   <dd className="mt-0.5 font-heading text-[1.45rem] tabular-nums">
-                    {formatHumanDuration(stats.pauseDurationMs)}
+                    {formatHumanDurationI18n(stats.pauseDurationMs, tCommon)}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-[0.68rem] tracking-[0.12em] text-muted-foreground uppercase">
-                    Udział przerw
+                    {t("breakShare")}
                   </dt>
                   <dd className="mt-0.5 font-heading text-[1.45rem] tabular-nums">
                     {pauseShareLabel(
@@ -146,11 +152,11 @@ export function DailyStatsBlock({
               </dl>
               <div>
                 <p className="mb-2 text-[0.78rem] font-medium tracking-[0.06em] text-muted-foreground uppercase">
-                  Projekty
+                  {t("projectsSection")}
                 </p>
                 {stats.projects.length === 0 ? (
                   <p className="text-muted-foreground">
-                    Brak czasu pracy do rozbicia na projekty.
+                    {t("emptyProjects")}
                   </p>
                 ) : (
                   <div className="grid gap-2">
@@ -173,7 +179,7 @@ export function DailyStatsBlock({
                               {p.projectName}
                               <br />
                               <span className="text-[0.8rem] text-muted-foreground">
-                                {employer === "" ? "—" : employer}
+                                {employer === "" ? tCommon("dash") : employer}
                               </span>
                             </span>
                             <span
@@ -188,7 +194,7 @@ export function DailyStatsBlock({
                               />
                             </span>
                             <span className="font-heading shrink-0 tabular-nums">
-                              {formatHumanDuration(p.workDurationMs)}
+                              {formatHumanDurationI18n(p.workDurationMs, tCommon)}
                             </span>
                           </div>
                         );

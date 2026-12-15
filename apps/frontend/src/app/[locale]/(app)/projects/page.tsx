@@ -1,5 +1,9 @@
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { setRequestLocale, getTranslations } from "next-intl/server";
+import { hasLocale } from "next-intl";
+import { notFound } from "next/navigation";
+import { redirect } from "@/i18n/navigation";
+import { routing, type AppLocale } from "@/i18n/routing";
 import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import { PageHead } from "@/components/page-head";
@@ -11,11 +15,32 @@ import type {
 import { proxyToApi } from "@/lib/api";
 import { cookieHeaderFrom } from "@/lib/cookies";
 
-export const metadata: Metadata = {
-  title: "Projekty",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: localeParam } = await params;
+  if (!hasLocale(routing.locales, localeParam)) {
+    return {};
+  }
+  const locale = localeParam as AppLocale;
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return { title: { absolute: t("projects") } };
+}
 
-export default async function ProjectsPage(): Promise<ReactElement> {
+export default async function ProjectsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<ReactElement> {
+  const { locale: localeParam } = await params;
+  if (!hasLocale(routing.locales, localeParam)) {
+    notFound();
+  }
+  const locale = localeParam as AppLocale;
+  setRequestLocale(locale);
+
   const jar = await cookies();
   const cookieHeader = cookieHeaderFrom(jar);
 
@@ -30,12 +55,14 @@ export default async function ProjectsPage(): Promise<ReactElement> {
     projectsResult.status === 401 ||
     projectsResult.status >= 400
   ) {
-    redirect("/");
+    redirect({ href: "/", locale });
   }
+
+  const t = await getTranslations({ locale, namespace: "projects" });
 
   return (
     <>
-      <PageHead title="Projekty" />
+      <PageHead title={t("pageTitle")} />
       <div className="mx-auto w-full max-w-[var(--measure)] px-[clamp(1rem,3vw,2.2rem)] pt-6">
         <ProjectsPanel
           initialEmployers={employersResult.body as CatalogEmployer[]}

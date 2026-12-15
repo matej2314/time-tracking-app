@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
 import {
   useEffect,
   useState,
@@ -23,10 +24,7 @@ import type { DayFeedOpenSegment } from "@/features/day-feed/day-feed.types";
 import { useDayFeed } from "@/features/day-feed/use-day-feed";
 import { DailyStatsBlock } from "@/features/day-stats/daily-stats-block";
 import { loadDayStatistics } from "@/features/day-stats/load-day-statistics";
-import {
-  formatDuration,
-  segmentLabel,
-} from "@/features/tracking/tracking-format";
+import { formatDuration } from "@/features/tracking/tracking-format";
 import { useTrackingSession } from "@/features/tracking/use-tracking-session";
 import type { TrackingProjectOption } from "@/features/tracking/tracking.types";
 import { cn } from "@/lib/utils";
@@ -44,11 +42,13 @@ function FieldLabel({
   label,
   info,
   infoId,
+  hintAria,
 }: {
   htmlFor: string;
   label: string;
   info: string;
   infoId: string;
+  hintAria: string;
 }): ReactElement {
   return (
     <span className="group/info inline-flex items-center gap-1.5">
@@ -63,7 +63,7 @@ function FieldLabel({
           type="button"
           className="peer inline-flex size-[1.15rem] items-center justify-center border-0 bg-transparent p-0 text-muted-foreground hover:text-accent-foreground focus-visible:text-accent-foreground focus-visible:outline-none"
           aria-describedby={infoId}
-          aria-label={`Podpowiedź: ${label}`}
+          aria-label={hintAria}
         >
           <Icon icon="mdi:help-circle-outline" className="size-4" aria-hidden />
         </button>
@@ -115,6 +115,9 @@ export function TrackingPanel({
   initialProjects: TrackingProjectOption[];
   initialSession: TrackingSession | null;
 }): ReactElement {
+  const t = useTranslations("tracking");
+  const tDay = useTranslations("dayFeed");
+  const tCommon = useTranslations("common");
   const {
     projects,
     projectId,
@@ -164,42 +167,48 @@ export function TrackingPanel({
   }, [dayFeed.revision, dayFeed.dayKey]);
 
   const projectInfo = canStart
-    ? "Wybór projektu odblokowuje Start."
-    : "Projekt zablokowany na czas trwania sesji.";
+    ? t("projectUnlockHint")
+    : t("projectLocked");
   const taskInfo =
     selectedProject != null && selectedTasks.length === 0
-      ? "Ten projekt nie ma aktywnych zadań."
+      ? t("noActiveTasks")
       : canStart
-        ? "Brak wyboru nie blokuje startu."
-        : "Przy Resume task dziedziczy się po sesji.";
+        ? t("taskNoPickHint")
+        : t("resumeInheritsTask");
+  const segmentLabelText =
+    session == null || session.status === "stopped"
+      ? t("noSegment")
+      : session.status === "paused"
+        ? t("break")
+        : t("workInProgress");
   const showTaskSelect = selectedProject != null && selectedTasks.length > 0;
   const showTaskEmpty = selectedProject != null && selectedTasks.length === 0;
 
   return (
     <div className="w-full">
       <PageHead
-        title="Tracking"
+        title={t("pageTitle")}
         titleClassName="text-[16px] leading-none md:text-[1.6rem]"
         readouts={[
           {
-            label: "Czas pracy dziś",
+            label: t("workToday"),
             value: formatDuration(dayStats?.workDurationMs ?? 0),
           },
           {
-            label: "Przerwy dziś",
+            label: t("pauseToday"),
             value: formatDuration(dayStats?.pauseDurationMs ?? 0),
           },
         ]}
       />
 
       <div className="mx-auto w-full max-w-(--measure) px-[clamp(1rem,3vw,2.2rem)] pt-6 pb-8">
-        <section className="w-full min-w-0" aria-label="Licznik">
+        <section className="w-full min-w-0" aria-label={t("counter")}>
           <div className="border-b border-border pb-5">
             <p
               data-testid="tracking-segment-label"
               className="text-[0.7rem] tracking-[0.14em] text-muted-foreground uppercase"
             >
-              {segmentLabel(session)}
+              {segmentLabelText}
             </p>
             {/* Slot zawsze w DOM — bez skoku wysokości przy starcie sesji */}
             <p
@@ -260,7 +269,7 @@ export function TrackingPanel({
               </p>
               <div
                 role="group"
-                aria-label="Sterowanie sesją"
+                aria-label={t("sessionControls")}
                 data-testid="tracking-controls"
                 className="flex w-fit shrink-0 flex-nowrap self-end border border-(--border-strong) bg-card sm:mb-[calc(var(--timer-size)*0.16)]"
               >
@@ -278,7 +287,7 @@ export function TrackingPanel({
                   onClick={() => void call("start")}
                 >
                   <Icon icon="mdi:play" className="size-4 md:size-6" aria-hidden />
-                  Start
+                  {t("start")}
                 </Button>
                 <Button
                   type="button"
@@ -292,7 +301,7 @@ export function TrackingPanel({
                   onClick={() => void call("pause")}
                 >
                   <Icon icon="mdi:pause" className="size-4 md:size-6" aria-hidden />
-                  Pause
+                  {t("pause")}
                 </Button>
                 <Button
                   type="button"
@@ -310,7 +319,7 @@ export function TrackingPanel({
                     className="size-4 md:size-6"
                     aria-hidden
                   />
-                  Resume
+                  {t("resume")}
                 </Button>
                 <Button
                   type="button"
@@ -324,7 +333,7 @@ export function TrackingPanel({
                   onClick={() => void call("stop")}
                 >
                   <Icon icon="mdi:stop" className="size-4 md:size-6" aria-hidden />
-                  Stop
+                  {t("stop")}
                 </Button>
               </div>
             </div>
@@ -334,9 +343,10 @@ export function TrackingPanel({
             <div className="grid min-w-0 gap-1.5">
               <FieldLabel
                 htmlFor="tracking-project"
-                label="Projekt"
+                label={t("project")}
                 info={projectInfo}
                 infoId="tracking-project-info"
+                hintAria={tCommon("hintAria", { label: t("project") })}
               />
               <Select
                 value={projectId === "" ? PROJECT_EMPTY : projectId}
@@ -352,9 +362,9 @@ export function TrackingPanel({
                 }}
                 items={
                   projects.length === 0
-                    ? [{ value: PROJECT_EMPTY, label: "Brak projektów" }]
+                    ? [{ value: PROJECT_EMPTY, label: t("noProjects") }]
                     : [
-                      { value: PROJECT_EMPTY, label: "Wybierz projekt" },
+                      { value: PROJECT_EMPTY, label: t("pickProject") },
                       ...projects.map((p) => ({
                         value: p.id,
                         label: p.name,
@@ -368,15 +378,17 @@ export function TrackingPanel({
                   data-testid="tracking-project"
                   className="h-11 w-full min-w-0 data-[size=default]:h-11 text-base"
                 >
-                  <SelectValue placeholder="Wybierz projekt" />
+                  <SelectValue placeholder={t("pickProject")} />
                 </SelectTrigger>
                 <SelectContent>
                   {projects.length === 0 ? (
-                    <SelectItem value={PROJECT_EMPTY}>Brak projektów</SelectItem>
+                    <SelectItem value={PROJECT_EMPTY}>
+                      {t("noProjects")}
+                    </SelectItem>
                   ) : (
                     <>
                       <SelectItem value={PROJECT_EMPTY}>
-                        Wybierz projekt
+                        {t("pickProject")}
                       </SelectItem>
                       {projects.map((p) => (
                         <SelectItem key={p.id} value={p.id}>
@@ -392,9 +404,10 @@ export function TrackingPanel({
             <div className="grid min-w-0 gap-1.5">
               <FieldLabel
                 htmlFor="tracking-task"
-                label="Task (opcjonalnie)"
+                label={t("taskOptional")}
                 info={taskInfo}
                 infoId="tracking-task-info"
+                hintAria={tCommon("hintAria", { label: t("taskOptional") })}
               />
               {showTaskSelect ? (
                 <Select
@@ -404,7 +417,7 @@ export function TrackingPanel({
                     setTaskId(value === TASK_EMPTY ? "" : value);
                   }}
                   items={[
-                    { value: TASK_EMPTY, label: "Bez taska" },
+                    { value: TASK_EMPTY, label: tDay("noTask") },
                     ...selectedTasks.map((t) => ({
                       value: t.id,
                       label: t.taskName,
@@ -417,10 +430,10 @@ export function TrackingPanel({
                     data-testid="tracking-task"
                     className="h-11 w-full min-w-0 data-[size=default]:h-11 text-base"
                   >
-                    <SelectValue placeholder="Wybierz task" />
+                    <SelectValue placeholder={t("pickTask")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={TASK_EMPTY}>Bez taska</SelectItem>
+                    <SelectItem value={TASK_EMPTY}>{tDay("noTask")}</SelectItem>
                     {selectedTasks.map((t) => (
                       <SelectItem key={t.id} value={t.id}>
                         {t.taskName}
@@ -436,7 +449,7 @@ export function TrackingPanel({
                   aria-live="polite"
                 >
                   {showTaskEmpty
-                    ? "Projekt nie ma przypisanych zadań"
+                    ? t("taskNoAssigned")
                     : "\u00a0"}
                 </p>
               )}
@@ -448,7 +461,7 @@ export function TrackingPanel({
           items={dayFeed.items}
           openSegment={openSegmentFromSession(
             session,
-            selectedProject?.name ?? "—",
+            selectedProject?.name ?? tCommon("dash"),
             selectedProject?.employerName ?? "",
             selectedTask?.taskName ?? "",
           )}
@@ -469,7 +482,7 @@ export function TrackingPanel({
           projects={projects}
           openSegment={openSegmentFromSession(
             session,
-            selectedProject?.name ?? "—",
+            selectedProject?.name ?? tCommon("dash"),
             selectedProject?.employerName ?? "",
             selectedTask?.taskName ?? "",
           )}

@@ -29,9 +29,5 @@ graphify-out/
 .cursor
 .claude
 
-.gitignore
-LICENSE
-README.md
-Dockerfile
-*.md
-!packages/**/README.md
+# local pnpm store (agent/CI workarounds)
+.pnpm-store/

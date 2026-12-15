@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { envelopeToastMessage } from "@/lib/envelope-message";
 import { DatePicker } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -38,18 +40,6 @@ type Filters = {
   to: string;
 };
 
-function errorMessage(body: unknown, status: number): string {
-  if (
-    body != null &&
-    typeof body === "object" &&
-    "message" in body &&
-    typeof (body as { message: unknown }).message === "string"
-  ) {
-    return (body as { message: string }).message;
-  }
-  return `Błąd ${status}`;
-}
-
 function buildQuery(filters: Filters): string {
   const qs = new URLSearchParams();
   if (filters.projectId) qs.set("projectId", filters.projectId);
@@ -76,6 +66,12 @@ export function ExportPanel({
   initialEmployers: CatalogEmployer[];
   initialProjects: CatalogProject[];
 }): ReactElement {
+  const t = useTranslations("export");
+  const tTracking = useTranslations("tracking");
+  const tProjects = useTranslations("projects");
+  const tDay = useTranslations("dayFeed");
+  const tCommon = useTranslations("common");
+  const tErrors = useTranslations("errors");
   const [employers] = useState(initialEmployers);
   const [projects] = useState(initialProjects);
   const [filters, setFilters] = useState<Filters>({
@@ -86,14 +82,14 @@ export function ExportPanel({
   });
   const [loading, setLoading] = useState(false);
   const projectItems = [
-    { value: FILTER_ALL, label: "Wszystkie" },
+    { value: FILTER_ALL, label: tCommon("all") },
     ...projects.map((project) => ({
       value: project.id,
       label: project.name,
     })),
   ];
   const employerItems = [
-    { value: FILTER_ALL, label: "Wszystkie" },
+    { value: FILTER_ALL, label: tCommon("all") },
     ...employers.map((employer) => ({
       value: employer.id,
       label: employer.name,
@@ -107,7 +103,7 @@ export function ExportPanel({
       const res = await apiFetch(qs ? `/api/export?${qs}` : "/api/export");
       if (!res.ok) {
         const body: unknown = await res.json().catch(() => null);
-        toast.error(errorMessage(body, res.status));
+        toast.error(envelopeToastMessage(tErrors, body, res.status));
         return;
       }
       const blob = await res.blob();
@@ -118,7 +114,7 @@ export function ExportPanel({
       anchor.click();
       URL.revokeObjectURL(url);
     } catch {
-      toast.error("Nie udało się pobrać eksportu");
+      toast.error(t("failed"));
     } finally {
       setLoading(false);
     }
@@ -129,7 +125,7 @@ export function ExportPanel({
       <div className="grid grid-cols-1 gap-3 sm:max-md:grid-cols-2 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor="export-project" className={labelClassName}>
-            Projekt
+            {tTracking("project")}
           </Label>
           <Select
             value={asFilterValue(filters.projectId)}
@@ -152,7 +148,7 @@ export function ExportPanel({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={FILTER_ALL}>Wszystkie</SelectItem>
+              <SelectItem value={FILTER_ALL}>{tCommon("all")}</SelectItem>
               {projects.map((project) => (
                 <SelectItem key={project.id} value={project.id}>
                   {project.name}
@@ -164,7 +160,7 @@ export function ExportPanel({
 
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor="export-employer" className={labelClassName}>
-            Pracodawca
+            {tProjects("employer")}
           </Label>
           <Select
             value={asFilterValue(filters.employerId)}
@@ -187,7 +183,7 @@ export function ExportPanel({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={FILTER_ALL}>Wszystkie</SelectItem>
+              <SelectItem value={FILTER_ALL}>{tCommon("all")}</SelectItem>
               {employers.map((employer) => (
                 <SelectItem key={employer.id} value={employer.id}>
                   {employer.name}
@@ -199,7 +195,7 @@ export function ExportPanel({
 
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor="export-from" className={labelClassName}>
-            Od
+            {tDay("from")}
           </Label>
           <DatePicker
             id="export-from"
@@ -215,7 +211,7 @@ export function ExportPanel({
 
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor="export-to" className={labelClassName}>
-            Do
+            {tDay("to")}
           </Label>
           <DatePicker
             id="export-to"
@@ -237,7 +233,7 @@ export function ExportPanel({
           disabled={loading}
           onClick={() => void download()}
         >
-          {loading ? "Generowanie…" : "Pobierz .xlsx"}
+          {loading ? t("pending") : t("download")}
         </Button>
       </div>
     </div>

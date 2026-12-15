@@ -1,7 +1,7 @@
 ---
-wersja: 16
+wersja: 17
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-14
+data_modyfikacji: 2026-12-15
 ---
 
 # Przepływy danych — Time Tracking App
@@ -288,10 +288,12 @@ UI → BFF → GET /statistics/day → API (moduł statistics) → DB (agregacja
 ```
 
 - Zakres doby = **ta sama** semantyka bieżącej doby lokalnej co feed (sekcja 6a).
-- Odpowiedź: suma `work`, suma `pause`, lista per projekt (nazwa + suma `work`); bez liczby interwałów.
-- UI **nie** wylicza sum z elementów feedu — czyta gotowy agregat.
+- Odpowiedź na poziomie doby: suma `work`, suma `pause` (bez liczby interwałów).
+- Lista per projekt: nazwa + suma `work` + suma `pause` + **uporządkowane segmenty** (typ `work` \| `pause` + czas w ms) — pod pasek „Projekty” jak Ribbon na `/home`.
+- UI **nie** wylicza sum ani segmentów z elementów feedu — czyta gotowy agregat.
 - Po zdarzeniu SSE feedu dnia: **ponowny** odczyt `GET /statistics/day` (BFF → API). Kontrakt transportu SSE feedu **bez zmian**.
 - Brak nowych tabel — agregacja z istniejących interwałów.
+- `GET /statistics/summary` / sekcja 6a″ — **bez** wymogu tych samych segmentów / `pause` per projekt w tym etapie.
 
 ---
 

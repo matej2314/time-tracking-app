@@ -6,7 +6,9 @@ import {
   type FormEvent,
   type ReactElement,
 } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { envelopeToastMessage } from "@/lib/envelope-message";
 import { Icon } from "@iconify/react";
 import { meetsRegisterPasswordPolicy } from "@time-tracking/shared";
 import { toast } from "sonner";
@@ -63,6 +65,8 @@ export function LoginForm({
   registrationEnabled,
   googleLoginEnabled,
 }: LoginFormProps): ReactElement {
+  const t = useTranslations("auth");
+  const tErrors = useTranslations("errors");
   const router = useRouter();
   const [tab, setTab] = useState<AuthTab>("login");
   const [login, setLogin] = useState("");
@@ -83,11 +87,11 @@ export function LoginForm({
       "google_auth",
     );
     if (status === "denied") {
-      toast.error("Logowanie Google anulowane");
+      toast.error(t("googleDenied"));
     } else if (status === "error") {
-      toast.error("Logowanie Google nieudane");
+      toast.error(t("googleFailed"));
     }
-  }, []);
+  }, [t]);
 
   async function onSubmit(event: FormEvent): Promise<void> {
     event.preventDefault();
@@ -99,10 +103,8 @@ export function LoginForm({
         body: JSON.stringify({ login, password }),
       });
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          message?: string;
-        } | null;
-        toast.error(data?.message ?? "Logowanie nieudane");
+        const body: unknown = await res.json().catch(() => null);
+        toast.error(envelopeToastMessage(tErrors, body, res.status));
         return;
       }
       router.push("/home");
@@ -118,13 +120,11 @@ export function LoginForm({
       return;
     }
     if (regPassword !== regPasswordConfirm) {
-      toast.error("Hasła muszą być takie same");
+      toast.error(t("passwordMismatch"));
       return;
     }
     if (!meetsRegisterPasswordPolicy(regPassword)) {
-      toast.error(
-        "Hasło: 12–32 znaków, co najmniej 1 cyfra, 1 wielka litera (A–Z) i 1 znak specjalny z listy !@#$%^&*()_+-=[]{}|;:,.<>?",
-      );
+      toast.error(t("passwordPolicy"));
       return;
     }
     setPending(true);
@@ -139,13 +139,11 @@ export function LoginForm({
         }),
       });
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          message?: string;
-        } | null;
-        toast.error(data?.message ?? "Rejestracja nieudana");
+        const body: unknown = await res.json().catch(() => null);
+        toast.error(envelopeToastMessage(tErrors, body, res.status));
         return;
       }
-      toast.success("Konto utworzone. Zaloguj się.");
+      toast.success(t("registerSuccess"));
       setTab("login");
       setLogin(regEmail);
       setPassword("");
@@ -163,7 +161,7 @@ export function LoginForm({
       <div
         className="flex border-b border-[color:var(--border-strong)]"
         role="tablist"
-        aria-label="Logowanie i rejestracja"
+        aria-label={t("tabsAria")}
       >
         <button
           type="button"
@@ -178,7 +176,7 @@ export function LoginForm({
             setTab("login");
           }}
         >
-          Zaloguj
+          {t("loginTab")}
         </button>
         <button
           type="button"
@@ -193,7 +191,7 @@ export function LoginForm({
             setTab("register");
           }}
         >
-          Utwórz konto
+          {t("registerTab")}
         </button>
       </div>
 
@@ -201,7 +199,7 @@ export function LoginForm({
         <form onSubmit={onSubmit} className="grid gap-4">
           <p className="grid gap-[0.3rem]">
             <Label htmlFor="login" className={fieldLabelClass}>
-              E-mail
+              {t("loginLabel")}
             </Label>
             <Input
               id="login"
@@ -217,7 +215,7 @@ export function LoginForm({
           </p>
           <p className="grid gap-[0.3rem]">
             <Label htmlFor="password" className={fieldLabelClass}>
-              Hasło
+              {t("passwordLabel")}
             </Label>
             <span className="relative flex">
               <Input
@@ -233,8 +231,8 @@ export function LoginForm({
               <PasswordToggle
                 shown={showLoginPassword}
                 onToggle={() => setShowLoginPassword((v) => !v)}
-                labelShow="Pokaż hasło"
-                labelHide="Ukryj hasło"
+                labelShow={t("showPassword")}
+                labelHide={t("hidePassword")}
               />
             </span>
           </p>
@@ -244,12 +242,12 @@ export function LoginForm({
             disabled={pending}
             className="w-full justify-center rounded-none"
           >
-            {pending ? "Logowanie…" : "Zaloguj"}
+            {pending ? t("pendingLogin") : t("submitLogin")}
           </Button>
           {googleLoginEnabled ? (
             <>
               <p className="flex items-center gap-[0.7rem] text-[0.8rem] tracking-[0.1em] text-muted-foreground uppercase before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
-                lub
+                {t("orDivider")}
               </p>
               <Button
                 type="button"
@@ -262,7 +260,7 @@ export function LoginForm({
                 }}
               >
                 <Icon icon="mdi:google" className="size-4" aria-hidden />
-                Zaloguj się przez Google
+                {t("googleCta")}
               </Button>
             </>
           ) : null}
@@ -271,7 +269,7 @@ export function LoginForm({
         <form onSubmit={onRegisterSubmit} className="grid gap-4">
           <p className="grid gap-[0.3rem]">
             <Label htmlFor="reg-email" className={fieldLabelClass}>
-              E-mail
+              {t("emailLabel")}
             </Label>
             <Input
               id="reg-email"
@@ -288,14 +286,14 @@ export function LoginForm({
           <p className="grid gap-[0.3rem]">
             <span className="inline-flex items-center gap-[0.3rem]">
               <Label htmlFor="reg-password" className={fieldLabelClass}>
-                Hasło
+                {t("passwordLabel")}
               </Label>
               {registrationEnabled ? (
                 <button
                   type="button"
                   className="group relative inline-flex size-[1.15rem] items-center justify-center border-0 bg-transparent p-0 text-muted-foreground hover:text-accent-foreground focus-visible:text-accent-foreground"
                   aria-describedby="reg-password-policy"
-                  aria-label="Wymagania hasła"
+                  aria-label={t("passwordRequirementsAria")}
                 >
                   <Icon
                     icon="mdi:help-circle-outline"
@@ -307,11 +305,9 @@ export function LoginForm({
                     role="tooltip"
                     className="pointer-events-none invisible absolute bottom-[calc(100%+0.45rem)] left-1/2 z-20 w-max max-w-[min(18rem,70vw)] -translate-x-1/2 border border-[color:var(--border-strong)] bg-card px-[0.65rem] py-[0.55rem] text-left text-[0.78rem] leading-[1.4] font-normal tracking-normal text-muted-foreground normal-case opacity-0 transition-[opacity,visibility] duration-[120ms] ease-[cubic-bezier(0.4,0,0.3,1)] group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100 after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-[5px] after:border-transparent after:border-t-[color:var(--border-strong)]"
                   >
-                    12–32 znaki, co najmniej jedna cyfra, jedna wielka litera i
-                    jeden znak specjalny z zestawu{" "}
-                    <code className="text-[0.72rem] break-all">
-                      !@#$%^&*()_+-=[]{ }|;:,.&lt;&gt;?
-                    </code>
+                    {t("passwordPolicyDetail", {
+                      symbols: "!@#$%^&*()_+-=[]{}|;:,.<>?",
+                    })}
                   </span>
                 </button>
               ) : null}
@@ -331,15 +327,15 @@ export function LoginForm({
               <PasswordToggle
                 shown={showRegPassword}
                 onToggle={() => setShowRegPassword((v) => !v)}
-                labelShow="Pokaż hasło"
-                labelHide="Ukryj hasło"
+                labelShow={t("showPassword")}
+                labelHide={t("hidePassword")}
                 disabled={!registrationEnabled}
               />
             </span>
           </p>
           <p className="grid gap-[0.3rem]">
             <Label htmlFor="reg-password2" className={fieldLabelClass}>
-              Powtórz hasło
+              {t("passwordConfirmLabel")}
             </Label>
             <span className="relative flex">
               <Input
@@ -356,8 +352,8 @@ export function LoginForm({
               <PasswordToggle
                 shown={showRegPasswordConfirm}
                 onToggle={() => setShowRegPasswordConfirm((v) => !v)}
-                labelShow="Pokaż powtórzone hasło"
-                labelHide="Ukryj powtórzone hasło"
+                labelShow={t("showPasswordConfirm")}
+                labelHide={t("hidePasswordConfirm")}
                 disabled={!registrationEnabled}
               />
             </span>
@@ -368,11 +364,11 @@ export function LoginForm({
             disabled={!registrationEnabled || pending}
             className="w-full justify-center rounded-none"
           >
-            {pending ? "Tworzenie…" : "Utwórz konto"}
+            {pending ? t("pendingRegister") : t("submitRegister")}
           </Button>
           {!registrationEnabled ? (
             <p className="text-[0.85rem] text-muted-foreground">
-              Rejestracja dostępna tylko w production.
+              {t("registrationDevOnly")}
             </p>
           ) : null}
         </form>
