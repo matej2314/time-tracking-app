@@ -11,10 +11,15 @@ import type { TrackingProjectOption } from "@/features/tracking/tracking.types";
 import { displayEmployerLabel } from "@/lib/employer-label";
 import { cn } from "@/lib/utils";
 
-function pauseShareLabel(workMs: number, pauseMs: number): string {
+function pauseShareLabel(
+  workMs: number,
+  pauseMs: number,
+  dash: string,
+  formatPercent: (percent: number) => string,
+): string {
   const total = workMs + pauseMs;
-  if (total <= 0) return "—";
-  return `${Math.round((pauseMs / total) * 100)} %`;
+  if (total <= 0) return dash;
+  return formatPercent(Math.round((pauseMs / total) * 100));
 }
 
 export function DailyStatsBlock({
@@ -122,7 +127,18 @@ export function DailyStatsBlock({
             <p className="text-muted-foreground">{t("loadFailed")}</p>
           ) : (
             <div className="grid gap-4">
-              <dl className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-x-6 gap-y-3.5 border-b border-border pb-3.5">
+              <dl className="grid grid-cols-2 gap-x-6 gap-y-3.5 border-b border-border pb-3.5 md:grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">
+                <div>
+                  <dt className="text-[0.68rem] tracking-[0.12em] text-muted-foreground uppercase">
+                    {t("total")}
+                  </dt>
+                  <dd className="mt-0.5 font-heading text-[1.45rem] tabular-nums">
+                    {formatHumanDurationI18n(
+                      stats.workDurationMs + stats.pauseDurationMs,
+                      tCommon,
+                    )}
+                  </dd>
+                </div>
                 <div>
                   <dt className="text-[0.68rem] tracking-[0.12em] text-muted-foreground uppercase">
                     {t("workTime")}
@@ -147,6 +163,8 @@ export function DailyStatsBlock({
                     {pauseShareLabel(
                       stats.workDurationMs,
                       stats.pauseDurationMs,
+                      tCommon("dash"),
+                      (percent) => t("breakSharePercent", { percent }),
                     )}
                   </dd>
                 </div>
@@ -163,7 +181,9 @@ export function DailyStatsBlock({
                   <div className="grid gap-2">
                     {(() => {
                       const max = Math.max(
-                        ...stats.projects.map((p) => p.workDurationMs),
+                        ...stats.projects.map(
+                          (p) => p.workDurationMs + p.pauseDurationMs,
+                        ),
                         1,
                       );
                       return stats.projects.map((p) => {
@@ -176,6 +196,8 @@ export function DailyStatsBlock({
                           tCommon("ownProject"),
                           tCommon("dash"),
                         );
+                        const totalMs =
+                          p.workDurationMs + p.pauseDurationMs;
                         return (
                           <div
                             key={p.projectId}
@@ -188,20 +210,43 @@ export function DailyStatsBlock({
                               <span className="text-[0.8rem] text-muted-foreground">
                                 {employer}
                               </span>
+                              <br />
+                              <span className="text-[0.75rem] text-muted-foreground">
+                                {t("projectWork", {
+                                  work: formatHumanDurationI18n(
+                                    p.workDurationMs,
+                                    tCommon,
+                                  ),
+                                })}
+                                {" · "}
+                                {t("projectBreaks", {
+                                  breaks: formatHumanDurationI18n(
+                                    p.pauseDurationMs,
+                                    tCommon,
+                                  ),
+                                })}
+                              </span>
                             </span>
                             <span
-                              className="h-2.5 border border-border bg-secondary sm:order-none order-last"
+                              className="flex h-3.25 overflow-hidden border border-border bg-secondary sm:order-0 order-last"
                               aria-hidden
                             >
-                              <i
-                                className="block h-full bg-primary"
-                                style={{
-                                  width: `${Math.max(2, (p.workDurationMs / max) * 100)}%`,
-                                }}
-                              />
+                              {p.segments.map((seg, i) => (
+                                <i
+                                  key={`${p.projectId}-${i}`}
+                                  className={
+                                    seg.type === "work"
+                                      ? "block h-full bg-primary"
+                                      : "block h-full bg-[repeating-linear-gradient(135deg,var(--border-strong)_0_3px,transparent_3px_7px)]"
+                                  }
+                                  style={{
+                                    width: `${Math.max(0, (seg.durationMs / max) * 100)}%`,
+                                  }}
+                                />
+                              ))}
                             </span>
                             <span className="font-heading shrink-0 tabular-nums">
-                              {formatHumanDurationI18n(p.workDurationMs, tCommon)}
+                              {formatHumanDurationI18n(totalMs, tCommon)}
                             </span>
                           </div>
                         );

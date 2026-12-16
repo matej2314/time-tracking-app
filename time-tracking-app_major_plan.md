@@ -2123,7 +2123,7 @@
 
 ## Faza 36 — i18n frontendu (PL / EN, next-intl)
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Rozszerzenie względem **Fazy 31** (menu użytkownika / rail — `WYKONANY`): switcher języka w dropdownie (kolejność: motyw → język → Klucze API → Sheets → Wyloguj), bez przepisywania kroków 31.x. Dwujęzyczny chrome UI (`pl` / `en`) z `next-intl`, katalogiem `apps/frontend/locale`, routingiem `as-needed`, preferencją przeglądarki + fallback `en`, cookie (bez pola języka w profilu API). Milestone mockup 1 (`OSIĄGNIĘTY`) — **bez zmian**. Kontrakt: `docs/frontend_ux.md`, `docs/architektura_katalogi_pliki.md`, `docs/dictionary.md`, `docs/dokumentacja_koncepcyjna.md`, `SPEC-FRONTEND.md` (F-22 / F-18), `SPEC-GRANICE.md`.
 
@@ -2135,7 +2135,7 @@
 
 ### Krok 36.1 — Katalog locale + wiring next-intl
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** `apps/frontend/locale` + `next-intl`: routing `as-needed`, preferencja przeglądarki, fallback `en`, cookie.
 
@@ -2145,7 +2145,7 @@
 
 ### Krok 36.2 — Migracja copy UI do katalogu
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Migracja tekstów aplikacji (chrome, etykiety, toasty UI, login `/`, `metadata.title`) do `pl.json` / `en.json` — **bez** treści użytkownika.
 
@@ -2155,7 +2155,7 @@
 
 ### Krok 36.3 — Switcher języka w menu użytkownika
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Switcher w dropdownie menu użytkownika (kolejność jak w kontrakcie). Odniesienie do **Fazy 31** (`WYKONANY`) — rozszerzenie menu, bez przepisywania 31.x.
 
@@ -2165,7 +2165,7 @@
 
 ### Krok 36.4 — Mapowanie envelope `code` → i18n
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Znane `code` z envelope API mapowane na klucze i18n po stronie UI; surowy message API poza kanonem tłumaczenia.
 
@@ -2177,7 +2177,7 @@
 
 ## Faza 37 — `/home` UX: Łącznie, paski work/pause, paginacja; mobile Usuń na `/summary`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Rozszerzenie powierzchni `/home` (Statystyki dzienne + Interwały dobowe) oraz alignmentu mobilnego Usuń na `/summary` — bez przepisywania Faz **20.5** / **20.7** / **32** / **34** / **36** (`WYKONANY` / istniejące kroki). API: rozszerzenie `GET /statistics/day` + typów `DayStatistics*` o `pauseDurationMs` per projekt i uporządkowane segmenty (typ + ms) — baza = kontrakt statistics z Fazy **20.5**. UI `/home`: metryka **„Łącznie”**; paski projektów jak Ribbon (13px; łącznie na końcu; praca/przerwy pod pracodawcą); paginacja client-side Interwałów (10); listwa do lewej i metryki 2×2 na `&lt; md` — odniesienie do Faz **32** / **20.5** oraz katalogu i18n z Fazy **36**. UI `/summary` mobile: Usuń do prawej — odniesienie do powierzchni summary (Fazy **20.7** / **34**). **Bez** parity pasków summary vs home; **bez** zmian API feedu / `GET /statistics/summary`. Kontrakt: `docs/frontend_ux.md`, `docs/dictionary.md`, `docs/data_flow.md` (6a′), `docs/dokumentacja_komunikacji.md`, `SPEC-FRONTEND.md` (F-4 / F-6a / F-10 / F-22), `SPEC-KOMUNIKACJA.md` (F-14 / F-15).
 
@@ -2191,7 +2191,7 @@
 
 ### Krok 37.1 — API / shared: rozszerzenie `GET /statistics/day`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Rozszerzenie odpowiedzi day i typów `DayStatistics*` o sumę `pause` per projekt oraz uporządkowane segmenty (typ `work`\|`pause` + ms). Odniesienie do **Fazy 20.5** (`WYKONANY`) jako bazy kontraktu statistics — **bez** przepisywania kroków 20.5.x. `GET /statistics/summary` bez tych samych segmentów w tej fazie.
 
@@ -2201,7 +2201,7 @@
 
 ### Krok 37.2 — UI `/home`: Łącznie, paski, paginacja, alignment mobile
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Statystyki dzienne (Łącznie; paski 13px work+pause; łącznie na końcu; praca/przerwy pod pracodawcą; metryki 2×2 na `&lt; md`); Interwały dobowe — paginacja client-side 10 + clamp; listwa sterowania do lewej na `&lt; md`. Odniesienie do Faz **32** / **20.5** (`WYKONANY`) oraz założenie katalogu i18n z Fazy **36** — bez przepisywania ich kroków.
 
@@ -2211,7 +2211,7 @@
 
 ### Krok 37.3 — UI `/summary` mobile: Usuń do prawej
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Viewport `&lt; md`: buttony Usuń w wierszach tabeli wyrównane do prawej; desktop bez zmian. Odniesienie do powierzchni summary (Fazy **20.7** / **34**) — bez przepisywania `WYKONANY`; bez zmiany wzorca paska „Statystyki” na summary.
 
@@ -2223,7 +2223,9 @@
 
 ## MILESTONE — `/home` UX: Łącznie, paski work/pause, paginacja (+ mobile Usuń `/summary`)
 
-**Opis:** Bramka po **Fazie 37**. Domknięcie powierzchni UX `/home` (Łącznie, paski, paginacja Interwałów, alignment mobile) oraz Usuń do prawej na `/summary` mobile — bez parity pasków summary. Status `OSIĄGNIĘTY` dopiero po DoD Fazy 37 (poza legalizacją aux).
+**Status:** `OSIĄGNIĘTY`
+
+**Opis:** Bramka po **Fazie 37** (`WYKONANY`). Domknięcie powierzchni UX `/home` (Łącznie, paski, paginacja Interwałów, alignment mobile) oraz Usuń do prawej na `/summary` mobile — bez parity pasków summary.
 
 ---
 

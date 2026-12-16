@@ -196,11 +196,15 @@
   "dayStats": {
     "title": "Daily statistics",
     "loadFailed": "Could not load statistics",
+    "total": "Total",
     "workTime": "Work time",
     "breaks": "Breaks",
     "breakShare": "Break share",
+    "breakSharePercent": "{percent} %",
     "projectsSection": "Projects",
-    "emptyProjects": "No work time to break down by project.",
+    "projectWork": "work {work}",
+    "projectBreaks": "breaks {breaks}",
+    "emptyProjects": "No time to break down by project.",
     "summaryLine": "work {work} · breaks {breaks}"
   },
   "employers": {

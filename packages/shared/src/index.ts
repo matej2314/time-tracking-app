@@ -64,6 +64,9 @@ export type { DayFeedEvent, DayFeedInterval } from "./day-feed";
 export type {
   DayStatistics,
   DayStatisticsProject,
+  DayStatisticsSegment,
+  SummaryStatistics,
+  SummaryStatisticsProject,
 } from "./statistics";
 
 export {

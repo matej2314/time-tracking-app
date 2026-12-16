@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { envelopeToastMessage } from "@/lib/envelope-message";
 import { Button } from "@/components/ui/button";
 import { Collapse } from "@/components/ui/collapse";
+import { Label } from "@/components/ui/label";
 import { CONFIRM_TOASTER_ID } from "@/components/ui/sonner";
 import { AddIntervalDialog } from "@/features/day-feed/add-interval-dialog";
 import type {
@@ -22,6 +23,12 @@ import { employerSubtitleLabel } from "@/lib/employer-label";
 import { cn } from "@/lib/utils";
 
 export type { DayFeedOpenSegment };
+
+const DAY_FEED_PAGE_SIZE = 10;
+
+type SpineEntry =
+  | { kind: "open"; segment: DayFeedOpenSegment }
+  | { kind: "closed"; item: DayFeedListItem };
 
 function formatClock(
   isoOrDate: string | Date,
@@ -74,7 +81,7 @@ function OpenSpineItem({
       data-open="true"
       className={cn(
         "relative grid grid-cols-1 items-center gap-x-4 gap-y-2 border-b border-border py-2.5 pr-2 pl-4 transition-colors hover:bg-secondary sm:grid-cols-[7.5rem_minmax(0,1fr)_auto]",
-        "before:absolute before:top-1/2 before:left-[-1px] before:h-0.5 before:w-[1.1rem] before:-translate-y-1/2 before:bg-destructive",
+        "before:absolute before:top-1/2 before:left-px before:h-0.5 before:w-[1.1rem] before:-translate-y-1/2 before:bg-destructive",
       )}
     >
       <span className="font-heading text-[0.95rem] tabular-nums">
@@ -93,10 +100,10 @@ function OpenSpineItem({
       <div className="grid grid-cols-[auto_auto] items-center justify-items-end gap-x-4 gap-y-1.5">
         <span
           className={cn(
-            "text-[0.72rem] tracking-[0.1em] uppercase",
+            "text-[0.72rem] tracking-widest uppercase",
             segment.type === "work"
               ? "text-accent-foreground"
-              : "text-[color:var(--warn-ink)]",
+              : "text-(--warn-ink)",
           )}
         >
           {segment.type === "work" ? t("typeWork") : t("typePause")}
@@ -135,10 +142,10 @@ function ClosedSpineItem({
       data-open="false"
       className={cn(
         "relative grid grid-cols-1 items-center gap-x-4 gap-y-2 border-b border-border py-2.5 pr-2 pl-4 transition-colors hover:bg-secondary sm:grid-cols-[7.5rem_minmax(0,1fr)_auto]",
-        "before:absolute before:top-1/2 before:left-[-1px] before:h-0.5 before:-translate-y-1/2",
+        "before:absolute before:top-1/2 before:left-px before:h-0.5 before:-translate-y-1/2",
         item.type === "work"
           ? "before:w-[0.85rem] before:bg-primary"
-          : "before:w-2 before:bg-[color:var(--border-strong)]",
+          : "before:w-2 before:bg-(--border-strong)",
       )}
     >
       <span className="font-heading text-[0.95rem] tabular-nums">
@@ -160,10 +167,10 @@ function ClosedSpineItem({
       <div className="grid grid-cols-[auto_auto] items-center justify-items-end gap-x-4 gap-y-1.5">
         <span
           className={cn(
-            "text-[0.72rem] tracking-[0.1em] uppercase",
+            "text-[0.72rem] tracking-widest uppercase",
             item.type === "work"
               ? "text-accent-foreground"
-              : "text-[color:var(--warn-ink)]",
+              : "text-(--warn-ink)",
           )}
         >
           {item.type === "work" ? t("typeWork") : t("typePause")}
@@ -202,6 +209,7 @@ export function DayFeedList({
   const tErrors = useTranslations("errors");
   const [open, setOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const [page, setPage] = useState(1);
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -210,7 +218,22 @@ export function DayFeedList({
     return () => window.clearInterval(id);
   }, [openSegment]);
 
-  const totalCount = items.length + (openSegment != null ? 1 : 0);
+  const spineLength = items.length + (openSegment != null ? 1 : 0);
+  const totalPages = Math.max(1, Math.ceil(spineLength / DAY_FEED_PAGE_SIZE));
+
+  useEffect(() => {
+    setPage((p) => Math.min(Math.max(1, p), totalPages));
+  }, [totalPages]);
+
+  const spine: SpineEntry[] = [
+    ...(openSegment != null
+      ? [{ kind: "open" as const, segment: openSegment }]
+      : []),
+    ...items.map((item) => ({ kind: "closed" as const, item })),
+  ];
+  const start = (page - 1) * DAY_FEED_PAGE_SIZE;
+  const pageEntries = spine.slice(start, start + DAY_FEED_PAGE_SIZE);
+  const totalCount = spineLength;
 
   function confirmDelete(item: DayFeedListItem): void {
     toast(t("deleteIntervalConfirm"), {
@@ -310,21 +333,105 @@ export function DayFeedList({
               <p className="text-sm">{t("emptyBody")}</p>
             </div>
           ) : (
-            <ul
-              className="relative m-0 list-none py-0 pl-[1.1rem] before:absolute before:top-2 before:bottom-2 before:left-0 before:w-px before:bg-[color:var(--border-strong)]"
-              data-testid="day-feed-spine"
-            >
-              {openSegment != null ? (
-                <OpenSpineItem segment={openSegment} now={now} />
+            <>
+              <ul
+                    className="relative m-0 list-none py-0 pl-[1.1rem] before:absolute before:top-2 before:bottom-2 before:left-0 before:w-px before:bg-(--border-strong)"
+                data-testid="day-feed-spine"
+              >
+                {pageEntries.map((entry) =>
+                  entry.kind === "open" ? (
+                    <OpenSpineItem
+                      key="open"
+                      segment={entry.segment}
+                      now={now}
+                    />
+                  ) : (
+                    <ClosedSpineItem
+                      key={entry.item.id}
+                      item={entry.item}
+                      onConfirmDelete={confirmDelete}
+                    />
+                  ),
+                )}
+              </ul>
+              {spineLength > 0 ? (
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="h-11 md:h-8"
+                    disabled={page <= 1}
+                    data-testid="day-feed-page-prev"
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  >
+                    {tCommon("prevPage")}
+                  </Button>
+                  <span className="text-muted-foreground">
+                    {tCommon("pageOf", {
+                      page,
+                      total: totalPages,
+                    })}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="h-11 md:h-8"
+                    disabled={page >= totalPages}
+                    data-testid="day-feed-page-next"
+                    onClick={() =>
+                      setPage((p) => Math.min(totalPages, p + 1))
+                    }
+                  >
+                    {tCommon("nextPage")}
+                  </Button>
+                  <form
+                    className="flex items-center gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const raw = new FormData(e.currentTarget).get("page");
+                      const n =
+                        typeof raw === "string"
+                          ? Number.parseInt(raw, 10)
+                          : NaN;
+                      if (
+                        !Number.isFinite(n) ||
+                        n < 1 ||
+                        n > totalPages
+                      ) {
+                        toast.error(tCommon("invalidPage"));
+                        return;
+                      }
+                      setPage(n);
+                    }}
+                  >
+                    <Label htmlFor="day-feed-jump-page" className="sr-only">
+                      {tCommon("pageJump")}
+                    </Label>
+                    <input
+                      id="day-feed-jump-page"
+                      name="page"
+                      type="number"
+                      min={1}
+                      max={totalPages}
+                      defaultValue={page}
+                      key={page}
+                      className="h-8 w-16 border border-border bg-background px-2 text-sm tabular-nums"
+                      data-testid="day-feed-jump-page"
+                      disabled={totalPages <= 1}
+                    />
+                    <Button
+                      type="submit"
+                      variant="outline"
+                      size="sm"
+                      data-testid="day-feed-jump-submit"
+                      disabled={totalPages <= 1}
+                    >
+                      {tCommon("pageJump")}
+                    </Button>
+                  </form>
+                </div>
               ) : null}
-              {items.map((item) => (
-                <ClosedSpineItem
-                  key={item.id}
-                  item={item}
-                  onConfirmDelete={confirmDelete}
-                />
-              ))}
-            </ul>
+            </>
           )}
         </div>
       </Collapse>

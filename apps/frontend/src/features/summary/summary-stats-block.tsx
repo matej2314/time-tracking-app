@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactElement } from "react";
 import { Collapse } from "@/components/ui/collapse";
 import { loadSummaryStatistics } from "@/features/summary/load-summary-statistics";
 import { cn } from "@/lib/utils";
-import type { DayStatistics } from "@time-tracking/shared";
+import type { SummaryStatistics } from "@time-tracking/shared";
 
 function formatDuration(ms: number): string {
   const totalSec = Math.floor(ms / 1000);
@@ -16,7 +16,7 @@ function formatDuration(ms: number): string {
   return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
 }
 
-function isEmptyAggregate(stats: DayStatistics): boolean {
+function isEmptyAggregate(stats: SummaryStatistics): boolean {
   return (
     stats.workDurationMs === 0 &&
     stats.pauseDurationMs === 0 &&
@@ -32,7 +32,7 @@ export function SummaryStatsBlock({
   const t = useTranslations("summary");
   const tStats = useTranslations("dayStats");
   const [open, setOpen] = useState(false);
-  const [stats, setStats] = useState<DayStatistics | null>(null);
+  const [stats, setStats] = useState<SummaryStatistics | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {

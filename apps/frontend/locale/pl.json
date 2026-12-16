@@ -196,11 +196,15 @@
   "dayStats": {
     "title": "Statystyki dzienne",
     "loadFailed": "Nie udało się wczytać",
+    "total": "Łącznie",
     "workTime": "Czas pracy",
     "breaks": "Przerwy",
     "breakShare": "Udział przerw",
+    "breakSharePercent": "{percent} %",
     "projectsSection": "Projekty",
-    "emptyProjects": "Brak czasu pracy do rozbicia na projekty.",
+    "projectWork": "praca {work}",
+    "projectBreaks": "przerwy {breaks}",
+    "emptyProjects": "Brak czasu do rozbicia na projekty.",
     "summaryLine": "praca {work} · przerwy {breaks}"
   },
   "employers": {

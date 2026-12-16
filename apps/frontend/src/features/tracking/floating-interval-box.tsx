@@ -95,6 +95,31 @@ export function FloatingIntervalBox(): ReactElement | null {
     );
   }, [expanded]);
 
+  const boxActive = tracking.ready && expanded != null;
+
+  useEffect(() => {
+    if (!boxActive) return;
+
+    function onKeyDown(event: KeyboardEvent): void {
+      if (event.code !== "Space" || event.repeat) return;
+      const target = event.target;
+      if (target instanceof Element) {
+        if (
+          target.closest(
+            "input, textarea, select, [contenteditable='true'], [role='textbox'], [role='combobox'], [role='searchbox']",
+          )
+        ) {
+          return;
+        }
+      }
+      event.preventDefault();
+      setExpanded((current) => (current == null ? current : !current));
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [boxActive]);
+
   if (!tracking.ready || expanded == null) {
     return null;
   }
@@ -146,13 +171,13 @@ export function FloatingIntervalBox(): ReactElement | null {
       data-floating-interval-box=""
       data-expanded={expanded ? "true" : "false"}
       className={cn(
-        "fixed right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[60] flex flex-col",
+        "fixed right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-60 flex flex-col",
         "border border-border bg-card shadow-md",
         "transition-[width,max-width,padding,border-radius,gap]",
         easeOut,
         expanded
-          ? "w-[min(100vw-1.5rem,33rem)] gap-2 rounded-[var(--radius)] p-3"
-          : "max-w-[min(100vw-1.5rem,33rem)] gap-0 rounded-[var(--radius)] px-2 py-1",
+          ? "w-[min(100vw-1.5rem,33rem)] gap-2 rounded-(--radius) p-3"
+          : "max-w-[min(100vw-1.5rem,33rem)] gap-0 rounded-(--radius) px-2 py-1",
       )}
       aria-label={tFloat("ariaBox")}
     >

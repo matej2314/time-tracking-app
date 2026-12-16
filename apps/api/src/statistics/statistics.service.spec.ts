@@ -8,7 +8,7 @@ const from = new Date("2026-03-08T00:00:00.000Z");
 const to = new Date("2026-03-08T23:59:59.999Z");
 
 describe("StatisticsService.day", () => {
-  it("sums work/pause and per-project work for closed intervals in window", async () => {
+  it("sums work/pause, per-project pause, and ordered segments", async () => {
     const findMany = jest.fn(async () => [
       {
         type: "work" as const,
@@ -37,6 +37,15 @@ describe("StatisticsService.day", () => {
           project: { name: "Beta" },
         },
       },
+      {
+        type: "pause" as const,
+        startedAt: new Date("2026-03-08T13:00:00.000Z"),
+        endedAt: new Date("2026-03-08T13:10:00.000Z"),
+        tracking: {
+          projectId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+          project: { name: "Gamma" },
+        },
+      },
     ]);
     const service = new StatisticsService({
       trackingInterval: { findMany },
@@ -54,20 +63,35 @@ describe("StatisticsService.day", () => {
             { tracking: { userId } },
           ],
         },
+        orderBy: { startedAt: "asc" },
       }),
     );
     expect(result.workDurationMs).toBe(3_600_000 + 1_800_000);
-    expect(result.pauseDurationMs).toBe(900_000);
+    expect(result.pauseDurationMs).toBe(900_000 + 600_000);
     expect(result.projects).toEqual([
       {
         projectId: asProjectId("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"),
         projectName: "Alpha",
         workDurationMs: 3_600_000,
+        pauseDurationMs: 900_000,
+        segments: [
+          { type: "work", durationMs: 3_600_000 },
+          { type: "pause", durationMs: 900_000 },
+        ],
       },
       {
         projectId: asProjectId("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"),
         projectName: "Beta",
         workDurationMs: 1_800_000,
+        pauseDurationMs: 0,
+        segments: [{ type: "work", durationMs: 1_800_000 }],
+      },
+      {
+        projectId: asProjectId("cccccccc-cccc-4ccc-8ccc-cccccccccccc"),
+        projectName: "Gamma",
+        workDurationMs: 0,
+        pauseDurationMs: 600_000,
+        segments: [{ type: "pause", durationMs: 600_000 }],
       },
     ]);
   });
@@ -83,7 +107,7 @@ describe("StatisticsService.day", () => {
 });
 
 describe("StatisticsService.summary", () => {
-  it("sums all closed intervals for user without date window", async () => {
+  it("sums all closed intervals without per-project pause/segments", async () => {
     const findMany = jest.fn(async () => [
       {
         type: "work" as const,
@@ -127,6 +151,8 @@ describe("StatisticsService.summary", () => {
         workDurationMs: 3_600_000,
       },
     ]);
+    expect(result.projects[0]).not.toHaveProperty("pauseDurationMs");
+    expect(result.projects[0]).not.toHaveProperty("segments");
   });
 
   it("returns zeros when user has no closed intervals", async () => {

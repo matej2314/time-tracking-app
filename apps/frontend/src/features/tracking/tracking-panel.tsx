@@ -252,7 +252,7 @@ export function TrackingPanel({
             </p>
             {/* Wspólny wiersz: dolne krawędzie cyfr i boxa kontroli (offset: descent Space Grotesk) */}
             <div
-              className="mt-1 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-8"
+              className="mt-1 flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8"
               style={
                 {
                   "--timer-size": "clamp(3.4rem, 9vw, 5.6rem)",
@@ -273,7 +273,7 @@ export function TrackingPanel({
                 role="group"
                 aria-label={t("sessionControls")}
                 data-testid="tracking-controls"
-                className="flex w-fit shrink-0 flex-nowrap self-end border border-(--border-strong) bg-card sm:mb-[calc(var(--timer-size)*0.16)]"
+                className="flex w-fit shrink-0 flex-nowrap self-start border border-(--border-strong) bg-card md:mb-[calc(var(--timer-size)*0.16)] md:self-end"
               >
                 <Button
                   type="button"

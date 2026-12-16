@@ -50,7 +50,7 @@
 /* Tokeny mockup 1 — docs/frontend_ux.md / mockups/1/styles.css */
 :root {
   color-scheme: light;
-  --rail: 236px;
+  --rail: 250px;
   --measure: 1140px;
   --background: #f1f4f3;
   --foreground: #0e1716;

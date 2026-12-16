@@ -46,10 +46,41 @@ test.describe("shell rail", () => {
     await expect
       .poll(async () =>
         page.evaluate(() =>
-          document.querySelector("[data-rail-open]")?.getAttribute("data-rail-open"),
+          document
+            .querySelector("[data-rail-open]")
+            ?.getAttribute("data-rail-open"),
         ),
       )
       .toBe("false");
+  });
+
+  test("desktop click outside closes rail", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await loginAsDemo(page);
+
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          document
+            .querySelector("[data-rail-open]")
+            ?.getAttribute("data-rail-open"),
+        ),
+      )
+      .toBe("true");
+
+    await page.getByTestId("page-head").click();
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          document
+            .querySelector("[data-rail-open]")
+            ?.getAttribute("data-rail-open"),
+        ),
+      )
+      .toBe("false");
+    await expect
+      .poll(async () => page.evaluate(() => localStorage.getItem("tt-rail")))
+      .toBe("closed");
   });
 
   test("user menu still in shell", async ({ page }) => {

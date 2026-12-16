@@ -4,6 +4,7 @@ import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
 import {
   Suspense,
+  useEffect,
   useLayoutEffect,
   useState,
   type ReactElement,
@@ -91,6 +92,25 @@ export function AppShell({
     persistRailOpen(next);
   }
 
+  useEffect(() => {
+    if (!railReady || !railOpen || narrow) return;
+    function onPointerDown(event: PointerEvent): void {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest("[data-testid='app-rail']")) return;
+      if (
+        target.closest(
+          "[data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content'], [data-slot='dialog-content'], [data-slot='dialog-overlay'], [data-slot='select-content']",
+        )
+      ) {
+        return;
+      }
+      setOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [railReady, railOpen, narrow]);
+
   async function logout(): Promise<void> {
     await apiFetch("/api/auth/logout", { method: "POST" });
     router.push("/");
@@ -118,7 +138,7 @@ export function AppShell({
       {showScrim ? (
         <button
           type="button"
-          className="fixed inset-0 z-[45] border-0 bg-[rgba(10,16,15,0.5)] p-0"
+          className="fixed inset-0 z-45 border-0 bg-[rgba(10,16,15,0.5)] p-0"
           aria-label={tNav("closeRail")}
           data-testid="rail-scrim"
           onClick={() => setOpen(false)}
@@ -127,7 +147,7 @@ export function AppShell({
 
       <aside
         className={cn(
-          "fixed top-0 right-0 z-50 flex h-dvh w-[min(var(--rail),88vw)] flex-col border-l border-border bg-card transition-transform duration-[340ms] ease-[cubic-bezier(0.22,1,0.36,1)] md:w-[var(--rail)]",
+          "fixed top-0 right-0 z-50 flex h-dvh w-[min(var(--rail),88vw)] flex-col border-l border-border bg-card transition-transform duration-340 ease-[cubic-bezier(0.22,1,0.36,1)] md:w-(--rail)",
           railReady && !railOpen && "translate-x-full",
         )}
         aria-label={tNav("ariaRail")}
@@ -160,90 +180,89 @@ export function AppShell({
             )}
           </div>
 
-          <div
-            className="relative border-b border-border p-[0.7rem_0.8rem]"
-            inert={!railOpen ? true : undefined}
-            aria-hidden={!railOpen}
-          >
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                data-testid="user-menu-trigger"
-                className={cn(
-                  buttonVariants({ variant: "ghost", size: "sm" }),
-                  "h-auto w-full justify-start gap-2 px-2 py-2",
-                )}
-              >
-                <Icon
-                  icon="mdi:account-circle-outline"
-                  className="size-4 shrink-0"
-                  aria-hidden
-                />
-                <span className="min-w-0 flex-1 truncate text-left text-sm">
-                  {userLogin}
-                </span>
-                <Icon
-                  icon="mdi:chevron-down"
-                  className="size-4 shrink-0 transition-transform duration-150 in-data-popup-open:rotate-180"
-                  aria-hidden
-                />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                side="bottom"
-                align="end"
-                className="min-w-48"
-              >
-                <ThemeMenuSwitch />
-                <LocaleMenuSwitch />
-                <DropdownMenuItem
-                  data-testid="user-menu-api-keys"
-                  className="justify-end"
-                  onClick={() => setApiKeysOpen(true)}
+          <div className="relative border-b border-border p-[0.7rem_0.8rem]">
+            <button
+              type="button"
+              className="absolute top-1/2 left-0 z-2 flex h-[2.35rem] w-[1.55rem] -translate-x-full -translate-y-1/2 items-center justify-center border border-r-0 border-border bg-card text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              aria-expanded={railOpen}
+              aria-controls="app-rail-panel"
+              aria-label={railOpen ? tNav("closeRail") : tNav("openRail")}
+              data-testid="rail-toggle"
+              onClick={() => setOpen(!railOpen)}
+            >
+              <Icon
+                icon={railOpen ? "mdi:chevron-right" : "mdi:chevron-left"}
+                className="size-4"
+                aria-hidden
+              />
+            </button>
+            <div
+              inert={!railOpen ? true : undefined}
+              aria-hidden={!railOpen}
+            >
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  data-testid="user-menu-trigger"
+                  className={cn(
+                    buttonVariants({ variant: "ghost", size: "sm" }),
+                    "h-auto w-full justify-start gap-2 px-2 py-2",
+                  )}
                 >
-                  {tMenu("apiKeys")}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  data-testid="user-menu-sheets"
-                  className="justify-end"
-                  render={<a href="/api/integrations/sheets/start" />}
+                  <Icon
+                    icon="mdi:account-circle-outline"
+                    className="size-4 shrink-0"
+                    aria-hidden
+                  />
+                  <span className="min-w-0 flex-1 truncate text-left text-sm">
+                    {userLogin}
+                  </span>
+                  <Icon
+                    icon="mdi:chevron-down"
+                    className="size-4 shrink-0 transition-transform duration-150 in-data-popup-open:rotate-180"
+                    aria-hidden
+                  />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  side="bottom"
+                  align="end"
+                  className="min-w-48"
                 >
-                  {tMenu("connectSheets")}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  data-testid="user-menu-logout"
-                  className="justify-end"
-                  variant="destructive"
-                  onClick={() => void logout()}
-                >
-                  {tMenu("logout")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  <ThemeMenuSwitch />
+                  <LocaleMenuSwitch />
+                  <DropdownMenuItem
+                    data-testid="user-menu-api-keys"
+                    className="justify-end"
+                    onClick={() => setApiKeysOpen(true)}
+                  >
+                    {tMenu("apiKeys")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    data-testid="user-menu-sheets"
+                    className="justify-end"
+                    render={<a href="/api/integrations/sheets/start" />}
+                  >
+                    {tMenu("connectSheets")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    data-testid="user-menu-logout"
+                    className="justify-end"
+                    variant="destructive"
+                    onClick={() => void logout()}
+                  >
+                    {tMenu("logout")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </div>
 
           <div className="shrink-0 pt-3">
-            <div className="relative">
-              <button
-                type="button"
-                className="absolute top-1/2 left-0 z-2 flex h-[2.35rem] w-[1.55rem] -translate-x-full -translate-y-1/2 items-center justify-center border border-r-0 border-border bg-card text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                aria-expanded={railOpen}
-                aria-controls="app-rail-panel"
-                aria-label={railOpen ? tNav("closeRail") : tNav("openRail")}
-                data-testid="rail-toggle"
-                onClick={() => setOpen(!railOpen)}
-              >
-                <Icon
-                  icon={railOpen ? "mdi:chevron-right" : "mdi:chevron-left"}
-                  className="size-4"
-                  aria-hidden
-                />
-              </button>
-              <p
-                className="px-[1.1rem] pt-1 pb-2 text-[0.68rem] tracking-[0.12em] text-muted-foreground uppercase"
-                aria-hidden={!railOpen}
-              >
-                {tNav("section")}
-              </p>
-            </div>
+            <p
+              className="px-[1.1rem] pt-1 pb-2 text-[0.68rem] tracking-[0.12em] text-muted-foreground uppercase"
+              aria-hidden={!railOpen}
+            >
+              {tNav("section")}
+            </p>
           </div>
 
           <nav

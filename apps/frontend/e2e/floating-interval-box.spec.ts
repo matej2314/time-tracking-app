@@ -50,6 +50,26 @@ test.describe("floating interval box", () => {
     );
   });
 
+  test("Space toggles expand without replacing click toggle", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await loginAsDemo(page);
+    await page.getByTestId("nav-projects").click();
+    const box = page.getByTestId("floating-interval-box");
+    await expect(box).toBeVisible({ timeout: 15_000 });
+    await expect(box).toHaveAttribute("data-expanded", "true");
+
+    await page.keyboard.press("Space");
+    await expect(box).toHaveAttribute("data-expanded", "false");
+
+    await page.getByTestId("floating-interval-toggle").click();
+    await expect(box).toHaveAttribute("data-expanded", "true");
+
+    await page.keyboard.press("Space");
+    await expect(box).toHaveAttribute("data-expanded", "false");
+  });
+
   test("mobile default minimized", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");

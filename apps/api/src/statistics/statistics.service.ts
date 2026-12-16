@@ -3,6 +3,9 @@ import {
   asProjectId,
   type DayStatistics,
   type DayStatisticsProject,
+  type DayStatisticsSegment,
+  type SummaryStatistics,
+  type SummaryStatisticsProject,
   type UserId,
 } from "@time-tracking/shared";
 import { PrismaService } from "../prisma/prisma.service";
@@ -15,6 +18,13 @@ type IntervalAggRow = {
     projectId: string;
     project: { name: string };
   };
+};
+
+type ProjectDayBucket = {
+  projectName: string;
+  workDurationMs: number;
+  pauseDurationMs: number;
+  segments: DayStatisticsSegment[];
 };
 
 @Injectable()
@@ -40,12 +50,13 @@ export class StatisticsService {
           include: { project: true },
         },
       },
+      orderBy: { startedAt: "asc" },
     });
 
-    return this.aggregateClosed(rows);
+    return this.aggregateDay(rows);
   }
 
-  async summary(userId: UserId): Promise<DayStatistics> {
+  async summary(userId: UserId): Promise<SummaryStatistics> {
     const rows = await this.prisma.trackingInterval.findMany({
       where: {
         endedAt: { not: null },
@@ -58,10 +69,60 @@ export class StatisticsService {
       },
     });
 
-    return this.aggregateClosed(rows);
+    return this.aggregateSummary(rows);
   }
 
-  private aggregateClosed(rows: IntervalAggRow[]): DayStatistics {
+  private aggregateDay(rows: IntervalAggRow[]): DayStatistics {
+    let workDurationMs = 0;
+    let pauseDurationMs = 0;
+    const byProject = new Map<string, ProjectDayBucket>();
+
+    const closed = rows
+      .filter((row): row is IntervalAggRow & { endedAt: Date } => row.endedAt != null)
+      .slice()
+      .sort((a, b) => a.startedAt.getTime() - b.startedAt.getTime());
+
+    for (const row of closed) {
+      const durationMs = Math.max(
+        0,
+        row.endedAt.getTime() - row.startedAt.getTime(),
+      );
+      const projectId = row.tracking.projectId;
+      let bucket = byProject.get(projectId);
+      if (bucket == null) {
+        bucket = {
+          projectName: row.tracking.project.name,
+          workDurationMs: 0,
+          pauseDurationMs: 0,
+          segments: [],
+        };
+        byProject.set(projectId, bucket);
+      }
+
+      bucket.segments.push({ type: row.type, durationMs });
+      if (row.type === "work") {
+        workDurationMs += durationMs;
+        bucket.workDurationMs += durationMs;
+      } else {
+        pauseDurationMs += durationMs;
+        bucket.pauseDurationMs += durationMs;
+      }
+    }
+
+    const projects: DayStatisticsProject[] = [...byProject.entries()]
+      .map(([id, v]) => ({
+        projectId: asProjectId(id),
+        projectName: v.projectName,
+        workDurationMs: v.workDurationMs,
+        pauseDurationMs: v.pauseDurationMs,
+        segments: v.segments,
+      }))
+      .sort((a, b) => a.projectName.localeCompare(b.projectName));
+
+    return { workDurationMs, pauseDurationMs, projects };
+  }
+
+  private aggregateSummary(rows: IntervalAggRow[]): SummaryStatistics {
     let workDurationMs = 0;
     let pauseDurationMs = 0;
     const byProject = new Map<
@@ -93,7 +154,7 @@ export class StatisticsService {
       }
     }
 
-    const projects: DayStatisticsProject[] = [...byProject.entries()]
+    const projects: SummaryStatisticsProject[] = [...byProject.entries()]
       .map(([id, v]) => ({
         projectId: asProjectId(id),
         projectName: v.projectName,

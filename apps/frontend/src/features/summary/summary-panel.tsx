@@ -446,7 +446,7 @@ export function SummaryPanel({
                 {formatStartDateTime(item.startedAt)}
               </p>
               {item.endedAt ? (
-                <div className="mt-2">
+                <div className="mt-2 flex justify-end">
                   <Button
                     type="button"
                     variant="destructive"

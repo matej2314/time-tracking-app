@@ -4,7 +4,10 @@ import { CurrentUser } from "../auth/current-user.decorator";
 import { DayStatisticsQueryDto } from "./dto/day-statistics-query.dto";
 import { StatisticsService } from "./statistics.service";
 import type { AuthUser } from "../auth/auth-user";
-import type { DayStatistics } from "@time-tracking/shared";
+import type {
+  DayStatistics,
+  SummaryStatistics,
+} from "@time-tracking/shared";
 
 @Controller("statistics")
 @UseGuards(AuthGuard)
@@ -24,7 +27,7 @@ export class StatisticsController {
   }
 
   @Get("summary")
-  summary(@CurrentUser() user: AuthUser): Promise<DayStatistics> {
+  summary(@CurrentUser() user: AuthUser): Promise<SummaryStatistics> {
     return this.statistics.summary(user.id);
   }
 }

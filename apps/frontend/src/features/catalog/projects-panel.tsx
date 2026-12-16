@@ -319,7 +319,7 @@ export function ProjectsPanel({
           <li
             key={project.id}
             data-testid={`project-item-${project.id}`}
-            className="flex items-center justify-between gap-3 border-b border-border px-2 py-3 transition-colors duration-[120ms] ease-[cubic-bezier(0.4,0,0.3,1)] hover:bg-secondary"
+            className="flex items-center justify-between gap-3 border-b border-border px-2 py-3 transition-colors duration-120 ease-[cubic-bezier(0.4,0,0.3,1)] hover:bg-secondary"
           >
             <div className="min-w-0 flex-1">
               <div className="wrap-break-word text-[1.125rem]">
