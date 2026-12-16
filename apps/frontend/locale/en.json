@@ -265,7 +265,9 @@
     "emptyIntervals": "No intervals",
     "type": "Type",
     "colDuration": "Duration",
-    "colStart": "Start"
+    "colStart": "Start date and time",
+    "periodMonth": "{month} {year}",
+    "periodWeek": "Week {week} · {year}"
   },
   "sheets": {
     "pageTitle": "Sheets",

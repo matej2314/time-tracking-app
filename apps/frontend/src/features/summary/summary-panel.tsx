@@ -1,13 +1,14 @@
 "use client";
 
 import {
+  Fragment,
   useCallback,
   useEffect,
   useRef,
   useState,
   type ReactElement,
 } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { envelopeToastMessage } from "@/lib/envelope-message";
 import { DatePicker } from "@/components/date-picker";
@@ -31,11 +32,19 @@ import {
 } from "@/components/ui/table";
 import { apiFetch } from "@/lib/api-fetch";
 import { displayEmployerLabel } from "@/lib/employer-label";
+import { cn } from "@/lib/utils";
 import type {
   CatalogEmployer,
   CatalogProject,
 } from "@/features/catalog/catalog.types";
 import { SummaryStatsBlock } from "@/features/summary/summary-stats-block";
+import {
+  isoWeekUtc,
+  periodBoundaryBetween,
+  projectColorIndex,
+  projectRowGradientStyle,
+  type PeriodBoundary,
+} from "@/features/summary/summary-row-chrome";
 import type {
   IntervalListItem,
   IntervalsListResult,
@@ -75,15 +84,36 @@ function formatDuration(ms: number): string {
   return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
 }
 
-function formatStartDateTime(iso: string): string {
+/** Lokalna data+czas; wołać dopiero po mount (TZ przeglądarki ≠ Node SSR). */
+function formatStartDateTime(iso: string, locale: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  const date = d.toISOString().slice(0, 10);
-  const time = d.toLocaleTimeString(undefined, {
+  const date = new Intl.DateTimeFormat(locale, {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
+  const time = new Intl.DateTimeFormat(locale, {
     hour: "2-digit",
     minute: "2-digit",
-  });
+    hour12: false,
+  }).format(d);
   return `${date} ${time}`;
+}
+
+function StartDateTime({
+  iso,
+  locale,
+}: {
+  iso: string;
+  locale: string;
+}): ReactElement {
+  const [label, setLabel] = useState("");
+  useEffect(() => {
+    setLabel(formatStartDateTime(iso, locale));
+  }, [iso, locale]);
+  // SSR + pierwszy paint: pusty (stabilny); po mount — lokalna strefa
+  return <span>{label}</span>;
 }
 
 function buildQuery(filters: Filters, page: number): string {
@@ -107,6 +137,32 @@ function fromFilterValue(value: string): string {
   return value === FILTER_ALL ? "" : value;
 }
 
+function rowChrome(
+  items: IntervalListItem[],
+  index: number,
+  projectFilterActive: boolean,
+): {
+  boundary: PeriodBoundary | null;
+  style: ReturnType<typeof projectRowGradientStyle>;
+  gradientEnabled: boolean;
+} {
+  const item = items[index]!;
+  const newer = items[index - 1];
+  const boundary =
+    newer == null
+      ? null
+      : periodBoundaryBetween(
+        new Date(newer.startedAt),
+        new Date(item.startedAt),
+      );
+  const gradientEnabled = !projectFilterActive;
+  return {
+    boundary,
+    style: projectRowGradientStyle(item.projectId, gradientEnabled),
+    gradientEnabled,
+  };
+}
+
 export function SummaryPanel({
   initialEmployers,
   initialProjects,
@@ -116,6 +172,7 @@ export function SummaryPanel({
   initialProjects: CatalogProject[];
   initialIntervals: IntervalsListResult;
 }): ReactElement {
+  const locale = useLocale();
   const t = useTranslations("summary");
   const tTracking = useTranslations("tracking");
   const tProjects = useTranslations("projects");
@@ -236,6 +293,22 @@ export function SummaryPanel({
     value: String(size),
     label: String(size),
   }));
+  const projectFilterActive = filters.projectId !== "";
+
+  function periodLabel(boundary: PeriodBoundary): string {
+    if (boundary.kind === "month") {
+      const monthLabel = new Intl.DateTimeFormat(locale, {
+        month: "long",
+        timeZone: "UTC",
+      }).format(boundary.at);
+      return t("periodMonth", {
+        month: monthLabel,
+        year: boundary.at.getUTCFullYear(),
+      });
+    }
+    const { week, year } = isoWeekUtc(boundary.at);
+    return t("periodWeek", { week, year });
+  }
 
   return (
     <div className="w-full">
@@ -413,7 +486,16 @@ export function SummaryPanel({
         </div>
       </div>
 
-      <SummaryStatsBlock revision={statsRevision} />
+      <SummaryStatsBlock
+        filters={{
+          projectId: filters.projectId,
+          employerId: filters.employerId,
+          type: filters.type,
+          from: filters.from,
+          to: filters.to,
+        }}
+        revision={statsRevision}
+      />
 
       <ul className="mt-4 flex flex-col gap-2 md:hidden">
         {result.items.length === 0 ? (
@@ -421,52 +503,81 @@ export function SummaryPanel({
             {t("emptyIntervals")}
           </li>
         ) : (
-          result.items.map((item) => (
-            <li
-              key={item.id}
-              className="rounded-[calc(var(--radius)+2px)] border border-border bg-card px-3 py-3"
-            >
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="min-w-0 font-medium wrap-break-word">
-                  {item.projectName}
-                </span>
-                <span className="shrink-0 font-heading tabular-nums">
-                  {formatDuration(item.durationMs)}
-                </span>
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {displayEmployerLabel(
-                  item.employerName,
-                  item.employerIsSystem,
-                  tCommon("ownProject"),
-                  tCommon("dash"),
-                )}{" "}
-                ·{" "}
-                {item.type === "work" ? tDay("typeWork") : tDay("typePause")} ·{" "}
-                {formatStartDateTime(item.startedAt)}
-              </p>
-              {item.endedAt ? (
-                <div className="mt-2 flex justify-end">
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="sm"
-                    className="md:text-[0.875rem]"
-                    data-testid={`summary-delete-${item.id}-mobile`}
-                    disabled={loading}
-                    onClick={() =>
-                      confirmDeleteInterval(item, () => {
-                        void load(filters, page);
-                        setStatsRevision((n) => n + 1);
-                      })
-                    }
+          result.items.map((item, index) => {
+            const { boundary, style } = rowChrome(
+              result.items,
+              index,
+              projectFilterActive,
+            );
+            return (
+              <Fragment key={item.id}>
+                {boundary != null ? (
+                  <li
+                    data-testid="summary-period-sep"
+                    className={cn(
+                      "list-none border-t px-1 py-2 text-xs tracking-[0.04em]",
+                      boundary.kind === "month"
+                        ? "border-foreground/40 font-medium text-foreground"
+                        : "border-border text-muted-foreground",
+                    )}
                   >
-                    {tCommon("delete")}
-                  </Button>
-                </div>
-              ) : null}
-            </li>
-          ))
+                    {periodLabel(boundary)}
+                  </li>
+                ) : null}
+                <li
+                  className="rounded-[calc(var(--radius)+2px)] border border-border bg-card px-3 py-3"
+                  style={style}
+                  data-project-color-index={
+                    projectFilterActive
+                      ? undefined
+                      : String(projectColorIndex(item.projectId))
+                  }
+                >
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="min-w-0 font-medium wrap-break-word">
+                      {item.projectName}
+                    </span>
+                    <span className="shrink-0 font-heading tabular-nums">
+                      {formatDuration(item.durationMs)}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {displayEmployerLabel(
+                      item.employerName,
+                      item.employerIsSystem,
+                      tCommon("ownProject"),
+                      tCommon("dash"),
+                    )}{" "}
+                    ·{" "}
+                    {item.type === "work"
+                      ? tDay("typeWork")
+                      : tDay("typePause")}{" "}
+                    · <StartDateTime iso={item.startedAt} locale={locale} />
+                  </p>
+                  {item.endedAt ? (
+                    <div className="mt-2 flex justify-end">
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        className="md:text-[0.875rem]"
+                        data-testid={`summary-delete-${item.id}-mobile`}
+                        disabled={loading}
+                        onClick={() =>
+                          confirmDeleteInterval(item, () => {
+                            void load(filters, page);
+                            setStatsRevision((n) => n + 1);
+                          })
+                        }
+                      >
+                        {tCommon("delete")}
+                      </Button>
+                    </div>
+                  ) : null}
+                </li>
+              </Fragment>
+            );
+          })
         )}
       </ul>
 
@@ -490,46 +601,83 @@ export function SummaryPanel({
                 </TableCell>
               </TableRow>
             ) : (
-              result.items.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell>{item.projectName}</TableCell>
-                  <TableCell>
-                    {displayEmployerLabel(
-                      item.employerName,
-                      item.employerIsSystem,
-                      tCommon("ownProject"),
-                      tCommon("dash"),
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    {item.type === "work"
-                      ? tDay("typeWork")
-                      : tDay("typePause")}
-                  </TableCell>
-                  <TableCell>{formatDuration(item.durationMs)}</TableCell>
-                  <TableCell>{formatStartDateTime(item.startedAt)}</TableCell>
-                  <TableCell className="text-right">
-                    {item.endedAt ? (
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="sm"
-                        className="md:text-[0.875rem]"
-                        data-testid={`summary-delete-${item.id}-desktop`}
-                        disabled={loading}
-                        onClick={() =>
-                          confirmDeleteInterval(item, () => {
-                            void load(filters, page);
-                            setStatsRevision((n) => n + 1);
-                          })
-                        }
+              result.items.flatMap((item, index): ReactElement[] => {
+                const { boundary, style, gradientEnabled } = rowChrome(
+                  result.items,
+                  index,
+                  projectFilterActive,
+                );
+                const rows: ReactElement[] = [];
+                if (boundary != null) {
+                  rows.push(
+                    <TableRow key={`sep-${item.id}`}>
+                      <TableCell
+                        colSpan={6}
+                        data-testid="summary-period-sep"
+                        className={cn(
+                          "border-t py-2 text-xs tracking-[0.04em]",
+                          boundary.kind === "month"
+                            ? "border-foreground/40 font-medium text-foreground"
+                            : "border-border text-muted-foreground",
+                        )}
                       >
-                        {tCommon("delete")}
-                      </Button>
-                    ) : null}
-                  </TableCell>
-                </TableRow>
-              ))
+                        {periodLabel(boundary)}
+                      </TableCell>
+                    </TableRow>,
+                  );
+                }
+                rows.push(
+                  <TableRow
+                    key={item.id}
+                    style={style}
+                    data-project-color-index={
+                      gradientEnabled
+                        ? String(projectColorIndex(item.projectId))
+                        : undefined
+                    }
+                  >
+                    <TableCell>{item.projectName}</TableCell>
+                    <TableCell>
+                      {displayEmployerLabel(
+                        item.employerName,
+                        item.employerIsSystem,
+                        tCommon("ownProject"),
+                        tCommon("dash"),
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {item.type === "work"
+                        ? tDay("typeWork")
+                        : tDay("typePause")}
+                    </TableCell>
+                    <TableCell>{formatDuration(item.durationMs)}</TableCell>
+                    <TableCell>
+                      <StartDateTime iso={item.startedAt} locale={locale} />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {item.endedAt ? (
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          className="md:text-[0.875rem]"
+                          data-testid={`summary-delete-${item.id}-desktop`}
+                          disabled={loading}
+                          onClick={() =>
+                            confirmDeleteInterval(item, () => {
+                              void load(filters, page);
+                              setStatsRevision((n) => n + 1);
+                            })
+                          }
+                        >
+                          {tCommon("delete")}
+                        </Button>
+                      ) : null}
+                    </TableCell>
+                  </TableRow>,
+                );
+                return rows;
+              })
             )}
           </TableBody>
         </Table>

@@ -1,7 +1,7 @@
 ---
-wersja: 17
+wersja: 18
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-15
+data_modyfikacji: 2026-12-16
 ---
 
 # Przepływy danych — Time Tracking App
@@ -16,7 +16,7 @@ UI ──BFF──► API ──enqueue──► Worker ──SheetsPort──�
  │            └──── PostgreSQL (SSOT) ────┘
  ├── SSE ◄── API (feed dnia /home)
  ├── BFF ──► GET /statistics/day (agregat doby /home)
- └── BFF ──► GET /statistics/summary (agregat całej historii /summary)
+ └── BFF ──► GET /statistics/summary (agregat /summary; opcjonalne filtry treściowe)
 ```
 
 ---
@@ -297,16 +297,20 @@ UI → BFF → GET /statistics/day → API (moduł statistics) → DB (agregacja
 
 ---
 
-## 6a″. Statystyki na `/summary` (agregat całej historii)
+## 6a″. Statystyki na `/summary` (agregat pod filtrami treściowymi)
 
 ```text
-UI (/summary) → BFF → GET /statistics/summary → API (moduł statistics) → DB (agregacja wszystkich zamkniętych interwałów użytkownika)
+UI (/summary) → BFF → GET /statistics/summary?[filtry treściowe] → API (moduł statistics) → DB (agregacja zamkniętych interwałów użytkownika)
 ```
 
-- Zakres: **cała** historia zalogowanego użytkownika (wszystkie projekty); **bez** query zakresu dat i **bez** powiązania z filtrami / paginacją tabeli `/summary`.
-- Kształt odpowiedzi jak przy dziennym: suma `work`, suma `pause`, lista per projekt (nazwa + suma `work`); bez liczby interwałów.
-- UI **nie** sumuje wierszy listy `GET /intervals` ani stron paginacji — czyta gotowy agregat.
+- Zakres: **zamknięte** interwały zalogowanego użytkownika. Opcjonalne query jak lista `/intervals` (bez paginacji): `projectId`, `employerId`, `type`, `from`, `to`. **Brak** tych parametrów → agregat **całej** historii zamkniętych interwałów. **Z** filtrami → agregat **wszystkich** pasujących zamkniętych interwałów (**nie** bieżąca strona tabeli).
+- `page` / `pageSize` **nie** wchodzą do `GET /statistics/summary`.
+- Kształt odpowiedzi jak przy dziennym: suma `work`, suma `pause`, lista per projekt (nazwa + suma `work`); bez liczby interwałów; **bez** cichego rozszerzania o segmenty day / „Łącznie”.
+- UI **nie** sumuje wierszy listy `GET /intervals` ani stron paginacji — czyta gotowy agregat; refetch przy zmianie filtrów treściowych oraz po Usuń Interval.
 - Osobny od przepływu 6a′ / SSE refetch na `/home` — bez mieszania transportów.
+- Prezentacja duration na `/home` (`HH:MM:SS`) **nie** zmienia payloadu `GET /statistics/day` / day-feed / intervals (nadal ms).
+
+**Zmiana względem:** `GET /statistics/summary` bez query / bez powiązania z filtrami listy (zawsze pełna historia). Obowiązuje te same filtry treściowe co lista; brak filtrów = pełna historia.
 
 ---
 

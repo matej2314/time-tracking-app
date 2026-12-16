@@ -1,7 +1,7 @@
 ---
-wersja: 24
+wersja: 25
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-15
+data_modyfikacji: 2026-12-16
 ---
 
 # SPEC — Komunikacja / I/O
@@ -40,7 +40,7 @@ Zmiana względem: wcześniejsze F-1 bez mutacji Tracking, sheets list/delete, ex
 
 **Zmiana względem:** F-1 bez modułu / endpointu `statistics`. Obowiązuje `GET /statistics/day` (agregat bieżącej doby lokalnej) wg `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md`.
 
-**Zmiana względem:** F-1 z samym `GET /statistics/day`. Obowiązuje także `GET /statistics/summary` (agregat całej historii) wg `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md` (sekcja 6a″).
+**Zmiana względem:** F-1 z samym `GET /statistics/day`. Obowiązuje także `GET /statistics/summary` (agregat zamkniętych interwałów; opcjonalne filtry treściowe) wg `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md` (sekcja 6a″).
 
 **Zmiana względem:** F-1 z mutacjami tylko przez lifecycle start/pause/resume/stop oraz `PATCH`/`DELETE /tracking/:trackingId`. Obowiązuje także `POST /tracking/manual` i `DELETE /intervals/:intervalId` wg powyżej.
 
@@ -86,9 +86,13 @@ F-14. `GET /statistics/day` zwraca agregat **bieżącej doby lokalnej** zalogowa
 
 **Zmiana względem:** F-14 per projekt = tylko suma `work`. Obowiązuje także suma `pause` + uporządkowane segmenty (typ + ms) — spójnie z `docs/data_flow.md` 6a′.
 
-F-15. `GET /statistics/summary` zwraca agregat **całej** historii zalogowanego użytkownika (wszystkie projekty; **bez** query `from` / `to` / filtrów listy `/summary`): suma czasu `work`, suma czasu `pause`, lista per projekt (nazwa + suma `work`); **bez** liczby interwałów; **bez** wymogu `pause` per projekt ani segmentów w tym etapie. Auth cookie lub Bearer; izolacja per `userId`. Agregacja z istniejących interwałów w DB — **bez** osobnego magazynu. BFF: cienkie proxy; UI `/summary` **nie** sumuje wierszy tabeli ani stron paginacji.
+F-15. `GET /statistics/summary` zwraca agregat **zamkniętych** interwałów zalogowanego użytkownika: suma czasu `work`, suma czasu `pause`, lista per projekt (nazwa + suma `work`); **bez** liczby interwałów; **bez** wymogu `pause` per projekt ani segmentów w tym etapie. Auth cookie lub Bearer; izolacja per `userId`. Agregacja z istniejących interwałów w DB — **bez** osobnego magazynu. BFF: cienkie proxy (forward filtrów); UI `/summary` **nie** sumuje wierszy tabeli ani stron paginacji.
 
-**Zmiana względem:** F-14 / „ten etap = tylko endpoint dzienny”. Obowiązuje `day` **oraz** `summary` (F-14 + F-15); dalsze `/statistics/*` i trasa `/stats` nadal poza tym etapem — wg `docs/dokumentacja_komunikacji.md` i `docs/data_flow.md` (sekcja 6a″).
+**Query (opcjonalne filtry treściowe):** te same pola co `GET /intervals` **bez** paginacji: `projectId`, `employerId`, `type`, `from`, `to`. **Brak** tych parametrów → pełna historia zamkniętych interwałów użytkownika. **Z** filtrami → wszystkie pasujące zamknięte interwały (**nie** bieżąca strona tabeli). `page` / `pageSize` **nie** należą do tego endpointu i **nie** wpływają na agregat.
+
+**Zmiana względem:** F-15 bez query / niezależność od filtrów listy (zawsze cała historia). Obowiązuje opcjonalne filtry treściowe jak lista; brak = pełna historia; paginacja bez wpływu — wg `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md` (6a″).
+
+**Zmiana względem:** F-14 / „ten etap = tylko endpoint dzienny”. Obowiązuje `day` **oraz** `summary` (F-14 + F-15); dalsze `/statistics/*` i trasa `/stats` nadal poza tym etapem — wg `docs/dokumentacja_komunikacji.md` i `docs/data_flow.md` (sekcja 6a″). Prezentacja duration `HH:MM:SS` na `/home` **nie** zmienia kontraktu day / intervals (nadal ms).
 
 F-16. `GET /sheets` ma **opcjonalną** paginację (dual-mode), **inną** semantykę niż obowiązkowa paginacja `GET /intervals` (F-11):
 
@@ -189,7 +193,7 @@ Auth: `/api-keys*` **wyłącznie** cookie — Bearer **nie** zarządza kluczami.
 - [ ] `GET /export` zwraca `.xlsx`; inne formaty nie są częścią kontraktu v1.
 - [ ] Feed dnia używa SSE (`GET /events/day-feed`), nie pollingu jako kanonu; upsert / `DayFeedInterval` niesie opcjonalne `taskId`/`taskName`; brak osobnego endpointu details.
 - [ ] `GET /statistics/day` (cookie lub Bearer) zwraca sumy `work`/`pause` na poziomie doby + listę per projekt z sumą `work`, sumą `pause` i uporządkowanymi segmentami (typ + ms) w zakresie bieżącej doby lokalnej; bez sesji → 401; izolacja per `userId`; BFF proxy bez reguł domenowych.
-- [ ] `GET /statistics/summary` (cookie lub Bearer) zwraca sumy `work`/`pause` + listę per projekt dla `work` w zakresie **całej** historii użytkownika (bez query zakresu; **bez** wymogu segmentów / `pause` per projekt); bez sesji → 401; izolacja per `userId`; BFF proxy bez reguł domenowych.
+- [ ] `GET /statistics/summary` (cookie lub Bearer) zwraca sumy `work`/`pause` + listę per projekt dla `work`; bez filtrów treściowych → pełna historia zamkniętych; z `projectId`/`employerId`/`type`/`from`/`to` → agregat w zakresie filtrów (**nie** strona tabeli); `page`/`pageSize` bez wpływu; **bez** wymogu segmentów / `pause` per projekt; bez sesji → 401; izolacja per `userId`; BFF proxy bez reguł domenowych.
 - [ ] Register z hasłem poniżej polityki → błąd walidacji (envelope), nie 409; 409 tylko przy kolizji e-mail/login.
 - [ ] `GET /auth/me` z ważną sesją (cookie lub Bearer) → `{ user: { id, login, hasSheetsCredential } }`; bez sesji → 401 + envelope; odpowiedź bez haseł / tokenów / ciphertext Sheets.
 
@@ -202,4 +206,4 @@ Auth: `/api-keys*` **wyłącznie** cookie — Bearer **nie** zarządza kluczami.
 - Webhooki, CLI, wersjonowanie `/api/v1` (brak prefiksu wersji w v1, o ile docs nie zmienią).
 - WebSocket / polling jako kanon feedu `/home`.
 - Formaty eksportu inne niż `.xlsx`.
-- Trasa `/stats`, zaawansowane query / filtry na `GET /statistics/summary` oraz dalsze endpointy `/statistics/*` poza `day` + `summary` w tym etapie.
+- Trasa `/stats` oraz dalsze endpointy `/statistics/*` poza `day` + `summary` w tym etapie (filtry treściowe na `summary` — w zakresie F-15; bez paginacji i bez segmentów day na summary).

@@ -2,6 +2,7 @@ import { Controller, Get, Query, UseGuards } from "@nestjs/common";
 import { AuthGuard } from "../auth/auth.guard";
 import { CurrentUser } from "../auth/current-user.decorator";
 import { DayStatisticsQueryDto } from "./dto/day-statistics-query.dto";
+import { SummaryStatisticsQueryDto } from "./dto/summary-statistics-query.dto";
 import { StatisticsService } from "./statistics.service";
 import type { AuthUser } from "../auth/auth-user";
 import type {
@@ -27,7 +28,18 @@ export class StatisticsController {
   }
 
   @Get("summary")
-  summary(@CurrentUser() user: AuthUser): Promise<SummaryStatistics> {
-    return this.statistics.summary(user.id);
+  summary(
+    @CurrentUser() user: AuthUser,
+    @Query() query: SummaryStatisticsQueryDto,
+  ): Promise<SummaryStatistics> {
+    return this.statistics.summary(user.id, {
+      ...(query.projectId !== undefined ? { projectId: query.projectId } : {}),
+      ...(query.employerId !== undefined
+        ? { employerId: query.employerId }
+        : {}),
+      ...(query.type !== undefined ? { type: query.type } : {}),
+      ...(query.from !== undefined ? { from: new Date(query.from) } : {}),
+      ...(query.to !== undefined ? { to: new Date(query.to) } : {}),
+    });
   }
 }

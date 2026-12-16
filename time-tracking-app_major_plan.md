@@ -2229,6 +2229,87 @@
 
 ---
 
+## Faza 38 — `/summary`: filter-aware Statystyki + wyróżniki wierszy
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Rozszerzenie względem **Fazy 22** (`WYKONANY` — bazowy endpoint i blok „Statystyki”), **Fazy 20.7** (`WYKONANY` — refetch po Usuń) oraz **Fazy 34** / kroku **4.4** (`WYKONANY` — filtry/paginacja) — **bez** przepisywania treści tych faz. API + BFF: opcjonalne query filtrów treściowych (`projectId`, `employerId`, `type`, `from`, `to`) na `GET /statistics/summary`; brak filtrów = pełna historia zamkniętych; `page`/`pageSize` bez wpływu. UI `/summary`: blok „Statystyki” pod filtrami treściowymi; refetch przy zmianie filtrów oraz po Usuń; separatory okresów (miesiąc / tydzień ISO + etykieta; zawsze ON) oraz gradient tła wiersza L→P per projekt (OFF przy filtrze `projectId`). **Bez** sticky nagłówków okresów; **bez** parity pasków z `/home`; **bez** zmian kształtu odpowiedzi o segmenty day. Kontrakt: `docs/frontend_ux.md`, `docs/data_flow.md` (6a″), `docs/dokumentacja_komunikacji.md`, `docs/dictionary.md`, `SPEC-KOMUNIKACJA.md` (F-15), `SPEC-FRONTEND.md` (F-4).
+
+**DoD (faza):**
+
+- Summary przyjmuje te same filtry treściowe co lista; bez filtrów = pełna historia; paginacja bez wpływu na agregat.
+- UI nie sumuje tabeli; stats refetch przy filtrach treściowych i po Usuń.
+- Separatory okresów zawsze ON; gradient OFF przy aktywnym `projectId`.
+- Historia `WYKONANY` Faz 22 / 20.7 / 34 / 4.4 nietknięta.
+
+### Krok 38.1 — API / BFF: query filtrów na `GET /statistics/summary`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Opcjonalne `projectId` / `employerId` / `type` / `from` / `to` na summary; brak = pełna historia zamkniętych interwałów użytkownika; izolacja `userId`; BFF cienkie proxy (forward filtrów). Odniesienie do **Fazy 22** (`WYKONANY`) — rozszerzenie semantyki, bez przepisywania 22.x. **Bez** `page`/`pageSize`; **bez** segmentów day na summary.
+
+**DoD (krok):**
+
+- Kontrakt zgodny z `SPEC-KOMUNIKACJA` F-15 / `data_flow` 6a″; UI/BFF nie sumują stron tabeli.
+
+### Krok 38.2 — UI `/summary`: Stats pod filtrami treściowymi
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Blok „Statystyki” woła summary z bieżącymi filtrami treściowymi; ukrycie przy pustym agregacie w zakresie; refetch przy zmianie filtrów oraz po Usuń (kanał revision jak **Faza 20.7**). Odniesienie do Faz **22** / **20.7** / **34** — bez przepisywania `WYKONANY`.
+
+**DoD (krok):**
+
+- Obserwowalne wg `SPEC-FRONTEND` F-4; `page`/`pageSize` bez wpływu na wartości bloku.
+
+### Krok 38.3 — UI `/summary`: separatory okresów + gradient projektu
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Separatory między sąsiadami bieżącej strony (granica miesiąca / tygodnia ISO; etykieta; miesiąc zastępuje tydzień przy zbiegu). Gradient L→P per `projectId`; macierz: linie zawsze ON; gradient OFF gdy aktywny filtr projektu. Odniesienie do powierzchni tabeli z Faz **34** / **4.4** — bez przepisywania historii.
+
+**DoD (krok):**
+
+- Macierz wyróżników zgodna z `SPEC-FRONTEND` F-4 / `docs/frontend_ux.md`; bez sticky / pickerów kolorów / parity home.
+
+---
+
+## MILESTONE — `/summary`: filter-aware Statystyki + wyróżniki
+
+**Opis:** Bramka po **Fazie 38**. Domknięcie filter-aware summary oraz wyróżników wierszy — bez przepisywania Faz 22 / 20.7 / 34.
+
+---
+
+## Faza 39 — `/home`: duration `HH:MM:SS` w daily stats / interwałach / Ribbon details
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Korekta prezentacji względem **Fazy 37** (`WYKONANY` — `/home` UX stats + paginacja), **Fazy 32** (`WYKONANY` — Ribbon) oraz **Fazy 20.5** / feed (`WYKONANY` — day stats + interwały) — **tylko** display duration, **bez** zmiany API / agregatów / day-feed / intervals. Powierzchnie: Statystyki dzienne (metryki + etykiety per projekt / „Łącznie”), Interwały dobowe (spine — otwarty i zamknięty), Ribbon details (czas trwania w Dialogu). Format **`HH:MM:SS`** (`floor` ms→s, jak `formatDuration` / PageHead / timer); wycofanie human-minut (`formatHumanDuration*`) z tych call-site’ów. **Bez** sekund w zakresach zegarowych spine (`formatClock`); **Bez** zmian Sheets / export / szerokości pasków. Kontrakt: `docs/frontend_ux.md`, `docs/dictionary.md`, `SPEC-FRONTEND.md` (F-10).
+
+**DoD (faza):**
+
+- Trzy powierzchnie pokazują `HH:MM:SS`; brak human-minut na tych widokach.
+- Payload day / feed / intervals bez zmian (nadal ms).
+- Zakres zegarowy spine bez wymogu sekund; historia `WYKONANY` Faz 37 / 32 / 20.5 nietknięta.
+
+### Krok 39.1 — UI: wspólny `formatDuration` na daily stats / spine / Ribbon details
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Call-site’y Statystyk dziennych, Interwałów dobowych (open+closed) i Dialogu Ribbon details → `formatDuration` (lub równoważny `HH:MM:SS` z `floor` ms→s). Wycofanie `formatHumanDuration` / `formatHumanDurationI18n` z tych powierzchni. Odniesienie do Faz **37** / **32** / **20.5** — bez przepisywania ich kroków; bez zmian `formatClock` / Sheets / export.
+
+**DoD (krok):**
+
+- Checklistą `SPEC-FRONTEND` F-10: widoczne sekundy na trzech powierzchniach; zakres zegarowy spine bez obowiązku sekund.
+
+---
+
+## MILESTONE — `/home`: duration z sekundami (daily stats / interwały / Ribbon)
+
+**Opis:** Bramka po **Fazie 39**. Domknięcie prezentacji `HH:MM:SS` na `/home` — bez zmian kontraktu API.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -2259,4 +2340,6 @@
 | Ribbon szczegóły odcinka + Task feed/manual (Faza 35) | `frontend_ux.md`, komunikacja, `data_flow.md`, `dictionary.md` | `SPEC-FRONTEND.md` F-10, `SPEC-KOMUNIKACJA.md` F-1 / F-11 / F-12 |
 | i18n UI PL/EN (Faza 36; rozszerzenie Fazy 31) | `frontend_ux.md`, `architektura_katalogi_pliki.md`, `dictionary.md`, koncepcja | `SPEC-FRONTEND.md` F-22 / F-18, `SPEC-GRANICE.md` |
 | `/home` UX Łącznie / paski / paginacja + mobile Usuń `/summary` (Faza 37; baza 20.5 / 32 / 34 / 36) | `frontend_ux.md`, `dictionary.md`, `data_flow.md`, komunikacja | `SPEC-FRONTEND.md` F-4 / F-6a / F-10 / F-22, `SPEC-KOMUNIKACJA.md` F-14 / F-15 |
+| `/summary` filter-aware stats + wyróżniki (Faza 38; baza 22 / 20.7 / 34 / 4.4) | `frontend_ux.md`, `data_flow.md`, komunikacja, `dictionary.md` | `SPEC-KOMUNIKACJA.md` F-15, `SPEC-FRONTEND.md` F-4 |
+| `/home` duration `HH:MM:SS` (Faza 39; baza 37 / 32 / 20.5) | `frontend_ux.md`, `dictionary.md` | `SPEC-FRONTEND.md` F-10 |
 | Testy | `testy.md` | `SPEC-TESTY.md` |

@@ -265,7 +265,9 @@
     "emptyIntervals": "Brak intervali",
     "type": "Typ",
     "colDuration": "Czas",
-    "colStart": "Start"
+    "colStart": "Data i godzina rozpoczęcia",
+    "periodMonth": "{month} {year}",
+    "periodWeek": "Tydzień {week} · {year}"
   },
   "sheets": {
     "pageTitle": "Arkusze",

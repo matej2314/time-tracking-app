@@ -166,4 +166,86 @@ describe("StatisticsService.summary", () => {
       projects: [],
     });
   });
+
+  it("filters by projectId in where and aggregates only matches", async () => {
+    const projectId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const findMany = jest.fn(async () => [
+      {
+        type: "work" as const,
+        startedAt: new Date("2026-01-01T10:00:00.000Z"),
+        endedAt: new Date("2026-01-01T11:00:00.000Z"),
+        tracking: {
+          projectId,
+          project: { name: "Alpha" },
+        },
+      },
+    ]);
+    const service = new StatisticsService({
+      trackingInterval: { findMany },
+    } as never);
+
+    const result = await service.summary(userId, { projectId });
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          endedAt: { not: null },
+          tracking: { userId, projectId },
+        }),
+      }),
+    );
+    expect(result.workDurationMs).toBe(3_600_000);
+    expect(result.projects).toHaveLength(1);
+  });
+
+  it("filters by type pause → only pause totals; projects empty without work", async () => {
+    const findMany = jest.fn(async () => [
+      {
+        type: "pause" as const,
+        startedAt: new Date("2026-01-01T11:00:00.000Z"),
+        endedAt: new Date("2026-01-01T11:30:00.000Z"),
+        tracking: {
+          projectId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          project: { name: "Alpha" },
+        },
+      },
+    ]);
+    const service = new StatisticsService({
+      trackingInterval: { findMany },
+    } as never);
+
+    const result = await service.summary(userId, { type: "pause" });
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          type: "pause",
+          tracking: { userId },
+        }),
+      }),
+    );
+    expect(result.workDurationMs).toBe(0);
+    expect(result.pauseDurationMs).toBe(1_800_000);
+    expect(result.projects).toEqual([]);
+  });
+
+  it("filters by from/to on startedAt gte/lte", async () => {
+    const fromDate = new Date("2026-03-01T00:00:00.000Z");
+    const toDate = new Date("2026-03-31T23:59:59.999Z");
+    const findMany = jest.fn(async () => []);
+    const service = new StatisticsService({
+      trackingInterval: { findMany },
+    } as never);
+
+    await service.summary(userId, { from: fromDate, to: toDate });
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          startedAt: { gte: fromDate, lte: toDate },
+          tracking: { userId },
+        }),
+      }),
+    );
+  });
 });

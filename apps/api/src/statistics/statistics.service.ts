@@ -56,11 +56,37 @@ export class StatisticsService {
     return this.aggregateDay(rows);
   }
 
-  async summary(userId: UserId): Promise<SummaryStatistics> {
+  async summary(
+    userId: UserId,
+    input: {
+      projectId?: string;
+      employerId?: string;
+      type?: "work" | "pause";
+      from?: Date;
+      to?: Date;
+    } = {},
+  ): Promise<SummaryStatistics> {
     const rows = await this.prisma.trackingInterval.findMany({
       where: {
         endedAt: { not: null },
-        tracking: { userId },
+        tracking: {
+          userId,
+          ...(input.projectId !== undefined
+            ? { projectId: input.projectId }
+            : {}),
+          ...(input.employerId !== undefined
+            ? { project: { employerId: input.employerId } }
+            : {}),
+        },
+        ...(input.type !== undefined ? { type: input.type } : {}),
+        ...(input.from !== undefined || input.to !== undefined
+          ? {
+              startedAt: {
+                ...(input.from !== undefined ? { gte: input.from } : {}),
+                ...(input.to !== undefined ? { lte: input.to } : {}),
+              },
+            }
+          : {}),
       },
       include: {
         tracking: {

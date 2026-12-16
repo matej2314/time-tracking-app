@@ -1,7 +1,7 @@
 ---
-wersja: 20
+wersja: 21
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-15
+data_modyfikacji: 2026-12-16
 ---
 
 # Słownik — Time Tracking App
@@ -30,9 +30,10 @@ Pojęcia używane w docs i w kodzie. Koncepcja produktu: `dokumentacja_koncepcyj
 | **Aktywna sesja trackingu** | Tracking bez `stoppedAt` (otwarty). Co najwyżej jedna na użytkownika; kolejny `start` → 403. |
 | **Czas pracy sesji** | Suma zamkniętych (i domkniętego przy stop) intervali typu `work`; pauzy nie wchodzą do sumy rozliczeniowej. |
 | **isSynced** | Flaga na trackingu po stop: czy wynik sesji został dostarczony do Sheets. `false` → kolejka / sweeper. |
-| **Feed dnia / Interwały dobowe** | Lista interwałów **bieżącej doby lokalnej** na `/home` (wszystkie projekty); kolejność: najnowszy zakończony na górze; UI: zwijany blok **„Interwały dobowe”** (domyślnie zwinięty); transport SSE; payload z opcjonalnym `taskId` / `taskName`. Ribbon („Przebieg dnia”) wizualizuje te same odcinki — klik → Dialog szczegółów. Na `/home`: **paginacja client-side** pełnej listy (10 / strona; kontrolki pod listą; clamp strony po zmianie listy) — **bez** zmiany semantyki SSE / API feedu. |
-| **Statystyki dzienne** | Zwijany blok na `/home` (między selectem a „Interwały dobowe”): gotowy agregat bieżącej doby lokalnej z API (`GET /statistics/day`); metryki: **„Łącznie”** (`work`+`pause` z agregatu) → **„Czas pracy”** → **„Przerwy”** → **„Udział przerw”**; mobile (`&lt; md`) metryki w siatce **2×2**; **„Projekty”** — pasek work+pause (jak Ribbon), **łącznie** na końcu paska, praca/przerwy pod nazwą pracodawcy. **Nie** zastępuje bloku **„Statystyki”** na `/summary` ani przyszłego pełnego widoku `/stats`. |
-| **Statystyki** | Zwijany blok na `/summary` (pod filtrami, nad tabelą): gotowy agregat **całej** historii użytkownika z API (`GET /statistics/summary`); etykiety **„Czas pracy”** / **„Przerwy”** / **„Projekty”** (per projekt nadal tylko `work` na pasku — **bez** cech „Łącznie” / segmentów / wiersza praca·przerwy ze Statystyk dziennych w tym etapie); **niezależny** od filtrów / paginacji listy. **Nie** mylić ze **Statystykami dziennymi** ani z przyszłym `/stats`. |
+| **Feed dnia / Interwały dobowe** | Lista interwałów **bieżącej doby lokalnej** na `/home` (wszystkie projekty); kolejność: najnowszy zakończony na górze; UI: zwijany blok **„Interwały dobowe”** (domyślnie zwinięty); transport SSE; payload z opcjonalnym `taskId` / `taskName`. Czas trwania wiersza (otwarty/zamknięty): **`HH:MM:SS`**; zakres zegarowy spine (`HH:MM–…`) bez obowiązku sekund. Ribbon („Przebieg dnia”) wizualizuje te same odcinki — klik → Dialog szczegółów (czas trwania odcinka **`HH:MM:SS`**). Na `/home`: **paginacja client-side** pełnej listy (10 / strona; kontrolki pod listą; clamp strony po zmianie listy) — **bez** zmiany semantyki SSE / API feedu. |
+| **Statystyki dzienne** | Zwijany blok na `/home` (między selectem a „Interwały dobowe”): gotowy agregat bieżącej doby lokalnej z API (`GET /statistics/day`); metryki: **„Łącznie”** (`work`+`pause` z agregatu) → **„Czas pracy”** → **„Przerwy”** → **„Udział przerw”**; mobile (`&lt; md`) metryki w siatce **2×2**; **„Projekty”** — pasek work+pause (jak Ribbon), **łącznie** na końcu paska, praca/przerwy pod nazwą pracodawcy. Prezentacja duration (metryki + etykiety per projekt / „Łącznie”): **`HH:MM:SS`** (`floor` ms→s); sumy API nadal w ms. **Nie** zastępuje bloku **„Statystyki”** na `/summary` ani przyszłego pełnego widoku `/stats`. |
+| **Statystyki** | Zwijany blok na `/summary` (pod filtrami, nad tabelą): gotowy agregat z API (`GET /statistics/summary`) — przy braku filtrów treściowych = **pełna** historia zamkniętych interwałów; przy filtrach (`projectId` / `employerId` / `type` / `from` / `to`) = wszystkie pasujące zamknięte interwały (**nie** strona tabeli); `page`/`pageSize` bez wpływu. Etykiety **„Czas pracy”** / **„Przerwy”** / **„Projekty”** (per projekt nadal tylko `work` na pasku — **bez** cech „Łącznie” / segmentów / wiersza praca·przerwy ze Statystyk dziennych w tym etapie). **Nie** mylić ze **Statystykami dziennymi** ani z przyszłym `/stats`. |
+| **Wyróżniki tabeli `/summary`** | Separatory okresów (miesiąc / tydzień ISO + etykieta; zawsze ON) oraz lekki gradient tła wiersza L→P per `projectId` (OFF gdy aktywny filtr projektu). Szczegóły: `frontend_ux.md`. |
 | **Eksport `.xlsx`** | Ręczne, on-demand generowanie pliku z DB (filtry łączone); **nie** jest automatycznym syncem Sheets. |
 
 ## Techniczne / integracje

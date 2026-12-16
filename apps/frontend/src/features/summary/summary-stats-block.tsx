@@ -4,17 +4,13 @@ import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, type ReactElement } from "react";
 import { Collapse } from "@/components/ui/collapse";
-import { loadSummaryStatistics } from "@/features/summary/load-summary-statistics";
+import {
+  loadSummaryStatistics,
+  type SummaryContentFilters,
+} from "@/features/summary/load-summary-statistics";
+import { formatDuration } from "@/features/tracking/tracking-format";
 import { cn } from "@/lib/utils";
 import type { SummaryStatistics } from "@time-tracking/shared";
-
-function formatDuration(ms: number): string {
-  const totalSec = Math.floor(ms / 1000);
-  const h = Math.floor(totalSec / 3600);
-  const m = Math.floor((totalSec % 3600) / 60);
-  const s = totalSec % 60;
-  return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
-}
 
 function isEmptyAggregate(stats: SummaryStatistics): boolean {
   return (
@@ -25,8 +21,10 @@ function isEmptyAggregate(stats: SummaryStatistics): boolean {
 }
 
 export function SummaryStatsBlock({
+  filters,
   revision,
 }: {
+  filters: SummaryContentFilters;
   revision: number;
 }): ReactElement | null {
   const t = useTranslations("summary");
@@ -39,7 +37,7 @@ export function SummaryStatsBlock({
     let cancelled = false;
     void (async () => {
       try {
-        const next = await loadSummaryStatistics();
+        const next = await loadSummaryStatistics(filters);
         if (!cancelled) setStats(next);
       } catch {
         // first load: leave stats null → hide; refetch: keep last-good
@@ -50,7 +48,14 @@ export function SummaryStatsBlock({
     return () => {
       cancelled = true;
     };
-  }, [revision]);
+  }, [
+    filters.projectId,
+    filters.employerId,
+    filters.type,
+    filters.from,
+    filters.to,
+    revision,
+  ]);
 
   if (!ready || stats == null || isEmptyAggregate(stats)) return null;
 

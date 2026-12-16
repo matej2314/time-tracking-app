@@ -1,7 +1,7 @@
 ---
-wersja: 25
+wersja: 26
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-15
+data_modyfikacji: 2026-12-16
 ---
 
 # Dokumentacja komunikacji — Time Tracking App
@@ -212,11 +212,15 @@ Paginację i wyliczenie „Wierszy” / `totalActive` egzekwuje **api** (query �
 | Metoda | Ścieżka | Opis |
 |--------|---------|------|
 | `GET` | `/statistics/day` | agregat **bieżącej doby lokalnej** zalogowanego użytkownika (ta sama semantyka doby co feed dnia): suma czasu `work`, suma czasu `pause`; lista per projekt (nazwa + suma `work` + suma `pause` + uporządkowane segmenty typ `work`\|`pause` + czas w ms); **bez** liczby interwałów; auth cookie/Bearer; izolacja per `userId`; agregacja z istniejących interwałów w DB (bez osobnego magazynu) |
-| `GET` | `/statistics/summary` | agregat **całej** historii zalogowanego użytkownika (wszystkie projekty; **bez** query `from` / `to` / filtrów listy): suma czasu `work`, suma czasu `pause`, lista per projekt (nazwa + suma `work`); **bez** liczby interwałów; **bez** wymogu `pause` per projekt ani segmentów w tym etapie; auth cookie/Bearer; izolacja per `userId`; agregacja z istniejących interwałów w DB (bez osobnego magazynu) |
+| `GET` | `/statistics/summary` | agregat **zamkniętych** interwałów zalogowanego użytkownika: suma czasu `work`, suma czasu `pause`, lista per projekt (nazwa + suma `work`); **bez** liczby interwałów; **bez** wymogu `pause` per projekt ani segmentów w tym etapie; auth cookie/Bearer; izolacja per `userId`; agregacja z istniejących interwałów w DB (bez osobnego magazynu) |
+
+**Query (`GET /statistics/summary` — filtry treściowe, opcjonalne):** te same pola co lista `GET /intervals` **bez** paginacji: `projectId`, `employerId`, `type`, `from`, `to`. **Brak** tych parametrów → pełna historia zamkniętych interwałów użytkownika. **Z** filtrami → wszystkie pasujące zamknięte interwały (**nie** strona tabeli). `page` / `pageSize` **nie** należą do tego endpointu.
 
 **Zmiana względem:** „ten etap = tylko endpoint dzienny”. Obowiązuje `GET /statistics/day` **oraz** `GET /statistics/summary` wg powyżej; dalsze `/statistics/*` i trasa `/stats` nadal poza tym etapem. UI `/home` nie wylicza sum z feedu; UI `/summary` nie sumuje wierszy tabeli ani stron — czyta gotowy agregat `summary`.
 
-**Zmiana względem:** `GET /statistics/day` per projekt = tylko suma `work`. Obowiązuje także suma `pause` + uporządkowane segmenty (typ + ms) — spójnie z `data_flow.md` 6a′; `summary` bez cichego rozszerzenia o te same segmenty.
+**Zmiana względem:** `GET /statistics/summary` bez query / niezależny od filtrów listy (zawsze cała historia). Obowiązuje opcjonalne filtry treściowe jak lista; brak = pełna historia; paginacja bez wpływu.
+
+**Zmiana względem:** `GET /statistics/day` per projekt = tylko suma `work`. Obowiązuje także suma `pause` + uporządkowane segmenty (typ + ms) — spójnie z `data_flow.md` 6a′; `summary` bez cichego rozszerzenia o te same segmenty. Prezentacja duration `HH:MM:SS` na `/home` **nie** zmienia kontraktu day / intervals (nadal ms).
 
 ### Integracja Sheets (OAuth)
 
@@ -287,5 +291,5 @@ Sheets ≠ źródło prawdy. Niepowodzenie syncu / update / delete wiersza nie c
 3. Podsumowanie UI czyta **`GET /intervals`**, nie Sheets; **Usuń Interval** z tabeli → `DELETE /intervals/:intervalId` (ten sam kontrakt co z `/home`); po sukcesie refresh listy + refetch `GET /statistics/summary`. Mutacje całej sesji Tracking (`PATCH`/`DELETE /tracking/:trackingId`) — Faza 9.
 4. Feed dnia na `/home` przez **SSE** (`GET /events/day-feed`), bez pollingu jako kanonu; ręczne create / delete interwału → te same mutacje HTTP (`POST /tracking/manual`, `DELETE /intervals/:intervalId`) + emisja feedu; delete Interval wołany także z UI `/summary`.
 5. Statystyki dzienne na `/home` z **`GET /statistics/day`** (BFF → API; w tym `pause` + segmenty per projekt); UI nie sumuje feedu lokalnie ani nie buduje segmentów z listy; po zdarzeniu SSE — ponowny odczyt agregatu.
-6. Statystyki na `/summary` z **`GET /statistics/summary`** (BFF → API); UI nie sumuje tabeli / stron; agregat niezależny od filtrów listy; po Usuń Interval — refetch tego agregatu.
+6. Statystyki na `/summary` z **`GET /statistics/summary`** (BFF → API) z tymi samymi filtrami treściowymi co lista (bez `page`/`pageSize`); UI nie sumuje tabeli / stron; przy braku filtrów — pełna historia; refetch przy zmianie filtrów treściowych oraz po Usuń Interval.
 7. Format dat w arkuszach może być prezentacyjny; kontrakt API pozostaje UTC ISO-8601.
