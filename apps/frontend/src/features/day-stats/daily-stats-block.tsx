@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactElement } from "react";
 import type { DayStatistics } from "@time-tracking/shared";
 import { Collapse } from "@/components/ui/collapse";
 import { loadDayStatistics } from "@/features/day-stats/load-day-statistics";
-import { formatHumanDurationI18n } from "@/features/tracking/tracking-format";
+import { formatDuration } from "@/features/tracking/tracking-format";
 import type { TrackingProjectOption } from "@/features/tracking/tracking.types";
 import { displayEmployerLabel } from "@/lib/employer-label";
 import { cn } from "@/lib/utils";
@@ -83,8 +83,8 @@ export function DailyStatsBlock({
     stats == null
       ? ""
       : t("summaryLine", {
-        work: formatHumanDurationI18n(stats.workDurationMs, tCommon),
-        breaks: formatHumanDurationI18n(stats.pauseDurationMs, tCommon),
+        work: formatDuration(stats.workDurationMs),
+        breaks: formatDuration(stats.pauseDurationMs),
       });
 
   return (
@@ -133,9 +133,8 @@ export function DailyStatsBlock({
                     {t("total")}
                   </dt>
                   <dd className="mt-0.5 font-heading text-[1.45rem] tabular-nums">
-                    {formatHumanDurationI18n(
+                    {formatDuration(
                       stats.workDurationMs + stats.pauseDurationMs,
-                      tCommon,
                     )}
                   </dd>
                 </div>
@@ -144,7 +143,7 @@ export function DailyStatsBlock({
                     {t("workTime")}
                   </dt>
                   <dd className="mt-0.5 font-heading text-[1.45rem] tabular-nums">
-                    {formatHumanDurationI18n(stats.workDurationMs, tCommon)}
+                    {formatDuration(stats.workDurationMs)}
                   </dd>
                 </div>
                 <div>
@@ -152,7 +151,7 @@ export function DailyStatsBlock({
                     {t("breaks")}
                   </dt>
                   <dd className="mt-0.5 font-heading text-[1.45rem] tabular-nums">
-                    {formatHumanDurationI18n(stats.pauseDurationMs, tCommon)}
+                    {formatDuration(stats.pauseDurationMs)}
                   </dd>
                 </div>
                 <div>
@@ -213,17 +212,11 @@ export function DailyStatsBlock({
                               <br />
                               <span className="text-[0.75rem] text-muted-foreground">
                                 {t("projectWork", {
-                                  work: formatHumanDurationI18n(
-                                    p.workDurationMs,
-                                    tCommon,
-                                  ),
+                                  work: formatDuration(p.workDurationMs),
                                 })}
                                 {" · "}
                                 {t("projectBreaks", {
-                                  breaks: formatHumanDurationI18n(
-                                    p.pauseDurationMs,
-                                    tCommon,
-                                  ),
+                                  breaks: formatDuration(p.pauseDurationMs),
                                 })}
                               </span>
                             </span>
@@ -246,7 +239,7 @@ export function DailyStatsBlock({
                               ))}
                             </span>
                             <span className="font-heading shrink-0 tabular-nums">
-                              {formatHumanDurationI18n(totalMs, tCommon)}
+                              {formatDuration(totalMs)}
                             </span>
                           </div>
                         );

@@ -22,7 +22,7 @@ import {
   segmentStyle,
   segmentsFromFeed,
 } from "@/features/day-feed/ribbon-segments";
-import { formatHumanDurationI18n } from "@/features/tracking/tracking-format";
+import { formatDuration } from "@/features/tracking/tracking-format";
 import { displayEmployerLabel } from "@/lib/employer-label";
 import { cn } from "@/lib/utils";
 
@@ -270,7 +270,7 @@ export function DayRibbon({
                 {details.endedAt == null
                   ? t("now")
                   : formatClock(details.endedAt, locale, tCommon("dash"))}{" "}
-                · {formatHumanDurationI18n(details.durationMs, tCommon)}
+                · {formatDuration(details.durationMs)}
               </p>
               <dl className="mt-4 grid gap-2 text-sm">
                 <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2">

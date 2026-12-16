@@ -14,9 +14,7 @@ import type {
   DayFeedListItem,
   DayFeedOpenSegment,
 } from "@/features/day-feed/day-feed.types";
-import {
-  formatHumanDurationI18n,
-} from "@/features/tracking/tracking-format";
+import { formatDuration } from "@/features/tracking/tracking-format";
 import type { TrackingProjectOption } from "@/features/tracking/tracking.types";
 import { apiFetch } from "@/lib/api-fetch";
 import { employerSubtitleLabel } from "@/lib/employer-label";
@@ -109,7 +107,7 @@ function OpenSpineItem({
           {segment.type === "work" ? t("typeWork") : t("typePause")}
         </span>
         <span className="font-heading tabular-nums">
-          {formatHumanDurationI18n(durationMs, tCommon)}
+          {formatDuration(durationMs)}
         </span>
         <span className="col-span-full justify-self-end text-[0.8rem] text-muted-foreground">
           {t("openSegment")}
@@ -176,7 +174,7 @@ function ClosedSpineItem({
           {item.type === "work" ? t("typeWork") : t("typePause")}
         </span>
         <span className="font-heading tabular-nums">
-          {formatHumanDurationI18n(item.durationMs, tCommon)}
+          {formatDuration(item.durationMs)}
         </span>
         <Button
           type="button"
@@ -335,7 +333,7 @@ export function DayFeedList({
           ) : (
             <>
               <ul
-                    className="relative m-0 list-none py-0 pl-[1.1rem] before:absolute before:top-2 before:bottom-2 before:left-0 before:w-px before:bg-(--border-strong)"
+                className="relative m-0 list-none py-0 pl-[1.1rem] before:absolute before:top-2 before:bottom-2 before:left-0 before:w-px before:bg-(--border-strong)"
                 data-testid="day-feed-spine"
               >
                 {pageEntries.map((entry) =>
