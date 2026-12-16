@@ -34,6 +34,7 @@ export function parseDayFeedItem(raw: unknown): DayFeedListItem | null {
     projectName: r.projectName,
     employerId: r.employerId,
     employerName: r.employerName,
+    employerIsSystem: r.employerIsSystem === true,
     taskId: optionalStringOrNull(r.taskId),
     taskName: optionalStringOrNull(r.taskName),
     type: r.type,

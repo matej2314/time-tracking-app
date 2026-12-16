@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import { intervalTypeLabel } from "@/features/tracking/tracking-format";
 import { useTrackingSession } from "@/features/tracking/use-tracking-session";
+import { displayEmployerLabel } from "@/lib/employer-label";
 import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "tt-floating-interval-box";
@@ -288,7 +289,7 @@ export function FloatingIntervalBox(): ReactElement | null {
                   ? [{ value: PROJECT_EMPTY, label: tFloat("noProjects") }]
                   : projects.map((p) => ({
                     value: p.id,
-                    label: `${p.name} (${p.employerName === "" ? tCommon("dash") : p.employerName})`,
+                    label: `${p.name} (${displayEmployerLabel(p.employerName, p.employerIsSystem, tCommon("ownProject"), tCommon("dash"))})`,
                   }))
               }
               disabled={projectLocked || projects.length === 0}
@@ -308,7 +309,12 @@ export function FloatingIntervalBox(): ReactElement | null {
                   projects.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
                       {p.name} (
-                      {p.employerName === "" ? tCommon("dash") : p.employerName}
+                      {displayEmployerLabel(
+                        p.employerName,
+                        p.employerIsSystem,
+                        tCommon("ownProject"),
+                        tCommon("dash"),
+                      )}
                       )
                     </SelectItem>
                   ))

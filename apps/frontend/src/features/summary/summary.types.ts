@@ -5,6 +5,7 @@ export type IntervalListItem = {
   projectName: string;
   employerId: string | null;
   employerName: string;
+  employerIsSystem: boolean;
   type: "work" | "pause";
   startedAt: string;
   endedAt: string | null;

@@ -18,6 +18,7 @@ import {
 } from "@/features/tracking/tracking-format";
 import type { TrackingProjectOption } from "@/features/tracking/tracking.types";
 import { apiFetch } from "@/lib/api-fetch";
+import { employerSubtitleLabel } from "@/lib/employer-label";
 import { cn } from "@/lib/utils";
 
 export type { DayFeedOpenSegment };
@@ -35,8 +36,18 @@ function formatClock(
   });
 }
 
-function subtitleParts(taskName: string, employerName: string): string {
-  return [taskName, employerName].filter((x) => x.length > 0).join(" · ");
+function subtitleParts(
+  taskName: string,
+  employerName: string,
+  employerIsSystem: boolean,
+  ownProject: string,
+): string {
+  const employer = employerSubtitleLabel(
+    employerName,
+    employerIsSystem,
+    ownProject,
+  );
+  return [taskName, employer].filter((x) => x.length > 0).join(" · ");
 }
 
 function OpenSpineItem({
@@ -50,7 +61,12 @@ function OpenSpineItem({
   const tCommon = useTranslations("common");
   const locale = useLocale();
   const durationMs = Math.max(0, now.getTime() - segment.startedAt.getTime());
-  const sub = subtitleParts(segment.taskName, segment.employerName);
+  const sub = subtitleParts(
+    segment.taskName,
+    segment.employerName,
+    segment.employerIsSystem,
+    tCommon("ownProject"),
+  );
   return (
     <li
       data-testid="day-feed-item"
@@ -106,7 +122,12 @@ function ClosedSpineItem({
   const t = useTranslations("dayFeed");
   const tCommon = useTranslations("common");
   const locale = useLocale();
-  const sub = subtitleParts(item.taskName ?? "", item.employerName);
+  const sub = subtitleParts(
+    item.taskName ?? "",
+    item.employerName,
+    item.employerIsSystem,
+    tCommon("ownProject"),
+  );
   return (
     <li
       data-testid="day-feed-item"

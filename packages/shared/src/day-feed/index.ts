@@ -15,6 +15,8 @@ export type DayFeedInterval = {
   projectName: string;
   employerId: EmployerId | null;
   employerName: string;
+  /** `true` → UI tłumaczy etykietę (systemowy `self`); Sheets zostają przy `employerName`. */
+  employerIsSystem: boolean;
   /** `null` gdy Interval bez taska. */
   taskId: TaskId | null;
   /** Nazwa z join Task (także soft-deleted); brak relacji → `null`. */

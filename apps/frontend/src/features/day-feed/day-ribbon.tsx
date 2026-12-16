@@ -23,6 +23,7 @@ import {
   segmentsFromFeed,
 } from "@/features/day-feed/ribbon-segments";
 import { formatHumanDurationI18n } from "@/features/tracking/tracking-format";
+import { displayEmployerLabel } from "@/lib/employer-label";
 import { cn } from "@/lib/utils";
 
 type RibbonDetails = {
@@ -33,6 +34,7 @@ type RibbonDetails = {
   durationMs: number;
   projectName: string;
   employerName: string;
+  employerIsSystem: boolean;
   taskName: string;
 };
 
@@ -51,6 +53,7 @@ function resolveDetails(
       durationMs: Math.max(0, now.getTime() - open.startedAt.getTime()),
       projectName: open.projectName,
       employerName: open.employerName,
+      employerIsSystem: open.employerIsSystem,
       taskName: open.taskName,
     };
   }
@@ -64,6 +67,7 @@ function resolveDetails(
     durationMs: item.durationMs,
     projectName: item.projectName,
     employerName: item.employerName,
+    employerIsSystem: item.employerIsSystem,
     taskName: item.taskName ?? "",
   };
 }
@@ -280,7 +284,12 @@ export function DayRibbon({
                     {t("detailEmployer")}
                   </dt>
                   <dd>
-                    {dash(details.employerName, tCommon("dash"))}
+                    {displayEmployerLabel(
+                      details.employerName,
+                      details.employerIsSystem,
+                      tCommon("ownProject"),
+                      tCommon("dash"),
+                    )}
                   </dd>
                 </div>
                 <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-2">

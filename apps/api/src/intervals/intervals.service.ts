@@ -30,6 +30,7 @@ export type IntervalListItem = {
   projectName: string;
   employerId: EmployerId | null;
   employerName: string;
+  employerIsSystem: boolean;
   taskId: TaskId | null;
   taskName: string | null;
   type: "work" | "pause";
@@ -123,6 +124,7 @@ export class IntervalsService {
           ? asEmployerId(row.tracking.project.employerId)
           : null,
         employerName: employerPresentationLabel(row.tracking.project.employer),
+        employerIsSystem: row.tracking.project.employer?.isSystem ?? false,
         taskId: row.taskId ? asTaskId(row.taskId) : null,
         taskName: row.task?.taskName ?? null,
         type: row.type,

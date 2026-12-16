@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { apiFetch } from "@/lib/api-fetch";
+import { displayEmployerLabel } from "@/lib/employer-label";
 import { cn } from "@/lib/utils";
 import { ProjectTasksDialog } from "@/features/catalog/project-tasks-dialog";
 import type {
@@ -56,10 +57,6 @@ type DraftTask = {
 
 function newDraftKey(): string {
   return `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-function displayEmployerName(name: string, dash: string): string {
-  return name === "" ? dash : name;
 }
 
 export function ProjectsPanel({
@@ -154,7 +151,7 @@ export function ProjectsPanel({
     setName(project.name);
     setStack(project.stack ?? "");
     setGithubUrl(project.githubUrl ?? "");
-    const isSelf = project.employerName === "projekt własny";
+    const isSelf = project.employerIsSystem;
     setIsSelfProject(isSelf);
     setEmployerId(
       isSelf
@@ -328,7 +325,12 @@ export function ProjectsPanel({
               <div className="wrap-break-word text-[1.125rem]">
                 {project.name}{" "}
                 <span className="text-muted-foreground">
-                  ({displayEmployerName(project.employerName, tCommon("dash"))})
+                  ({displayEmployerLabel(
+                    project.employerName,
+                    project.employerIsSystem,
+                    tCommon("ownProject"),
+                    tCommon("dash"),
+                  )})
                 </span>
               </div>
               {(project.stack || project.githubUrl) && (

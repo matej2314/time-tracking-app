@@ -30,6 +30,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { apiFetch } from "@/lib/api-fetch";
+import { displayEmployerLabel } from "@/lib/employer-label";
 import type {
   CatalogEmployer,
   CatalogProject,
@@ -434,7 +435,12 @@ export function SummaryPanel({
                 </span>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                {item.employerName === "" ? tCommon("dash") : item.employerName}{" "}
+                {displayEmployerLabel(
+                  item.employerName,
+                  item.employerIsSystem,
+                  tCommon("ownProject"),
+                  tCommon("dash"),
+                )}{" "}
                 ·{" "}
                 {item.type === "work" ? tDay("typeWork") : tDay("typePause")} ·{" "}
                 {formatStartDateTime(item.startedAt)}
@@ -488,9 +494,12 @@ export function SummaryPanel({
                 <TableRow key={item.id}>
                   <TableCell>{item.projectName}</TableCell>
                   <TableCell>
-                    {item.employerName === ""
-                      ? tCommon("dash")
-                      : item.employerName}
+                    {displayEmployerLabel(
+                      item.employerName,
+                      item.employerIsSystem,
+                      tCommon("ownProject"),
+                      tCommon("dash"),
+                    )}
                   </TableCell>
                   <TableCell>
                     {item.type === "work"

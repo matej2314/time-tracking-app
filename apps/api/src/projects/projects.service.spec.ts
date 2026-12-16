@@ -120,11 +120,7 @@ function createHarness() {
     },
     project: {
       findMany: jest.fn(
-        async ({
-          where,
-        }: {
-          where: { userId: string; deletedAt?: null };
-        }) =>
+        async ({ where }: { where: { userId: string; deletedAt?: null } }) =>
           projects
             .filter((p) => p.userId === where.userId)
             .filter((p) =>
@@ -246,30 +242,27 @@ function createHarness() {
           };
         },
       ),
-      findFirstOrThrow: jest.fn(async ({ where }: { where: { id: string } }) => {
-        const row = projects.find((p) => p.id === where.id);
-        if (!row) throw new Error("missing project");
-        return {
-          ...row,
-          employer: employerView(
-            row.employerId ? employers.get(row.employerId) : undefined,
-          ),
-          tasks: tasks.filter(
-            (t) => t.projectId === row.id && t.deletedAt === null,
-          ),
-        };
-      }),
+      findFirstOrThrow: jest.fn(
+        async ({ where }: { where: { id: string } }) => {
+          const row = projects.find((p) => p.id === where.id);
+          if (!row) throw new Error("missing project");
+          return {
+            ...row,
+            employer: employerView(
+              row.employerId ? employers.get(row.employerId) : undefined,
+            ),
+            tasks: tasks.filter(
+              (t) => t.projectId === row.id && t.deletedAt === null,
+            ),
+          };
+        },
+      ),
     },
     task: {
       findMany: jest.fn(
-        async ({
-          where,
-        }: {
-          where: { projectId: string; deletedAt: null };
-        }) =>
+        async ({ where }: { where: { projectId: string; deletedAt: null } }) =>
           tasks.filter(
-            (t) =>
-              t.projectId === where.projectId && t.deletedAt === null,
+            (t) => t.projectId === where.projectId && t.deletedAt === null,
           ),
       ),
       create: jest.fn(
@@ -321,10 +314,7 @@ function createHarness() {
         }) => {
           let count = 0;
           for (const task of tasks) {
-            if (
-              task.projectId === where.projectId &&
-              task.deletedAt === null
-            ) {
+            if (task.projectId === where.projectId && task.deletedAt === null) {
               task.deletedAt = data.deletedAt;
               count += 1;
             }
@@ -440,6 +430,7 @@ describe("project_create_self_true", () => {
     });
     expect(created.employerId).toBe("emp-sys");
     expect(created.employerName).toBe("projekt własny");
+    expect(created.employerIsSystem).toBe(true);
     expect(employers.get("emp-sys")?.isSystem).toBe(true);
   });
 
@@ -545,10 +536,7 @@ describe("project_create_with_tasks", () => {
     const { service } = createHarness();
     const created = await service.create("user-1", {
       name: "App",
-      tasks: [
-        { taskName: "T1", taskDescription: "d1" },
-        { taskName: "T2" },
-      ],
+      tasks: [{ taskName: "T1", taskDescription: "d1" }, { taskName: "T2" }],
     });
     expect(created.tasks).toHaveLength(2);
     expect(created.tasks[0]?.taskName).toBe("T1");
@@ -638,6 +626,7 @@ describe("project_update_self_true", () => {
     });
     expect(updated.employerId).toBe("emp-sys");
     expect(updated.employerName).toBe("projekt własny");
+    expect(updated.employerIsSystem).toBe(true);
   });
 });
 
@@ -653,6 +642,7 @@ describe("project_update_clears_employer", () => {
     });
     expect(updated.employerId).toBeNull();
     expect(updated.employerName).toBe("");
+    expect(updated.employerIsSystem).toBe(false);
   });
 });
 

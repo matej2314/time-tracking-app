@@ -18,5 +18,6 @@ export type CatalogProject = {
   githubUrl: string | null;
   employerId: string | null;
   employerName: string;
+  employerIsSystem: boolean;
   tasks: CatalogProjectTask[];
 };

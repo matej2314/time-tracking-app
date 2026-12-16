@@ -83,6 +83,7 @@ function openSegmentFromSession(
   session: TrackingSession | null,
   projectName: string,
   employerName: string,
+  employerIsSystem: boolean,
   taskName: string,
 ): DayFeedOpenSegment | null {
   if (
@@ -104,6 +105,7 @@ function openSegmentFromSession(
     startedAt,
     projectName,
     employerName,
+    employerIsSystem,
     taskName,
   };
 }
@@ -463,6 +465,7 @@ export function TrackingPanel({
             session,
             selectedProject?.name ?? tCommon("dash"),
             selectedProject?.employerName ?? "",
+            selectedProject?.employerIsSystem ?? false,
             selectedTask?.taskName ?? "",
           )}
         />
@@ -484,6 +487,7 @@ export function TrackingPanel({
             session,
             selectedProject?.name ?? tCommon("dash"),
             selectedProject?.employerName ?? "",
+            selectedProject?.employerIsSystem ?? false,
             selectedTask?.taskName ?? "",
           )}
         />

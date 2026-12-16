@@ -33,6 +33,7 @@ export type ProjectView = {
   githubUrl: string | null;
   employerId: EmployerId | null;
   employerName: string;
+  employerIsSystem: boolean;
   tasks: ProjectTaskView[];
 };
 
@@ -356,6 +357,7 @@ function toView(row: ProjectWithRelations): ProjectView {
     githubUrl: row.githubUrl,
     employerId: row.employerId ? asEmployerId(row.employerId) : null,
     employerName: employerPresentationLabel(row.employer),
+    employerIsSystem: row.employer?.isSystem ?? false,
     tasks: row.tasks.map((t) => ({
       taskId: asTaskId(t.id),
       taskName: t.taskName,

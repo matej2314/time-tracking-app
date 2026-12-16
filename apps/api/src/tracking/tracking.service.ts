@@ -407,6 +407,7 @@ export class TrackingService {
         ? asEmployerId(row.tracking.project.employerId)
         : null,
       employerName: employerPresentationLabel(row.tracking.project.employer),
+      employerIsSystem: row.tracking.project.employer?.isSystem ?? false,
       taskId: row.taskId ? asTaskId(row.taskId) : null,
       taskName: row.task?.taskName ?? null,
       type: row.type,

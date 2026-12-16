@@ -5,6 +5,7 @@ export type DayFeedListItem = {
   projectName: string;
   employerId: string | null;
   employerName: string;
+  employerIsSystem: boolean;
   taskId: string | null;
   taskName: string | null;
   type: "work" | "pause";
@@ -19,6 +20,7 @@ export type DayFeedOpenSegment = {
   startedAt: Date;
   projectName: string;
   employerName: string;
+  employerIsSystem: boolean;
   taskName: string;
 };
 

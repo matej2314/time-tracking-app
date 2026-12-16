@@ -2,6 +2,9 @@ import { PasswordHasher } from "@nestjs/authentication";
 import { PrismaClient } from "@prisma/client";
 import { SEED } from "../src/index";
 
+/** Zgodne z `SYSTEM_SELF_EMPLOYER_NAME` w shared (seed bez dep na shared). */
+const SYSTEM_SELF_EMPLOYER_NAME = "self";
+
 async function main(): Promise<void> {
   const prisma = new PrismaClient();
   const hasher = new PasswordHasher({ logN: 14 });
@@ -21,15 +24,38 @@ async function main(): Promise<void> {
       },
     });
 
+    // Katalogowy employer (nie systemowy) — jak zwykły CRUD.
     await prisma.employer.upsert({
       where: { id: SEED.employerId },
       create: {
         id: SEED.employerId,
-        name: "self",
+        name: "Nowy klient",
+        isSystem: false,
         userId: SEED.userId,
       },
-      update: { name: "self" },
+      update: { name: "Nowy klient", isSystem: false },
     });
+
+    // Systemowy `self` jak ensureSystemSelf (lazy na prod) — tylko FK pod projekt własny.
+    const existingSystem = await prisma.employer.findFirst({
+      where: { userId: SEED.userId, isSystem: true },
+    });
+    const systemEmployerId = existingSystem?.id ?? SEED.systemEmployerId;
+    if (existingSystem) {
+      await prisma.employer.update({
+        where: { id: existingSystem.id },
+        data: { name: SYSTEM_SELF_EMPLOYER_NAME, isSystem: true },
+      });
+    } else {
+      await prisma.employer.create({
+        data: {
+          id: SEED.systemEmployerId,
+          name: SYSTEM_SELF_EMPLOYER_NAME,
+          isSystem: true,
+          userId: SEED.userId,
+        },
+      });
+    }
 
     await prisma.project.upsert({
       where: { id: SEED.projectId },
@@ -44,6 +70,23 @@ async function main(): Promise<void> {
       update: {
         name: "PoC Demo",
         stack: "TypeScript / Nest / Next",
+        employerId: SEED.employerId,
+      },
+    });
+
+    await prisma.project.upsert({
+      where: { id: SEED.ownProjectId },
+      create: {
+        id: SEED.ownProjectId,
+        name: "Moja strona",
+        stack: null,
+        githubUrl: null,
+        userId: SEED.userId,
+        employerId: systemEmployerId,
+      },
+      update: {
+        name: "Moja strona",
+        employerId: systemEmployerId,
       },
     });
 
@@ -69,7 +112,7 @@ async function main(): Promise<void> {
     });
 
     console.info(
-      `Seed OK — login=${SEED.login} password=${SEED.password} project=${SEED.projectId}`,
+      `Seed OK — login=${SEED.login} password=${SEED.password} projects=${SEED.projectId},${SEED.ownProjectId}`,
     );
   } finally {
     await prisma.$disconnect();

@@ -203,6 +203,7 @@ describe("IntervalsService", () => {
       projectName: "Demo",
       employerId: asEmployerId("dddddddd-dddd-4ddd-8ddd-dddddddddddd"),
       employerName: "Acme",
+      employerIsSystem: false,
       taskId: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
       taskName: "Design",
       type: "work",

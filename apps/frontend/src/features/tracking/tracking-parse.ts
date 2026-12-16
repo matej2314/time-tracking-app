@@ -33,6 +33,7 @@ export function projectsFromBody(body: unknown): TrackingProjectOption[] {
       name?: unknown;
       stack?: unknown;
       employerName?: unknown;
+      employerIsSystem?: unknown;
       tasks?: unknown;
     };
     if (typeof row.id !== "string" || typeof row.name !== "string") continue;
@@ -42,6 +43,7 @@ export function projectsFromBody(body: unknown): TrackingProjectOption[] {
       stack: typeof row.stack === "string" ? row.stack : null,
       employerName:
         typeof row.employerName === "string" ? row.employerName : "",
+      employerIsSystem: row.employerIsSystem === true,
       tasks: tasksFromProject(row.tasks),
     });
   }

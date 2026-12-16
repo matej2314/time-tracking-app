@@ -8,6 +8,7 @@ import { Collapse } from "@/components/ui/collapse";
 import { loadDayStatistics } from "@/features/day-stats/load-day-statistics";
 import { formatHumanDurationI18n } from "@/features/tracking/tracking-format";
 import type { TrackingProjectOption } from "@/features/tracking/tracking.types";
+import { displayEmployerLabel } from "@/lib/employer-label";
 import { cn } from "@/lib/utils";
 
 function pauseShareLabel(workMs: number, pauseMs: number): string {
@@ -77,9 +78,9 @@ export function DailyStatsBlock({
     stats == null
       ? ""
       : t("summaryLine", {
-          work: formatHumanDurationI18n(stats.workDurationMs, tCommon),
-          breaks: formatHumanDurationI18n(stats.pauseDurationMs, tCommon),
-        });
+        work: formatHumanDurationI18n(stats.workDurationMs, tCommon),
+        breaks: formatHumanDurationI18n(stats.pauseDurationMs, tCommon),
+      });
 
   return (
     <section
@@ -166,9 +167,15 @@ export function DailyStatsBlock({
                         1,
                       );
                       return stats.projects.map((p) => {
-                        const employer =
-                          projects.find((x) => x.id === p.projectId)
-                            ?.employerName ?? "";
+                        const project = projects.find(
+                          (x) => x.id === p.projectId,
+                        );
+                        const employer = displayEmployerLabel(
+                          project?.employerName ?? "",
+                          project?.employerIsSystem ?? false,
+                          tCommon("ownProject"),
+                          tCommon("dash"),
+                        );
                         return (
                           <div
                             key={p.projectId}
@@ -179,7 +186,7 @@ export function DailyStatsBlock({
                               {p.projectName}
                               <br />
                               <span className="text-[0.8rem] text-muted-foreground">
-                                {employer === "" ? tCommon("dash") : employer}
+                                {employer}
                               </span>
                             </span>
                             <span

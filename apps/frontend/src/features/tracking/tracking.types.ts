@@ -8,6 +8,7 @@ export type TrackingProjectOption = {
   name: string;
   stack: string | null;
   employerName: string;
+  employerIsSystem: boolean;
   tasks: TrackingProjectTaskOption[];
 };
 
