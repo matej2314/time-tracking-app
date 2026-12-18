@@ -2314,6 +2314,69 @@
 
 ---
 
+## Faza 40 — Widok `/stats` i `GET /statistics/stats`
+
+**Status:** `WYKONANY`
+
+**Opis:** Dom implementacyjny nowej powierzchni analitycznej `/stats` po legalizacji docs/SPEC (kontrakt już w `docs/` i `spec/` przy tej legalizacji). Odniesienie: Fazy daily/summary stats (**20.5**, **22**, **37**, **38** — `WYKONANY`) **nie** są przepisywane — `/stats` jest nową powierzchnią obok bloków `/home` i `/summary`. Kontrakt: `docs/dokumentacja_koncepcyjna.md`, `docs/frontend_ux.md`, `docs/dokumentacja_komunikacji.md`, `docs/data_flow.md`, `docs/dictionary.md`, `docs/architektura.md`, `docs/testy.md`, `SPEC-KOMUNIKACJA.md` (F-1, F-18), `SPEC-FRONTEND.md` (F-1, F-13, F-23), `SPEC-TESTY.md` (F-2b, F-3), `SPEC-GRANICE.md` (F-15).
+
+**DoD (faza):**
+
+- Widok `/stats` w menu we właściwej pozycji (między Sheets a Summary).
+- Dane wyłącznie z `GET /statistics/stats` (BFF proxy); UI nie składa metryk z listy interwałów.
+- Kontrakt `GET /statistics/day` i `GET /statistics/summary` bez regresji.
+- Brak mutacji na `/stats`.
+
+### Krok 40.1 — Kontrakt shared + `GET /statistics/stats`
+
+**Status:** `WYKONANY`
+
+**Opis:** W istniejącym module `statistics` (shared + api): `GET /statistics/stats` — agregacja, filtry, ziarna `daily` / `weekly` / `monthly` / `all`, strefa `Europe/Warsaw`, tylko zamknięte interwały. Kontrakt `day` / `summary` bez zmian. Odniesienie: Fazy **20.5** / **22** (`WYKONANY`) — nowy odczyt w tym samym module, nie przepisanie day/summary.
+
+**DoD (krok):**
+
+- Endpoint zgodny z `SPEC-KOMUNIKACJA.md` F-18; izolacja `userId`; bez nowej tabeli.
+
+### Krok 40.2 — BFF proxy `/api/statistics/stats`
+
+**Status:** `WYKONANY`
+
+**Opis:** Cienkie proxy lustrzanej ścieżki (Zod + forward query). Zero reguł domenowych. Odniesienie: Krok 20.5.2 / 22.2 (`WYKONANY`) — ten sam wzorzec proxy.
+
+**DoD (krok):**
+
+- BFF bez agregacji i bez defaultu miesiąca jako reguły domenowej (default zakresu po stronie UI).
+
+### Krok 40.3 — Trasa `/stats`, rail, i18n etykiet, read-only UI
+
+**Status:** `WYKONANY`
+
+**Opis:** Trasa `/stats`, pozycja w railu, etykiety z katalogu PL/EN, UI analityczne tylko do odczytu z payloadu. Odniesienie: `SPEC-FRONTEND.md` F-23 / F-13; bloki daily/summary **nie** są przenoszone ani zastępowane.
+
+**DoD (krok):**
+
+- Obserwowalne wg F-23: filtry, default miesiąca, ziarna, empty/błąd, pływający box, duration `HH:MM:SS`; brak mutacji.
+
+### Krok 40.4 — Testy integracyjne + smoke
+
+**Status:** `WYKONANY`
+
+**Opis:** Integracja kontraktu `GET /statistics/stats` oraz smoke wejścia na `/stats` z raila obok ścieżki krytycznej — bez zastępowania login → tracking → summary. Odniesienie: `SPEC-TESTY.md` F-2b / F-3.
+
+**DoD (krok):**
+
+- 401, izolacja, filtr, wykluczenie otwartego interwału; smoke raila nie zastępuje ścieżki krytycznej.
+
+---
+
+## MILESTONE — Widok `/stats` i `GET /statistics/stats`
+
+**Status:** `OSIĄGNIĘTY`
+
+**Opis:** Bramka po **Fazie 40**. Domknięcie analitycznego widoku `/stats` i odczytu `GET /statistics/stats` — bez przepisywania Faz daily/summary stats i bez mutacji na `/stats`.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -2321,12 +2384,13 @@
 | Zakres / sukces v1 | `dokumentacja_koncepcyjna.md` | — |
 | Granice / katalogi / brand (w tym `TaskId`, `ApiKeyId`) / obs / compose | `architektura.md`, `architektura_katalogi_pliki.md`, `brand_types.md`, `observability.md`, `deployment.md` | `SPEC-GRANICE.md` |
 | Persistence (Task + soft delete; nullable employer / systemowy `self`; ApiKeys) | `architektura.md`, koncepcja, `dictionary.md`, `sheets_integracja.md`, `auth_security.md` | `SPEC-PERSISTENCE.md` |
-| I/O / przepływy (start/`taskId`, resume, nested taski, PATCH pełny, tytuł arkusza, `GET /statistics/day`, `GET /statistics/summary`, `/api-keys`) | `dokumentacja_komunikacji.md`, `data_flow.md` | `SPEC-KOMUNIKACJA.md` |
+| I/O / przepływy (start/`taskId`, resume, nested taski, PATCH pełny, tytuł arkusza, `GET /statistics/day`, `GET /statistics/summary`, `GET /statistics/stats`, `/api-keys`) | `dokumentacja_komunikacji.md`, `data_flow.md` | `SPEC-KOMUNIKACJA.md` |
 | Auth (login/hasło, Google login production, `GET /auth/me`, Sheets credentials, Bearer per-user) | `auth_security.md` | `SPEC-BEZPIECZENSTWO.md` |
 | Sheets (kolumna Task / etykieta pracodawcy / tytuł po rename) | `sheets_integracja.md`, `data_flow.md` | `SPEC-SHEETS.md` |
-| Frontend (Edytuj projekt + taski; select taska przy starcie; linia kontekstu pod licznikiem z opcjonalnym taskiem; statystyki dzienne na `/home`; Statystyki na `/summary`; modal Klucze API) | `frontend_ux.md` | `SPEC-FRONTEND.md` |
+| Frontend (Edytuj projekt + taski; select taska przy starcie; linia kontekstu pod licznikiem z opcjonalnym taskiem; statystyki dzienne na `/home`; Statystyki na `/summary`; widok `/stats`; modal Klucze API) | `frontend_ux.md` | `SPEC-FRONTEND.md` |
 | Statystyki dzienne (`statistics`, blok na `/home`) | `architektura.md`, `dictionary.md`, komunikacja, data_flow, frontend_ux | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Statystyki na `/summary` (`GET /statistics/summary`) | frontend_ux, komunikacja, data_flow, dictionary, koncepcja, architektura | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
+| Widok `/stats` + `GET /statistics/stats` (Faza 40; nie obejmuje daily/summary stats) | `frontend_ux.md`, `dokumentacja_komunikacji.md`, `data_flow.md`, `dictionary.md`, koncepcja, `architektura.md`, `testy.md` | `SPEC-KOMUNIKACJA.md` F-18, `SPEC-FRONTEND.md` F-23, `SPEC-TESTY.md`, `SPEC-GRANICE.md` F-15 |
 | Ręczne interwały dnia (`/home`, Faza 20.6) | koncepcja, frontend_ux, komunikacja, data_flow, dictionary, sheets_integracja | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md` |
 | Usuń Interval z `/summary` (`DELETE /intervals/:intervalId`, Faza 20.7) | frontend_ux, koncepcja, dictionary, data_flow, komunikacja | `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md` |
 | Zapis nowego wiersza Sheets przez update (Faza 20.8) | `sheets_integracja.md`, `data_flow.md`, `dokumentacja_komunikacji.md`, `testy.md` | `SPEC-SHEETS.md` |

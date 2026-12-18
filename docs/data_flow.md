@@ -1,7 +1,7 @@
 ---
-wersja: 18
+wersja: 19
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-16
+data_modyfikacji: 2026-12-18
 ---
 
 # Przepływy danych — Time Tracking App
@@ -16,7 +16,8 @@ UI ──BFF──► API ──enqueue──► Worker ──SheetsPort──�
  │            └──── PostgreSQL (SSOT) ────┘
  ├── SSE ◄── API (feed dnia /home)
  ├── BFF ──► GET /statistics/day (agregat doby /home)
- └── BFF ──► GET /statistics/summary (agregat /summary; opcjonalne filtry treściowe)
+ ├── BFF ──► GET /statistics/summary (agregat /summary; opcjonalne filtry treściowe)
+ └── BFF ──► GET /statistics/stats (agregat widoku /stats)
 ```
 
 ---
@@ -314,6 +315,22 @@ UI (/summary) → BFF → GET /statistics/summary?[filtry treściowe] → API (m
 
 ---
 
+## 6a‴. Widok `/stats` (agregat analityczny)
+
+```text
+UI (/stats) → BFF → GET /statistics/stats?[filtry] → API (moduł statistics) → DB (agregacja zamkniętych interwałów w Europe/Warsaw)
+```
+
+- Osobny od przepływu 6a′ (`day`) i 6a″ (`summary`).
+- Zakres: **zamknięte** interwały zalogowanego użytkownika; otwarty odcinek aktywnej sesji **nie** wchodzi. Strefa granic doby / tygodnia ISO / miesiąca: **`Europe/Warsaw`**. Query `from` / `to` — ISO-8601 UTC.
+- Zmiana filtrów / zakresu → **ponowny** odczyt `GET /statistics/stats`.
+- Przełączenie ziarna wykresu (`daily` / `weekly` / `monthly` / `all`) → **lokalnie** z już pobranego payloadu; **nie** jest drugim endpointem.
+- UI **nie** buduje widoku z `GET /intervals` ani z `summary` / `day`.
+
+**Zmiana względem:** brak przepływu odczytu `/stats`. Obowiązuje sekcja 6a‴.
+
+---
+
 ## 6b. Eksport `.xlsx` (on-demand)
 
 ```text
@@ -355,4 +372,6 @@ Osobny mechanizm od loginu hasłem; **nie** zastępuje Google login UI. Właści
 - Polling / WebSocket jako kanon feedu dnia.
 - Sumowanie feedu dnia wyłącznie po stronie UI zamiast `GET /statistics/day`.
 - Sumowanie tabeli `/summary` / stron paginacji zamiast `GET /statistics/summary`.
+- Budowanie `/stats` z `GET /intervals` albo z `summary` / `day` zamiast `GET /statistics/stats`.
+- Traktowanie przełączenia ziarna wykresu `/stats` jako drugiego endpointu.
 - Trwały magazyn plików eksportu.

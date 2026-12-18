@@ -1,7 +1,7 @@
 ---
-wersja: 6
+wersja: 7
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-14
+data_modyfikacji: 2026-12-18
 ---
 
 # Architektura katalogów i plików — Time Tracking App
@@ -94,7 +94,8 @@ time-tracking-app/
 │           │   ├── day-feed/
 │           │   ├── day-stats/
 │           │   ├── catalog/
-│           │   └── summary/
+│           │   ├── summary/
+│           │   └── stats/
 │           ├── components/
 │           └── lib/
 │
@@ -120,13 +121,13 @@ time-tracking-app/
 - **`apps/api/src/logging/`** — moduł logowania (zastępuje luźny logger w root `src`).
 - **`apps/api/src/config/`** — `ConfigModule` + walidacja env procesu api; po starcie odczyt skonfigurowanych zmiennych przez `ConfigService` (nie ad-hoc `process.env` w serwisach/kontrolerach; wyjątek: `NODE_ENV`). Worker: równoważny `config/` (lub walidacja przy `ConfigModule.forRoot`) + `ConfigService` w providerach / `useFactory`.
 - **`apps/api/src/common/`** — wspólny obiekt błędu, `APP_GUARD`, helpery procesu.
-- **`apps/api/src/statistics/`** — odczyty agregatów `GET /statistics/day` oraz `GET /statistics/summary` (bez własnych tabel; bez nowego drzewa katalogów).
+- **`apps/api/src/statistics/`** — odczyty agregatów `GET /statistics/day`, `GET /statistics/summary` oraz `GET /statistics/stats` (bez własnych tabel; bez nowego drzewa katalogów; jedyne miejsce agregacji `stats`).
 - **`apps/api/src/day-feed/`** — hub / kontroler SSE feedu dnia.
 - **`apps/worker/src/sheets/`** — handlery jobów + adaptery (`mock` → Google).
 - **`apps/worker/src/sync/`** — sweeper / odzyskiwanie niesynchronizowanych stopów.
-- **`apps/frontend/src/features/*`** — komponenty obszaru, hooki, lokalne `*.types.ts` (m.in. `day-feed`, `day-stats`).
+- **`apps/frontend/src/features/*`** — komponenty obszaru, hooki, lokalne `*.types.ts` (m.in. `day-feed`, `day-stats`; dopuszczalny feature folder widoku `/stats` — **bez** nowego procesu i bez nowego pakietu workspace).
 - **`apps/frontend/locale/`** — message catalog UI (`pl.json`, `en.json`); należy wyłącznie do procesu frontendu — **bez** równoległego katalogu tłumaczeń UI w `apps/api` / `apps/worker`.
-- **`packages/shared/src/{ids,session,sheets,day-feed,statistics}/`** — kontrakty i reguły bez walidatorów HTTP; publiczny barrel w `index.ts`.
+- **`packages/shared/src/{ids,session,sheets,day-feed,statistics}/`** — kontrakty i reguły bez walidatorów HTTP (w tym kontrakt `stats`); publiczny barrel w `index.ts`.
 - **`apps/*/Dockerfile`** vs **`Dockerfile.dev`** — prod (slim) vs lokalny hot-reload; szczegóły: `deployment.md`.
 - **`Dockerfile.migrate`** + root **`.dockerignore`** — job migracji prod i filtr kontekstu builda; nie dublować sekretów w warstwach obrazu.
 

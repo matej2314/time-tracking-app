@@ -1,7 +1,7 @@
 ---
-wersja: 4
+wersja: 5
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-04
+data_modyfikacji: 2026-12-18
 ---
 
 # Dokumentacja — Time Tracking App
@@ -34,6 +34,7 @@ Dalej według tematu z tabeli.
 | Auth i sekrety | `auth_security.md` |
 | Integracja Google Sheets | `sheets_integracja.md` |
 | Frontend / UX / design system | `frontend_ux.md` |
+| Widok `/stats` (Statystyki / Stats) | `frontend_ux.md`, `dokumentacja_komunikacji.md`, `data_flow.md` |
 | Mockupy layoutu (wzór startowy / podpowiedź; kanon w `frontend_ux.md`) | `mockups/main/c/`, `mockups/pages/c/` |
 
 ## Docs vs SPEC

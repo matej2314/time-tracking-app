@@ -1,7 +1,7 @@
 ---
-wersja: 35
+wersja: 37
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-16
+data_modyfikacji: 2026-12-18
 ---
 
 # SPEC — Frontend / UX
@@ -12,11 +12,13 @@ Norma implementacji UI wg `docs/frontend_ux.md` (design system mockup 1 + zachow
 
 ## Wymagania
 
-F-1. Trasy App Router: `/` (login), `/home` (PageHead + tracking + Ribbon + zwijane „Statystyki dzienne” [Łącznie + paski work/pause; duration `HH:MM:SS`] + zwijane „Interwały dobowe” / spine + paginacja UI), `/employers` (opcjonalne `note`), `/projects` (lista ze `stack`/GitHub), `/summary` (PageHead + „Wyczyść filtry” + zwijane „Statystyki” filter-aware + tabela z wyróżnikami / „Skocz do strony”), `/export`, `/sheets` (PageHead Aktywne/Wszystkie + tabela + empty states credential). Ścieżki bez prefixu = locale **`pl`**; wariant **`en`** = prefix `/en` (F-22).
+F-1. Trasy App Router: `/` (login), `/home` (PageHead + tracking + Ribbon + zwijane „Statystyki dzienne” [Łącznie + paski work/pause; duration `HH:MM:SS`] + zwijane „Interwały dobowe” / spine + paginacja UI), `/employers` (opcjonalne `note`), `/projects` (lista ze `stack`/GitHub), `/sheets` (PageHead Aktywne/Wszystkie + tabela + empty states credential), `/stats` (układ analityczny, tylko odczyt — F-23), `/summary` (PageHead + „Wyczyść filtry” + zwijane „Statystyki” filter-aware + tabela z wyróżnikami / „Skocz do strony”), `/export`. Ścieżki bez prefixu = locale **`pl`**; wariant **`en`** = prefix `/en` (F-22). Kolejność raila po zalogowaniu: `/home`, `/employers`, `/projects`, `/sheets`, `/stats`, `/summary`, `/export`.
 
 Zmiana względem: wcześniejsze F-1 z zestawem `/`, `/home`, `/employers`, `/projects`, `/summary` bez `/export` i `/sheets` oraz bez feedu/mutacji na tych trasach.
 
-**Zmiana względem:** F-1 z `/home` = tracking + feed bez bloku statystyk. Obowiązuje zwijane „Statystyki dzienne” na `/home` wg `docs/frontend_ux.md` (bez trasy `/stats` w tym etapie).
+**Zmiana względem:** F-1 z `/home` = tracking + feed bez bloku statystyk. Obowiązuje zwijane „Statystyki dzienne” na `/home` wg `docs/frontend_ux.md`.
+
+**Zmiana względem:** F-1 bez `/stats` oraz „bez trasy `/stats` w tym etapie”. Obowiązuje trasa `/stats` (F-23) i kolejność raila wg `docs/frontend_ux.md`.
 
 **Zmiana względem:** F-1 z `/summary` bez bloku agregatu. Obowiązuje zwijane „Statystyki” pod filtrami wg F-4 / `docs/frontend_ux.md`.
 
@@ -30,7 +32,7 @@ F-3. Licznik na `/home` jest **segmentowy** (reset przy pause/resume); suma sesj
 
 **Zmiana względem:** F-3 / linia pod licznikiem = projekt · status (albo samo status), bez opcjonalnego bloku taska. Obowiązuje wariant z opcjonalną nazwą taska między projektem a statusem wg `docs/frontend_ux.md`.
 
-F-4. `/summary`: układ **PageHead → filtry (z „Wyczyść filtry”) → zwijany blok „Statystyki” → tabela / paginacja („Skocz do strony” lub równoważny skok)**. Lista z `GET /intervals` (filtry treściowe `projectId` / `employerId` / `type` / `from` / `to` + `page` / `pageSize` z wyborem rozmiaru strony w UI). **Usuń Interval:** button **Usuń** tylko na wierszu **zamkniętego** Interval → modal potwierdzenia (wzorzec `/home` / `/sheets`); otwarty wiersz **bez** Usuń; ten sam `DELETE /intervals/:intervalId` co F-10 (inna powierzchnia). Sukces → toast → refresh listy + refetch „Statystyk” (`GET /statistics/summary` z bieżącymi filtrami treściowymi); błąd → toast, lista bez cichego blanku. Viewport **&lt; `md`:** buttony **Usuń** w wierszach tabeli wyrównane do **prawej**; desktop bez zmian. **Edycja** i **delete** sesji Tracking (`PATCH`/`DELETE /tracking/:trackingId`) **nie** wchodzą do DoD tego etapu (Faza 9). **Statystyki:** domyślnie **zwinięte** (nagłówek + strzałka); etykiety **„Czas pracy”** / **„Przerwy”** / **„Projekty”** (per projekt **tylko `work`** na końcu paska — **stary** wzorzec; **bez** segmentów work/pause, **bez** „łącznie” na końcu i **bez** wiersza praca/przerwy pod pracodawcą jak F-10 w tym etapie — **jawny drift** względem nowego układu `/home`); dane z BFF → `GET /statistics/summary` z **tymi samymi filtrami treściowymi** co lista; UI **nie** sumuje wierszy listy ani stron; **bez** filtrów treściowych → pełna historia zamkniętych; **z** filtrami → wszystkie pasujące zamknięte (**nie** strona tabeli); `page` / `pageSize` **nie** wpływają na agregat; refetch przy **zmianie filtrów treściowych** oraz po Usuń; cały blok **ukryty** przy pustym agregacie w danym zakresie (≥1 zamknięty interwał w zakresie ⇒ blok dostępny). **Wyróżniki wierszy:** (1) separatory okresów między sąsiadami **bieżącej strony**, gdy `startedAt` przecina granicę **miesiąca** lub **tygodnia ISO (pn–nd)** — krótka etykieta; token miesiąca mocniejszy, tygodnia delikatniejszy; przy zbiegu miesiąc **zastępuje** tydzień; linie czasowe **zawsze ON**. (2) lekki gradient tła wiersza L→P (kolor projektu → transparent; kolor z `projectId`); gradient **ON** przy braku filtrów oraz przy filtrach data / pracodawca / typ; **OFF** gdy aktywny `projectId` (także w kombinacjach). `page` / `pageSize` **nie** wyłączają wyróżników. Mobile/desktop: ta sama macierz włączania. **Poza pakietem:** sticky nagłówki okresów; pickery kolorów; wyróżnianie pracodawcy; parity pasków z F-10; filtr/kolumna Task. **Nie** mylić z F-10 („Statystyki dzienne” na `/home`); **bez** wymogu trasy `/stats`.
+F-4. `/summary`: układ **PageHead → filtry (z „Wyczyść filtry”) → zwijany blok „Statystyki” → tabela / paginacja („Skocz do strony” lub równoważny skok)**. Lista z `GET /intervals` (filtry treściowe `projectId` / `employerId` / `type` / `from` / `to` + `page` / `pageSize` z wyborem rozmiaru strony w UI). **Usuń Interval:** button **Usuń** tylko na wierszu **zamkniętego** Interval → modal potwierdzenia (wzorzec `/home` / `/sheets`); otwarty wiersz **bez** Usuń; ten sam `DELETE /intervals/:intervalId` co F-10 (inna powierzchnia). Sukces → toast → refresh listy + refetch „Statystyk” (`GET /statistics/summary` z bieżącymi filtrami treściowymi); błąd → toast, lista bez cichego blanku. Viewport **&lt; `md`:** buttony **Usuń** w wierszach tabeli wyrównane do **prawej**; desktop bez zmian. **Edycja** i **delete** sesji Tracking (`PATCH`/`DELETE /tracking/:trackingId`) **nie** wchodzą do DoD tego etapu (Faza 9). **Statystyki:** domyślnie **zwinięte** (nagłówek + strzałka); etykiety **„Czas pracy”** / **„Przerwy”** / **„Projekty”** (per projekt **tylko `work`** na końcu paska — **stary** wzorzec; **bez** segmentów work/pause, **bez** „łącznie” na końcu i **bez** wiersza praca/przerwy pod pracodawcą jak F-10 w tym etapie — **jawny drift** względem nowego układu `/home`); dane z BFF → `GET /statistics/summary` z **tymi samymi filtrami treściowymi** co lista; UI **nie** sumuje wierszy listy ani stron; **bez** filtrów treściowych → pełna historia zamkniętych; **z** filtrami → wszystkie pasujące zamknięte (**nie** strona tabeli); `page` / `pageSize` **nie** wpływają na agregat; refetch przy **zmianie filtrów treściowych** oraz po Usuń; cały blok **ukryty** przy pustym agregacie w danym zakresie (≥1 zamknięty interwał w zakresie ⇒ blok dostępny). **Wyróżniki wierszy:** (1) separatory okresów między sąsiadami **bieżącej strony**, gdy `startedAt` przecina granicę **miesiąca** lub **tygodnia ISO (pn–nd)** — krótka etykieta; token miesiąca mocniejszy, tygodnia delikatniejszy; przy zbiegu miesiąc **zastępuje** tydzień; linie czasowe **zawsze ON**. (2) lekki gradient tła wiersza L→P (kolor projektu → transparent; kolor z `projectId`); gradient **ON** przy braku filtrów oraz przy filtrach data / pracodawca / typ; **OFF** gdy aktywny `projectId` (także w kombinacjach). `page` / `pageSize` **nie** wyłączają wyróżników. Mobile/desktop: ta sama macierz włączania. **Poza pakietem:** sticky nagłówki okresów; pickery kolorów; wyróżnianie pracodawcy; parity pasków z F-10; filtr/kolumna Task. **Nie** mylić z F-10 („Statystyki dzienne” na `/home`) ani z F-23 (widok `/stats`).
 
 **Zmiana względem:** F-4 agregat „Statystyk” niezależny od filtrów listy / zawsze cała historia. Obowiązuje filter-aware summary (te same filtry treściowe; bez paginacji) wg `docs/frontend_ux.md`.
 
@@ -120,11 +122,13 @@ F-12. `/sheets`: **PageHead** (Aktywne = `meta.totalActive` / liczba `active`; W
 
 **Zmiana względem:** F-12 bez PageHead / kolumny „Wiersze” / empty states credential. Obowiązuje kontrakt powyżej.
 
-F-13. Shell = **rail boczny** (otwarty/zwinięty; pamięć `localStorage`) z linkami do `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + brand (F-17) + **menu użytkownika** (F-18). Motyw wyłącznie przez menu (F-5 / F-18). **Bez** slim top bara jako kanonu nawigacji.
+F-13. Shell = **rail boczny** (otwarty/zwinięty; pamięć `localStorage`) z linkami do `/home`, `/employers`, `/projects`, `/sheets`, `/stats`, `/summary`, `/export` + brand (F-17) + **menu użytkownika** (F-18). Motyw wyłącznie przez menu (F-5 / F-18). **Bez** slim top bara jako kanonu nawigacji.
 
 **Zmiana względem:** F-13 slim top bar + logo w top barze. Obowiązuje rail boczny wg `docs/frontend_ux.md` / mockupu 1.
 
-F-15. Ephemeralne komunikaty sukcesu/błędu w UI (auth login/register, tracking w tym 403, katalog, summary, export, sheets w tym **`?sheets_oauth=`**, **ręczne Dodaj / Usuń interwału** z `/home` **oraz** Usuń Interval z `/summary`) idą przez **Sonner** (shadcn; `Toaster` w shellu / root layout). Loading / empty list / etykiety pól oraz statyczny hint polityki hasła pozostają lokalnie w widoku — nie są toastami.
+**Zmiana względem:** F-13 bez `/stats` oraz kolejność sześciu widoków. Obowiązuje siedem widoków w kolejności F-1 / `docs/frontend_ux.md`.
+
+F-15. Ephemeralne komunikaty sukcesu/błędu w UI (auth login/register, tracking w tym 403, katalog, summary, export, sheets w tym **`?sheets_oauth=`**, **ręczne Dodaj / Usuń interwału** z `/home` **oraz** Usuń Interval z `/summary`, **błąd odczytu `/stats`**) idą przez **Sonner** (shadcn; `Toaster` w shellu / root layout). Loading / empty list / etykiety pól oraz statyczny hint polityki hasła pozostają lokalnie w widoku — nie są toastami.
 
 **Zmiana względem:** kanon stałego tekstu pod inputem / w panelu dla ephemeralnego feedbacku (w tym create F-8). Obowiązuje toast wg `docs/frontend_ux.md`.
 
@@ -152,7 +156,7 @@ F-18. Menu użytkownika w **railu**: trigger = ikona użytkownika (iconify) + lo
 
 **Zmiana względem:** F-18 z formularzem nazwy + „Wygeneruj klucz” widocznymi od otwarcia oraz inputem po create. Obowiązuje trzy stany: lista (**Dodaj** / **Zamknij**) → create (input + **Wygeneruj klucz**) → reveal (plaintext + **Kopiuj** + **Zapisz** bez formularza).
 
-F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu) — wartości z katalogu tłumaczeń wg aktywnego locale (F-22). Kanon `pl`: `/home` → `Tracking - Tracking App`; `/employers` → `Pracodawcy = Tracking App`; `/projects` → `Projekty = Tracking App`; `/summary` → `Podsumowanie = Tracking App`; `/export` → `Eksport = Tracking App`; `/sheets` → `Arkusze = Tracking App`. Szablon `{Widok} = Tracking App`; wyjątek `/home` jak wyżej. Trasa `/` **poza** tym wymaganiem tytułów (teksty loginu z katalogu — F-22). Norma dotyczy wyłącznie tytułu zakładki — **bez** wymogu zmiany widocznych `<h1>` ani etykiet nav poza i18n.
+F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu) — wartości z katalogu tłumaczeń wg aktywnego locale (F-22). Kanon `pl`: `/home` → `Tracking - Tracking App`; `/employers` → `Pracodawcy = Tracking App`; `/projects` → `Projekty = Tracking App`; `/summary` → `Podsumowanie = Tracking App`; `/stats` → `Statystyki = Tracking App`; `/export` → `Eksport = Tracking App`; `/sheets` → `Arkusze = Tracking App`. Szablon `{Widok} = Tracking App`; wyjątek `/home` jak wyżej. EN `/stats` → `Stats = Tracking App`. Trasa `/` **poza** tym wymaganiem tytułów (teksty loginu z katalogu — F-22). Norma dotyczy wyłącznie tytułu zakładki — **bez** wymogu zmiany widocznych `<h1>` ani etykiet nav poza i18n.
 
 **Zmiana względem:** brak wymogu document title w SPEC-FRONTEND. Obowiązuje kanon z `docs/frontend_ux.md` + locale.
 
@@ -170,7 +174,9 @@ F-20. **Bramki sesji UI** (`/` i layout `(app)`) — ta sama polityka co `SPEC-B
 
 **Zmiana względem:** brzmienie pozwalające (implicit) wejść do apki / `/home` po samym `has(tt_access|tt_refresh)`. Obowiązuje walidacja / odnowienie + clear przy fail.
 
-F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home`: powierzchnia `position: fixed` w **prawym dolnym** rogu viewportu — info o segmencie + sterowanie trackingiem. **Brak** boxa na `/` oraz na `/home` (także w idle). Semantyka boxa **bez zmian**; wizualnie dopasowany do DS mockupu 1 (connected controls jak F-3) — **bez** unieważniania tej normy.
+F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home` (w tym `/stats`): powierzchnia `position: fixed` w **prawym dolnym** rogu viewportu — info o segmencie + sterowanie trackingiem. **Brak** boxa na `/` oraz na `/home` (także w idle). Semantyka boxa **bez zmian**; wizualnie dopasowany do DS mockupu 1 (connected controls jak F-3) — **bez** unieważniania tej normy.
+
+**Zmiana względem:** F-21 bez jawnej trasy `/stats`. Obowiązuje box także na `/stats` (trasa `(app)` poza `/home`).
 
 F-22. **Język UI (i18n):** locale **`pl`** i **`en`**; biblioteka **`next-intl`**; pliki `apps/frontend/locale/pl.json` oraz `apps/frontend/locale/en.json`. Routing: `localePrefix: 'as-needed'` (`pl` bez prefixu; `en` → `/en/...`). Preferencja początkowa: język przeglądarki; brak bezpośredniego wsparcia → **`en`**. Persystencja: cookie next-intl; **bez** pola języka w profilu API. Switcher w menu użytkownika (F-18). Po migracji: **zakaz** hardcodu copy UI poza katalogiem (chrome, etykiety — w tym **„Łącznie”**, kontrolki paginacji Interwałów dobowych, etykiety praca·przerwy przy projekcie — toasty UI, login `/`, `metadata.title`). Znane envelope `code` → klucze i18n po stronie UI; surowy message API **nie** jest kanonem tłumaczenia. **Poza tą normą:** tłumaczenie treści użytkownika (nazwy projektów/tasków, notatki, input).
 
@@ -184,12 +190,18 @@ F-22. **Język UI (i18n):** locale **`pl`** i **`en`**; biblioteka **`next-intl`
 
 **Zmiana względem:** norma, że tracking UI jest wyłącznie panelem na `/home` (F-3 / F-10). Obowiązuje dodatkowy box na pozostałych trasach `(app)` wg `docs/frontend_ux.md`.
 
+F-23. Widok **`/stats`** (PL **„Statystyki”**, EN **„Stats”**): układ analityczny, **tylko odczyt**. **PageHead**. Jeden zestaw filtrów treściowych + zakresu dat na **cały** widok: `projectId`, `employerId`, `taskId`, `type` (`work` \| `pause`), `from`, `to`; kubełki bez FK osobnymi flagami. **„Wyczyść filtry”** → bieżący miesiąc (`Europe/Warsaw`) bez filtrów treściowych. Domyślny zakres = **bieżący miesiąc** kalendarzowy w `Europe/Warsaw` (klient wysyła `from`/`to`). Treść: KPI; szereg **słupkowy** z przełącznikiem ziarna (start **`daily`**); układ tygodnia **słupkowy** (start **`weekly`**); trend **liniowy** (start **`monthly`**); rankingi projekt–pracodawca–task jako **wykresy kołowe** udziału czasu pracy z legendą (nazwa + duration); heatmapa dzień×godzina; anatomia sesji; panel kontekstu przy filtrze projektu lub pracodawcy (mix jako **wykres kołowy**); **tabela sesji**. Hover na słupku zmienia wygląd **tylko** tego słupka — bez pasa podświetlenia kategorii na całym wykresie. Ziarno `daily` / `weekly` / `monthly` / `all` nie zmienia globalnego zakresu; `all` = jeden kubełek na cały zakres. Duration **`HH:MM:SS`**. Źródło = BFF → `GET /statistics/stats`. Empty: komunikat, bez wykresów sugerujących dane. Błąd odczytu: toast (F-15) + widok bez cichego blanku danych. Pływający box (F-21). i18n etykiet (F-22); treści użytkownika bez tłumaczenia. WCAG / responsywność jak reszta `(app)` (F-6a). **Bez** Usuń Interval i **bez** edycji / delete Tracking.
+
+**Zmiana względem:** zakaz trasy `/stats` w tym etapie (F-1 / „Nie wolno” / „Poza zakresem”). Obowiązuje F-23 wg `docs/frontend_ux.md`.
+
+**Zmiana względem:** F-23 z tabelami okresów / mix oraz wyłącznie wykresami słupkowymi. Obowiązuje: słupki (szereg, tydzień), linia (trend), koła (rankingi i mix kontekstu), tabela sesji; hover słupka bez pasa tła.
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
 
 - Hooki do stanu i wywołań BFF; typy w `*.types.ts`.
-- Shell: **rail** z nav do sześciu widoków + brand (F-17) + menu użytkownika (F-18; DS mockup 1); na trasach `(app)` poza `/home` — pływający box interwału (F-21).
+- Shell: **rail** z nav do siedmiu widoków + brand (F-17) + menu użytkownika (F-18; DS mockup 1); na trasach `(app)` poza `/home` — pływający box interwału (F-21).
 - PageHead / Ribbon / spine / connected controls / bar chart — wzorce z `mockups/1/` i `docs/frontend_ux.md`.
 - Pływający box (F-21): montaż w shellu / layoutcie app; widoczność wg trasy; `sessionStorage` expand/collapse; te same komendy BFF co panel `/home`.
 - Bramki `/` i `(app)`: wspólna definicja sesji ważnej / martwej; clear przy fail; cele `/home` vs `/` (F-20).
@@ -203,6 +215,7 @@ F-22. **Język UI (i18n):** locale **`pl`** i **`en`**; biblioteka **`next-intl`
 - Statystyki dzienne: odczyt rozszerzonego agregatu day przez BFF; „Łącznie” + paski work/pause (13px); duration **`HH:MM:SS`**; collapse lokalny; refetch po SSE; metryki 2×2 na `&lt; md`.
 - Interwały dobowe / Ribbon details: czas trwania **`HH:MM:SS`**; zakres zegarowy spine bez wymogu sekund.
 - Statystyki na `/summary`: odczyt `GET /statistics/summary` przez BFF z filtrami treściowymi listy; stary wzorzec paska (tylko `work`); collapse lokalny; refetch przy zmianie filtrów treściowych oraz po Usuń Interval (F-4); ukrycie przy pustym agregacie w zakresie; wyróżniki (separatory + gradient) wg F-4; **bez** parity układu z F-10.
+- Widok `/stats` (F-23): odczyt `GET /statistics/stats` przez BFF; filtry + default miesiąca; ziarno lokalne z payloadu; read-only; duration `HH:MM:SS`.
 - Usuń Interval na `/summary`: ten sam endpoint co F-10; modal + toast; refresh listy — bez wymogu `DELETE /tracking`; Usuń do prawej na `&lt; md`.
 - Start trackingu: opcjonalny select aktywnych tasków; resume bez wyboru taska.
 - Linia kontekstu pod licznikiem (F-3): opcjonalny blok nazwy taska z `taskId` stanu panelu; bez odczytu taska z payloadu sesji.
@@ -241,7 +254,9 @@ F-22. **Język UI (i18n):** locale **`pl`** i **`en`**; biblioteka **`next-intl`
 - Sumować lokalnie Statystyki po Usuń Interval zamiast refetch `GET /statistics/summary`.
 - Traktować agregat „Statystyk” na `/summary` jako niezależny od filtrów treściowych listy (F-4 = filter-aware; paginacja bez wpływu).
 - Prezentować duration Statystyk dziennych / Interwałów dobowych / Ribbon details wyłącznie jako zaokrąglone minuty zamiast `HH:MM:SS` (F-10).
-- Wprowadzać trasę `/stats` jako wymóg tego etapu (F-10 = blok dzienny na `/home`; F-4 = blok „Statystyki” na `/summary`).
+- Sumować lokalnie metryki widoku `/stats` zamiast odczytu `GET /statistics/stats` (F-23).
+- Dublować na `/stats` mutacje `/summary` (Usuń Interval / edit-delete Tracking).
+- Przenosić bloki daily/summary stats na `/stats` jako substytut tych powierzchni.
 - Oferować eksport w formatach innych niż `.xlsx` jako część v1.
 - Traktować Google login jako jedyny sposób logowania w production (F-14 wymaga fallbacku formularza).
 - Pokazywać CTA Google login w non-production.
@@ -274,7 +289,7 @@ F-22. **Język UI (i18n):** locale **`pl`** i **`en`**; biblioteka **`next-intl`
 
 ## Kryteria akceptacji
 
-- [ ] Zalogowany user nawiguje `/home` ↔ `/employers` ↔ `/projects` ↔ `/summary` ↔ `/export` ↔ `/sheets` przez **rail**.
+- [ ] Zalogowany user nawiguje `/home` ↔ `/employers` ↔ `/projects` ↔ `/sheets` ↔ `/stats` ↔ `/summary` ↔ `/export` przez **rail** (kolejność F-1 / F-13).
 - [ ] Pause/resume resetuje widoczny licznik segmentu; `/home` ma PageHead, connected controls, Ribbon, zwijany blok „Statystyki dzienne” (Łącznie → Czas pracy → Przerwy → Udział przerw; paski projektów work/pause 13px z łącznie na końcu i praca/przerwy pod pracodawcą; ukryty przy pustej dobie; metryki z BFF/`GET /statistics/day`; refetch po SSE) oraz zwijany blok „Interwały dobowe” w układzie spine (SSE, newest-first; domyślnie zwinięty; paginacja client-side 10/strona + clamp).
 - [ ] `/summary`: „Wyczyść filtry” + „Skocz do strony” (lub równoważne); zmienia stronę i `pageSize` z widocznym efektem; Usuń widoczny na zamkniętym Interval, brak na otwartym; Usuń → modal → toast; po sukcesie lista i „Statystyki” spójne; zwijany blok „Statystyki” ze **starym** paskiem (tylko `work` — bez parity F-10); etykiety „Czas pracy” / „Przerwy” / „Projekty”; stats reagują na filtry treściowe (nie na `page`/`pageSize`); separatory okresów zawsze ON; gradient OFF przy filtrze `projectId`; na `&lt; md` Usuń do prawej.
 - [ ] `/export` generuje `.xlsx`; `/sheets`: PageHead Aktywne/Wszystkie; tabela z kolumną „Wiersze” (archived = „—”); empty bez credentiala vs pusta lista; zmiana `pageSize` / strony ma efekt; UI zawsze wysyła `page`+`pageSize`; po Usuń refresh z regułą pustej strony; toast `sheets_oauth`.
@@ -303,7 +318,8 @@ F-22. **Język UI (i18n):** locale **`pl`** i **`en`**; biblioteka **`next-intl`
 - [ ] Shell = rail (nie slim top bar); menu użytkownika z kolejnością: switch motywu → język → Klucze API (aktywne → modal) → Połącz z Sheets → Wyloguj; bez osobnego toggle motywu poza menu.
 - [ ] i18n (F-22): `pl` bez prefixu URL, `en` z `/en`; switcher zmienia locale + cookie; copy UI z `locale/*.json` (w tym „Łącznie”, paginacja Interwałów, etykiety praca·przerwy); treść użytkownika nietłumaczona; znane envelope `code` mapowane na klucze i18n.
 - [ ] Modal „Klucze API”: start = lista / „Brak kluczy API” + Dodaj + Zamknij; po Dodaj = input + Wygeneruj klucz; po create = lista + plaintext + Kopiuj + Zapisz (bez formularza); przy 3 kluczach bez Dodaj + komunikat limitu.
-- [ ] Sześć tras `(app)` ma `metadata.title` zgodny z F-19 / `docs/frontend_ux.md` (w tym wyjątek `/home`).
+- [ ] Siedem tras `(app)` ma `metadata.title` zgodny z F-19 / `docs/frontend_ux.md` (w tym wyjątek `/home` oraz `/stats`).
+- [ ] `/stats` (F-23): PageHead; filtry + „Wyczyść filtry”; default bieżący miesiąc `Europe/Warsaw`; KPI / szereg słupkowy (`daily`) / układ tygodnia słupkowy (`weekly`) / trend liniowy (`monthly`) / rankingi kołowe / heatmapa / anatomia / kontekst (mix kołowy) / tabela sesji; hover słupka bez pasa tła; ziarno lokalne; duration `HH:MM:SS`; dane wyłącznie z BFF/`GET /statistics/stats`; empty bez wykresów sugerujących dane; błąd → toast; pływający box; brak mutacji.
 - [ ] Gate `/`: żywy access → `/home`; sam refresh → odnowienie, dopiero po sukcesie `/home`; fail → clear + login; brak auto-`/home` na samym `tt_refresh` (F-20).
 - [ ] Gate `(app)` spójny z F-20 / F-11: martwa sesja → clear → `/`; brak pętli redirectów.
 - [ ] Pływający box interwału: widoczny na trasach `(app)` poza `/home`; **brak** na `/` i `/home`; prawy dolny róg; stany otwarty/zminimalizowany + toggle; timer = czas segmentu; disabled buttonów 1:1 z `/home`; `sessionStorage` + default desktop otwarty / mobile zminimalizowany (breakpoint shell / DS); semantyka F-21 nietknięta (F-21).
@@ -320,4 +336,4 @@ F-22. **Język UI (i18n):** locale **`pl`** i **`en`**; biblioteka **`next-intl`
 - Alert Dialog jako zamiennik toastów; drugi system powiadomień poza Sonner.
 - Obowiązkowa kolumna / filtr Task w UI `/summary`, feedzie `/home` lub `/export`.
 - Osobny ekran edit projektu poza modalem Dialog.
-- Trasa `/stats`, wykresy i zaawansowane filtry historii w tym etapie.
+- Stawki / przychód, porównanie z innymi użytkownikami i warstwa sync Sheets jako treść `/stats` (F-23 = analityka z interwałów DB).

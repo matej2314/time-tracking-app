@@ -34,6 +34,7 @@ const NAV = [
   { href: "/employers", labelKey: "employers", icon: "mdi:domain" },
   { href: "/projects", labelKey: "projects", icon: "mdi:folder-outline" },
   { href: "/sheets", labelKey: "sheets", icon: "mdi:file-table-outline" },
+  { href: "/stats", labelKey: "stats", icon: "mdi:chart-timeline-variant" },
   { href: "/summary", labelKey: "summary", icon: "mdi:chart-box-outline" },
   { href: "/export", labelKey: "export", icon: "mdi:download-outline" },
 ] as const;

@@ -4,11 +4,18 @@ import {
   type DayStatistics,
   type DayStatisticsProject,
   type DayStatisticsSegment,
+  type StatsStatistics,
   type SummaryStatistics,
   type SummaryStatisticsProject,
   type UserId,
 } from "@time-tracking/shared";
 import { PrismaService } from "../prisma/prisma.service";
+import {
+  aggregateStats,
+  matchesContentFilter,
+  type StatsAggRow,
+  type StatsContentFilter,
+} from "./aggregate-stats";
 
 type IntervalAggRow = {
   type: "work" | "pause";
@@ -96,6 +103,104 @@ export class StatisticsService {
     });
 
     return this.aggregateSummary(rows);
+  }
+
+  async stats(
+    userId: UserId,
+    input: {
+      projectId?: string;
+      employerId?: string;
+      taskId?: string;
+      type?: "work" | "pause";
+      from?: Date;
+      to?: Date;
+      noEmployer?: boolean;
+      noTask?: boolean;
+    } = {},
+  ): Promise<StatsStatistics> {
+    if (input.noEmployer === true && input.employerId !== undefined) {
+      throw new BadRequestException("`noEmployer` conflicts with `employerId`");
+    }
+    if (input.noTask === true && input.taskId !== undefined) {
+      throw new BadRequestException("`noTask` conflicts with `taskId`");
+    }
+    if (
+      input.from !== undefined &&
+      input.to !== undefined &&
+      input.from.getTime() > input.to.getTime()
+    ) {
+      throw new BadRequestException("`from` must be <= `to`");
+    }
+
+    const rows = await this.prisma.trackingInterval.findMany({
+      where: {
+        endedAt: { not: null },
+        tracking: { userId },
+        ...(input.from !== undefined || input.to !== undefined
+          ? {
+              startedAt: {
+                ...(input.from !== undefined ? { gte: input.from } : {}),
+                ...(input.to !== undefined ? { lte: input.to } : {}),
+              },
+            }
+          : {}),
+      },
+      include: {
+        task: true,
+        tracking: {
+          include: {
+            project: { include: { employer: true } },
+          },
+        },
+      },
+      orderBy: { startedAt: "asc" },
+    });
+
+    const closed: StatsAggRow[] = [];
+    for (const row of rows) {
+      if (row.endedAt == null) continue;
+      closed.push({
+        type: row.type,
+        startedAt: row.startedAt,
+        endedAt: row.endedAt,
+        taskId: row.taskId,
+        task: row.task
+          ? {
+              id: row.task.id,
+              taskName: row.task.taskName,
+              projectId: row.task.projectId,
+            }
+          : null,
+        tracking: {
+          id: row.tracking.id,
+          startedAt: row.tracking.startedAt,
+          stoppedAt: row.tracking.stoppedAt,
+          projectId: row.tracking.projectId,
+          project: {
+            name: row.tracking.project.name,
+            employerId: row.tracking.project.employerId,
+            employer: row.tracking.project.employer
+              ? {
+                  id: row.tracking.project.employer.id,
+                  name: row.tracking.project.employer.name,
+                  isSystem: row.tracking.project.employer.isSystem,
+                }
+              : null,
+          },
+        },
+      });
+    }
+
+    const filter: StatsContentFilter = {
+      ...(input.projectId !== undefined ? { projectId: input.projectId } : {}),
+      ...(input.employerId !== undefined ? { employerId: input.employerId } : {}),
+      ...(input.taskId !== undefined ? { taskId: input.taskId } : {}),
+      ...(input.type !== undefined ? { type: input.type } : {}),
+      ...(input.noEmployer === true ? { noEmployer: true } : {}),
+      ...(input.noTask === true ? { noTask: true } : {}),
+    };
+    const filtered = closed.filter((row) => matchesContentFilter(row, filter));
+    return aggregateStats(closed, filtered, filter);
   }
 
   private aggregateDay(rows: IntervalAggRow[]): DayStatistics {

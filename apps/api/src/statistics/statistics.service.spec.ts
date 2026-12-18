@@ -249,3 +249,169 @@ describe("StatisticsService.summary", () => {
     );
   });
 });
+
+const projectA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const projectB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const trackingClosed = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+const trackingOpen = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+const taskA = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+const employerA = "ffffffff-ffff-4fff-8fff-ffffffffffff";
+
+function statsRow(input: {
+  type: "work" | "pause";
+  startedAt: string;
+  endedAt: string | null;
+  taskId?: string | null;
+  trackingId?: string;
+  stoppedAt?: string | null;
+  projectId?: string;
+  projectName?: string;
+}): Record<string, unknown> {
+  const projectId = input.projectId ?? projectA;
+  const taskId = input.taskId === undefined ? taskA : input.taskId;
+  return {
+    type: input.type,
+    startedAt: new Date(input.startedAt),
+    endedAt: input.endedAt == null ? null : new Date(input.endedAt),
+    taskId,
+    task:
+      taskId == null
+        ? null
+        : { id: taskId, taskName: "Alpha task", projectId },
+    tracking: {
+      id: input.trackingId ?? trackingClosed,
+      startedAt: new Date(input.startedAt),
+      stoppedAt:
+        input.stoppedAt === undefined
+          ? new Date("2026-03-08T11:00:00.000Z")
+          : input.stoppedAt == null
+            ? null
+            : new Date(input.stoppedAt),
+      projectId,
+      project: {
+        name: input.projectName ?? "Alpha",
+        employerId: employerA,
+        employer: { id: employerA, name: "Emp", isSystem: false },
+      },
+    },
+  };
+}
+
+describe("StatisticsService.stats", () => {
+  it("sums only closed intervals and queries endedAt + userId", async () => {
+    const findMany = jest.fn(async () => [
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-08T10:00:00.000Z",
+        endedAt: "2026-03-08T11:00:00.000Z",
+      }),
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-08T12:00:00.000Z",
+        endedAt: null,
+        trackingId: trackingOpen,
+        stoppedAt: null,
+        taskId: null,
+      }),
+    ]);
+    const service = new StatisticsService({
+      trackingInterval: { findMany },
+    } as never);
+
+    const result = await service.stats(userId);
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          endedAt: { not: null },
+          tracking: { userId },
+        },
+      }),
+    );
+    expect(result.kpi.workDurationMs).toBe(3_600_000);
+    expect(result.kpi.closedWorkIntervalCount).toBe(1);
+    expect(result.series.daily).toHaveLength(1);
+    expect(result.series.weekly).toHaveLength(1);
+    expect(result.series.monthly).toHaveLength(1);
+    expect(result.series.all).toEqual([
+      {
+        key: "all",
+        workDurationMs: 3_600_000,
+        pauseDurationMs: 0,
+        totalDurationMs: 3_600_000,
+      },
+    ]);
+  });
+
+  it("narrows KPI by projectId", async () => {
+    const findMany = jest.fn(async () => [
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-08T10:00:00.000Z",
+        endedAt: "2026-03-08T11:00:00.000Z",
+        projectId: projectA,
+      }),
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-08T12:00:00.000Z",
+        endedAt: "2026-03-08T12:30:00.000Z",
+        projectId: projectB,
+        projectName: "Beta",
+        trackingId: trackingOpen,
+      }),
+    ]);
+    const service = new StatisticsService({
+      trackingInterval: { findMany },
+    } as never);
+
+    const result = await service.stats(userId, { projectId: projectA });
+
+    expect(result.kpi.workDurationMs).toBe(3_600_000);
+    expect(result.mix.projects).toHaveLength(1);
+    expect(result.mix.projects[0]?.name).toBe("Alpha");
+  });
+
+  it("keeps only intervals without task when noTask=true", async () => {
+    const findMany = jest.fn(async () => [
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-08T10:00:00.000Z",
+        endedAt: "2026-03-08T11:00:00.000Z",
+        taskId: taskA,
+      }),
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-08T12:00:00.000Z",
+        endedAt: "2026-03-08T12:30:00.000Z",
+        taskId: null,
+        trackingId: trackingOpen,
+      }),
+    ]);
+    const service = new StatisticsService({
+      trackingInterval: { findMany },
+    } as never);
+
+    const result = await service.stats(userId, { noTask: true });
+
+    expect(result.kpi.workDurationMs).toBe(1_800_000);
+    expect(result.kpi.closedWorkIntervalCount).toBe(1);
+  });
+
+  it("buckets daily series on the Warsaw calendar date", async () => {
+    const findMany = jest.fn(async () => [
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-29T22:30:00.000Z",
+        endedAt: "2026-03-29T23:00:00.000Z",
+        stoppedAt: "2026-03-29T23:00:00.000Z",
+      }),
+    ]);
+    const service = new StatisticsService({
+      trackingInterval: { findMany },
+    } as never);
+
+    const result = await service.stats(userId);
+
+    expect(result.series.daily.map((b) => b.key)).toEqual(["2026-03-30"]);
+  });
+});

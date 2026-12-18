@@ -1,7 +1,7 @@
 ---
-wersja: 10
+wersja: 11
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-11
+data_modyfikacji: 2026-12-18
 ---
 
 # SPEC — Testy
@@ -24,7 +24,13 @@ F-2a. Przy wdrożonym zakresie kluczy API — scenariusze kontraktowe (integracj
 
 **Zmiana względem:** F-2a bez asercji formatu `keyHash`. Obowiązuje: po create brak `$scrypt$` / `ln=` (i równoważnych) w persistence — wg `SPEC-BEZPIECZENSTWO.md` F-3a / `SPEC-PERSISTENCE.md` F-11.
 
-F-3. E2E v1 używa **Playwright** i obejmuje co najmniej: login → start/pause/resume/stop → podsumowanie. Dozwolony smoke paneli `/home` (zwijane „Statystyki dzienne” + „Interwały dobowe”; opcjonalnie Dodaj / Usuń), smoke bloku „Statystyki” na `/summary` oraz opcjonalny smoke **Usuń Interval** na `/summary` obok ścieżki krytycznej — bez zastępowania jej.
+F-2b. Przy wdrożonym zakresie widoku `/stats` — scenariusze kontraktowe integracji `GET /statistics/stats`: happy path; 401 bez sesji; izolacja per `userId`; tylko zamknięte interwały; filtr treściowy; kubełek bez FK; default zakresu **nie** jest liczony w UI z listy interwałów. UI **nie** jest źródłem sum `/stats`.
+
+**Zmiana względem:** F-2 bez scenariusza `GET /statistics/stats`. Obowiązuje F-2b wg `SPEC-KOMUNIKACJA.md` F-18 / `docs/testy.md`.
+
+F-3. E2E v1 używa **Playwright** i obejmuje co najmniej: login → start/pause/resume/stop → podsumowanie. Dozwolony smoke paneli `/home` (zwijane „Statystyki dzienne” + „Interwały dobowe”; opcjonalnie Dodaj / Usuń), smoke bloku „Statystyki” na `/summary`, opcjonalny smoke **Usuń Interval** na `/summary` oraz smoke wejścia na `/stats` z raila (pozycja między Sheets a Summary) obok ścieżki krytycznej — bez zastępowania jej.
+
+**Zmiana względem:** F-3 bez smoke `/stats`. Obowiązuje dopuszczalny smoke wejścia na `/stats` obok ścieżki krytycznej — wg `docs/testy.md`.
 
 F-4. Frontend **nie** wymaga osobnego suite unit/component w v1.
 
@@ -60,6 +66,7 @@ Warstwa: E2E Playwright i/lub test BFF/layout — byle asercja pokrywała clear 
 - Smoke CRUD projektu w Playwright obok ścieżki trackingu.
 - Scenariusz Playwright modalu „Zadania” na `/projects`: dodanie zadania do istniejącego projektu, zmiana nazwy zapisanego zadania, usunięcie zadania z potwierdzeniem; regresja: brak sekcji zadań w modalu edycji projektu. Smoke CRUD projektu pozostaje bez zmian.
 - Smoke paneli `/home` (collapse + treść po stopie) w Playwright obok ścieżki krytycznej.
+- Smoke wejścia na `/stats` z raila obok ścieżki krytycznej.
 - Dokładanie plików `*.spec.ts` / katalogu e2e Playwright bez ruszania zielonych testów.
 
 ### Nie wolno
@@ -86,6 +93,8 @@ Warstwa: E2E Playwright i/lub test BFF/layout — byle asercja pokrywała clear 
 - [ ] CI / skrypty E2E nie wołają produkcyjnego Google Sheets.
 - [ ] Brak gate’a coverage % w konfiguracji v1.
 - [ ] Przy wdrożonym zakresie bramek sesji (F-8): fail refresh / martwa sesja → login bez pętli + cookies wyczyszczone; happy path wygasły access + ważny refresh → wejście do appki bez pętli.
+- [ ] Przy wdrożonym zakresie `/stats` (F-2b): integracja `GET /statistics/stats` (happy path, 401, izolacja, filtr, wykluczenie otwartego interwału); UI nie sumuje metryk `/stats`.
+- [ ] Przy wdrożonym zakresie `/stats`: smoke E2E wejścia z raila nie zastępuje ścieżki krytycznej.
 
 ## Poza zakresem
 

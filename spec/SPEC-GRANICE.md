@@ -1,7 +1,7 @@
 ---
-wersja: 11
+wersja: 12
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-14
+data_modyfikacji: 2026-12-18
 ---
 
 # SPEC — Granice i monorepo
@@ -46,6 +46,10 @@ Zmiana względem: wcześniejsze F-10/F-11 i stack Docker (tylko „Dockerfile pe
 F-14. Start procesów **api** i **worker**: `ConfigModule.forRoot` + walidacja env (`validateApiEnv` / `validateWorkerEnv`). Po starcie klasy Nest objęte kontraktem konfiguracji (serwisy / kontrolery auth, queue, Sheets OAuth oraz factory adaptera Sheets) **nie** czytają ad-hoc `process.env` dla zmiennych z walidacji — używają **`ConfigService`**. Schemat walidacji api obejmuje **`QUEUE_DRIVER`**: `memory` = kolejka in-process; brak / inna wartość = pg-boss (zgodnie z `docs/deployment.md`). W workerze wybór **`SHEETS_ADAPTER`** w factory adaptera pochodzi z wartości ConfigService (`inject` w `useFactory`). **Wyjątek:** gate’y oparte o `NODE_ENV` mogą czytać `process.env.NODE_ENV`. Norma **nie** obejmuje defaultów env w `packages/shared` (np. klucz szyfrowania refresh tokena).
 
 **Zmiana względem:** milczenie SPEC o odczycie env wyłącznie przez `ConfigModule` przy starcie (bez normy `ConfigService` w providerach). Obowiązuje F-14 wg `docs/architektura.md` / `docs/deployment.md`.
+
+F-15. Agregacja odczytu `stats` zostaje w istniejącym `apps/api/src/statistics/` oraz kontrakcie `packages/shared/src/statistics/`. **Bez** nowego brand ID, **bez** nowego procesu, **bez** nowej tabeli. Dopuszczalny feature folder frontendu pod widok `/stats` zgodny z `docs/architektura_katalogi_pliki.md` — bez nowego drzewa obowiązkowego poza tym.
+
+**Zmiana względem:** trzy procesy bez wzmianki o agregacji `stats` w module `statistics`. Obowiązuje F-15 wg `docs/architektura.md`. Granice procesów bez zmian; statistics nadal w api.
 
 ## Norma implementacji
 
@@ -124,7 +128,7 @@ F-14. Start procesów **api** i **worker**: `ConfigModule.forRoot` + walidacja e
 - [ ] Test lub review: niedozwolone przejście sesji odrzucone poza warstwą UI.
 - [ ] Worker obsługuje joby Sheets wyłącznie przez port; api nie zawiera wywołań Google API.
 - [ ] Brak Zod i class-validator w `packages/shared` (grep / lint granicy pakietu).
-- [ ] Po refaktorach katalogowych: obecne są (lub jawny plan w toku do) `api/src/{logging,config,common,statistics,day-feed}`, `frontend/src/features/*` (w tym `day-feed` / `day-stats`), `frontend/locale/{pl,en}.json`, `shared/src/{ids,session,sheets,day-feed,statistics}` zgodnie z docs katalogów.
+- [ ] Po refaktorach katalogowych: obecne są (lub jawny plan w toku do) `api/src/{logging,config,common,statistics,day-feed}`, `frontend/src/features/*` (w tym `day-feed` / `day-stats`; opcjonalnie feature folder `/stats`), `frontend/locale/{pl,en}.json`, `shared/src/{ids,session,sheets,day-feed,statistics}` zgodnie z docs katalogów. Agregacja `stats` w `api/src/statistics` (F-15); bez nowego procesu.
 - [ ] Message catalog UI wyłącznie w `apps/frontend/locale/` — brak równoległego katalogu tłumaczeń UI w api/worker.
 - [ ] Review TS: serwisy trackingu/projektów przyjmują brandowane ID; `as*` tylko na granicach.
 - [ ] Api i worker: pino podpięte pod Nest logger; `/metrics` odpowiada tekstem Prometheus na obu procesach.

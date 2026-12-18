@@ -1,7 +1,7 @@
 ---
-wersja: 7
+wersja: 8
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-11
+data_modyfikacji: 2026-12-18
 ---
 
 # Architektura — Time Tracking App
@@ -62,10 +62,10 @@ Zależności: aplikacje mogą zależeć od `packages/*`; pakiety **nie** zależ�
 | **auth** | Warstwowy Nest (CRUD/sesja) | Login/hasło, JWT cookie, refresh; OAuth Sheets osobno |
 | **tracking** | Przejścia stanów + intervale `work`/`pause` | Max 1 aktywna sesja; opcjonalny `taskId` przy starcie `work`; dziedziczenie `taskId` przy resume; stop → enqueue sync |
 | **projects / employers** | Warstwowy CRUD Nest | Create/update projektu z nested taskami (soft delete); create → enqueue create sheet; delete projektu → archive Sheet + soft delete tasków (intervale zostają) |
-| **statistics** | Odczyty agregatów (warstwowy Nest) | `GET /statistics/day` oraz `GET /statistics/summary` z istniejących interwałów; **bez** własnego magazynu / tabel; **bez** jobów Sheets |
+| **statistics** | Odczyty agregatów (warstwowy Nest) | `GET /statistics/day`, `GET /statistics/summary` oraz `GET /statistics/stats` z istniejących interwałów; **bez** własnego magazynu / tabel; **bez** jobów Sheets |
 | **queue** | Infrastruktura w api | Publikacja jobów; bez logiki Sheets |
 | **sheets (worker)** | Handlery jobów + adapter portu | Mock / Google; sync wiersza sesji z nazwą taska (gdy obecny); szablon z kolumną Task |
-| **frontend** | UI + hooki; BFF cienki | Katalog `/projects` (create + edit), tracking z opcjonalnym selectem taska, zwijane „Statystyki dzienne” + zwijane „Interwały dobowe” na `/home`, `/summary` z zwijanymi „Statystykami” + tabelą |
+| **frontend** | UI + hooki; BFF cienki | Katalog `/projects` (create + edit), tracking z opcjonalnym selectem taska, zwijane „Statystyki dzienne” + zwijane „Interwały dobowe” na `/home`, `/summary` z zwijanymi „Statystykami” + tabelą, powierzchnia analityczna `/stats` (BFF proxy `GET /statistics/stats`) |
 
 ## Persistence
 

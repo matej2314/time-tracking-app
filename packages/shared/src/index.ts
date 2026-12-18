@@ -61,10 +61,36 @@ export type {
 
 export type { DayFeedEvent, DayFeedInterval } from "./day-feed";
 
+export {
+  STATS_TIME_ZONE,
+  currentWarsawMonthBounds,
+  currentWarsawYearBounds,
+  previousWarsawMonthBounds,
+  warsawDayEndUtc,
+  warsawDayStartUtc,
+  warsawIsoWeekKey,
+  warsawMonthKey,
+  warsawParts,
+  warsawYmdKey,
+} from "./statistics/warsaw-calendar";
+export type { WarsawParts } from "./statistics/warsaw-calendar";
+
 export type {
   DayStatistics,
   DayStatisticsProject,
   DayStatisticsSegment,
+  StatsContext,
+  StatsDurationBucketKey,
+  StatsFilterOptions,
+  StatsGrain,
+  StatsHeatmapCell,
+  StatsKpi,
+  StatsMixItem,
+  StatsSeriesBucket,
+  StatsSeriesByGrain,
+  StatsSessionAnatomy,
+  StatsSessionRow,
+  StatsStatistics,
   SummaryStatistics,
   SummaryStatisticsProject,
 } from "./statistics";

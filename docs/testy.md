@@ -1,7 +1,7 @@
 ---
-wersja: 4
+wersja: 5
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-11
+data_modyfikacji: 2026-12-18
 ---
 
 # Strategia testów — Time Tracking App
@@ -29,7 +29,7 @@ Jak weryfikujemy produkt. Kontrakty i przepływy: `dokumentacja_komunikacji.md`,
 2. Tracking: start → pause → resume → stop.
 3. Widok podsumowania (dane z API / intervali, nie Sheets).
 
-Opcjonalnie w tym samym zakresie produktowym: smoke CRUD projektu; smoke paneli `/home` (zwijane „Statystyki dzienne” + „Interwały dobowe” po zamknięciu interwału) — gdy nie rozdyma suite.  
+Opcjonalnie w tym samym zakresie produktowym: smoke CRUD projektu; smoke paneli `/home` (zwijane „Statystyki dzienne” + „Interwały dobowe” po zamknięciu interwału); smoke wejścia na `/stats` z raila (pozycja między Sheets a Summary) — gdy nie rozdyma suite. Smoke `/stats` **nie** zastępuje ścieżki krytycznej login → tracking → summary.
 **Świadomie nie w E2E v1:** pełne UI wszystkich ekranów; prawdziwy Google OAuth/Sheets (w E2E: mock / test double adaptera po stronie workera lub pominięcie asercji arkusza).
 
 ### Sesja UI — anty-pętla redirectów
@@ -46,6 +46,7 @@ Warstwa: E2E Playwright i/lub test BFF/layout — byle asercja pokrywała clear 
 ## Integracja i worker
 
 - Integracja API: auth cookies, tracking (w tym 403 przy drugiej aktywnej sesji), CRUD, envelope błędu.
+- Integracja API — kontrakt `GET /statistics/stats`: auth 401 bez sesji; izolacja per `userId`; tylko zamknięte interwały (otwarty odcinek aktywnej sesji poza agregatem); filtry treściowe; kubełki bez FK (projekty bez pracodawcy, interwały bez taska); UI **nie** jest źródłem sum `/stats` i **nie** liczy defaultu zakresu w UI z listy interwałów.
 - Worker: unit/handler z **mockiem** `SheetsPort`; sweeper bez żywego Google.
 - Adapter Google (unit / mock `googleapis`): zapis nowego wiersza przez `values.update` na zakres od kolumny A; ścieżka sync **nie** woła `values.append` przy ukrytej A (regresja shifta — `sheets_integracja.md`).
 - Sync Sheets „na żywo”: poza obowiązkowym CI E2E v1 (osobny / ręczny smoke przy OAuth).

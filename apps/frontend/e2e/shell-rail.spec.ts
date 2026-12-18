@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { loginAsDemo } from "./helpers";
 
 test.describe("shell rail", () => {
-  test("nav six routes + brand home link", async ({ page }) => {
+  test("nav seven routes + brand home link", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await loginAsDemo(page);
 
@@ -18,6 +18,7 @@ test.describe("shell rail", () => {
     for (const [id, path] of [
       ["nav-projects", /\/projects/],
       ["nav-sheets", /\/sheets/],
+      ["nav-stats", /\/stats/],
       ["nav-summary", /\/summary/],
       ["nav-export", /\/export/],
     ] as const) {
