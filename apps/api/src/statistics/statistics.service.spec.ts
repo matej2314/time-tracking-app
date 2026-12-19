@@ -266,18 +266,28 @@ function statsRow(input: {
   stoppedAt?: string | null;
   projectId?: string;
   projectName?: string;
+  employerKind?: "clients" | "own" | "none";
+  isSynced?: boolean;
+  hasSheet?: boolean;
 }): Record<string, unknown> {
   const projectId = input.projectId ?? projectA;
   const taskId = input.taskId === undefined ? taskA : input.taskId;
+  const employerKind = input.employerKind ?? "clients";
+  const employer =
+    employerKind === "none"
+      ? null
+      : {
+          id: employerA,
+          name: employerKind === "own" ? "self" : "Emp",
+          isSystem: employerKind === "own",
+        };
   return {
     type: input.type,
     startedAt: new Date(input.startedAt),
     endedAt: input.endedAt == null ? null : new Date(input.endedAt),
     taskId,
     task:
-      taskId == null
-        ? null
-        : { id: taskId, taskName: "Alpha task", projectId },
+      taskId == null ? null : { id: taskId, taskName: "Alpha task", projectId },
     tracking: {
       id: input.trackingId ?? trackingClosed,
       startedAt: new Date(input.startedAt),
@@ -287,19 +297,32 @@ function statsRow(input: {
           : input.stoppedAt == null
             ? null
             : new Date(input.stoppedAt),
+      isSynced: input.isSynced ?? false,
       projectId,
       project: {
         name: input.projectName ?? "Alpha",
-        employerId: employerA,
-        employer: { id: employerA, name: "Emp", isSystem: false },
+        deletedAt: null,
+        employerId: employer == null ? null : employerA,
+        employer,
+        sheet: input.hasSheet === true ? { id: "sheet" } : null,
       },
     },
   };
 }
 
+function statsPrisma(rows: Record<string, unknown>[]): {
+  trackingInterval: { findMany: ReturnType<typeof jest.fn> };
+  project: { findMany: ReturnType<typeof jest.fn> };
+} {
+  return {
+    trackingInterval: { findMany: jest.fn(async () => rows) },
+    project: { findMany: jest.fn(async () => []) },
+  };
+}
+
 describe("StatisticsService.stats", () => {
-  it("sums only closed intervals and queries endedAt + userId", async () => {
-    const findMany = jest.fn(async () => [
+  it("sums only closed intervals and queries endedAt + stopped sessions", async () => {
+    const prisma = statsPrisma([
       statsRow({
         type: "work",
         startedAt: "2026-03-08T10:00:00.000Z",
@@ -314,37 +337,131 @@ describe("StatisticsService.stats", () => {
         taskId: null,
       }),
     ]);
-    const service = new StatisticsService({
-      trackingInterval: { findMany },
-    } as never);
+    const service = new StatisticsService(prisma as never);
 
     const result = await service.stats(userId);
 
-    expect(findMany).toHaveBeenCalledWith(
+    expect(prisma.trackingInterval.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: {
           endedAt: { not: null },
-          tracking: { userId },
+          tracking: { userId, stoppedAt: { not: null } },
         },
       }),
     );
     expect(result.kpi.workDurationMs).toBe(3_600_000);
-    expect(result.kpi.closedWorkIntervalCount).toBe(1);
-    expect(result.series.daily).toHaveLength(1);
-    expect(result.series.weekly).toHaveLength(1);
-    expect(result.series.monthly).toHaveLength(1);
-    expect(result.series.all).toEqual([
-      {
-        key: "all",
-        workDurationMs: 3_600_000,
-        pauseDurationMs: 0,
-        totalDurationMs: 3_600_000,
-      },
+    expect(result.forWhom.daily).toHaveLength(1);
+    expect(
+      Object.prototype.hasOwnProperty.call(result.kpi, "pauseDurationMs"),
+    ).toBe(false);
+    expect(result.comparison).toBeNull();
+    expect(result.settlement.noSheetSessionCount).toBe(1);
+    expect(Object.prototype.hasOwnProperty.call(result, "switching")).toBe(
+      false,
+    );
+  });
+
+  it("clips overlapping interval to the query range", async () => {
+    const prisma = statsPrisma([
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-08T10:00:00.000Z",
+        endedAt: "2026-03-08T12:00:00.000Z",
+        stoppedAt: "2026-03-08T12:00:00.000Z",
+      }),
+    ]);
+    const service = new StatisticsService(prisma as never);
+
+    const result = await service.stats(userId, {
+      from: new Date("2026-03-08T11:00:00.000Z"),
+      to: new Date("2026-03-08T13:00:00.000Z"),
+    });
+
+    expect(result.kpi.workDurationMs).toBe(3_600_000);
+    expect(result.comparison).not.toBeNull();
+  });
+
+  it("splits work across Warsaw midnight into two calendar days", async () => {
+    const prisma = statsPrisma([
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-29T21:30:00.000Z",
+        endedAt: "2026-03-29T23:30:00.000Z",
+        stoppedAt: "2026-03-29T23:30:00.000Z",
+      }),
+    ]);
+    const service = new StatisticsService(prisma as never);
+
+    const result = await service.stats(userId);
+
+    expect(result.kpi.workDayCount).toBe(2);
+    expect(result.calendar.map((d) => d.ymd)).toEqual([
+      "2026-03-29",
+      "2026-03-30",
     ]);
   });
 
+  it("spreads heatmap work across Warsaw hours of the span", async () => {
+    const prisma = statsPrisma([
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-08T10:30:00.000Z",
+        endedAt: "2026-03-08T12:15:00.000Z",
+        stoppedAt: "2026-03-08T12:15:00.000Z",
+      }),
+    ]);
+    const service = new StatisticsService(prisma as never);
+
+    const result = await service.stats(userId);
+    const hours = new Set(result.heatmap.map((c) => c.hour));
+    const total = result.heatmap.reduce((n, c) => n + c.workDurationMs, 0);
+
+    expect(hours.size).toBeGreaterThanOrEqual(2);
+    expect(total).toBe(105 * 60_000);
+  });
+
+  it("splits employer buckets into clients, own, and none", async () => {
+    const prisma = statsPrisma([
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-08T10:00:00.000Z",
+        endedAt: "2026-03-08T11:00:00.000Z",
+        employerKind: "clients",
+      }),
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-08T11:00:00.000Z",
+        endedAt: "2026-03-08T11:30:00.000Z",
+        trackingId: trackingOpen,
+        employerKind: "own",
+        projectId: projectB,
+        projectName: "Own",
+      }),
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-08T12:00:00.000Z",
+        endedAt: "2026-03-08T12:15:00.000Z",
+        trackingId: "12121212-1212-4121-8121-121212121212",
+        employerKind: "none",
+        projectId: "13131313-1313-4131-8131-131313131313",
+        projectName: "None",
+      }),
+    ]);
+    const service = new StatisticsService(prisma as never);
+
+    const result = await service.stats(userId);
+
+    expect(
+      Object.prototype.hasOwnProperty.call(result.kpi, "clientsWorkDurationMs"),
+    ).toBe(false);
+    expect(result.forWhom.daily).toHaveLength(1);
+    expect(result.forWhom.daily[0]?.clientsWorkDurationMs).toBe(3_600_000);
+    expect(result.forWhom.daily[0]?.ownWorkDurationMs).toBe(1_800_000);
+    expect(result.forWhom.daily[0]?.noEmployerWorkDurationMs).toBe(900_000);
+  });
+
   it("narrows KPI by projectId", async () => {
-    const findMany = jest.fn(async () => [
+    const prisma = statsPrisma([
       statsRow({
         type: "work",
         startedAt: "2026-03-08T10:00:00.000Z",
@@ -360,19 +477,15 @@ describe("StatisticsService.stats", () => {
         trackingId: trackingOpen,
       }),
     ]);
-    const service = new StatisticsService({
-      trackingInterval: { findMany },
-    } as never);
+    const service = new StatisticsService(prisma as never);
 
     const result = await service.stats(userId, { projectId: projectA });
 
     expect(result.kpi.workDurationMs).toBe(3_600_000);
-    expect(result.mix.projects).toHaveLength(1);
-    expect(result.mix.projects[0]?.name).toBe("Alpha");
   });
 
   it("keeps only intervals without task when noTask=true", async () => {
-    const findMany = jest.fn(async () => [
+    const prisma = statsPrisma([
       statsRow({
         type: "work",
         startedAt: "2026-03-08T10:00:00.000Z",
@@ -387,31 +500,47 @@ describe("StatisticsService.stats", () => {
         trackingId: trackingOpen,
       }),
     ]);
-    const service = new StatisticsService({
-      trackingInterval: { findMany },
-    } as never);
+    const service = new StatisticsService(prisma as never);
 
     const result = await service.stats(userId, { noTask: true });
 
     expect(result.kpi.workDurationMs).toBe(1_800_000);
-    expect(result.kpi.closedWorkIntervalCount).toBe(1);
+    expect(result.kpi.noTaskWorkDurationMs).toBe(1_800_000);
   });
 
-  it("buckets daily series on the Warsaw calendar date", async () => {
-    const findMany = jest.fn(async () => [
+  it("counts settlement from sheet presence and isSynced", async () => {
+    const prisma = statsPrisma([
       statsRow({
         type: "work",
-        startedAt: "2026-03-29T22:30:00.000Z",
-        endedAt: "2026-03-29T23:00:00.000Z",
-        stoppedAt: "2026-03-29T23:00:00.000Z",
+        startedAt: "2026-03-08T10:00:00.000Z",
+        endedAt: "2026-03-08T11:00:00.000Z",
+        hasSheet: true,
+        isSynced: true,
+      }),
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-08T12:00:00.000Z",
+        endedAt: "2026-03-08T12:30:00.000Z",
+        trackingId: trackingOpen,
+        hasSheet: true,
+        isSynced: false,
+      }),
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-08T13:00:00.000Z",
+        endedAt: "2026-03-08T13:15:00.000Z",
+        trackingId: "12121212-1212-4121-8121-121212121212",
+        projectId: projectB,
+        projectName: "Beta",
+        hasSheet: false,
       }),
     ]);
-    const service = new StatisticsService({
-      trackingInterval: { findMany },
-    } as never);
+    const service = new StatisticsService(prisma as never);
 
     const result = await service.stats(userId);
 
-    expect(result.series.daily.map((b) => b.key)).toEqual(["2026-03-30"]);
+    expect(result.settlement.syncedSessionCount).toBe(1);
+    expect(result.settlement.pendingSessionCount).toBe(1);
+    expect(result.settlement.noSheetSessionCount).toBe(1);
   });
 });

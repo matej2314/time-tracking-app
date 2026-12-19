@@ -1,20 +1,18 @@
-import {
-  asEmployerId,
-  asProjectId,
-  asTaskId,
-  asTrackingId,
-} from "@time-tracking/shared";
+import { asEmployerId, asProjectId, asTaskId } from "@time-tracking/shared";
 import type {
-  StatsContext,
-  StatsDurationBucketKey,
+  StatsCalendarDay,
+  StatsDayShape,
   StatsFilterOptions,
+  StatsFocus,
+  StatsFocusBucketKey,
+  StatsForWhomBucket,
+  StatsForWhomSeries,
   StatsHeatmapCell,
   StatsKpi,
-  StatsMixItem,
-  StatsSeriesBucket,
-  StatsSeriesByGrain,
-  StatsSessionAnatomy,
-  StatsSessionRow,
+  StatsPeriodComparison,
+  StatsPeriodMetrics,
+  StatsSankey,
+  StatsSettlement,
   StatsStatistics,
 } from "@time-tracking/shared";
 
@@ -30,131 +28,123 @@ function isShare(value: unknown): value is number | null {
   return value === null || isNum(value);
 }
 
-const BUCKETS: StatsDurationBucketKey[] = [
-  "lt30m",
-  "m30to60",
-  "h1to2",
-  "h2to4",
-  "ge4h",
-];
-
-function isBucketKey(value: string): value is StatsDurationBucketKey {
-  return (BUCKETS as readonly string[]).includes(value);
-}
-
 function parseKpi(raw: unknown): StatsKpi | null {
   if (!isRecord(raw)) return null;
   if (
     !isNum(raw.workDurationMs) ||
-    !isNum(raw.pauseDurationMs) ||
-    !isNum(raw.totalDurationMs) ||
-    !isShare(raw.pauseShare) ||
-    !isNum(raw.closedSessionCount) ||
-    !isNum(raw.closedWorkIntervalCount) ||
-    !isNum(raw.closedPauseIntervalCount) ||
-    !isNum(raw.activeDayCount) ||
-    !isNum(raw.avgWorkPerActiveDayMs) ||
-    !isNum(raw.avgSessionWorkMs) ||
-    !isNum(raw.maxSessionWorkMs)
+    !(raw.medianWorkSegmentMs === null || isNum(raw.medianWorkSegmentMs)) ||
+    !isNum(raw.workDayCount) ||
+    !isNum(raw.noTaskWorkDurationMs) ||
+    !isShare(raw.noTaskWorkShare)
   ) {
     return null;
   }
   return {
     workDurationMs: raw.workDurationMs,
-    pauseDurationMs: raw.pauseDurationMs,
-    totalDurationMs: raw.totalDurationMs,
-    pauseShare: raw.pauseShare,
-    closedSessionCount: raw.closedSessionCount,
-    closedWorkIntervalCount: raw.closedWorkIntervalCount,
-    closedPauseIntervalCount: raw.closedPauseIntervalCount,
-    activeDayCount: raw.activeDayCount,
-    avgWorkPerActiveDayMs: raw.avgWorkPerActiveDayMs,
-    avgSessionWorkMs: raw.avgSessionWorkMs,
-    maxSessionWorkMs: raw.maxSessionWorkMs,
+    medianWorkSegmentMs: raw.medianWorkSegmentMs,
+    workDayCount: raw.workDayCount,
+    noTaskWorkDurationMs: raw.noTaskWorkDurationMs,
+    noTaskWorkShare: raw.noTaskWorkShare,
   };
 }
 
-function parseBucket(raw: unknown): StatsSeriesBucket | null {
+function parseForWhomBucket(raw: unknown): StatsForWhomBucket | null {
   if (!isRecord(raw) || typeof raw.key !== "string") return null;
   if (
-    !isNum(raw.workDurationMs) ||
-    !isNum(raw.pauseDurationMs) ||
-    !isNum(raw.totalDurationMs)
+    !isNum(raw.clientsWorkDurationMs) ||
+    !isNum(raw.ownWorkDurationMs) ||
+    !isNum(raw.noEmployerWorkDurationMs)
   ) {
     return null;
   }
   return {
     key: raw.key,
-    workDurationMs: raw.workDurationMs,
-    pauseDurationMs: raw.pauseDurationMs,
-    totalDurationMs: raw.totalDurationMs,
+    clientsWorkDurationMs: raw.clientsWorkDurationMs,
+    ownWorkDurationMs: raw.ownWorkDurationMs,
+    noEmployerWorkDurationMs: raw.noEmployerWorkDurationMs,
   };
 }
 
-function parseBucketList(raw: unknown): StatsSeriesBucket[] | null {
+function parseForWhomList(raw: unknown): StatsForWhomBucket[] | null {
   if (!Array.isArray(raw)) return null;
-  const out: StatsSeriesBucket[] = [];
+  const out: StatsForWhomBucket[] = [];
   for (const item of raw) {
-    const parsed = parseBucket(item);
+    const parsed = parseForWhomBucket(item);
     if (parsed == null) return null;
     out.push(parsed);
   }
   return out;
 }
 
-function parseSeries(raw: unknown): StatsSeriesByGrain | null {
+function parseForWhom(raw: unknown): StatsForWhomSeries | null {
   if (!isRecord(raw)) return null;
-  const daily = parseBucketList(raw.daily);
-  const weekly = parseBucketList(raw.weekly);
-  const monthly = parseBucketList(raw.monthly);
-  const all = parseBucketList(raw.all);
+  const daily = parseForWhomList(raw.daily);
+  const weekly = parseForWhomList(raw.weekly);
+  const monthly = parseForWhomList(raw.monthly);
+  const all = parseForWhomList(raw.all);
   if (daily == null || weekly == null || monthly == null || all == null) {
     return null;
   }
   return { daily, weekly, monthly, all };
 }
 
-function parseMixItem(raw: unknown): StatsMixItem | null {
-  if (!isRecord(raw)) return null;
-  if (raw.id !== null && typeof raw.id !== "string") return null;
-  if (typeof raw.name !== "string" || typeof raw.employerIsSystem !== "boolean") {
-    return null;
-  }
+function parseSankey(raw: unknown): StatsSankey | null {
   if (
-    !isNum(raw.workDurationMs) ||
-    !isNum(raw.pauseDurationMs) ||
-    !isNum(raw.totalDurationMs)
+    !isRecord(raw) ||
+    !Array.isArray(raw.nodes) ||
+    !Array.isArray(raw.links)
   ) {
     return null;
   }
-  return {
-    id: raw.id,
-    name: raw.name,
-    employerIsSystem: raw.employerIsSystem,
-    workDurationMs: raw.workDurationMs,
-    pauseDurationMs: raw.pauseDurationMs,
-    totalDurationMs: raw.totalDurationMs,
-  };
-}
-
-function parseMixList(raw: unknown): StatsMixItem[] | null {
-  if (!Array.isArray(raw)) return null;
-  const out: StatsMixItem[] = [];
-  for (const item of raw) {
-    const parsed = parseMixItem(item);
-    if (parsed == null) return null;
-    out.push(parsed);
+  if (!isShare(raw.top1ProjectShare) || !isShare(raw.top3ProjectShare)) {
+    return null;
   }
-  return out;
-}
-
-function parseMixGroup(raw: unknown): StatsStatistics["mix"] | null {
-  if (!isRecord(raw)) return null;
-  const projects = parseMixList(raw.projects);
-  const employers = parseMixList(raw.employers);
-  const tasks = parseMixList(raw.tasks);
-  if (projects == null || employers == null || tasks == null) return null;
-  return { projects, employers, tasks };
+  const nodes: StatsSankey["nodes"] = [];
+  for (const item of raw.nodes) {
+    if (
+      !isRecord(item) ||
+      typeof item.id !== "string" ||
+      typeof item.name !== "string"
+    ) {
+      return null;
+    }
+    if (
+      item.kind !== "employer" &&
+      item.kind !== "project" &&
+      item.kind !== "task"
+    ) {
+      return null;
+    }
+    if (typeof item.employerIsSystem !== "boolean") return null;
+    nodes.push({
+      id: item.id,
+      name: item.name,
+      kind: item.kind,
+      employerIsSystem: item.employerIsSystem,
+    });
+  }
+  const links: StatsSankey["links"] = [];
+  for (const item of raw.links) {
+    if (
+      !isRecord(item) ||
+      typeof item.source !== "string" ||
+      typeof item.target !== "string"
+    ) {
+      return null;
+    }
+    if (!isNum(item.workDurationMs)) return null;
+    links.push({
+      source: item.source,
+      target: item.target,
+      workDurationMs: item.workDurationMs,
+    });
+  }
+  return {
+    nodes,
+    links,
+    top1ProjectShare: raw.top1ProjectShare,
+    top3ProjectShare: raw.top3ProjectShare,
+  };
 }
 
 function parseHeatmap(raw: unknown): StatsHeatmapCell[] | null {
@@ -165,7 +155,15 @@ function parseHeatmap(raw: unknown): StatsHeatmapCell[] | null {
       return null;
     }
     const d = item.isoWeekday;
-    if (d !== 1 && d !== 2 && d !== 3 && d !== 4 && d !== 5 && d !== 6 && d !== 7) {
+    if (
+      d !== 1 &&
+      d !== 2 &&
+      d !== 3 &&
+      d !== 4 &&
+      d !== 5 &&
+      d !== 6 &&
+      d !== 7
+    ) {
       return null;
     }
     out.push({
@@ -177,83 +175,144 @@ function parseHeatmap(raw: unknown): StatsHeatmapCell[] | null {
   return out;
 }
 
-function parseAnatomy(raw: unknown): StatsSessionAnatomy | null {
-  if (!isRecord(raw) || !Array.isArray(raw.durationBuckets)) return null;
-  if (
-    !isNum(raw.avgPauseCountPerSession) ||
-    !isNum(raw.avgWorkSegmentCountPerSession) ||
-    !isShare(raw.pauseShare)
-  ) {
-    return null;
+function parseCalendar(raw: unknown): StatsCalendarDay[] | null {
+  if (!Array.isArray(raw)) return null;
+  const out: StatsCalendarDay[] = [];
+  for (const item of raw) {
+    if (
+      !isRecord(item) ||
+      typeof item.ymd !== "string" ||
+      !isNum(item.workDurationMs)
+    ) {
+      return null;
+    }
+    out.push({ ymd: item.ymd, workDurationMs: item.workDurationMs });
   }
-  const durationBuckets: StatsSessionAnatomy["durationBuckets"] = [];
-  for (const item of raw.durationBuckets) {
-    if (!isRecord(item) || typeof item.key !== "string") return null;
-    if (!isBucketKey(item.key)) return null;
-    if (!isNum(item.sessionCount) || !isNum(item.workDurationMs)) return null;
-    durationBuckets.push({
+  return out;
+}
+
+function parseDayShape(raw: unknown): StatsDayShape[] | null {
+  if (!Array.isArray(raw)) return null;
+  const out: StatsDayShape[] = [];
+  for (const item of raw) {
+    if (!isRecord(item) || typeof item.ymd !== "string") return null;
+    if (
+      !isNum(item.workDurationMs) ||
+      !isNum(item.pauseDurationMs) ||
+      !isNum(item.gapDurationMs)
+    ) {
+      return null;
+    }
+    out.push({
+      ymd: item.ymd,
+      workDurationMs: item.workDurationMs,
+      pauseDurationMs: item.pauseDurationMs,
+      gapDurationMs: item.gapDurationMs,
+    });
+  }
+  return out;
+}
+
+const FOCUS_KEYS: StatsFocusBucketKey[] = [
+  "lt15m",
+  "m15to45",
+  "m45to90",
+  "ge90m",
+];
+function isFocusKey(value: string): value is StatsFocusBucketKey {
+  return (FOCUS_KEYS as readonly string[]).includes(value);
+}
+
+function parseFocus(raw: unknown): StatsFocus | null {
+  if (!isRecord(raw) || !Array.isArray(raw.workSegmentHistogram)) return null;
+  const workSegmentHistogram: StatsFocus["workSegmentHistogram"] = [];
+  for (const item of raw.workSegmentHistogram) {
+    if (
+      !isRecord(item) ||
+      typeof item.key !== "string" ||
+      !isFocusKey(item.key)
+    ) {
+      return null;
+    }
+    if (!isNum(item.intervalCount) || !isNum(item.workDurationMs)) return null;
+    workSegmentHistogram.push({
       key: item.key,
-      sessionCount: item.sessionCount,
+      intervalCount: item.intervalCount,
       workDurationMs: item.workDurationMs,
     });
   }
-  return {
-    avgPauseCountPerSession: raw.avgPauseCountPerSession,
-    avgWorkSegmentCountPerSession: raw.avgWorkSegmentCountPerSession,
-    pauseShare: raw.pauseShare,
-    durationBuckets,
-  };
+  return { workSegmentHistogram };
 }
 
-function parseContext(raw: unknown): StatsContext | null | undefined {
-  if (raw === null) return null;
-  if (!isRecord(raw)) return undefined;
-  if (raw.kind !== "project" && raw.kind !== "employer") return undefined;
-  const kpi = parseKpi(raw.kpi);
-  const mix = parseMixList(raw.mix);
-  if (kpi == null || mix == null || !isShare(raw.workShareOfUser)) {
-    return undefined;
-  }
-  return { kind: raw.kind, kpi, mix, workShareOfUser: raw.workShareOfUser };
-}
-
-function parseSession(raw: unknown): StatsSessionRow | null {
+function parsePeriodMetrics(raw: unknown): StatsPeriodMetrics | null {
   if (!isRecord(raw)) return null;
   if (
-    typeof raw.trackingId !== "string" ||
-    typeof raw.projectId !== "string" ||
-    typeof raw.projectName !== "string" ||
-    typeof raw.startedAt !== "string" ||
-    typeof raw.employerIsSystem !== "boolean" ||
     !isNum(raw.workDurationMs) ||
-    !isNum(raw.pauseDurationMs)
+    !isShare(raw.clientsShare) ||
+    !isShare(raw.ownShare) ||
+    !isShare(raw.noEmployerShare) ||
+    !(raw.medianWorkSegmentMs === null || isNum(raw.medianWorkSegmentMs)) ||
+    !isNum(raw.workDayCount)
   ) {
     return null;
   }
-  if (raw.employerId !== null && typeof raw.employerId !== "string") return null;
-  if (raw.employerName !== null && typeof raw.employerName !== "string") {
+  return {
+    workDurationMs: raw.workDurationMs,
+    clientsShare: raw.clientsShare,
+    ownShare: raw.ownShare,
+    noEmployerShare: raw.noEmployerShare,
+    medianWorkSegmentMs: raw.medianWorkSegmentMs,
+    workDayCount: raw.workDayCount,
+  };
+}
+
+function parseComparison(
+  raw: unknown,
+): StatsPeriodComparison | null | undefined {
+  if (raw === null) return null;
+  if (!isRecord(raw)) return undefined;
+  if (
+    typeof raw.previousFrom !== "string" ||
+    typeof raw.previousTo !== "string"
+  ) {
+    return undefined;
+  }
+  const current = parsePeriodMetrics(raw.current);
+  const previous = parsePeriodMetrics(raw.previous);
+  if (current == null || previous == null) return undefined;
+  return {
+    previousFrom: raw.previousFrom,
+    previousTo: raw.previousTo,
+    current,
+    previous,
+  };
+}
+
+function parseSettlement(raw: unknown): StatsSettlement | null {
+  if (!isRecord(raw)) return null;
+  if (
+    !isNum(raw.syncedSessionCount) ||
+    !isNum(raw.pendingSessionCount) ||
+    !isNum(raw.noSheetSessionCount)
+  ) {
     return null;
   }
-  if (raw.stoppedAt !== null && typeof raw.stoppedAt !== "string") return null;
   return {
-    trackingId: asTrackingId(raw.trackingId),
-    projectId: asProjectId(raw.projectId),
-    projectName: raw.projectName,
-    employerId: raw.employerId == null ? null : asEmployerId(raw.employerId),
-    employerName: raw.employerName,
-    employerIsSystem: raw.employerIsSystem,
-    startedAt: raw.startedAt,
-    stoppedAt: raw.stoppedAt,
-    workDurationMs: raw.workDurationMs,
-    pauseDurationMs: raw.pauseDurationMs,
+    syncedSessionCount: raw.syncedSessionCount,
+    pendingSessionCount: raw.pendingSessionCount,
+    noSheetSessionCount: raw.noSheetSessionCount,
   };
 }
 
 function parseFilterOptions(raw: unknown): StatsFilterOptions | null {
   if (!isRecord(raw)) return null;
-  if (!Array.isArray(raw.projects) || !Array.isArray(raw.employers)) return null;
+  if (!Array.isArray(raw.projects) || !Array.isArray(raw.employers))
+    return null;
   if (!Array.isArray(raw.tasks)) return null;
-  if (typeof raw.hasNoEmployer !== "boolean" || typeof raw.hasNoTask !== "boolean") {
+  if (
+    typeof raw.hasNoEmployer !== "boolean" ||
+    typeof raw.hasNoTask !== "boolean"
+  ) {
     return null;
   }
   const projects: StatsFilterOptions["projects"] = [];
@@ -283,7 +342,10 @@ function parseFilterOptions(raw: unknown): StatsFilterOptions | null {
   const tasks: StatsFilterOptions["tasks"] = [];
   for (const item of raw.tasks) {
     if (!isRecord(item) || typeof item.taskId !== "string") return null;
-    if (typeof item.taskName !== "string" || typeof item.projectId !== "string") {
+    if (
+      typeof item.taskName !== "string" ||
+      typeof item.projectId !== "string"
+    ) {
       return null;
     }
     tasks.push({
@@ -302,53 +364,41 @@ function parseFilterOptions(raw: unknown): StatsFilterOptions | null {
 }
 
 export function parseStatsStatistics(raw: unknown): StatsStatistics | null {
-  if (!isRecord(raw) || !isRecord(raw.tables)) return null;
+  if (!isRecord(raw)) return null;
   const kpi = parseKpi(raw.kpi);
-  const series = parseSeries(raw.series);
-  const mix = parseMixGroup(raw.mix);
-  const rankings = parseMixGroup(raw.rankings);
+  const forWhom = parseForWhom(raw.forWhom);
+  const sankey = parseSankey(raw.sankey);
   const heatmap = parseHeatmap(raw.heatmap);
-  const sessionAnatomy = parseAnatomy(raw.sessionAnatomy);
-  const context = parseContext(raw.context);
+  const calendar = parseCalendar(raw.calendar);
+  const dayShape = parseDayShape(raw.dayShape);
+  const focus = parseFocus(raw.focus);
+  const comparison = parseComparison(raw.comparison);
+  const settlement = parseSettlement(raw.settlement);
   const filterOptions = parseFilterOptions(raw.filterOptions);
   if (
     kpi == null ||
-    series == null ||
-    mix == null ||
-    rankings == null ||
+    forWhom == null ||
+    sankey == null ||
     heatmap == null ||
-    sessionAnatomy == null ||
-    context === undefined ||
+    calendar == null ||
+    dayShape == null ||
+    focus == null ||
+    comparison === undefined ||
+    settlement == null ||
     filterOptions == null
   ) {
     return null;
   }
-  const projects = parseMixList(raw.tables.projects);
-  const employers = parseMixList(raw.tables.employers);
-  const tasks = parseMixList(raw.tables.tasks);
-  if (
-    projects == null ||
-    employers == null ||
-    tasks == null ||
-    !Array.isArray(raw.tables.sessions)
-  ) {
-    return null;
-  }
-  const sessions: StatsSessionRow[] = [];
-  for (const item of raw.tables.sessions) {
-    const parsed = parseSession(item);
-    if (parsed == null) return null;
-    sessions.push(parsed);
-  }
   return {
     kpi,
-    series,
-    mix,
-    rankings,
+    forWhom,
+    sankey,
     heatmap,
-    sessionAnatomy,
-    context,
-    tables: { projects, employers, tasks, sessions },
+    calendar,
+    dayShape,
+    focus,
+    comparison,
+    settlement,
     filterOptions,
   };
 }

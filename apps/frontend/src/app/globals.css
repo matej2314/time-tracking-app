@@ -78,6 +78,7 @@
   --chart-3: #d4dad8;
   --chart-4: #0e1716;
   --chart-5: #e8ecea;
+  --day-shape-gap: oklch(0.5 0.12 205);
   --radius: 0.125rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #0e1716;
@@ -117,6 +118,7 @@
   --chart-3: #27322f;
   --chart-4: #e7edeb;
   --chart-5: #141b1a;
+  --day-shape-gap: oklch(0.72 0.08 205);
   --radius: 0.125rem;
   --sidebar: #141b1a;
   --sidebar-foreground: #e7edeb;

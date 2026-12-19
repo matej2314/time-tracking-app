@@ -1,9 +1,12 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import {
   asProjectId,
+  overlapsRange,
+  previousWarsawPeriodBounds,
   type DayStatistics,
   type DayStatisticsProject,
   type DayStatisticsSegment,
+  type StatsPeriodComparison,
   type StatsStatistics,
   type SummaryStatistics,
   type SummaryStatisticsProject,
@@ -12,6 +15,8 @@ import {
 import { PrismaService } from "../prisma/prisma.service";
 import {
   aggregateStats,
+  clipRows,
+  comparisonFrom,
   matchesContentFilter,
   type StatsAggRow,
   type StatsContentFilter,
@@ -135,21 +140,13 @@ export class StatisticsService {
     const rows = await this.prisma.trackingInterval.findMany({
       where: {
         endedAt: { not: null },
-        tracking: { userId },
-        ...(input.from !== undefined || input.to !== undefined
-          ? {
-              startedAt: {
-                ...(input.from !== undefined ? { gte: input.from } : {}),
-                ...(input.to !== undefined ? { lte: input.to } : {}),
-              },
-            }
-          : {}),
+        tracking: { userId, stoppedAt: { not: null } },
       },
       include: {
         task: true,
         tracking: {
           include: {
-            project: { include: { employer: true } },
+            project: { include: { employer: true, sheet: true } },
           },
         },
       },
@@ -158,7 +155,7 @@ export class StatisticsService {
 
     const closed: StatsAggRow[] = [];
     for (const row of rows) {
-      if (row.endedAt == null) continue;
+      if (row.endedAt == null || row.tracking.stoppedAt == null) continue;
       closed.push({
         type: row.type,
         startedAt: row.startedAt,
@@ -175,9 +172,11 @@ export class StatisticsService {
           id: row.tracking.id,
           startedAt: row.tracking.startedAt,
           stoppedAt: row.tracking.stoppedAt,
+          isSynced: row.tracking.isSynced,
           projectId: row.tracking.projectId,
           project: {
             name: row.tracking.project.name,
+            deletedAt: row.tracking.project.deletedAt,
             employerId: row.tracking.project.employerId,
             employer: row.tracking.project.employer
               ? {
@@ -186,21 +185,47 @@ export class StatisticsService {
                   isSystem: row.tracking.project.employer.isSystem,
                 }
               : null,
+            hasSheet: row.tracking.project.sheet != null,
           },
         },
       });
     }
 
+    const rangeClosed = closed.filter((row) =>
+      overlapsRange(row.startedAt, row.endedAt, input.from, input.to),
+    );
+    const rangeRows = clipRows(rangeClosed, input.from, input.to);
     const filter: StatsContentFilter = {
       ...(input.projectId !== undefined ? { projectId: input.projectId } : {}),
-      ...(input.employerId !== undefined ? { employerId: input.employerId } : {}),
+      ...(input.employerId !== undefined
+        ? { employerId: input.employerId }
+        : {}),
       ...(input.taskId !== undefined ? { taskId: input.taskId } : {}),
       ...(input.type !== undefined ? { type: input.type } : {}),
       ...(input.noEmployer === true ? { noEmployer: true } : {}),
       ...(input.noTask === true ? { noTask: true } : {}),
     };
-    const filtered = closed.filter((row) => matchesContentFilter(row, filter));
-    return aggregateStats(closed, filtered, filter);
+    const filtered = rangeRows.filter((row) =>
+      matchesContentFilter(row, filter),
+    );
+
+    let comparison: StatsPeriodComparison | null = null;
+    if (input.from !== undefined && input.to !== undefined) {
+      const prev = previousWarsawPeriodBounds(input.from, input.to);
+      const prevClosed = closed.filter((row) =>
+        overlapsRange(row.startedAt, row.endedAt, prev.from, prev.to),
+      );
+      const prevRows = clipRows(prevClosed, prev.from, prev.to).filter((row) =>
+        matchesContentFilter(row, filter),
+      );
+      comparison = comparisonFrom(filtered, prevRows, prev.from, prev.to);
+    }
+
+    return aggregateStats({
+      rangeRows,
+      filteredRows: filtered,
+      comparison,
+    });
   }
 
   private aggregateDay(rows: IntervalAggRow[]): DayStatistics {
@@ -209,7 +234,9 @@ export class StatisticsService {
     const byProject = new Map<string, ProjectDayBucket>();
 
     const closed = rows
-      .filter((row): row is IntervalAggRow & { endedAt: Date } => row.endedAt != null)
+      .filter(
+        (row): row is IntervalAggRow & { endedAt: Date } => row.endedAt != null,
+      )
       .slice()
       .sort((a, b) => a.startedAt.getTime() - b.startedAt.getTime());
 

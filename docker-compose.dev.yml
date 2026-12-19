@@ -102,6 +102,7 @@ services:
       COOKIE_SECURE: "false"
     volumes:
       - ./apps/frontend/src:/app/apps/frontend/src
+      - ./apps/frontend/locale:/app/apps/frontend/locale
       - ./apps/frontend/public:/app/apps/frontend/public
       - ./apps/frontend/next.config.ts:/app/apps/frontend/next.config.ts
       - ./packages/shared/src:/app/packages/shared/src

@@ -1,7 +1,7 @@
 ---
-wersja: 19
+wersja: 22
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-18
+data_modyfikacji: 2026-12-19
 ---
 
 # Przepływy danych — Time Tracking App
@@ -318,16 +318,20 @@ UI (/summary) → BFF → GET /statistics/summary?[filtry treściowe] → API (m
 ## 6a‴. Widok `/stats` (agregat analityczny)
 
 ```text
-UI (/stats) → BFF → GET /statistics/stats?[filtry] → API (moduł statistics) → DB (agregacja zamkniętych interwałów w Europe/Warsaw)
+UI (/stats) → BFF → GET /statistics/stats?[filtry] → API (moduł statistics) → DB (agregacja zamkniętych interwałów nachodzących na zakres; cięcie doby i godzin w Europe/Warsaw)
 ```
 
-- Osobny od przepływu 6a′ (`day`) i 6a″ (`summary`).
-- Zakres: **zamknięte** interwały zalogowanego użytkownika; otwarty odcinek aktywnej sesji **nie** wchodzi. Strefa granic doby / tygodnia ISO / miesiąca: **`Europe/Warsaw`**. Query `from` / `to` — ISO-8601 UTC.
+- Osobny od przepływu 6a′ (`day`) i 6a″ (`summary`). Transport bez zmian: BFF → API → DB.
+- Zakres: **zamknięte** sesje (`stoppedAt`) i interwały (`endedAt`) zalogowanego użytkownika; otwarty odcinek aktywnej sesji **nie** wchodzi. Interwał wchodzi, gdy **nachodzi** na `[from, to]`; czas liczony po przycięciu. Interwał przez północ **dzieli się** na doby `Europe/Warsaw`. Heatmapa rozkłada `work` na wszystkie godziny odcinka. Strefa granic doby / tygodnia ISO / miesiąca: **`Europe/Warsaw`**. Query `from` / `to` — ISO-8601 UTC. Klient **nie** podaje `timeZone`.
 - Zmiana filtrów / zakresu → **ponowny** odczyt `GET /statistics/stats`.
-- Przełączenie ziarna wykresu (`daily` / `weekly` / `monthly` / `all`) → **lokalnie** z już pobranego payloadu; **nie** jest drugim endpointem.
-- UI **nie** buduje widoku z `GET /intervals` ani z `summary` / `day`.
+- Przełączenie ziarna serii „Podział czasu pracy” (`daily` / `weekly` / `monthly` / `all`) → **lokalnie** z już pobranego payloadu; **nie** jest drugim endpointem. Porównanie okresu liczy serwer.
+- UI **nie** buduje widoku z `GET /intervals` ani z `summary` / `day`. Payload gotowy pod KPI i bloki analityczne — **bez** tabel / rankingów jako wymaganego kształtu.
 
 **Zmiana względem:** brak przepływu odczytu `/stats`. Obowiązuje sekcja 6a‴.
+
+**Zmiana względem:** 6a‴ bez reguł nachodzenia / cięcia i z payloadem rankingów. Obowiązuje agregacja nachodzących zamkniętych interwałów, cięcie doby i godzin w `Europe/Warsaw` oraz payload pod bloki analityczne. `day` / `summary` / feed bez zmian.
+
+**Zmiana względem:** payload 6a‴ ze scatterem sesji, stosunkiem pauza/`work` i życiem projektów. Obowiązuje payload pod pozostałe bloki `/stats`; skupienie = histogram odcinków `work`. Transport bez zmian.
 
 ---
 

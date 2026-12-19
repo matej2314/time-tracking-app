@@ -4,9 +4,7 @@ import {
   previousWarsawMonthBounds,
   warsawDayEndUtc,
   warsawDayStartUtc,
-  warsawParts,
   warsawYmdKey,
-  type StatsSeriesBucket,
 } from "@time-tracking/shared";
 
 export type StatsRangePreset =
@@ -83,30 +81,23 @@ export function defaultStatsRange(now: Date = new Date()): StatsRange {
   return rangeFromPreset("currentMonth", now);
 }
 
-const ISO_WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
-
-function ymdFromUtcDate(utcMs: number): string {
-  const d = new Date(utcMs);
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
-}
-
-/** Siedem dni bieżącego tygodnia ISO (Pn–Nd, Europe/Warsaw); brak kubełka = zera. */
-export function currentWarsawWeekLayoutBuckets(
-  daily: StatsSeriesBucket[],
-  weekdayLabel: (isoWeekday: 1 | 2 | 3 | 4 | 5 | 6 | 7) => string,
-  now: Date = new Date(),
-): StatsSeriesBucket[] {
-  const p = warsawParts(now);
-  const mondayUtc =
-    Date.UTC(p.year, p.month - 1, p.day) - (p.isoWeekday - 1) * 86_400_000;
-  const byKey = new Map(daily.map((bucket) => [bucket.key, bucket]));
-  return ISO_WEEKDAYS.map((isoWeekday, index) => {
-    const found = byKey.get(ymdFromUtcDate(mondayUtc + index * 86_400_000));
-    return {
-      key: weekdayLabel(isoWeekday),
-      workDurationMs: found?.workDurationMs ?? 0,
-      pauseDurationMs: found?.pauseDurationMs ?? 0,
-      totalDurationMs: found?.totalDurationMs ?? 0,
-    };
-  });
+export function warsawIsoWeekRangeLabel(
+  weekKey: string,
+  locale: "pl" | "en",
+): string {
+  const match = /^(\d{4})-W(\d{2})$/.exec(weekKey);
+  if (match == null) return weekKey;
+  const year = Number(match[1]);
+  const week = Number(match[2]);
+  const jan4 = new Date(Date.UTC(year, 0, 4));
+  const jan4Day = jan4.getUTCDay() || 7;
+  const monday = new Date(jan4);
+  monday.setUTCDate(jan4.getUTCDate() - jan4Day + 1 + (week - 1) * 7);
+  const sunday = new Date(monday);
+  sunday.setUTCDate(monday.getUTCDate() + 6);
+  const fmt = (d: Date): string =>
+    `${String(d.getUTCDate()).padStart(2, "0")}.${String(d.getUTCMonth() + 1).padStart(2, "0")}.${d.getUTCFullYear()}`;
+  return locale === "en"
+    ? `week from ${fmt(monday)} to ${fmt(sunday)}`
+    : `tydzień od ${fmt(monday)} do ${fmt(sunday)}`;
 }

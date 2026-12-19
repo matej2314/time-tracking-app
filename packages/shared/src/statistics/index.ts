@@ -1,4 +1,4 @@
-import type { EmployerId, ProjectId, TaskId, TrackingId } from "../ids";
+import type { EmployerId, ProjectId, TaskId } from "../ids";
 import type { IntervalType } from "../session";
 
 export type DayStatisticsSegment = {
@@ -36,41 +36,43 @@ export type SummaryStatistics = {
 
 export type StatsGrain = "daily" | "weekly" | "monthly" | "all";
 
-export type StatsDurationBucketKey =
-  | "lt30m"
-  | "m30to60"
-  | "h1to2"
-  | "h2to4"
-  | "ge4h";
-
-export type StatsSeriesBucket = {
-  key: string;
-  workDurationMs: number;
-  pauseDurationMs: number;
-  totalDurationMs: number;
-};
+export type StatsFocusBucketKey = "lt15m" | "m15to45" | "m45to90" | "ge90m";
 
 export type StatsKpi = {
   workDurationMs: number;
-  pauseDurationMs: number;
-  totalDurationMs: number;
-  pauseShare: number | null;
-  closedSessionCount: number;
-  closedWorkIntervalCount: number;
-  closedPauseIntervalCount: number;
-  activeDayCount: number;
-  avgWorkPerActiveDayMs: number;
-  avgSessionWorkMs: number;
-  maxSessionWorkMs: number;
+  medianWorkSegmentMs: number | null;
+  workDayCount: number;
+  noTaskWorkDurationMs: number;
+  noTaskWorkShare: number | null;
 };
 
-export type StatsMixItem = {
-  id: string | null;
+export type StatsForWhomBucket = {
+  key: string;
+  clientsWorkDurationMs: number;
+  ownWorkDurationMs: number;
+  noEmployerWorkDurationMs: number;
+};
+
+export type StatsForWhomSeries = Record<StatsGrain, StatsForWhomBucket[]>;
+
+export type StatsSankeyNode = {
+  id: string;
   name: string;
+  kind: "employer" | "project" | "task";
   employerIsSystem: boolean;
+};
+
+export type StatsSankeyLink = {
+  source: string;
+  target: string;
   workDurationMs: number;
-  pauseDurationMs: number;
-  totalDurationMs: number;
+};
+
+export type StatsSankey = {
+  nodes: StatsSankeyNode[];
+  links: StatsSankeyLink[];
+  top1ProjectShare: number | null;
+  top3ProjectShare: number | null;
 };
 
 export type StatsHeatmapCell = {
@@ -79,35 +81,46 @@ export type StatsHeatmapCell = {
   workDurationMs: number;
 };
 
-export type StatsSessionAnatomy = {
-  avgPauseCountPerSession: number;
-  avgWorkSegmentCountPerSession: number;
-  pauseShare: number | null;
-  durationBuckets: {
-    key: StatsDurationBucketKey;
-    sessionCount: number;
+export type StatsCalendarDay = {
+  ymd: string;
+  workDurationMs: number;
+};
+
+export type StatsDayShape = {
+  ymd: string;
+  workDurationMs: number;
+  pauseDurationMs: number;
+  gapDurationMs: number;
+};
+
+export type StatsFocus = {
+  workSegmentHistogram: {
+    key: StatsFocusBucketKey;
+    intervalCount: number;
     workDurationMs: number;
   }[];
 };
 
-export type StatsContext = {
-  kind: "project" | "employer";
-  kpi: StatsKpi;
-  mix: StatsMixItem[];
-  workShareOfUser: number | null;
+export type StatsPeriodMetrics = {
+  workDurationMs: number;
+  clientsShare: number | null;
+  ownShare: number | null;
+  noEmployerShare: number | null;
+  medianWorkSegmentMs: number | null;
+  workDayCount: number;
 };
 
-export type StatsSessionRow = {
-  trackingId: TrackingId;
-  projectId: ProjectId;
-  projectName: string;
-  employerId: EmployerId | null;
-  employerName: string | null;
-  employerIsSystem: boolean;
-  startedAt: string;
-  stoppedAt: string | null;
-  workDurationMs: number;
-  pauseDurationMs: number;
+export type StatsPeriodComparison = {
+  previousFrom: string;
+  previousTo: string;
+  current: StatsPeriodMetrics;
+  previous: StatsPeriodMetrics;
+};
+
+export type StatsSettlement = {
+  syncedSessionCount: number;
+  pendingSessionCount: number;
+  noSheetSessionCount: number;
 };
 
 export type StatsFilterOptions = {
@@ -122,30 +135,16 @@ export type StatsFilterOptions = {
   hasNoTask: boolean;
 };
 
-export type StatsSeriesByGrain = Record<StatsGrain, StatsSeriesBucket[]>;
-
 /** Agregat widoku `/stats` (`GET /statistics/stats`). */
 export type StatsStatistics = {
   kpi: StatsKpi;
-  series: StatsSeriesByGrain;
-  mix: {
-    projects: StatsMixItem[];
-    employers: StatsMixItem[];
-    tasks: StatsMixItem[];
-  };
-  rankings: {
-    projects: StatsMixItem[];
-    employers: StatsMixItem[];
-    tasks: StatsMixItem[];
-  };
+  forWhom: StatsForWhomSeries;
+  sankey: StatsSankey;
   heatmap: StatsHeatmapCell[];
-  sessionAnatomy: StatsSessionAnatomy;
-  context: StatsContext | null;
-  tables: {
-    projects: StatsMixItem[];
-    employers: StatsMixItem[];
-    tasks: StatsMixItem[];
-    sessions: StatsSessionRow[];
-  };
+  calendar: StatsCalendarDay[];
+  dayShape: StatsDayShape[];
+  focus: StatsFocus;
+  comparison: StatsPeriodComparison | null;
+  settlement: StatsSettlement;
   filterOptions: StatsFilterOptions;
 };

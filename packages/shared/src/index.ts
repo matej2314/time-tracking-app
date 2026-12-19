@@ -74,22 +74,36 @@ export {
   warsawYmdKey,
 } from "./statistics/warsaw-calendar";
 export type { WarsawParts } from "./statistics/warsaw-calendar";
+export {
+  clipSpan,
+  overlapsRange,
+  previousWarsawPeriodBounds,
+  splitByWarsawHour,
+  splitByWarsawMidnight,
+  warsawInclusiveDayCount,
+} from "./statistics/stats-slice";
+export type { ClippedSpan } from "./statistics/stats-slice";
 
 export type {
   DayStatistics,
   DayStatisticsProject,
   DayStatisticsSegment,
-  StatsContext,
-  StatsDurationBucketKey,
+  StatsCalendarDay,
+  StatsDayShape,
   StatsFilterOptions,
+  StatsFocus,
+  StatsFocusBucketKey,
+  StatsForWhomBucket,
+  StatsForWhomSeries,
   StatsGrain,
   StatsHeatmapCell,
   StatsKpi,
-  StatsMixItem,
-  StatsSeriesBucket,
-  StatsSeriesByGrain,
-  StatsSessionAnatomy,
-  StatsSessionRow,
+  StatsPeriodComparison,
+  StatsPeriodMetrics,
+  StatsSankey,
+  StatsSankeyLink,
+  StatsSankeyNode,
+  StatsSettlement,
   StatsStatistics,
   SummaryStatistics,
   SummaryStatisticsProject,

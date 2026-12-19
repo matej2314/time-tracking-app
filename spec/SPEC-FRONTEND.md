@@ -1,7 +1,7 @@
 ---
-wersja: 37
+wersja: 44
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-18
+data_modyfikacji: 2026-12-19
 ---
 
 # SPEC — Frontend / UX
@@ -190,11 +190,25 @@ F-22. **Język UI (i18n):** locale **`pl`** i **`en`**; biblioteka **`next-intl`
 
 **Zmiana względem:** norma, że tracking UI jest wyłącznie panelem na `/home` (F-3 / F-10). Obowiązuje dodatkowy box na pozostałych trasach `(app)` wg `docs/frontend_ux.md`.
 
-F-23. Widok **`/stats`** (PL **„Statystyki”**, EN **„Stats”**): układ analityczny, **tylko odczyt**. **PageHead**. Jeden zestaw filtrów treściowych + zakresu dat na **cały** widok: `projectId`, `employerId`, `taskId`, `type` (`work` \| `pause`), `from`, `to`; kubełki bez FK osobnymi flagami. **„Wyczyść filtry”** → bieżący miesiąc (`Europe/Warsaw`) bez filtrów treściowych. Domyślny zakres = **bieżący miesiąc** kalendarzowy w `Europe/Warsaw` (klient wysyła `from`/`to`). Treść: KPI; szereg **słupkowy** z przełącznikiem ziarna (start **`daily`**); układ tygodnia **słupkowy** (start **`weekly`**); trend **liniowy** (start **`monthly`**); rankingi projekt–pracodawca–task jako **wykresy kołowe** udziału czasu pracy z legendą (nazwa + duration); heatmapa dzień×godzina; anatomia sesji; panel kontekstu przy filtrze projektu lub pracodawcy (mix jako **wykres kołowy**); **tabela sesji**. Hover na słupku zmienia wygląd **tylko** tego słupka — bez pasa podświetlenia kategorii na całym wykresie. Ziarno `daily` / `weekly` / `monthly` / `all` nie zmienia globalnego zakresu; `all` = jeden kubełek na cały zakres. Duration **`HH:MM:SS`**. Źródło = BFF → `GET /statistics/stats`. Empty: komunikat, bez wykresów sugerujących dane. Błąd odczytu: toast (F-15) + widok bez cichego blanku danych. Pływający box (F-21). i18n etykiet (F-22); treści użytkownika bez tłumaczenia. WCAG / responsywność jak reszta `(app)` (F-6a). **Bez** Usuń Interval i **bez** edycji / delete Tracking.
+F-23. Widok **`/stats`** (PL **„Statystyki”**, EN **„Stats”**): układ analityczny pełnego rdzenia, **tylko odczyt**. **PageHead**. Jeden zestaw filtrów treściowych + zakresu dat na **cały** widok: `projectId`, `employerId`, `taskId`, `type` (`work` \| `pause`), `from`, `to`; kubełki bez FK osobnymi flagami. **„Wyczyść filtry”** → bieżący miesiąc (`Europe/Warsaw`) bez filtrów treściowych. Domyślny zakres = **bieżący miesiąc** kalendarzowy w `Europe/Warsaw` (klient wysyła `from`/`to`). Strefa analityki **`Europe/Warsaw`**; klient **nie** podaje `timeZone`. Interwał wchodzi, gdy nachodzi na `[from, to]`; czas po przycięciu; interwał przez północ dzieli się na doby `Europe/Warsaw`. Tylko zamknięte sesje i interwały. Nad wykresami dokładnie pięć KPI: **„Czas pracy”** okresu; **„Klienci / projekt własny / bez pracodawcy”**; **„Mediana odcinka pracy”**; **„Dni z pracą”**; **„Praca bez taska”** (czas i udział). Kolejność bloków: **„Podział czasu pracy”** / **„Work time split”** (stacked bar, trzy serie `work`, ziarno lokalne, start `daily`; przy `weekly` etykieta „tydzień od … do …”) → **„Przepływ czasu”** / **„Time flow”** (treemap pracodawca → projekt → task; pole kafelka = czas `work`; udziały top-1 / top-3) → **„Kiedy pracuję”** / **„When I work”** (jedna sekcja: heatmapa ISO × godzina, `work` na wszystkie godziny odcinka; pod nią kalendarz dni z etykietą **„Regularność”** / **„Consistency”**, kolor = czas `work`; podpowiedź przy nagłówku wyjaśnia heatmapę i kalendarz) → **„Kształt dnia”** / **„Day shape”** (`work` / `pause` / luka) → **„Skupienie”** / **„Focus”** (histogram odcinków `work`; nagłówek pomocniczy **„Długość odcinków pracy”** / **„Work segment length”**) → **„Porównanie okresów”** / **„Period comparison”** (ukryte przy braku `from`/`to`) → **„Gotowość rozliczenia”** / **„Settlement readiness”** (`isSynced` z DB; zakaz live Sheets). **Bez** tabel jako treści widoku i **bez** układu Fazy 41 (szereg, tydzień, trend, koła rankingów, panel kontekstu). Mix wycinka nie jest osobnym panelem. Duration **`HH:MM:SS`**. Źródło = BFF → `GET /statistics/stats`. Empty: brak zamkniętego `work` w zakresie — komunikat, bez wykresów sugerujących dane. Błąd odczytu: toast (F-15) + widok bez cichego blanku danych. Pływający box (F-21). i18n etykiet (F-22); nazwy projektów / tasków / pracodawców bez tłumaczenia. WCAG / responsywność jak reszta `(app)` (F-6a). **Bez** Usuń Interval i **bez** edycji / delete Tracking. Zgodne z `docs/frontend_ux.md`.
 
 **Zmiana względem:** zakaz trasy `/stats` w tym etapie (F-1 / „Nie wolno” / „Poza zakresem”). Obowiązuje F-23 wg `docs/frontend_ux.md`.
 
 **Zmiana względem:** F-23 z tabelami okresów / mix oraz wyłącznie wykresami słupkowymi. Obowiązuje: słupki (szereg, tydzień), linia (trend), koła (rankingi i mix kontekstu), tabela sesji; hover słupka bez pasa tła.
+
+**Zmiana względem:** F-23 blok „Przepływ czasu” jako Sankey. Obowiązuje treemap `work` pracodawca → projekt → task oraz udziały top-1 / top-3.
+
+**Zmiana względem:** F-23 „Kiedy pracuję” i „Regularność” jako osobne bloki. Obowiązuje jedna sekcja **„Kiedy pracuję”**: heatmapa oraz kalendarz dni z etykietą **„Regularność”**, z podpowiedzią wyjaśniającą oba widoki.
+
+**Zmiana względem:** F-23 z tabelą sesji, pełnym KPI, „szereg” / „układ tygodnia (start weekly)”, rankingami wyłącznie kołowymi i etykietą kubełka tygodnia jako klucz ISO. Obowiązuje F-23 bez tabeli sesji i bez pięciu zdjętych boxów KPI; **„Aktywność w czasie”** (start `daily`); **„Bieżący tydzień”** (Pn–Nd bieżącego tygodnia ISO, bez ziarna `weekly` zakresu); trend liniowy; ranking projektów słupkowy; rankingi pracodawców i tasków w jednym wierszu z legendą pod kołem; przy `weekly` etykieta „tydzień od … do …”.
+
+**Zmiana względem:** F-23 Fazy 41 (5 boxów, szereg, tydzień, trend, koła, brak tabeli sesji jako główna zmiana). Obowiązuje F-23 z pięcioma KPI pełnego rdzenia i blokami „Podział czasu pracy” → „Gotowość rozliczenia” wg `docs/frontend_ux.md`.
+
+**Zmiana względem:** F-23 nagłówek bloku **„Dla kogo”** / **„For whom”**. Obowiązuje **„Podział czasu pracy”** / **„Work time split”** wg `docs/frontend_ux.md`.
+
+**Zmiana względem:** F-23 z blokiem **„Przełączanie projektów”** / **„Project switching”** (graf przejść od 8 zmian). Obowiązuje F-23 **bez** tego bloku.
+
+**Zmiana względem:** F-23 z blokiem **„Skupienie”** (histogram + stosunek pauza/`work` + scatter) oraz blokiem **„Życie projektów”** / **„Project lifetime”**. Obowiązuje F-23 z **„Skupienie”** jako histogramem odcinków `work`; po nim **„Porównanie okresów”**.
 
 ## Norma implementacji
 
@@ -255,6 +269,7 @@ F-23. Widok **`/stats`** (PL **„Statystyki”**, EN **„Stats”**): układ a
 - Traktować agregat „Statystyk” na `/summary` jako niezależny od filtrów treściowych listy (F-4 = filter-aware; paginacja bez wpływu).
 - Prezentować duration Statystyk dziennych / Interwałów dobowych / Ribbon details wyłącznie jako zaokrąglone minuty zamiast `HH:MM:SS` (F-10).
 - Sumować lokalnie metryki widoku `/stats` zamiast odczytu `GET /statistics/stats` (F-23).
+- Rysować `/stats` ze starego payloadu rankingów jako substytutu nowego agregatu (F-23).
 - Dublować na `/stats` mutacje `/summary` (Usuń Interval / edit-delete Tracking).
 - Przenosić bloki daily/summary stats na `/stats` jako substytut tych powierzchni.
 - Oferować eksport w formatach innych niż `.xlsx` jako część v1.
@@ -319,7 +334,7 @@ F-23. Widok **`/stats`** (PL **„Statystyki”**, EN **„Stats”**): układ a
 - [ ] i18n (F-22): `pl` bez prefixu URL, `en` z `/en`; switcher zmienia locale + cookie; copy UI z `locale/*.json` (w tym „Łącznie”, paginacja Interwałów, etykiety praca·przerwy); treść użytkownika nietłumaczona; znane envelope `code` mapowane na klucze i18n.
 - [ ] Modal „Klucze API”: start = lista / „Brak kluczy API” + Dodaj + Zamknij; po Dodaj = input + Wygeneruj klucz; po create = lista + plaintext + Kopiuj + Zapisz (bez formularza); przy 3 kluczach bez Dodaj + komunikat limitu.
 - [ ] Siedem tras `(app)` ma `metadata.title` zgodny z F-19 / `docs/frontend_ux.md` (w tym wyjątek `/home` oraz `/stats`).
-- [ ] `/stats` (F-23): PageHead; filtry + „Wyczyść filtry”; default bieżący miesiąc `Europe/Warsaw`; KPI / szereg słupkowy (`daily`) / układ tygodnia słupkowy (`weekly`) / trend liniowy (`monthly`) / rankingi kołowe / heatmapa / anatomia / kontekst (mix kołowy) / tabela sesji; hover słupka bez pasa tła; ziarno lokalne; duration `HH:MM:SS`; dane wyłącznie z BFF/`GET /statistics/stats`; empty bez wykresów sugerujących dane; błąd → toast; pływający box; brak mutacji.
+- [ ] `/stats` (F-23): PageHead; filtry + „Wyczyść filtry”; default bieżący miesiąc `Europe/Warsaw`; pięć KPI („Czas pracy”, „Klienci / projekt własny / bez pracodawcy”, „Mediana odcinka pracy”, „Dni z pracą”, „Praca bez taska”); bloki w kolejności „Podział czasu pracy” → „Przepływ czasu” → „Kiedy pracuję” (heatmapa oraz kalendarz „Regularność”) → „Kształt dnia” → „Skupienie” → „Porównanie okresów” (ukryte bez `from`/`to`) → „Gotowość rozliczenia”; heatmapa godzin odcinka; **bez** tabel jako treści i **bez** układu Fazy 41; ziarno lokalne; duration `HH:MM:SS`; dane wyłącznie z BFF/`GET /statistics/stats`; empty bez wykresów sugerujących dane; błąd → toast; pływający box; brak mutacji.
 - [ ] Gate `/`: żywy access → `/home`; sam refresh → odnowienie, dopiero po sukcesie `/home`; fail → clear + login; brak auto-`/home` na samym `tt_refresh` (F-20).
 - [ ] Gate `(app)` spójny z F-20 / F-11: martwa sesja → clear → `/`; brak pętli redirectów.
 - [ ] Pływający box interwału: widoczny na trasach `(app)` poza `/home`; **brak** na `/` i `/home`; prawy dolny róg; stany otwarty/zminimalizowany + toggle; timer = czas segmentu; disabled buttonów 1:1 z `/home`; `sessionStorage` + default desktop otwarty / mobile zminimalizowany (breakpoint shell / DS); semantyka F-21 nietknięta (F-21).

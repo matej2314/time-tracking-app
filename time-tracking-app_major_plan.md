@@ -2377,6 +2377,69 @@
 
 ---
 
+## Faza 41 — Przebudowa `/stats` na pełny rdzeń analityczny
+
+**Status:** `WYKONANY`
+
+**Opis:** Refaktor względem Fazy 40 (`WYKONANY`) i jej milestone `OSIĄGNIĘTY` — **bez** przepisywania kroków 40.x. Zastępuje też niezrealizowany kanon Fazy 41 po pierwszej legalizacji (węższy `kpi`, brak tabeli sesji, rankingi, heatmapa godziny startu, interwał po `startedAt`). Powierzchnia `/stats` i kontrakt `GET /statistics/stats`: widok analityczny pełnego rdzenia — pięć KPI (**„Czas pracy”**, **„Klienci / projekt własny / bez pracodawcy”**, **„Mediana odcinka pracy”**, **„Dni z pracą”**, **„Praca bez taska”**) oraz bloki **„Dla kogo”**, **„Przepływ czasu”**, **„Kiedy pracuję”**, **„Regularność”**, **„Kształt dnia”**, **„Skupienie”**, **„Przełączanie projektów”**, **„Życie projektów”**, **„Porównanie okresów”**, **„Gotowość rozliczenia”**. Nachodzenie interwału na zakres i cięcie doby w `Europe/Warsaw`; heatmapa `work` na wszystkie godziny odcinka; `isSynced` z DB, bez live Sheets. Query i ścieżka endpointu bez zmian nazw. Kontrakt: `docs/frontend_ux.md`, `docs/dokumentacja_komunikacji.md`, `docs/dokumentacja_koncepcyjna.md`, `docs/dictionary.md`, `docs/data_flow.md`, `docs/architektura.md`, `docs/testy.md`, `SPEC-FRONTEND.md` F-23, `SPEC-KOMUNIKACJA.md` F-18, `SPEC-TESTY.md` F-2b.
+
+**DoD (faza):**
+
+- Obserwowalne pięć KPI i dziesięć bloków z kontraktu docs/SPEC.
+- Brak tabel jako treści `/stats`; brak starego zestawu rankingów / trendu / tygodnia jako wymogu.
+- Filtry działają na cały widok; widok read-only.
+- Kontrakt `GET /statistics/day` i `GET /statistics/summary` bez regresji.
+
+### Krok 41.1 — Kontrakt shared/API nowego payloadu i reguł cięcia
+
+**Status:** `WYKONANY`
+
+**Opis:** W istniejącym module `statistics`: payload `GET /statistics/stats` gotowy pod pięć KPI i bloki analityczne; nachodzenie na `[from, to]`, przycięcie czasu, cięcie północy na doby `Europe/Warsaw`; heatmapa godzin odcinka; trzy kubełki pracodawcy; porównanie okresu i liczniki `isSynced` z DB. Query, auth, `day` / `summary` bez zmian nazw. Odniesienie: Krok 40.1 (`WYKONANY`) — refaktor tego kontraktu, nie nowy endpoint.
+
+**DoD (krok):**
+
+- Payload zgodny z `SPEC-KOMUNIKACJA.md` F-18 po legalizacji; bez nowego endpointu.
+
+### Krok 41.2 — BFF lustro `/api/statistics/stats` bez zmiany ścieżki
+
+**Status:** `WYKONANY`
+
+**Opis:** Cienkie proxy lustrzanej ścieżki (Zod + forward query). Zero reguł domenowych. Ścieżka BFF bez zmian. Odniesienie: Krok 40.2 (`WYKONANY`).
+
+**DoD (krok):**
+
+- BFF bez agregacji i bez defaultu miesiąca jako reguły domenowej.
+
+### Krok 41.3 — UI `/stats`: pięć KPI i dziesięć bloków, brak starego układu
+
+**Status:** `WYKONANY`
+
+**Opis:** Układ `/stats` wg F-23 po legalizacji: pięć KPI i bloki od „Dla kogo” do „Gotowość rozliczenia”; brak tabel jako treści; brak starego zestawu rankingów / trendu / tygodnia. Filtry, empty/błąd, duration `HH:MM:SS`, pływający box, read-only bez zmiany semantyki. Odniesienie: Krok 40.3 (`WYKONANY`) — refaktor tej powierzchni, nie nowa trasa.
+
+**DoD (krok):**
+
+- Obserwowalne wg zaktualizowanego F-23; historia sesji zostaje na `/summary`.
+
+### Krok 41.4 — Testy kontraktu, cięcia doby, `isSynced` i brak regresji `day` / `summary`
+
+**Status:** `WYKONANY`
+
+**Opis:** Integracja `GET /statistics/stats`: happy path nowego payloadu; asercje cięcia doby, heatmapy godzin, pięciu KPI, kubełków pracodawcy, porównania okresu i `isSynced` z DB; dotychczasowe 401, izolacja, zamknięte interwały, filtry, kubełki bez FK zostają. Smoke wejścia na `/stats` z raila bez zmiany roli. Kontrakt `day` / `summary` bez regresji. Odniesienie: Krok 40.4 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Happy path nie wymaga tabel ani `kpi` Fazy 41; `day` / `summary` bez regresji; smoke raila nie zastępuje ścieżki krytycznej.
+
+---
+
+## MILESTONE — Przebudowa `/stats` na pełny rdzeń analityczny
+
+**Status:** `OSIĄGNIĘTY`
+
+**Opis:** Bramka po **Fazie 41**. Domknięcie przebudowy `/stats` i payloadu `GET /statistics/stats` na pięć KPI i bloki analityczne względem Fazy 40 — bez mutacji na `/stats`, bez tabel jako treści i bez regresji `day` / `summary`. Milestone Fazy 40 zostaje `OSIĄGNIĘTY`.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -2390,7 +2453,7 @@
 | Frontend (Edytuj projekt + taski; select taska przy starcie; linia kontekstu pod licznikiem z opcjonalnym taskiem; statystyki dzienne na `/home`; Statystyki na `/summary`; widok `/stats`; modal Klucze API) | `frontend_ux.md` | `SPEC-FRONTEND.md` |
 | Statystyki dzienne (`statistics`, blok na `/home`) | `architektura.md`, `dictionary.md`, komunikacja, data_flow, frontend_ux | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Statystyki na `/summary` (`GET /statistics/summary`) | frontend_ux, komunikacja, data_flow, dictionary, koncepcja, architektura | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
-| Widok `/stats` + `GET /statistics/stats` (Faza 40; nie obejmuje daily/summary stats) | `frontend_ux.md`, `dokumentacja_komunikacji.md`, `data_flow.md`, `dictionary.md`, koncepcja, `architektura.md`, `testy.md` | `SPEC-KOMUNIKACJA.md` F-18, `SPEC-FRONTEND.md` F-23, `SPEC-TESTY.md`, `SPEC-GRANICE.md` F-15 |
+| Widok `/stats` + `GET /statistics/stats` (Faza 40 — pierwsze wdrożenie; Faza 41 — przebudowa na pełny rdzeń analityczny: nowy payload, cięcie doby, bloki od „Dla kogo” do „Gotowość rozliczenia”; nie obejmuje daily/summary stats) | `frontend_ux.md`, `dokumentacja_komunikacji.md`, `data_flow.md`, `dictionary.md`, koncepcja, `architektura.md`, `testy.md` | `SPEC-KOMUNIKACJA.md` F-18, `SPEC-FRONTEND.md` F-23, `SPEC-TESTY.md`, `SPEC-GRANICE.md` F-15 |
 | Ręczne interwały dnia (`/home`, Faza 20.6) | koncepcja, frontend_ux, komunikacja, data_flow, dictionary, sheets_integracja | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md` |
 | Usuń Interval z `/summary` (`DELETE /intervals/:intervalId`, Faza 20.7) | frontend_ux, koncepcja, dictionary, data_flow, komunikacja | `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md` |
 | Zapis nowego wiersza Sheets przez update (Faza 20.8) | `sheets_integracja.md`, `data_flow.md`, `dokumentacja_komunikacji.md`, `testy.md` | `SPEC-SHEETS.md` |

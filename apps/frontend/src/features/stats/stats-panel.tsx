@@ -1,6 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { Icon } from "@iconify/react";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { toast } from "sonner";
 import { DatePicker } from "@/components/date-picker";
@@ -14,29 +15,27 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+  isoToYmdDots,
+  sheetsTotal,
+  ymdDots,
+} from "@/features/stats/stats-chart-data";
 import {
-  StatsAnatomyChart,
-  StatsMixChart,
-  StatsRankChart,
-  StatsSeriesChart,
-  StatsTrendChart,
+  StatsComparisonCharts,
+  StatsDayShapeChart,
+  StatsFocusHistChart,
+  StatsForWhomChart,
+  StatsSheetsChart,
+  StatsTreemapChart,
 } from "@/features/stats/stats-charts";
 import {
   loadStatsStatistics,
   type StatsQueryFilters,
 } from "@/features/stats/load-stats-statistics";
 import {
-  currentWarsawWeekLayoutBuckets,
   defaultStatsRange,
   rangeFromPreset,
   rangeFromYmd,
+  warsawIsoWeekRangeLabel,
   type StatsRange,
   type StatsRangePreset,
 } from "@/features/stats/stats-range";
@@ -45,7 +44,7 @@ import { envelopeToastMessage } from "@/lib/envelope-message";
 import { displayEmployerLabel } from "@/lib/employer-label";
 import type {
   StatsGrain,
-  StatsMixItem,
+  StatsSankey,
   StatsStatistics,
 } from "@time-tracking/shared";
 
@@ -72,21 +71,54 @@ function shareLabel(share: number | null, dash: string): string {
   return `${Math.round(share * 100)}%`;
 }
 
-function mixName(
-  item: StatsMixItem,
-  ownProject: string,
-  dash: string,
-  noneLabel: string,
-): string {
-  if (item.id == null) return noneLabel;
-  if (item.employerIsSystem) return ownProject;
-  return item.name === "" ? dash : item.name;
+function isEmpty(stats: StatsStatistics): boolean {
+  return stats.kpi.workDurationMs === 0;
 }
 
-function isEmpty(stats: StatsStatistics): boolean {
-  return (
-    stats.kpi.closedWorkIntervalCount + stats.kpi.closedPauseIntervalCount === 0
+function eachYmd(fromYmd: string, toYmd: string): string[] {
+  const fromMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fromYmd);
+  const toMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(toYmd);
+  if (fromMatch == null || toMatch == null) return [];
+  const out: string[] = [];
+  const cursor = new Date(
+    Date.UTC(
+      Number(fromMatch[1]),
+      Number(fromMatch[2]) - 1,
+      Number(fromMatch[3]),
+    ),
   );
+  const end = Date.UTC(
+    Number(toMatch[1]),
+    Number(toMatch[2]) - 1,
+    Number(toMatch[3]),
+  );
+  while (cursor.getTime() <= end) {
+    out.push(cursor.toISOString().slice(0, 10));
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+  return out;
+}
+
+function calendarDaysForRange(
+  days: StatsStatistics["calendar"],
+  fromYmd: string,
+  toYmd: string,
+): StatsStatistics["calendar"] {
+  const workByYmd = new Map(days.map((day) => [day.ymd, day.workDurationMs]));
+  let from = fromYmd;
+  let to = toYmd;
+  if (from === "" || to === "") {
+    const keys = days.map((day) => day.ymd).sort();
+    const first = keys[0];
+    const last = keys[keys.length - 1];
+    if (first == null || last == null) return [];
+    from = first;
+    to = last;
+  }
+  return eachYmd(from, to).map((ymd) => ({
+    ymd,
+    workDurationMs: workByYmd.get(ymd) ?? 0,
+  }));
 }
 
 function queryFrom(
@@ -120,16 +152,35 @@ function isPreset(value: string): value is Exclude<StatsRangePreset, "custom"> {
   );
 }
 
+function localizeSankey(
+  sankey: StatsSankey,
+  labels: { own: string; noEmployer: string; noTask: string },
+): StatsSankey {
+  return {
+    ...sankey,
+    nodes: sankey.nodes.map((node) => {
+      if (node.id === "e:own" || node.employerIsSystem) {
+        return { ...node, name: labels.own };
+      }
+      if (node.id === "e:none") return { ...node, name: labels.noEmployer };
+      if (node.id.startsWith("t:none:"))
+        return { ...node, name: labels.noTask };
+      return node;
+    }),
+  };
+}
+
 export function StatsPanel(): ReactElement {
   const t = useTranslations("stats");
   const tCommon = useTranslations("common");
   const tErrors = useTranslations("errors");
+  const locale = useLocale() === "en" ? "en" : "pl";
   const [range, setRange] = useState<StatsRange>(() => defaultStatsRange());
   const [content, setContent] = useState<ContentFilters>(EMPTY_CONTENT);
-  const [seriesGrain, setSeriesGrain] = useState<StatsGrain>("daily");
-  const [trendGrain, setTrendGrain] = useState<StatsGrain>("monthly");
+  const [forWhomGrain, setForWhomGrain] = useState<StatsGrain>("daily");
   const [stats, setStats] = useState<StatsStatistics | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const filters = useMemo(() => queryFrom(range, content), [range, content]);
 
@@ -139,9 +190,14 @@ export function StatsPanel(): ReactElement {
     void (async () => {
       try {
         const next = await loadStatsStatistics(filters);
-        if (!cancelled) setStats(next);
+        if (!cancelled) {
+          setStats(next);
+          setLoadFailed(false);
+        }
       } catch (err) {
         if (cancelled) return;
+        setStats(null);
+        setLoadFailed(true);
         const body =
           err != null && typeof err === "object" && "body" in err
             ? (err as { body: unknown }).body
@@ -176,6 +232,25 @@ export function StatsPanel(): ReactElement {
     stats == null
       ? 0
       : stats.heatmap.reduce((n, c) => Math.max(n, c.workDurationMs), 0);
+  const calendarDays =
+    stats == null
+      ? []
+      : calendarDaysForRange(stats.calendar, range.fromYmd, range.toYmd);
+  const calMax = calendarDays.reduce(
+    (n, d) => Math.max(n, d.workDurationMs),
+    0,
+  );
+
+  const forWhomBuckets =
+    stats == null
+      ? []
+      : stats.forWhom[forWhomGrain].map((bucket) => ({
+        ...bucket,
+        key:
+          forWhomGrain === "weekly"
+            ? warsawIsoWeekRangeLabel(bucket.key, locale)
+            : bucket.key,
+      }));
 
   const presetItems = [
     { value: "currentMonth", label: t("presetCurrentMonth") },
@@ -420,89 +495,118 @@ export function StatsPanel(): ReactElement {
         </div>
       </div>
 
-      {stats == null ? null : empty ? (
+      {loadFailed ? (
+        <p data-testid="stats-load-failed">{t("loadFailed")}</p>
+      ) : stats == null ? null : empty ? (
         <p data-testid="stats-empty">{t("empty")}</p>
       ) : (
         <>
           <section
             data-testid="stats-kpi"
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
           >
-            <Kpi
-              label={t("kpiTotal")}
-              value={formatDuration(stats.kpi.totalDurationMs)}
-            />
             <Kpi
               label={t("kpiWork")}
               value={formatDuration(stats.kpi.workDurationMs)}
             />
             <Kpi
-              label={t("kpiPause")}
-              value={formatDuration(stats.kpi.pauseDurationMs)}
+              label={t("kpiMedian")}
+              value={
+                stats.kpi.medianWorkSegmentMs == null
+                  ? dash
+                  : formatDuration(stats.kpi.medianWorkSegmentMs)
+              }
             />
             <Kpi
-              label={t("kpiPauseShare")}
-              value={shareLabel(stats.kpi.pauseShare, dash)}
+              label={t("kpiWorkDays")}
+              value={String(stats.kpi.workDayCount)}
             />
             <Kpi
-              label={t("kpiSessions")}
-              value={String(stats.kpi.closedSessionCount)}
-            />
-            <Kpi
-              label={t("kpiIntervals")}
-              value={`${stats.kpi.closedWorkIntervalCount} / ${stats.kpi.closedPauseIntervalCount}`}
-            />
-            <Kpi
-              label={t("kpiActiveDays")}
-              value={String(stats.kpi.activeDayCount)}
-            />
-            <Kpi
-              label={t("kpiAvgWorkDay")}
-              value={formatDuration(stats.kpi.avgWorkPerActiveDayMs)}
-            />
-            <Kpi
-              label={t("kpiAvgSession")}
-              value={formatDuration(stats.kpi.avgSessionWorkMs)}
-            />
-            <Kpi
-              label={t("kpiMaxSession")}
-              value={formatDuration(stats.kpi.maxSessionWorkMs)}
+              label={t("kpiNoTask")}
+              value={`${formatDuration(stats.kpi.noTaskWorkDurationMs)} · ${shareLabel(stats.kpi.noTaskWorkShare, dash)}`}
             />
           </section>
 
-          <GrainBlock
-            title={t("series")}
-            grain={seriesGrain}
-            onGrain={setSeriesGrain}
-            buckets={stats.series[seriesGrain]}
-            workLabel={t("kpiWork")}
-            pauseLabel={t("kpiPause")}
-            grainLabel={(g) => t(`grain.${g}`)}
-          />
-          <section>
-            <h2 className="mb-2 text-base font-semibold">{t("weekLayout")}</h2>
-            <StatsSeriesChart
-              buckets={currentWarsawWeekLayoutBuckets(
-                stats.series.daily,
-                (isoWeekday) => t(`weekday.${isoWeekday}`),
-              )}
-              workLabel={t("kpiWork")}
-              pauseLabel={t("kpiPause")}
+          <section data-testid="stats-for-whom">
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <h2 className="text-base font-semibold">{t("forWhom")}</h2>
+              <Select
+                value={forWhomGrain}
+                items={GRAINS.map((g) => ({
+                  value: g,
+                  label: t(`grain.${g}`),
+                }))}
+                onValueChange={(value) => {
+                  if (
+                    value === "daily" ||
+                    value === "weekly" ||
+                    value === "monthly" ||
+                    value === "all"
+                  ) {
+                    setForWhomGrain(value);
+                  }
+                }}
+              >
+                <SelectTrigger className="h-8 w-36">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {GRAINS.map((g) => (
+                    <SelectItem key={g} value={g}>
+                      {t(`grain.${g}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <StatsForWhomChart
+              buckets={forWhomBuckets}
+              clientsLabel={t("clients")}
+              ownLabel={ownProject}
+              noneLabel={t("noEmployer")}
             />
           </section>
-          <GrainBlock
-            title={t("trend")}
-            grain={trendGrain}
-            onGrain={setTrendGrain}
-            buckets={stats.series[trendGrain]}
-            workLabel={t("kpiWork")}
-            pauseLabel={t("kpiPause")}
-            grainLabel={(g) => t(`grain.${g}`)}
-            chart="line"
-          />
 
-          <section>
-            <h2 className="mb-2 text-base font-semibold">{t("heatmap")}</h2>
+          <section data-testid="stats-time-flow">
+            <h2 className="mb-2 text-base font-semibold">{t("timeFlow")}</h2>
+            {stats.sankey.links.length === 0 ? (
+              <p>{t("sparse")}</p>
+            ) : (
+              <StatsTreemapChart
+                sankey={localizeSankey(stats.sankey, {
+                  own: ownProject,
+                  noEmployer: t("noEmployer"),
+                  noTask: t("noTask"),
+                })}
+              />
+            )}
+          </section>
+
+          <section data-testid="stats-when">
+            <div className="mb-2 flex items-center gap-1.5">
+              <h2 className="text-base font-semibold">{t("whenIWork")}</h2>
+              <span className="group/info relative inline-flex">
+                <button
+                  type="button"
+                  className="peer inline-flex size-[1.15rem] items-center justify-center border-0 bg-transparent p-0 text-muted-foreground hover:text-accent-foreground focus-visible:text-accent-foreground focus-visible:outline-none"
+                  aria-describedby="stats-when-hint"
+                  aria-label={tCommon("hintAria", { label: t("whenIWork") })}
+                >
+                  <Icon
+                    icon="mdi:help-circle-outline"
+                    className="size-4"
+                    aria-hidden
+                  />
+                </button>
+                <span
+                  id="stats-when-hint"
+                  role="tooltip"
+                  className="pointer-events-none invisible absolute bottom-[calc(100%+0.45rem)] left-0 z-20 w-max max-w-[min(18rem,70vw)] border border-(--border-strong) bg-card px-2.5 py-2 text-left text-[0.78rem] leading-snug font-normal tracking-normal text-muted-foreground normal-case opacity-0 transition-[opacity,visibility] duration-120 peer-hover:visible peer-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:opacity-100"
+                >
+                  {t("whenIWorkHint")}
+                </span>
+              </span>
+            </div>
             <div
               className="grid gap-px overflow-x-auto"
               style={{
@@ -529,91 +633,128 @@ export function StatsPanel(): ReactElement {
                 />
               ))}
             </div>
+            <div className="mt-3" data-testid="stats-consistency">
+              <h3 className="mb-2 text-sm font-medium">{t("consistency")}</h3>
+              <div
+                className="flex flex-wrap gap-1"
+                data-testid="stats-calendar"
+              >
+                {calendarDays.map((day) => {
+                  const alpha = calMax <= 0 ? 0 : day.workDurationMs / calMax;
+                  const duration = formatDuration(day.workDurationMs);
+                  return (
+                    <span
+                      key={day.ymd}
+                      title={`${day.ymd} ${duration}`}
+                      aria-label={`${day.ymd} ${duration}`}
+                      className="inline-flex size-7 items-center justify-center bg-primary text-[0.65rem] text-foreground"
+                      style={{
+                        opacity:
+                          day.workDurationMs === 0 ? 0.28 : 0.45 + alpha * 0.55,
+                      }}
+                    >
+                      {Number(day.ymd.slice(8))}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
           </section>
 
-          <section>
-            <h2 className="mb-2 text-base font-semibold">
-              {t("rankProjects")}
-            </h2>
-            <StatsRankChart
-              rows={stats.rankings.projects}
-              nameOf={(item) => mixName(item, ownProject, dash, t("noProject"))}
-              durationLabel={t("kpiWork")}
+          <section data-testid="stats-day-shape">
+            <div className="mb-2 flex items-center gap-1.5">
+              <h2 className="text-base font-semibold">{t("dayShape")}</h2>
+              <span className="group/info relative inline-flex">
+                <button
+                  type="button"
+                  className="peer inline-flex size-[1.15rem] items-center justify-center border-0 bg-transparent p-0 text-muted-foreground hover:text-accent-foreground focus-visible:text-accent-foreground focus-visible:outline-none"
+                  aria-describedby="stats-day-shape-hint"
+                  aria-label={tCommon("hintAria", { label: t("dayShape") })}
+                >
+                  <Icon
+                    icon="mdi:help-circle-outline"
+                    className="size-4"
+                    aria-hidden
+                  />
+                </button>
+                <span
+                  id="stats-day-shape-hint"
+                  role="tooltip"
+                  className="pointer-events-none invisible absolute bottom-[calc(100%+0.45rem)] left-0 z-20 w-max max-w-[min(18rem,70vw)] border border-(--border-strong) bg-card px-2.5 py-2 text-left text-[0.78rem] leading-snug font-normal tracking-normal text-muted-foreground normal-case opacity-0 transition-[opacity,visibility] duration-120 peer-hover:visible peer-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:opacity-100"
+                >
+                  {t("dayShapeHint")}
+                </span>
+              </span>
+            </div>
+            <StatsDayShapeChart
+              days={stats.dayShape}
+              workLabel={t("kpiWork")}
+              pauseLabel={t("kpiPause")}
+              gapLabel={t("gap")}
             />
           </section>
-          <MixChart
-            title={t("rankEmployers")}
-            rows={stats.rankings.employers}
-            nameOf={(item) => mixName(item, ownProject, dash, t("noEmployer"))}
-          />
-          <MixChart
-            title={t("rankTasks")}
-            rows={stats.rankings.tasks}
-            nameOf={(item) => mixName(item, ownProject, dash, t("noTask"))}
-          />
 
-          <section>
-            <h2 className="mb-2 text-base font-semibold">{t("anatomy")}</h2>
-            <p>
-              {t("avgPauses")}:{" "}
-              {stats.sessionAnatomy.avgPauseCountPerSession.toFixed(2)}
+          <section data-testid="stats-focus">
+            <h2 className="mb-2 text-base font-semibold">{t("focus")}</h2>
+            <h3 className="mb-1 text-sm font-medium">
+              {t("focusWorkSegments")}
+            </h3>
+            <p className="mb-2 text-sm text-muted-foreground">
+              {t("focusWorkSegmentsHint")}
             </p>
-            <p>
-              {t("avgWorkSegments")}:{" "}
-              {stats.sessionAnatomy.avgWorkSegmentCountPerSession.toFixed(2)}
-            </p>
-            <StatsAnatomyChart
-              buckets={stats.sessionAnatomy.durationBuckets.map((b) => ({
+            <StatsFocusHistChart
+              buckets={stats.focus.workSegmentHistogram.map((b) => ({
                 key: b.key,
-                label: t(`bucket.${b.key}`),
-                sessionCount: b.sessionCount,
-                workDurationMs: b.workDurationMs,
+                label: t(`focusBucket.${b.key}`),
+                intervalCount: b.intervalCount,
               }))}
-              countLabel={t("kpiSessions")}
+              countLabel={t("segments")}
             />
           </section>
 
-          {stats.context != null ? (
-            <section data-testid="stats-context">
-              <h2 className="mb-2 text-base font-semibold">{t("context")}</h2>
-              <p>
-                {t("kpiWork")}:{" "}
-                {formatDuration(stats.context.kpi.workDurationMs)}
+          {stats.comparison != null ? (
+            <section data-testid="stats-comparison">
+              <h2 className="mb-2 text-base font-semibold">
+                {t("comparison")}
+              </h2>
+              <p className="mb-2 text-sm text-muted-foreground">
+                {t("comparisonCurrent")}: {ymdDots(range.fromYmd)}–
+                {ymdDots(range.toYmd)}
+                {" · "}
+                {t("comparisonPrevious")}:{" "}
+                {isoToYmdDots(stats.comparison.previousFrom)}–
+                {isoToYmdDots(stats.comparison.previousTo)}
               </p>
-              <p>
-                {t("workShare")}:{" "}
-                {shareLabel(stats.context.workShareOfUser, dash)}
-              </p>
-              <MixChart
-                title={t("contextMix")}
-                rows={stats.context.mix}
-                nameOf={(item) => mixName(item, ownProject, dash, t("noTask"))}
+              <StatsComparisonCharts
+                comparison={stats.comparison}
+                currentLabel={t("comparisonCurrent")}
+                previousLabel={t("comparisonPrevious")}
+                workLabel={t("kpiWork")}
+                medianLabel={t("kpiMedian")}
+                clientsLabel={t("clients")}
+                ownLabel={ownProject}
+                noneLabel={t("noEmployer")}
+                dash={dash}
               />
+              <p className="mt-2">
+                {t("kpiWorkDays")}: {stats.comparison.current.workDayCount} →{" "}
+                {stats.comparison.previous.workDayCount}
+              </p>
             </section>
           ) : null}
 
-          <section>
-            <h2 className="mb-2 text-base font-semibold">
-              {t("tableSessions")}
-            </h2>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("project")}</TableHead>
-                  <TableHead>{t("kpiWork")}</TableHead>
-                  <TableHead>{t("kpiPause")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {stats.tables.sessions.map((row) => (
-                  <TableRow key={row.trackingId}>
-                    <TableCell>{row.projectName}</TableCell>
-                    <TableCell>{formatDuration(row.workDurationMs)}</TableCell>
-                    <TableCell>{formatDuration(row.pauseDurationMs)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+          <section data-testid="stats-settlement">
+            <h2 className="mb-2 text-base font-semibold">{t("settlement")}</h2>
+            {sheetsTotal(stats.settlement) === 0 ? (
+              <p data-testid="stats-sheets-empty">{t("sheetsEmpty")}</p>
+            ) : (
+              <StatsSheetsChart
+                settlement={stats.settlement}
+                syncedLabel={t("synced")}
+                pendingLabel={t("pending")}
+                noSheetLabel={t("noSheet")}
+              />
+            )}
           </section>
         </>
       )}
@@ -627,76 +768,6 @@ function Kpi({ label, value }: { label: string; value: string }): ReactElement {
       <div className="text-[0.8rem] text-muted-foreground">{label}</div>
       <div className="text-lg font-semibold">{value}</div>
     </div>
-  );
-}
-
-function GrainBlock({
-  title,
-  grain,
-  onGrain,
-  buckets,
-  workLabel,
-  pauseLabel,
-  grainLabel,
-  chart = "bar",
-}: {
-  title: string;
-  grain: StatsGrain;
-  onGrain: (next: StatsGrain) => void;
-  buckets: StatsStatistics["series"]["daily"];
-  workLabel: string;
-  pauseLabel: string;
-  grainLabel: (grain: StatsGrain) => string;
-  chart?: "bar" | "line";
-}): ReactElement {
-  const grainItems = GRAINS.map((g) => ({
-    value: g,
-    label: grainLabel(g),
-  }));
-  return (
-    <section>
-      <div className="mb-2 flex flex-wrap items-center gap-2">
-        <h2 className="text-base font-semibold">{title}</h2>
-        <Select
-          value={grain}
-          items={grainItems}
-          onValueChange={(value) => {
-            if (
-              value === "daily" ||
-              value === "weekly" ||
-              value === "monthly" ||
-              value === "all"
-            ) {
-              onGrain(value);
-            }
-          }}
-        >
-          <SelectTrigger className="h-8 w-36">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {GRAINS.map((g) => (
-              <SelectItem key={g} value={g}>
-                {grainLabel(g)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      {chart === "line" ? (
-        <StatsTrendChart
-          buckets={buckets}
-          workLabel={workLabel}
-          pauseLabel={pauseLabel}
-        />
-      ) : (
-        <StatsSeriesChart
-          buckets={buckets}
-          workLabel={workLabel}
-          pauseLabel={pauseLabel}
-        />
-      )}
-    </section>
   );
 }
 
@@ -728,22 +799,5 @@ function HeatRow({
         );
       })}
     </>
-  );
-}
-
-function MixChart({
-  title,
-  rows,
-  nameOf,
-}: {
-  title: string;
-  rows: StatsMixItem[];
-  nameOf: (item: StatsMixItem) => string;
-}): ReactElement {
-  return (
-    <section>
-      <h2 className="mb-2 text-base font-semibold">{title}</h2>
-      <StatsMixChart rows={rows} nameOf={nameOf} />
-    </section>
   );
 }

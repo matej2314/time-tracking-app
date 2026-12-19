@@ -1,5 +1,5 @@
 ---
-wersja: 5
+wersja: 7
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-18
 ---
@@ -46,7 +46,8 @@ Warstwa: E2E Playwright i/lub test BFF/layout — byle asercja pokrywała clear 
 ## Integracja i worker
 
 - Integracja API: auth cookies, tracking (w tym 403 przy drugiej aktywnej sesji), CRUD, envelope błędu.
-- Integracja API — kontrakt `GET /statistics/stats`: auth 401 bez sesji; izolacja per `userId`; tylko zamknięte interwały (otwarty odcinek aktywnej sesji poza agregatem); filtry treściowe; kubełki bez FK (projekty bez pracodawcy, interwały bez taska); UI **nie** jest źródłem sum `/stats` i **nie** liczy defaultu zakresu w UI z listy interwałów.
+- Integracja API — kontrakt `GET /statistics/stats`: happy path **nie** wymaga tabel ani starego `kpi` Fazy 41; asercje nowego payloadu: nachodzenie na zakres, cięcie północy, heatmapa rozłożona na godziny, pięć KPI, trzy kubełki pracodawcy, udział pracy bez taska, porównanie okresu, liczniki `isSynced` z DB. Zostają: auth 401 bez sesji; izolacja per `userId`; tylko zamknięte interwały (otwarty odcinek aktywnej sesji poza agregatem); filtry treściowe; kubełki bez FK (projekty bez pracodawcy, interwały bez taska). UI **nie** jest źródłem sum `/stats` i **nie** liczy defaultu zakresu w UI z listy interwałów. Kontrakt `GET /statistics/day` i `GET /statistics/summary` bez regresji.
+  - **Zmiana względem:** happy path Fazy 41 (tabele / stary `kpi` / heatmapa godziny startu / interwał po `startedAt`). Obowiązuje nowy payload i reguły cięcia.
 - Worker: unit/handler z **mockiem** `SheetsPort`; sweeper bez żywego Google.
 - Adapter Google (unit / mock `googleapis`): zapis nowego wiersza przez `values.update` na zakres od kolumny A; ścieżka sync **nie** woła `values.append` przy ukrytej A (regresja shifta — `sheets_integracja.md`).
 - Sync Sheets „na żywo”: poza obowiązkowym CI E2E v1 (osobny / ręczny smoke przy OAuth).

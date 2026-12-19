@@ -1,7 +1,7 @@
 ---
-wersja: 26
+wersja: 34
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-18
+data_modyfikacji: 2026-12-19
 ---
 
 # SPEC — Komunikacja / I/O
@@ -124,9 +124,23 @@ Auth: `/api-keys*` **wyłącznie** cookie — Bearer **nie** zarządza kluczami.
 
 **Zmiana względem:** brak powierzchni HTTP `/api-keys` oraz Bearer z env. Obowiązuje F-17 + Bearer = klucz użytkownika (F-3 w `SPEC-BEZPIECZENSTWO.md`).
 
-F-18. `GET /statistics/stats` zwraca jeden response gotowy do wizualizacji widoku `/stats` (KPI, rankingi, mix, heatmapa dzień×godzina, anatomia sesji, kontekst projektu/pracodawcy, tabela okresów, serie czasowe we **wszystkich** ziarnach `daily` / `weekly` / `monthly` / `all`); czasy w **ms**. Tylko **zamknięte** interwały (`endedAt` ustawione); otwarty odcinek aktywnej sesji **nie** wchodzi. Auth cookie lub Bearer; izolacja wyłącznie danych `userId` sesji / klucza. Strefa na stałe **`Europe/Warsaw`** (IANA; DST); klient **nie** podaje `timeZone`. Query `from` / `to` — ISO-8601 UTC. Query treściowe: `projectId`, `employerId`, `taskId`, `type` (`work` \| `pause`); kubełki bez FK (projekty bez pracodawcy, interwały bez taska) — osobne flagi query, nie UUID. Soft-deleted projekty i taski zostają w agregatach historycznych (nazwa z DB). Agregacja w api (moduł `statistics`) z istniejących interwałów — **bez** osobnego magazynu. BFF: cienkie proxy lustrzanej ścieżki `/api/statistics/stats` (Zod + forward query); zero reguł domenowych. UI **nie** składa widoku z `GET /intervals` ani z `day` / `summary`. UI przełącza ziarno **lokalnie**. Kontrakt F-14 i F-15 **bez** rozszerzenia.
+F-18. `GET /statistics/stats` zwraca jeden response gotowy do wizualizacji widoku `/stats` (pięć KPI i bloki: Podział czasu pracy, Przepływ czasu, Kiedy pracuję — heatmapa oraz kalendarz dni „Regularność”, Kształt dnia, Skupienie, Porównanie okresów, Gotowość rozliczenia); czasy w **ms**. KPI: czas `work` okresu; trzy czasy kubełków pracodawcy; mediana odcinka `work`; dni z pracą; czas i udział pracy bez taska. Medianę, udziały i porównanie okresu liczy **serwer**. Serie „Podział czasu pracy” we wszystkich ziarnach `daily` / `weekly` / `monthly` / `all`. Hierarchia `work` pracodawca → projekt → task (wizualizacja: treemap); heatmapa ISO × godzina 0–23 z `work` na wszystkie godziny odcinka; kalendarz dni; kształt dnia; skupienie (histogram odcinków `work`); porównanie z okresem poprzedzającym (brak `from`/`to` → bez porównania); liczniki `isSynced` z DB. **Bez** tabel sesji / okresów / rankingów jako wymaganego kształtu. Empty: brak zamkniętego `work` w zakresie — **bez** wymogu starego `kpi`. Klucz kubełka tygodnia może zostać `YYYY-Www`. Tylko **zamknięte** sesje (`stoppedAt`) i interwały (`endedAt`); otwarty odcinek aktywnej sesji **nie** wchodzi. Interwał wchodzi, gdy nachodzi na `[from, to]`; czas po przycięciu; interwał przez północ dzieli się na doby `Europe/Warsaw`. Auth cookie lub Bearer; izolacja wyłącznie danych `userId` sesji / klucza. Strefa na stałe **`Europe/Warsaw`** (IANA; DST); klient **nie** podaje `timeZone`. Query `from` / `to` — ISO-8601 UTC. Query treściowe: `projectId`, `employerId`, `taskId`, `type` (`work` \| `pause`); kubełki bez FK — osobne flagi query, nie UUID. Nazwy query i auth **bez zmian**. Soft-deleted projekty i taski zostają (nazwa z DB). `self` i `null` to dwa osobne kubełki. Agregacja w api (moduł `statistics`) z istniejących interwałów — **bez** osobnego magazynu. BFF: cienkie proxy `/api/statistics/stats` (Zod + forward query); zero reguł domenowych. UI **nie** składa widoku z `GET /intervals` ani z `day` / `summary`. UI przełącza ziarno **lokalnie**. Kontrakt F-14 i F-15 **bez** zmian semantyki. **Bez** nowego endpointu. **Bez** odczytu Google.
 
 **Zmiana względem:** norma „tylko `day` + `summary`” oraz trasa `/stats` / dalsze `/statistics/*` poza etapem. Obowiązuje F-18 wg `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md` (sekcja 6a‴). F-14 i F-15 nadal opisują dotychczasowe endpointy.
+
+**Zmiana względem:** F-18 payload „Przepływ czasu” opisany jako Sankey. Obowiązuje hierarchia `work` pracodawca → projekt → task pod treemap; kształt pól response bez zmiany nazw.
+
+**Zmiana względem:** F-18 z polem przełączania projektów w `GET /statistics/stats`. Obowiązuje response **bez** tego pola; pozostały kontrakt F-18 bez zmian.
+
+**Zmiana względem:** F-18 z scatterem czasu sesji × `work`, stosunkiem pauza/`work` sesji oraz życiem projektów w `GET /statistics/stats`. Obowiązuje F-18 bez tych grup; skupienie = histogram odcinków `work`. Query, auth i BFF bez zmian nazw.
+
+**Zmiana względem:** F-18 lista bloków z osobnymi „Kiedy pracuję” i „Regularność”. Obowiązuje wizualizacja jednej sekcji **„Kiedy pracuję”** (heatmapa oraz kalendarz dni „Regularność”); pola `heatmap` i `calendar` bez zmiany nazw.
+
+**Zmiana względem:** F-18 / payload z tabelą sesji i pełnym KPI zakresu. Obowiązuje F-18 bez `tables.sessions` i bez zdjętych pól top-level `kpi`; kontekst nadal niesie czas pracy wycinka i udział. Query i auth F-18 bez zmian.
+
+**Zmiana względem:** F-18 po Fazie 41. Obowiązuje payload pod pięć KPI i bloki analityczne; nachodzenie na zakres; cięcie doby; heatmapa godzin odcinka; porównanie okresu i `isSynced` z DB. Query, auth, F-14 i F-15 bez zmian.
+
+**Zmiana względem:** F-18 nazwa serii UI **„Dla kogo”**. Obowiązuje **„Podział czasu pracy”**; pola `forWhom` / ziarna bez zmiany nazw.
 
 ## Norma implementacji
 
@@ -203,7 +217,7 @@ F-18. `GET /statistics/stats` zwraca jeden response gotowy do wizualizacji widok
 - [ ] Feed dnia używa SSE (`GET /events/day-feed`), nie pollingu jako kanonu; upsert / `DayFeedInterval` niesie opcjonalne `taskId`/`taskName`; brak osobnego endpointu details.
 - [ ] `GET /statistics/day` (cookie lub Bearer) zwraca sumy `work`/`pause` na poziomie doby + listę per projekt z sumą `work`, sumą `pause` i uporządkowanymi segmentami (typ + ms) w zakresie bieżącej doby lokalnej; bez sesji → 401; izolacja per `userId`; BFF proxy bez reguł domenowych.
 - [ ] `GET /statistics/summary` (cookie lub Bearer) zwraca sumy `work`/`pause` + listę per projekt dla `work`; bez filtrów treściowych → pełna historia zamkniętych; z `projectId`/`employerId`/`type`/`from`/`to` → agregat w zakresie filtrów (**nie** strona tabeli); `page`/`pageSize` bez wpływu; **bez** wymogu segmentów / `pause` per projekt; bez sesji → 401; izolacja per `userId`; BFF proxy bez reguł domenowych.
-- [ ] `GET /statistics/stats` (cookie lub Bearer): happy path zwraca payload z ziarnami; bez sesji → 401; izolacja per `userId`; filtr treściowy zawęża agregat; otwarty interwał **nie** wchodzi; BFF `/api/statistics/stats` = Zod + forward query bez reguł domenowych.
+- [ ] `GET /statistics/stats` (cookie lub Bearer): happy path **nie** wymaga tabel ani `kpi` Fazy 41; payload niesie grupy pól pod pięć KPI i bloki analityczne, nachodzenie na zakres i cięcie doby, heatmapę godzin, trzy kubełki pracodawcy, porównanie okresu (gdy są daty) i liczniki `isSynced` z DB; bez sesji → 401; izolacja per `userId`; filtr treściowy zawęża agregat; otwarty interwał **nie** wchodzi; BFF `/api/statistics/stats` = Zod + forward query bez reguł domenowych.
 - [ ] Register z hasłem poniżej polityki → błąd walidacji (envelope), nie 409; 409 tylko przy kolizji e-mail/login.
 - [ ] `GET /auth/me` z ważną sesją (cookie lub Bearer) → `{ user: { id, login, hasSheetsCredential } }`; bez sesji → 401 + envelope; odpowiedź bez haseł / tokenów / ciphertext Sheets.
 

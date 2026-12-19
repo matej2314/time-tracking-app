@@ -1,7 +1,7 @@
 ---
-wersja: 20
+wersja: 26
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-18
+data_modyfikacji: 2026-12-19
 ---
 
 # Dokumentacja koncepcyjna — Time Tracking App
@@ -43,8 +43,12 @@ Stan wyjściowy repozytorium to działający monorepo (api, worker, frontend, Po
 - `/home`: pod selectem Projekt — opcjonalny select aktywnych tasków przy starcie; między selectem a interwałami — zwijany blok **„Statystyki dzienne”** (etykiety UI: „Czas pracy” / „Przerwy” / „Projekty”; agregat z API, nie z lokalnego sumowania feedu); poniżej — zwijany blok **„Interwały dobowe”** (live lista interwałów bieżącej doby lokalnej, wszystkie projekty, newest-first, transport **SSE**, bez pollingu; domyślnie zwinięty). Duration w Statystykach dziennych, Interwałach dobowych i szczegółach odcinka Ribbon: **`HH:MM:SS`** (prezentacja; sumy API nadal w ms). Z bloku „Interwały dobowe”: **ręczne dodanie** zamkniętej sesji pracy (Tracking + jeden zamknięty Interval `work` w bieżącej dobie lokalnej — gdy użytkownik zapomniał timera) oraz **usunięcie** interwału z listy (z konsekwencjami dla sesji / Sheets / agregatu dnia). Ręczny wpis = pełnoprawny Tracking w SSOT (DB); sync Sheets fail-soft i odświeżenie stats jak po stopie / mutacjach dnia. **Poza tym etapem:** Task w formularzu dodawania; wpisy poza bieżącą dobą lokalną. Blok statystyk nie zastępuje `/summary` ani widoku `/stats`.
   - **Zmiana względem:** duration na tych powierzchniach `/home` jako human do pełnych minut. Obowiązuje `HH:MM:SS` — szczegóły: `frontend_ux.md`.
 - **Pływający box interwału** na trasach `(app)` poza `/home` (i poza `/`): użytkownik widzi stan segmentu i steruje trackingiem (Start / Pause / Resume / Stop + selecty) bez powrotu na `/home`. Szczegóły UX: `frontend_ux.md`. **Bez** boxa na `/home` (zostaje timer-first) i na `/`.
-- Widok analityczny zalogowanego użytkownika (`/stats`, locale `en`: `/en/stats`): PageHead / nav PL **„Statystyki”**, EN **„Stats”**; analityka w izolacji konta — KPI, wykresy, heatmapa, rankingi, tabele, filtry. Źródło = gotowy agregat `GET /statistics/stats` (PostgreSQL, moduł `statistics`); UI **nie** sumuje surowych interwałów. Tylko odczyt (bez Usuń Interval i bez mutacji Tracking). Nie kopiuje bloków „Statystyki dzienne” (`/home`) ani „Statystyki” (`/summary`) — te bloki zostają. Szczegóły UX: `frontend_ux.md`; kontrakt: `dokumentacja_komunikacji.md`.
+- Widok analityczny zalogowanego użytkownika (`/stats`, locale `en`: `/en/stats`): PageHead / nav PL **„Statystyki”**, EN **„Stats”**; tylko odczyt, izolacja `userId`. Odpowiada na pytania: ile czasu pracy, dla kogo, nad czym, kiedy, jak wyglądał dzień, jak długie były odcinki pracy, jak okres ma się do poprzedniego, czy zamknięte sesje są gotowe do rozliczenia w arkuszu. KPI: **„Czas pracy”**, **„Klienci / projekt własny / bez pracodawcy”**, **„Mediana odcinka pracy”**, **„Dni z pracą”**, **„Praca bez taska”**. Bloki: Podział czasu pracy, Przepływ czasu, Kiedy pracuję (heatmapa oraz kalendarz dni z etykietą „Regularność”), Kształt dnia, Skupienie (histogram długości odcinków `work`), Porównanie okresów, Gotowość rozliczenia. Źródło = gotowy agregat `GET /statistics/stats` (PostgreSQL, moduł `statistics`); UI **nie** sumuje surowych interwałów. Sheets i Google **nie** są źródłem odczytu. Tylko odczyt (bez Usuń Interval i bez mutacji Tracking). `/summary` zostaje historią interwałów. Nie kopiuje bloków „Statystyki dzienne” (`/home`) ani „Statystyki” (`/summary`) — te bloki zostają. Szczegóły UX: `frontend_ux.md`; kontrakt: `dokumentacja_komunikacji.md`.
   - **Zmiana względem:** pełny widok `/stats` poza tym etapem (wykresy / filtry historii). Obowiązuje widok `/stats` w zakresie produktu wg decyzji powyżej.
+  - **Zmiana względem:** `/stats` z tabelami i pełnym rzędem KPI. Obowiązuje analityka bez tabel jako treści widoku i bez zdjętych boxów KPI. Historia sesji zostaje na `/summary`.
+  - **Zmiana względem:** `/stats` Fazy 41 (pozostałe KPI, wykresy, heatmapa, rankingi). Obowiązuje analityka pełnego rdzenia: pięć KPI i bloki od „Podział czasu pracy” do „Gotowość rozliczenia”. `/summary` nie jest zastępowane.
+  - **Zmiana względem:** nagłówek bloku „Dla kogo”. Obowiązuje **„Podział czasu pracy”**.
+  - **Zmiana względem:** „Kiedy pracuję” i „Regularność” jako osobne bloki `/stats`. Obowiązuje jedna sekcja „Kiedy pracuję” z heatmapą i kalendarzem dni „Regularność”.
 - Widok `/export`: ręczne generowanie pliku **`.xlsx` on-demand** z filtrami łączonymi (projekt / pracodawca / zakres dat) — fallback względem syncu Sheets.
 - Widok `/sheets`: lista arkuszy ze statusem `active` / `archived`; delete wg semantyki statusu (patrz Sheets).
 - Obowiązkowa zmiana layoutu aplikacji względem stanu wyjściowego UI.
@@ -80,7 +84,7 @@ Bez osobnych „feature’ów produktowych”, ale jako oczekiwany stan kodu:
 | Google Sheets jako źródło prawdy | Poza produktem |
 | Eksport w formatach innych niż `.xlsx` | Poza pierwszą kompletną wersją |
 | Polling / WebSocket jako kanon feedu `/home` | Poza produktem (kanon = SSE) |
-| Stawki / przychód, porównanie z innymi użytkownikami, aktywność z `githubUrl`, treść komórek Google, warstwa sync Sheets na `/stats` | Poza widokiem `/stats` (analityka z interwałów DB; bloki `/home` i `/summary` bez zmian kontraktu) |
+| Stawki / przychód, porównanie z innymi użytkownikami, aktywność z `githubUrl`, treść komórek Google | Poza widokiem `/stats` (analityka z interwałów DB; pasek `isSynced` z DB **wchodzi** do `/stats` i **nie** jest warstwą live Sheets; bloki `/home` i `/summary` bez zmian kontraktu) |
 | Tłumaczenie treści użytkownika / i18n API jako SoT tekstów UI | Poza produktem — tylko chrome aplikacji PL/EN (`frontend_ux.md`) |
 
 ## Główne założenia
@@ -112,7 +116,7 @@ Szczegóły pojęć: `dictionary.md`. Struktura systemu: `architektura.md`. Auth
 - Użytkownik prowadzi sesję start → pause → resume → stop; w DB powstaje ciąg intervali `work`/`pause`; UI pokazuje licznik segmentowy zgodnie z regułami (panel `/home` oraz pływający box poza `/home`).
 - Po stop wiersz trafia do prawdziwego arkusza Google projektu (OAuth Sheets działa end-to-end); po edycji/usunięciu sesji z `/summary` wiersz w Sheets jest aktualizowany / usuwany (po ukrytym `Tracking.id`).
 - Widok podsumowania filtruje historię po projekcie, pracodawcy, typie interwału i dacie; użytkownik **usuwa** zamknięty Interval z tabeli (modal + toast; refresh listy i refetch „Statystyk”); zwijany blok „Statystyki” pokazuje agregat z API w zakresie filtrów treściowych (pełna historia przy ich braku; bez sumowania tabeli / bez wpływu paginacji); tabela z wyróżnikami okresów / projektu. Edycja/delete całej sesji Tracking — poza tym etapem (Faza 9). Blok „Statystyki” nie zastępuje tabeli historii ani `/stats`.
-- Widok `/stats` jest w menu między Sheets a Summary; użytkownik filtruje zakres (domyślnie bieżący miesiąc w `Europe/Warsaw`) i treść; dane z agregatu API `GET /statistics/stats`; UI nie liczy metryk z listy interwałów; widok tylko do odczytu.
+- Widok `/stats` jest w menu między Sheets a Summary; użytkownik filtruje zakres (domyślnie bieżący miesiąc w `Europe/Warsaw`) i treść; dane z agregatu API `GET /statistics/stats`; UI nie liczy metryk z listy interwałów; widok tylko do odczytu. Bez listy interwałów użytkownik widzi podział pracodawców, przepływ do tasków, rytm, kształt dnia, porównanie okresu (gdy zakres ma daty) i gotowość rozliczenia z DB. Historia zostaje na `/summary`.
 - Na `/home` przy ≥1 interwale doby — zwijany blok „Statystyki dzienne” z gotowym agregatem API (bez lokalnego sumowania feedu); pod nim zwijany blok „Interwały dobowe” z live listą (wszystkie projekty, newest-first, SSE); duration w stats / interwałach / Ribbon details jako **`HH:MM:SS`**; użytkownik może **dodać** zamknięty czas pracy bieżącej doby i **usunąć** interwał z listy — Sheets i agregat dnia zachowują się jak dla sesji z timera; brak regresji Usuń na `/home` względem Usuń na `/summary`.
 - `/export` generuje `.xlsx` on-demand z filtrami; `/sheets` pokazuje statusy i pozwala usunąć arkusz wg semantyki `active`/`archived`.
 - Delete projektu archiwizuje Sheet (`archived`) bez usuwania Spreadsheet w Google.

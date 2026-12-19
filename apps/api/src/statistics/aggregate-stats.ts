@@ -2,21 +2,32 @@ import {
   asEmployerId,
   asProjectId,
   asTaskId,
-  asTrackingId,
+  clipSpan,
+  splitByWarsawHour,
+  splitByWarsawMidnight,
   warsawIsoWeekKey,
   warsawMonthKey,
   warsawParts,
   warsawYmdKey,
-  type StatsDurationBucketKey,
-  type StatsFilterOptions,
-  type StatsGrain,
-  type StatsHeatmapCell,
-  type StatsKpi,
-  type StatsMixItem,
-  type StatsSeriesBucket,
-  type StatsSeriesByGrain,
-  type StatsSessionRow,
-  type StatsStatistics,
+} from "@time-tracking/shared";
+import type {
+  StatsCalendarDay,
+  StatsDayShape,
+  StatsFilterOptions,
+  StatsFocus,
+  StatsFocusBucketKey,
+  StatsForWhomBucket,
+  StatsForWhomSeries,
+  StatsGrain,
+  StatsHeatmapCell,
+  StatsKpi,
+  StatsPeriodComparison,
+  StatsPeriodMetrics,
+  StatsSankey,
+  StatsSankeyLink,
+  StatsSankeyNode,
+  StatsSettlement,
+  StatsStatistics,
 } from "@time-tracking/shared";
 
 export type StatsAggRow = {
@@ -29,11 +40,14 @@ export type StatsAggRow = {
     id: string;
     startedAt: Date;
     stoppedAt: Date | null;
+    isSynced: boolean;
     projectId: string;
     project: {
       name: string;
+      deletedAt: Date | null;
       employerId: string | null;
       employer: { id: string; name: string; isSystem: boolean } | null;
+      hasSheet: boolean;
     };
   };
 };
@@ -47,183 +61,81 @@ export type StatsContentFilter = {
   noTask?: boolean;
 };
 
-const BUCKETS: StatsDurationBucketKey[] = [
-  "lt30m",
-  "m30to60",
-  "h1to2",
-  "h2to4",
-  "ge4h",
+const FOCUS_KEYS: StatsFocusBucketKey[] = [
+  "lt15m",
+  "m15to45",
+  "m45to90",
+  "ge90m",
 ];
 
-function durationMs(row: StatsAggRow): number {
+function durationMs(row: { startedAt: Date; endedAt: Date }): number {
   return Math.max(0, row.endedAt.getTime() - row.startedAt.getTime());
 }
 
-function pauseShare(workMs: number, pauseMs: number): number | null {
-  const total = workMs + pauseMs;
-  if (total <= 0) return null;
-  return pauseMs / total;
+function employerBucket(row: StatsAggRow): "clients" | "own" | "none" {
+  const employer = row.tracking.project.employer;
+  if (employer == null) return "none";
+  if (employer.isSystem) return "own";
+  return "clients";
 }
 
-function bucketKey(workMs: number): StatsDurationBucketKey {
-  const min = workMs / 60_000;
-  if (min < 30) return "lt30m";
-  if (min < 60) return "m30to60";
-  if (min < 120) return "h1to2";
-  if (min < 240) return "h2to4";
-  return "ge4h";
+function medianMs(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = values.slice().sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  const hi = sorted[mid];
+  if (hi === undefined) return null;
+  if (sorted.length % 2 === 1) return hi;
+  const lo = sorted[mid - 1];
+  if (lo === undefined) return null;
+  return (lo + hi) / 2;
 }
 
-function grainKey(grain: StatsGrain, startedAt: Date): string {
+function share(part: number, whole: number): number | null {
+  if (whole <= 0) return null;
+  return part / whole;
+}
+
+function focusKey(workMs: number): StatsFocusBucketKey {
+  if (workMs < 15 * 60_000) return "lt15m";
+  if (workMs < 45 * 60_000) return "m15to45";
+  if (workMs < 90 * 60_000) return "m45to90";
+  return "ge90m";
+}
+
+function grainKey(grain: StatsGrain, instant: Date): string {
   if (grain === "all") return "all";
-  if (grain === "daily") return warsawYmdKey(startedAt);
-  if (grain === "weekly") return warsawIsoWeekKey(startedAt);
-  return warsawMonthKey(startedAt);
+  if (grain === "daily") return warsawYmdKey(instant);
+  if (grain === "weekly") return warsawIsoWeekKey(instant);
+  return warsawMonthKey(instant);
 }
 
-function addSeries(
-  map: Map<string, StatsSeriesBucket>,
-  key: string,
-  type: "work" | "pause",
-  ms: number,
-): void {
-  let bucket = map.get(key);
-  if (bucket == null) {
-    bucket = {
-      key,
-      workDurationMs: 0,
-      pauseDurationMs: 0,
-      totalDurationMs: 0,
-    };
-    map.set(key, bucket);
-  }
-  if (type === "work") bucket.workDurationMs += ms;
-  else bucket.pauseDurationMs += ms;
-  bucket.totalDurationMs += ms;
-}
-
-function seriesFrom(rows: StatsAggRow[], grain: StatsGrain): StatsSeriesBucket[] {
-  const map = new Map<string, StatsSeriesBucket>();
-  if (grain === "all") {
-    map.set("all", {
-      key: "all",
-      workDurationMs: 0,
-      pauseDurationMs: 0,
-      totalDurationMs: 0,
+export function clipRows(
+  rows: StatsAggRow[],
+  from: Date | undefined,
+  to: Date | undefined,
+): StatsAggRow[] {
+  const out: StatsAggRow[] = [];
+  for (const row of rows) {
+    const clipped = clipSpan(row.startedAt, row.endedAt, from, to);
+    if (clipped == null) continue;
+    out.push({
+      ...row,
+      startedAt: clipped.startedAt,
+      endedAt: clipped.endedAt,
     });
   }
-  for (const row of rows) {
-    addSeries(map, grainKey(grain, row.startedAt), row.type, durationMs(row));
-  }
-  return [...map.values()].sort((a, b) => a.key.localeCompare(b.key));
-}
-
-function mixSort(items: StatsMixItem[]): StatsMixItem[] {
-  return items.slice().sort((a, b) => b.workDurationMs - a.workDurationMs);
-}
-
-function emptyMix(
-  id: string | null,
-  name: string,
-  employerIsSystem: boolean,
-): StatsMixItem {
-  return {
-    id,
-    name,
-    employerIsSystem,
-    workDurationMs: 0,
-    pauseDurationMs: 0,
-    totalDurationMs: 0,
-  };
-}
-
-function addMix(
-  map: Map<string, StatsMixItem>,
-  key: string,
-  seed: StatsMixItem,
-  type: "work" | "pause",
-  ms: number,
-): void {
-  let item = map.get(key);
-  if (item == null) {
-    item = { ...seed };
-    map.set(key, item);
-  }
-  if (type === "work") item.workDurationMs += ms;
-  else item.pauseDurationMs += ms;
-  item.totalDurationMs += ms;
-}
-
-function kpiFrom(rows: StatsAggRow[]): StatsKpi {
-  let workDurationMs = 0;
-  let pauseDurationMs = 0;
-  let closedWorkIntervalCount = 0;
-  let closedPauseIntervalCount = 0;
-  const days = new Set<string>();
-  const sessions = new Map<
-    string,
-    { stopped: boolean; workMs: number; pauseMs: number; workN: number; pauseN: number }
-  >();
-
-  for (const row of rows) {
-    const ms = durationMs(row);
-    days.add(warsawYmdKey(row.startedAt));
-    if (row.type === "work") {
-      workDurationMs += ms;
-      closedWorkIntervalCount += 1;
-    } else {
-      pauseDurationMs += ms;
-      closedPauseIntervalCount += 1;
-    }
-    const sid = row.tracking.id;
-    let session = sessions.get(sid);
-    if (session == null) {
-      session = {
-        stopped: row.tracking.stoppedAt != null,
-        workMs: 0,
-        pauseMs: 0,
-        workN: 0,
-        pauseN: 0,
-      };
-      sessions.set(sid, session);
-    }
-    if (row.type === "work") {
-      session.workMs += ms;
-      session.workN += 1;
-    } else {
-      session.pauseMs += ms;
-      session.pauseN += 1;
-    }
-  }
-
-  const closed = [...sessions.values()].filter((s) => s.stopped);
-  const closedSessionCount = closed.length;
-  const workOnClosed = closed.reduce((n, s) => n + s.workMs, 0);
-  const maxSessionWorkMs = closed.reduce((n, s) => Math.max(n, s.workMs), 0);
-  const activeDayCount = days.size;
-
-  return {
-    workDurationMs,
-    pauseDurationMs,
-    totalDurationMs: workDurationMs + pauseDurationMs,
-    pauseShare: pauseShare(workDurationMs, pauseDurationMs),
-    closedSessionCount,
-    closedWorkIntervalCount,
-    closedPauseIntervalCount,
-    activeDayCount,
-    avgWorkPerActiveDayMs:
-      activeDayCount === 0 ? 0 : Math.floor(workDurationMs / activeDayCount),
-    avgSessionWorkMs:
-      closedSessionCount === 0 ? 0 : Math.floor(workOnClosed / closedSessionCount),
-    maxSessionWorkMs,
-  };
+  return out;
 }
 
 export function matchesContentFilter(
   row: StatsAggRow,
   filter: StatsContentFilter,
 ): boolean {
-  if (filter.projectId !== undefined && row.tracking.projectId !== filter.projectId) {
+  if (
+    filter.projectId !== undefined &&
+    row.tracking.projectId !== filter.projectId
+  ) {
     return false;
   }
   if (filter.noEmployer === true && row.tracking.project.employerId != null) {
@@ -242,7 +154,10 @@ export function matchesContentFilter(
 }
 
 export function filterOptionsFrom(rows: StatsAggRow[]): StatsFilterOptions {
-  const projects = new Map<string, { projectId: ReturnType<typeof asProjectId>; projectName: string }>();
+  const projects = new Map<
+    string,
+    { projectId: ReturnType<typeof asProjectId>; projectName: string }
+  >();
   const employers = new Map<
     string,
     {
@@ -263,10 +178,9 @@ export function filterOptionsFrom(rows: StatsAggRow[]): StatsFilterOptions {
   let hasNoTask = false;
 
   for (const row of rows) {
-    const projectId = asProjectId(row.tracking.projectId);
     if (!projects.has(row.tracking.projectId)) {
       projects.set(row.tracking.projectId, {
-        projectId,
+        projectId: asProjectId(row.tracking.projectId),
         projectName: row.tracking.project.name,
       });
     }
@@ -298,225 +212,339 @@ export function filterOptionsFrom(rows: StatsAggRow[]): StatsFilterOptions {
     employers: [...employers.values()].sort((a, b) =>
       a.employerName.localeCompare(b.employerName),
     ),
-    tasks: [...tasks.values()].sort((a, b) => a.taskName.localeCompare(b.taskName)),
+    tasks: [...tasks.values()].sort((a, b) =>
+      a.taskName.localeCompare(b.taskName),
+    ),
     hasNoEmployer,
     hasNoTask,
   };
 }
 
-export function aggregateStats(
-  rangeRows: StatsAggRow[],
-  filteredRows: StatsAggRow[],
-  filter: StatsContentFilter,
-): StatsStatistics {
-  const kpi = kpiFrom(filteredRows);
-  const series: StatsSeriesByGrain = {
-    daily: seriesFrom(filteredRows, "daily"),
-    weekly: seriesFrom(filteredRows, "weekly"),
-    monthly: seriesFrom(filteredRows, "monthly"),
-    all: seriesFrom(filteredRows, "all"),
-  };
-
-  const projectMix = new Map<string, StatsMixItem>();
-  const employerMix = new Map<string, StatsMixItem>();
-  const taskMix = new Map<string, StatsMixItem>();
-
-  for (const row of filteredRows) {
-    const ms = durationMs(row);
-    addMix(
-      projectMix,
-      row.tracking.projectId,
-      emptyMix(row.tracking.projectId, row.tracking.project.name, false),
-      row.type,
-      ms,
-    );
-    const employer = row.tracking.project.employer;
-    if (employer == null) {
-      addMix(
-        employerMix,
-        "__none__",
-        emptyMix(null, "", false),
-        row.type,
-        ms,
-      );
-    } else {
-      addMix(
-        employerMix,
-        employer.id,
-        emptyMix(employer.id, employer.name, employer.isSystem),
-        row.type,
-        ms,
-      );
-    }
-    if (row.task == null) {
-      addMix(taskMix, "__none__", emptyMix(null, "", false), row.type, ms);
-    } else {
-      addMix(
-        taskMix,
-        row.task.id,
-        emptyMix(row.task.id, row.task.taskName, false),
-        row.type,
-        ms,
-      );
-    }
+function forWhomSeries(
+  rows: StatsAggRow[],
+  grain: StatsGrain,
+): StatsForWhomBucket[] {
+  const map = new Map<string, StatsForWhomBucket>();
+  if (grain === "all") {
+    map.set("all", {
+      key: "all",
+      clientsWorkDurationMs: 0,
+      ownWorkDurationMs: 0,
+      noEmployerWorkDurationMs: 0,
+    });
   }
-
-  const projects = [...projectMix.values()].sort((a, b) =>
-    a.name.localeCompare(b.name),
-  );
-  const employers = [...employerMix.values()].sort((a, b) =>
-    a.name.localeCompare(b.name),
-  );
-  const tasks = [...taskMix.values()].sort((a, b) => a.name.localeCompare(b.name));
-
-  const heat = new Map<string, StatsHeatmapCell>();
-  for (const row of filteredRows) {
+  for (const row of rows) {
     if (row.type !== "work") continue;
-    const p = warsawParts(row.startedAt);
-    const key = `${p.isoWeekday}:${p.hour}`;
-    const prev = heat.get(key);
-    const add = durationMs(row);
-    if (prev == null) {
-      heat.set(key, {
-        isoWeekday: p.isoWeekday,
-        hour: p.hour,
-        workDurationMs: add,
-      });
-    } else {
-      prev.workDurationMs += add;
-    }
-  }
-
-  const sessionMap = new Map<
-    string,
-    {
-      row: StatsAggRow;
-      workMs: number;
-      pauseMs: number;
-      workN: number;
-      pauseN: number;
-    }
-  >();
-  for (const row of filteredRows) {
-    const ms = durationMs(row);
-    let session = sessionMap.get(row.tracking.id);
-    if (session == null) {
-      session = { row, workMs: 0, pauseMs: 0, workN: 0, pauseN: 0 };
-      sessionMap.set(row.tracking.id, session);
-    }
-    if (row.type === "work") {
-      session.workMs += ms;
-      session.workN += 1;
-    } else {
-      session.pauseMs += ms;
-      session.pauseN += 1;
-    }
-  }
-
-  const closedSessions = [...sessionMap.values()].filter(
-    (s) => s.row.tracking.stoppedAt != null,
-  );
-  const bucketAcc = new Map<
-    StatsDurationBucketKey,
-    { sessionCount: number; workDurationMs: number }
-  >();
-  for (const key of BUCKETS) {
-    bucketAcc.set(key, { sessionCount: 0, workDurationMs: 0 });
-  }
-  let pauseN = 0;
-  let workN = 0;
-  for (const session of closedSessions) {
-    pauseN += session.pauseN;
-    workN += session.workN;
-    const key = bucketKey(session.workMs);
-    const acc = bucketAcc.get(key);
-    if (acc != null) {
-      acc.sessionCount += 1;
-      acc.workDurationMs += session.workMs;
-    }
-  }
-  const closedN = closedSessions.length;
-
-  const sessions: StatsSessionRow[] = [...sessionMap.values()]
-    .map((s) => ({
-      trackingId: asTrackingId(s.row.tracking.id),
-      projectId: asProjectId(s.row.tracking.projectId),
-      projectName: s.row.tracking.project.name,
-      employerId:
-        s.row.tracking.project.employerId == null
-          ? null
-          : asEmployerId(s.row.tracking.project.employerId),
-      employerName: s.row.tracking.project.employer?.name ?? null,
-      employerIsSystem: s.row.tracking.project.employer?.isSystem ?? false,
-      startedAt: s.row.tracking.startedAt.toISOString(),
-      stoppedAt: s.row.tracking.stoppedAt?.toISOString() ?? null,
-      workDurationMs: s.workMs,
-      pauseDurationMs: s.pauseMs,
-    }))
-    .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
-
-  let context: StatsStatistics["context"] = null;
-  const userWork = rangeRows
-    .filter((r) => r.type === "work")
-    .reduce((n, r) => n + durationMs(r), 0);
-  if (filter.projectId !== undefined) {
-    const slice = filteredRows;
-    const sliceKpi = kpiFrom(slice);
-    const taskSlice = new Map<string, StatsMixItem>();
-    for (const row of slice) {
-      const ms = durationMs(row);
-      if (row.task == null) {
-        addMix(taskSlice, "__none__", emptyMix(null, "", false), row.type, ms);
-      } else {
-        addMix(
-          taskSlice,
-          row.task.id,
-          emptyMix(row.task.id, row.task.taskName, false),
-          row.type,
-          ms,
-        );
+    for (const slice of splitByWarsawMidnight({
+      startedAt: row.startedAt,
+      endedAt: row.endedAt,
+    })) {
+      const key = grainKey(grain, slice.startedAt);
+      let bucket = map.get(key);
+      if (bucket == null) {
+        bucket = {
+          key,
+          clientsWorkDurationMs: 0,
+          ownWorkDurationMs: 0,
+          noEmployerWorkDurationMs: 0,
+        };
+        map.set(key, bucket);
       }
+      const ms = durationMs(slice);
+      const kind = employerBucket(row);
+      if (kind === "clients") bucket.clientsWorkDurationMs += ms;
+      else if (kind === "own") bucket.ownWorkDurationMs += ms;
+      else bucket.noEmployerWorkDurationMs += ms;
     }
-    context = {
-      kind: "project",
-      kpi: sliceKpi,
-      mix: mixSort([...taskSlice.values()]),
-      workShareOfUser: userWork === 0 ? null : sliceKpi.workDurationMs / userWork,
-    };
-  } else if (filter.employerId !== undefined || filter.noEmployer === true) {
-    const sliceKpi = kpiFrom(filteredRows);
-    context = {
-      kind: "employer",
-      kpi: sliceKpi,
-      mix: mixSort(projects),
-      workShareOfUser: userWork === 0 ? null : sliceKpi.workDurationMs / userWork,
-    };
+  }
+  return [...map.values()].sort((a, b) => a.key.localeCompare(b.key));
+}
+
+function kpiFrom(rows: StatsAggRow[]): StatsKpi {
+  let workDurationMs = 0;
+  let noTaskWorkDurationMs = 0;
+  const workSegments: number[] = [];
+  const workDays = new Set<string>();
+
+  for (const row of rows) {
+    if (row.type !== "work") continue;
+    const ms = durationMs(row);
+    workDurationMs += ms;
+    workSegments.push(ms);
+    if (row.taskId == null) noTaskWorkDurationMs += ms;
+    for (const slice of splitByWarsawMidnight({
+      startedAt: row.startedAt,
+      endedAt: row.endedAt,
+    })) {
+      if (durationMs(slice) > 0) workDays.add(warsawYmdKey(slice.startedAt));
+    }
   }
 
   return {
-    kpi,
-    series,
-    mix: { projects, employers, tasks },
-    rankings: {
-      projects: mixSort(projects),
-      employers: mixSort(employers),
-      tasks: mixSort(tasks),
-    },
-    heatmap: [...heat.values()].sort(
-      (a, b) => a.isoWeekday - b.isoWeekday || a.hour - b.hour,
-    ),
-    sessionAnatomy: {
-      avgPauseCountPerSession: closedN === 0 ? 0 : pauseN / closedN,
-      avgWorkSegmentCountPerSession: closedN === 0 ? 0 : workN / closedN,
-      pauseShare: kpi.pauseShare,
-      durationBuckets: BUCKETS.map((key) => ({
-        key,
-        sessionCount: bucketAcc.get(key)?.sessionCount ?? 0,
-        workDurationMs: bucketAcc.get(key)?.workDurationMs ?? 0,
-      })),
-    },
-    context,
-    tables: { projects, employers, tasks, sessions },
+    workDurationMs,
+    medianWorkSegmentMs: medianMs(workSegments),
+    workDayCount: workDays.size,
+    noTaskWorkDurationMs,
+    noTaskWorkShare: share(noTaskWorkDurationMs, workDurationMs),
+  };
+}
+
+function periodMetrics(rows: StatsAggRow[]): StatsPeriodMetrics {
+  const kpi = kpiFrom(rows);
+  let clientsWorkDurationMs = 0;
+  let ownWorkDurationMs = 0;
+  let noEmployerWorkDurationMs = 0;
+  for (const row of rows) {
+    if (row.type !== "work") continue;
+    const ms = durationMs(row);
+    const kind = employerBucket(row);
+    if (kind === "clients") clientsWorkDurationMs += ms;
+    else if (kind === "own") ownWorkDurationMs += ms;
+    else noEmployerWorkDurationMs += ms;
+  }
+  return {
+    workDurationMs: kpi.workDurationMs,
+    clientsShare: share(clientsWorkDurationMs, kpi.workDurationMs),
+    ownShare: share(ownWorkDurationMs, kpi.workDurationMs),
+    noEmployerShare: share(noEmployerWorkDurationMs, kpi.workDurationMs),
+    medianWorkSegmentMs: kpi.medianWorkSegmentMs,
+    workDayCount: kpi.workDayCount,
+  };
+}
+
+function sankeyFrom(rows: StatsAggRow[]): StatsSankey {
+  const nodes = new Map<string, StatsSankeyNode>();
+  const links = new Map<string, StatsSankeyLink>();
+  const projectWork = new Map<string, number>();
+  let workTotal = 0;
+
+  function addNode(node: StatsSankeyNode): void {
+    if (!nodes.has(node.id)) nodes.set(node.id, node);
+  }
+  function addLink(source: string, target: string, ms: number): void {
+    const key = `${source}>${target}`;
+    const prev = links.get(key);
+    if (prev == null) links.set(key, { source, target, workDurationMs: ms });
+    else prev.workDurationMs += ms;
+  }
+
+  for (const row of rows) {
+    if (row.type !== "work") continue;
+    const ms = durationMs(row);
+    workTotal += ms;
+    const employer = row.tracking.project.employer;
+    const employerId =
+      employer == null
+        ? "e:none"
+        : employer.isSystem
+          ? "e:own"
+          : `e:${employer.id}`;
+    addNode({
+      id: employerId,
+      name: employer == null ? "" : employer.name,
+      kind: "employer",
+      employerIsSystem: employer?.isSystem ?? false,
+    });
+    const projectId = `p:${row.tracking.projectId}`;
+    addNode({
+      id: projectId,
+      name: row.tracking.project.name,
+      kind: "project",
+      employerIsSystem: false,
+    });
+    const taskId =
+      row.task == null
+        ? `t:none:${row.tracking.projectId}`
+        : `t:${row.task.id}`;
+    addNode({
+      id: taskId,
+      name: row.task == null ? "" : row.task.taskName,
+      kind: "task",
+      employerIsSystem: false,
+    });
+    addLink(employerId, projectId, ms);
+    addLink(projectId, taskId, ms);
+    projectWork.set(
+      row.tracking.projectId,
+      (projectWork.get(row.tracking.projectId) ?? 0) + ms,
+    );
+  }
+
+  const ranked = [...projectWork.values()].sort((a, b) => b - a);
+  const top1 = ranked[0] ?? 0;
+  const top3 = ranked.slice(0, 3).reduce((n, v) => n + v, 0);
+
+  return {
+    nodes: [...nodes.values()],
+    links: [...links.values()],
+    top1ProjectShare: share(top1, workTotal),
+    top3ProjectShare: share(top3, workTotal),
+  };
+}
+
+function heatmapFrom(rows: StatsAggRow[]): StatsHeatmapCell[] {
+  const heat = new Map<string, StatsHeatmapCell>();
+  for (const row of rows) {
+    if (row.type !== "work") continue;
+    for (const daySlice of splitByWarsawMidnight({
+      startedAt: row.startedAt,
+      endedAt: row.endedAt,
+    })) {
+      for (const hourSlice of splitByWarsawHour(daySlice)) {
+        const p = warsawParts(hourSlice.startedAt);
+        const key = `${p.isoWeekday}:${p.hour}`;
+        const add = durationMs(hourSlice);
+        const prev = heat.get(key);
+        if (prev == null) {
+          heat.set(key, {
+            isoWeekday: p.isoWeekday,
+            hour: p.hour,
+            workDurationMs: add,
+          });
+        } else {
+          prev.workDurationMs += add;
+        }
+      }
+    }
+  }
+  return [...heat.values()].sort(
+    (a, b) => a.isoWeekday - b.isoWeekday || a.hour - b.hour,
+  );
+}
+
+function calendarFrom(rows: StatsAggRow[]): StatsCalendarDay[] {
+  const map = new Map<string, number>();
+  for (const row of rows) {
+    if (row.type !== "work") continue;
+    for (const slice of splitByWarsawMidnight({
+      startedAt: row.startedAt,
+      endedAt: row.endedAt,
+    })) {
+      const ymd = warsawYmdKey(slice.startedAt);
+      map.set(ymd, (map.get(ymd) ?? 0) + durationMs(slice));
+    }
+  }
+  return [...map.entries()]
+    .map(([ymd, workDurationMs]) => ({ ymd, workDurationMs }))
+    .sort((a, b) => a.ymd.localeCompare(b.ymd));
+}
+
+function dayShapeFrom(rows: StatsAggRow[]): StatsDayShape[] {
+  const days = new Map<
+    string,
+    { work: number; pause: number; start: number; end: number }
+  >();
+  for (const row of rows) {
+    for (const slice of splitByWarsawMidnight({
+      startedAt: row.startedAt,
+      endedAt: row.endedAt,
+    })) {
+      const ymd = warsawYmdKey(slice.startedAt);
+      const ms = durationMs(slice);
+      let day = days.get(ymd);
+      if (day == null) {
+        day = {
+          work: 0,
+          pause: 0,
+          start: slice.startedAt.getTime(),
+          end: slice.endedAt.getTime(),
+        };
+        days.set(ymd, day);
+      }
+      if (row.type === "work") day.work += ms;
+      else day.pause += ms;
+      day.start = Math.min(day.start, slice.startedAt.getTime());
+      day.end = Math.max(day.end, slice.endedAt.getTime());
+    }
+  }
+  return [...days.entries()]
+    .map(([ymd, day]) => ({
+      ymd,
+      workDurationMs: day.work,
+      pauseDurationMs: day.pause,
+      gapDurationMs: Math.max(0, day.end - day.start - day.work - day.pause),
+    }))
+    .sort((a, b) => a.ymd.localeCompare(b.ymd));
+}
+
+function focusFrom(rows: StatsAggRow[]): StatsFocus {
+  const hist = new Map<
+    StatsFocusBucketKey,
+    { intervalCount: number; workDurationMs: number }
+  >();
+  for (const key of FOCUS_KEYS)
+    hist.set(key, { intervalCount: 0, workDurationMs: 0 });
+  for (const row of rows) {
+    if (row.type !== "work") continue;
+    const ms = durationMs(row);
+    const acc = hist.get(focusKey(ms));
+    if (acc != null) {
+      acc.intervalCount += 1;
+      acc.workDurationMs += ms;
+    }
+  }
+
+  return {
+    workSegmentHistogram: FOCUS_KEYS.map((key) => ({
+      key,
+      intervalCount: hist.get(key)?.intervalCount ?? 0,
+      workDurationMs: hist.get(key)?.workDurationMs ?? 0,
+    })),
+  };
+}
+
+function settlementFrom(rows: StatsAggRow[]): StatsSettlement {
+  const sessions = new Map<string, StatsAggRow>();
+  for (const row of rows) {
+    if (!sessions.has(row.tracking.id)) sessions.set(row.tracking.id, row);
+  }
+  let syncedSessionCount = 0;
+  let pendingSessionCount = 0;
+  let noSheetSessionCount = 0;
+  for (const row of sessions.values()) {
+    if (!row.tracking.project.hasSheet) noSheetSessionCount += 1;
+    else if (row.tracking.isSynced) syncedSessionCount += 1;
+    else pendingSessionCount += 1;
+  }
+  return { syncedSessionCount, pendingSessionCount, noSheetSessionCount };
+}
+
+export function aggregateStats(input: {
+  rangeRows: StatsAggRow[];
+  filteredRows: StatsAggRow[];
+  comparison: StatsPeriodComparison | null;
+}): StatsStatistics {
+  const { rangeRows, filteredRows, comparison } = input;
+  const forWhom: StatsForWhomSeries = {
+    daily: forWhomSeries(filteredRows, "daily"),
+    weekly: forWhomSeries(filteredRows, "weekly"),
+    monthly: forWhomSeries(filteredRows, "monthly"),
+    all: forWhomSeries(filteredRows, "all"),
+  };
+  return {
+    kpi: kpiFrom(filteredRows),
+    forWhom,
+    sankey: sankeyFrom(filteredRows),
+    heatmap: heatmapFrom(filteredRows),
+    calendar: calendarFrom(filteredRows),
+    dayShape: dayShapeFrom(filteredRows),
+    focus: focusFrom(filteredRows),
+    comparison,
+    settlement: settlementFrom(filteredRows),
     filterOptions: filterOptionsFrom(rangeRows),
+  };
+}
+
+export function comparisonFrom(
+  currentRows: StatsAggRow[],
+  previousRows: StatsAggRow[],
+  previousFrom: Date,
+  previousTo: Date,
+): StatsPeriodComparison {
+  return {
+    previousFrom: previousFrom.toISOString(),
+    previousTo: previousTo.toISOString(),
+    current: periodMetrics(currentRows),
+    previous: periodMetrics(previousRows),
   };
 }
