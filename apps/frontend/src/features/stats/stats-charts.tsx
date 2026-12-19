@@ -4,6 +4,8 @@ import { useMemo, type ReactElement } from "react";
 import {
   Bar,
   BarChart,
+  Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   Treemap,
@@ -17,6 +19,7 @@ import {
   comparisonDurationRows,
   comparisonShareRows,
   sheetsChartRow,
+  ymdDots,
   type ComparisonBarRow,
   type SheetsChartRow,
 } from "@/features/stats/stats-chart-data";
@@ -744,6 +747,101 @@ export function StatsSheetsChart({
               activeBar={{ ...BAR_ACTIVE, fill: "var(--muted-foreground)" }}
             />
           </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+}
+
+const LINE_STROKES = [
+  "var(--primary)",
+  "var(--chart-2)",
+  "var(--muted-foreground)",
+  "var(--day-shape-gap)",
+] as const;
+
+export function StatsEmployerProjectCountChart({
+  buckets,
+  countLabel,
+}: {
+  buckets: { key: string; label: string; projectCount: number }[];
+  countLabel: string;
+}): ReactElement {
+  return (
+    <div data-testid="stats-employer-project-count-chart">
+      <div className="h-[240px] w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={buckets}>
+            <XAxis dataKey="label" />
+            <YAxis allowDecimals={false} />
+            <Tooltip
+              cursor={false}
+              formatter={(value) =>
+                typeof value === "number" ? String(value) : countLabel
+              }
+              labelStyle={TOOLTIP_LABEL_STYLE}
+            />
+            <Bar
+              dataKey="projectCount"
+              name={countLabel}
+              fill="var(--primary)"
+              activeBar={{ ...BAR_ACTIVE, fill: "var(--primary)" }}
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+}
+
+export function StatsCumulativeHoursChart({
+  testId,
+  rows,
+  series,
+}: {
+  testId: string;
+  rows: { ymd: string; [key: string]: string | number }[];
+  series: { key: string; label: string }[];
+}): ReactElement {
+  return (
+    <div data-testid={testId}>
+      <ChartLegend
+        items={series.map((item, index) => ({
+          fillClass:
+            index % 4 === 0
+              ? "bg-primary"
+              : index % 4 === 1
+                ? "bg-(--chart-2)"
+                : index % 4 === 2
+                  ? "bg-muted-foreground"
+                  : "bg-(--day-shape-gap)",
+          label: item.label,
+        }))}
+      />
+      <div className="h-[240px] w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={rows}>
+            <XAxis dataKey="ymd" tickFormatter={ymdDots} />
+            <YAxis tickFormatter={axisDuration} />
+            <Tooltip
+              cursor={false}
+              formatter={tooltipDuration}
+              labelFormatter={(label) =>
+                typeof label === "string" ? ymdDots(label) : String(label)
+              }
+              labelStyle={TOOLTIP_LABEL_STYLE}
+            />
+            {series.map((item, index) => (
+              <Line
+                key={item.key}
+                type="monotone"
+                dataKey={item.key}
+                name={item.label}
+                stroke={LINE_STROKES[index % LINE_STROKES.length]}
+                dot={false}
+              />
+            ))}
+          </LineChart>
         </ResponsiveContainer>
       </div>
     </div>

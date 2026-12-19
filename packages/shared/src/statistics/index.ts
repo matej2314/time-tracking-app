@@ -135,9 +135,36 @@ export type StatsFilterOptions = {
   hasNoTask: boolean;
 };
 
+export type StatsGeneralEmployerCount = {
+  key: string;
+  name: string;
+  employerIsSystem: boolean;
+  projectCount: number;
+};
+
+export type StatsGeneralSeriesPoint = {
+  ymd: string;
+  workDurationMs: number;
+};
+
+export type StatsGeneralSeries = {
+  key: string;
+  name: string;
+  employerIsSystem: boolean;
+  points: StatsGeneralSeriesPoint[];
+};
+
+export type StatsGeneral = {
+  employerProjectCounts: StatsGeneralEmployerCount[];
+  days: string[];
+  employerHours: StatsGeneralSeries[];
+  projectHours: StatsGeneralSeries[];
+};
+
 /** Agregat widoku `/stats` (`GET /statistics/stats`). */
 export type StatsStatistics = {
   kpi: StatsKpi;
+  general: StatsGeneral;
   forWhom: StatsForWhomSeries;
   sankey: StatsSankey;
   heatmap: StatsHeatmapCell[];

@@ -137,21 +137,27 @@ export class StatisticsService {
       throw new BadRequestException("`from` must be <= `to`");
     }
 
-    const rows = await this.prisma.trackingInterval.findMany({
-      where: {
-        endedAt: { not: null },
-        tracking: { userId, stoppedAt: { not: null } },
-      },
-      include: {
-        task: true,
-        tracking: {
-          include: {
-            project: { include: { employer: true, sheet: true } },
+    const [rows, catalogRows] = await Promise.all([
+      this.prisma.trackingInterval.findMany({
+        where: {
+          endedAt: { not: null },
+          tracking: { userId, stoppedAt: { not: null } },
+        },
+        include: {
+          task: true,
+          tracking: {
+            include: {
+              project: { include: { employer: true, sheet: true } },
+            },
           },
         },
-      },
-      orderBy: { startedAt: "asc" },
-    });
+        orderBy: { startedAt: "asc" },
+      }),
+      this.prisma.project.findMany({
+        where: { userId, deletedAt: null },
+        include: { employer: true },
+      }),
+    ]);
 
     const closed: StatsAggRow[] = [];
     for (const row of rows) {
@@ -191,6 +197,20 @@ export class StatisticsService {
       });
     }
 
+    const catalog = catalogRows.map((project) => ({
+      id: project.id,
+      name: project.name,
+      deletedAt: project.deletedAt,
+      employerId: project.employerId,
+      employer: project.employer
+        ? {
+            id: project.employer.id,
+            name: project.employer.name,
+            isSystem: project.employer.isSystem,
+          }
+        : null,
+    }));
+
     const rangeClosed = closed.filter((row) =>
       overlapsRange(row.startedAt, row.endedAt, input.from, input.to),
     );
@@ -225,6 +245,8 @@ export class StatisticsService {
       rangeRows,
       filteredRows: filtered,
       comparison,
+      closedRows: closed,
+      catalog,
     });
   }
 

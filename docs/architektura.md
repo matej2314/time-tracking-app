@@ -1,7 +1,7 @@
 ---
-wersja: 9
+wersja: 10
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-18
+data_modyfikacji: 2026-12-19
 ---
 
 # Architektura — Time Tracking App
@@ -62,12 +62,14 @@ Zależności: aplikacje mogą zależeć od `packages/*`; pakiety **nie** zależ�
 | **auth** | Warstwowy Nest (CRUD/sesja) | Login/hasło, JWT cookie, refresh; OAuth Sheets osobno |
 | **tracking** | Przejścia stanów + intervale `work`/`pause` | Max 1 aktywna sesja; opcjonalny `taskId` przy starcie `work`; dziedziczenie `taskId` przy resume; stop → enqueue sync |
 | **projects / employers** | Warstwowy CRUD Nest | Create/update projektu z nested taskami (soft delete); create → enqueue create sheet; delete projektu → archive Sheet + soft delete tasków (intervale zostają) |
-| **statistics** | Odczyty agregatów (warstwowy Nest) | `GET /statistics/day`, `GET /statistics/summary` oraz `GET /statistics/stats` (odczyt analityczny pełnego rdzenia z interwałów DB); **bez** własnego magazynu / tabel; **bez** jobów Sheets |
+| **statistics** | Odczyty agregatów (warstwowy Nest) | `GET /statistics/day`, `GET /statistics/summary` oraz `GET /statistics/stats` (jedyny odczyt `/stats`: agregacja z interwałów DB oraz odczyt katalogu projektów pod liczbę projektów w grupach ogólnych); **bez** własnego magazynu / tabel; **bez** jobów Sheets |
 | **queue** | Infrastruktura w api | Publikacja jobów; bez logiki Sheets |
 | **sheets (worker)** | Handlery jobów + adapter portu | Mock / Google; sync wiersza sesji z nazwą taska (gdy obecny); szablon z kolumną Task |
-| **frontend** | UI + hooki; BFF cienki | Katalog `/projects` (create + edit), tracking z opcjonalnym selectem taska, zwijane „Statystyki dzienne” + zwijane „Interwały dobowe” na `/home`, `/summary` z zwijanymi „Statystykami” + tabelą, powierzchnia analityczna `/stats` (odczyt pełnego rdzenia; BFF proxy `GET /statistics/stats`) |
+| **frontend** | UI + hooki; BFF cienki | Katalog `/projects` (create + edit), tracking z opcjonalnym selectem taska, zwijane „Statystyki dzienne” + zwijane „Interwały dobowe” na `/home`, `/summary` z zwijanymi „Statystykami” + tabelą, powierzchnia analityczna `/stats` (odczyt pełnego rdzenia, cztery sekcje; BFF nadal cienkie proxy `GET /statistics/stats`) |
 
 **Zmiana względem:** `/stats` jako rankingi / heatmapa / KPI Faz 40–41. Obowiązuje odczyt analityczny pełnego rdzenia z interwałów DB; nadal bez własnego magazynu i bez jobów Sheets.
+
+**Zmiana względem:** opis `stats` bez grup ogólnych i bez odczytu katalogu w tym agregacie. Obowiązuje: `GET /statistics/stats` nadal jedyny odczyt `/stats`; katalog projektów pod liczbę projektów czytany w module `statistics`, nie w UI; bez nowego procesu ani tabeli.
 
 ## Persistence
 

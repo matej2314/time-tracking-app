@@ -2,10 +2,17 @@
 
 import { Icon } from "@iconify/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useState, type ReactElement } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { toast } from "sonner";
 import { DatePicker } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
+import { Collapse } from "@/components/ui/collapse";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -15,13 +22,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  generalLineRows,
   isoToYmdDots,
   sheetsTotal,
   ymdDots,
 } from "@/features/stats/stats-chart-data";
 import {
   StatsComparisonCharts,
+  StatsCumulativeHoursChart,
   StatsDayShapeChart,
+  StatsEmployerProjectCountChart,
   StatsFocusHistChart,
   StatsForWhomChart,
   StatsSheetsChart,
@@ -42,6 +52,7 @@ import {
 import { formatDuration } from "@/features/tracking/tracking-format";
 import { envelopeToastMessage } from "@/lib/envelope-message";
 import { displayEmployerLabel } from "@/lib/employer-label";
+import { cn } from "@/lib/utils";
 import type {
   StatsGrain,
   StatsSankey,
@@ -152,6 +163,64 @@ function isPreset(value: string): value is Exclude<StatsRangePreset, "custom"> {
   );
 }
 
+type StatsChartSectionId =
+  "general" | "time" | "characteristics" | "comparative";
+
+function toggleStatsChartSection(
+  current: StatsChartSectionId | null,
+  clicked: StatsChartSectionId,
+): StatsChartSectionId | null {
+  return current === clicked ? null : clicked;
+}
+
+function StatsChartSection({
+  sectionId,
+  title,
+  open,
+  onToggle,
+  children,
+}: {
+  sectionId: StatsChartSectionId;
+  title: string;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}): ReactElement {
+  return (
+    <section
+      data-testid={`stats-section-${sectionId}`}
+      className="border-t border-border text-left"
+      aria-label={title}
+    >
+      <button
+        type="button"
+        data-testid={`stats-section-${sectionId}-toggle`}
+        className="flex w-full items-center gap-2.5 py-3 text-left font-heading text-base font-semibold transition-colors hover:text-primary"
+        aria-expanded={open}
+        onClick={onToggle}
+      >
+        <Icon
+          icon="mdi:chevron-right"
+          className={cn(
+            "size-[1.35rem] shrink-0 text-muted-foreground transition-transform duration-200 ease-out",
+            open && "rotate-90",
+          )}
+          aria-hidden
+        />
+        {title}
+      </button>
+      <Collapse open={open}>
+        <div
+          data-testid={`stats-section-${sectionId}-body`}
+          className="flex flex-col gap-6 px-1 pt-1 pb-4"
+        >
+          {children}
+        </div>
+      </Collapse>
+    </section>
+  );
+}
+
 function localizeSankey(
   sankey: StatsSankey,
   labels: { own: string; noEmployer: string; noTask: string },
@@ -181,6 +250,10 @@ export function StatsPanel(): ReactElement {
   const [stats, setStats] = useState<StatsStatistics | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [openSection, setOpenSection] = useState<StatsChartSectionId | null>(
+    "general",
+  );
+  const [hadChartData, setHadChartData] = useState(false);
 
   const filters = useMemo(() => queryFrom(range, content), [range, content]);
 
@@ -227,7 +300,31 @@ export function StatsPanel(): ReactElement {
 
   const dash = tCommon("dash");
   const ownProject = tCommon("ownProject");
-  const empty = stats != null && isEmpty(stats);
+  const rangeEmpty = stats != null && isEmpty(stats);
+  const hasGeneral =
+    stats != null &&
+    (stats.general.employerProjectCounts.length > 0 ||
+      stats.general.days.length > 0);
+  const fullEmpty = stats != null && rangeEmpty && !hasGeneral;
+  const showRangeCharts = stats != null && !rangeEmpty && !loadFailed;
+  const showGeneral = stats != null && hasGeneral && !loadFailed;
+
+  useEffect(() => {
+    if (!(showGeneral || showRangeCharts)) {
+      setHadChartData(false);
+      return;
+    }
+    if (showGeneral && !showRangeCharts) {
+      setOpenSection("general");
+      setHadChartData(true);
+      return;
+    }
+    if (!hadChartData) {
+      setOpenSection("general");
+      setHadChartData(true);
+    }
+  }, [showGeneral, showRangeCharts, hadChartData]);
+
   const heatMax =
     stats == null
       ? 0
@@ -497,265 +594,394 @@ export function StatsPanel(): ReactElement {
 
       {loadFailed ? (
         <p data-testid="stats-load-failed">{t("loadFailed")}</p>
-      ) : stats == null ? null : empty ? (
+      ) : stats == null ? null : fullEmpty ? (
         <p data-testid="stats-empty">{t("empty")}</p>
       ) : (
         <>
-          <section
-            data-testid="stats-kpi"
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            <Kpi
-              label={t("kpiWork")}
-              value={formatDuration(stats.kpi.workDurationMs)}
-            />
-            <Kpi
-              label={t("kpiMedian")}
-              value={
-                stats.kpi.medianWorkSegmentMs == null
-                  ? dash
-                  : formatDuration(stats.kpi.medianWorkSegmentMs)
-              }
-            />
-            <Kpi
-              label={t("kpiWorkDays")}
-              value={String(stats.kpi.workDayCount)}
-            />
-            <Kpi
-              label={t("kpiNoTask")}
-              value={`${formatDuration(stats.kpi.noTaskWorkDurationMs)} · ${shareLabel(stats.kpi.noTaskWorkShare, dash)}`}
-            />
-          </section>
-
-          <section data-testid="stats-for-whom">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-semibold">{t("forWhom")}</h2>
-              <Select
-                value={forWhomGrain}
-                items={GRAINS.map((g) => ({
-                  value: g,
-                  label: t(`grain.${g}`),
-                }))}
-                onValueChange={(value) => {
-                  if (
-                    value === "daily" ||
-                    value === "weekly" ||
-                    value === "monthly" ||
-                    value === "all"
-                  ) {
-                    setForWhomGrain(value);
-                  }
-                }}
-              >
-                <SelectTrigger className="h-8 w-36">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {GRAINS.map((g) => (
-                    <SelectItem key={g} value={g}>
-                      {t(`grain.${g}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <StatsForWhomChart
-              buckets={forWhomBuckets}
-              clientsLabel={t("clients")}
-              ownLabel={ownProject}
-              noneLabel={t("noEmployer")}
-            />
-          </section>
-
-          <section data-testid="stats-time-flow">
-            <h2 className="mb-2 text-base font-semibold">{t("timeFlow")}</h2>
-            {stats.sankey.links.length === 0 ? (
-              <p>{t("sparse")}</p>
-            ) : (
-              <StatsTreemapChart
-                sankey={localizeSankey(stats.sankey, {
-                  own: ownProject,
-                  noEmployer: t("noEmployer"),
-                  noTask: t("noTask"),
-                })}
-              />
-            )}
-          </section>
-
-          <section data-testid="stats-when">
-            <div className="mb-2 flex items-center gap-1.5">
-              <h2 className="text-base font-semibold">{t("whenIWork")}</h2>
-              <span className="group/info relative inline-flex">
-                <button
-                  type="button"
-                  className="peer inline-flex size-[1.15rem] items-center justify-center border-0 bg-transparent p-0 text-muted-foreground hover:text-accent-foreground focus-visible:text-accent-foreground focus-visible:outline-none"
-                  aria-describedby="stats-when-hint"
-                  aria-label={tCommon("hintAria", { label: t("whenIWork") })}
-                >
-                  <Icon
-                    icon="mdi:help-circle-outline"
-                    className="size-4"
-                    aria-hidden
-                  />
-                </button>
-                <span
-                  id="stats-when-hint"
-                  role="tooltip"
-                  className="pointer-events-none invisible absolute bottom-[calc(100%+0.45rem)] left-0 z-20 w-max max-w-[min(18rem,70vw)] border border-(--border-strong) bg-card px-2.5 py-2 text-left text-[0.78rem] leading-snug font-normal tracking-normal text-muted-foreground normal-case opacity-0 transition-[opacity,visibility] duration-120 peer-hover:visible peer-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:opacity-100"
-                >
-                  {t("whenIWorkHint")}
-                </span>
-              </span>
-            </div>
-            <div
-              className="grid gap-px overflow-x-auto"
-              style={{
-                gridTemplateColumns: "2.5rem repeat(24, minmax(0.7rem, 1fr))",
-              }}
-              data-testid="stats-heatmap"
+          {showRangeCharts ? (
+            <section
+              data-testid="stats-kpi"
+              className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
             >
-              <span />
-              {Array.from({ length: 24 }, (_, hour) => (
-                <span
-                  key={hour}
-                  className="text-center text-[0.65rem] text-muted-foreground"
-                >
-                  {hour}
-                </span>
-              ))}
-              {([1, 2, 3, 4, 5, 6, 7] as const).map((day) => (
-                <HeatRow
-                  key={day}
-                  day={day}
-                  label={t(`weekday.${day}`)}
-                  cells={stats.heatmap}
-                  max={heatMax}
-                />
-              ))}
-            </div>
-            <div className="mt-3" data-testid="stats-consistency">
-              <h3 className="mb-2 text-sm font-medium">{t("consistency")}</h3>
-              <div
-                className="flex flex-wrap gap-1"
-                data-testid="stats-calendar"
-              >
-                {calendarDays.map((day) => {
-                  const alpha = calMax <= 0 ? 0 : day.workDurationMs / calMax;
-                  const duration = formatDuration(day.workDurationMs);
-                  return (
-                    <span
-                      key={day.ymd}
-                      title={`${day.ymd} ${duration}`}
-                      aria-label={`${day.ymd} ${duration}`}
-                      className="inline-flex size-7 items-center justify-center bg-primary text-[0.65rem] text-foreground"
-                      style={{
-                        opacity:
-                          day.workDurationMs === 0 ? 0.28 : 0.45 + alpha * 0.55,
-                      }}
-                    >
-                      {Number(day.ymd.slice(8))}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
-          <section data-testid="stats-day-shape">
-            <div className="mb-2 flex items-center gap-1.5">
-              <h2 className="text-base font-semibold">{t("dayShape")}</h2>
-              <span className="group/info relative inline-flex">
-                <button
-                  type="button"
-                  className="peer inline-flex size-[1.15rem] items-center justify-center border-0 bg-transparent p-0 text-muted-foreground hover:text-accent-foreground focus-visible:text-accent-foreground focus-visible:outline-none"
-                  aria-describedby="stats-day-shape-hint"
-                  aria-label={tCommon("hintAria", { label: t("dayShape") })}
-                >
-                  <Icon
-                    icon="mdi:help-circle-outline"
-                    className="size-4"
-                    aria-hidden
-                  />
-                </button>
-                <span
-                  id="stats-day-shape-hint"
-                  role="tooltip"
-                  className="pointer-events-none invisible absolute bottom-[calc(100%+0.45rem)] left-0 z-20 w-max max-w-[min(18rem,70vw)] border border-(--border-strong) bg-card px-2.5 py-2 text-left text-[0.78rem] leading-snug font-normal tracking-normal text-muted-foreground normal-case opacity-0 transition-[opacity,visibility] duration-120 peer-hover:visible peer-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:opacity-100"
-                >
-                  {t("dayShapeHint")}
-                </span>
-              </span>
-            </div>
-            <StatsDayShapeChart
-              days={stats.dayShape}
-              workLabel={t("kpiWork")}
-              pauseLabel={t("kpiPause")}
-              gapLabel={t("gap")}
-            />
-          </section>
-
-          <section data-testid="stats-focus">
-            <h2 className="mb-2 text-base font-semibold">{t("focus")}</h2>
-            <h3 className="mb-1 text-sm font-medium">
-              {t("focusWorkSegments")}
-            </h3>
-            <p className="mb-2 text-sm text-muted-foreground">
-              {t("focusWorkSegmentsHint")}
-            </p>
-            <StatsFocusHistChart
-              buckets={stats.focus.workSegmentHistogram.map((b) => ({
-                key: b.key,
-                label: t(`focusBucket.${b.key}`),
-                intervalCount: b.intervalCount,
-              }))}
-              countLabel={t("segments")}
-            />
-          </section>
-
-          {stats.comparison != null ? (
-            <section data-testid="stats-comparison">
-              <h2 className="mb-2 text-base font-semibold">
-                {t("comparison")}
-              </h2>
-              <p className="mb-2 text-sm text-muted-foreground">
-                {t("comparisonCurrent")}: {ymdDots(range.fromYmd)}–
-                {ymdDots(range.toYmd)}
-                {" · "}
-                {t("comparisonPrevious")}:{" "}
-                {isoToYmdDots(stats.comparison.previousFrom)}–
-                {isoToYmdDots(stats.comparison.previousTo)}
-              </p>
-              <StatsComparisonCharts
-                comparison={stats.comparison}
-                currentLabel={t("comparisonCurrent")}
-                previousLabel={t("comparisonPrevious")}
-                workLabel={t("kpiWork")}
-                medianLabel={t("kpiMedian")}
-                clientsLabel={t("clients")}
-                ownLabel={ownProject}
-                noneLabel={t("noEmployer")}
-                dash={dash}
+              <Kpi
+                label={t("kpiWork")}
+                value={formatDuration(stats.kpi.workDurationMs)}
               />
-              <p className="mt-2">
-                {t("kpiWorkDays")}: {stats.comparison.current.workDayCount} →{" "}
-                {stats.comparison.previous.workDayCount}
-              </p>
+              <Kpi
+                label={t("kpiMedian")}
+                value={
+                  stats.kpi.medianWorkSegmentMs == null
+                    ? dash
+                    : formatDuration(stats.kpi.medianWorkSegmentMs)
+                }
+              />
+              <Kpi
+                label={t("kpiWorkDays")}
+                value={String(stats.kpi.workDayCount)}
+              />
+              <Kpi
+                label={t("kpiNoTask")}
+                value={`${formatDuration(stats.kpi.noTaskWorkDurationMs)} · ${shareLabel(stats.kpi.noTaskWorkShare, dash)}`}
+              />
             </section>
+          ) : rangeEmpty && hasGeneral ? (
+            <p data-testid="stats-empty">{t("empty")}</p>
           ) : null}
 
-          <section data-testid="stats-settlement">
-            <h2 className="mb-2 text-base font-semibold">{t("settlement")}</h2>
-            {sheetsTotal(stats.settlement) === 0 ? (
-              <p data-testid="stats-sheets-empty">{t("sheetsEmpty")}</p>
-            ) : (
-              <StatsSheetsChart
-                settlement={stats.settlement}
-                syncedLabel={t("synced")}
-                pendingLabel={t("pending")}
-                noSheetLabel={t("noSheet")}
-              />
-            )}
-          </section>
+          {showGeneral ? (
+            <StatsChartSection
+              sectionId="general"
+              title={t("sectionGeneral")}
+              open={openSection === "general"}
+              onToggle={() =>
+                setOpenSection((current) =>
+                  toggleStatsChartSection(current, "general"),
+                )
+              }
+            >
+              <section data-testid="stats-employer-project-count">
+                <h2 className="mb-2 text-base font-semibold">
+                  {t("employerProjectCount")}
+                </h2>
+                <StatsEmployerProjectCountChart
+                  buckets={stats.general.employerProjectCounts.map(
+                    (bucket) => ({
+                      key: bucket.key,
+                      projectCount: bucket.projectCount,
+                      label:
+                        bucket.key === "own" || bucket.employerIsSystem
+                          ? ownProject
+                          : bucket.key === "none"
+                            ? t("noEmployer")
+                            : bucket.name,
+                    }),
+                  )}
+                  countLabel={t("projectCount")}
+                />
+              </section>
+              <section data-testid="stats-employer-hours">
+                <h2 className="mb-2 text-base font-semibold">
+                  {t("employerHours")}
+                </h2>
+                <StatsCumulativeHoursChart
+                  testId="stats-employer-hours-chart"
+                  rows={generalLineRows(
+                    stats.general.days,
+                    stats.general.employerHours,
+                  )}
+                  series={stats.general.employerHours.map((item) => ({
+                    key: item.key,
+                    label:
+                      item.key === "own" || item.employerIsSystem
+                        ? ownProject
+                        : item.key === "none"
+                          ? t("noEmployer")
+                          : item.name,
+                  }))}
+                />
+              </section>
+              <section data-testid="stats-project-hours">
+                <h2 className="mb-2 text-base font-semibold">
+                  {t("projectHours")}
+                </h2>
+                <StatsCumulativeHoursChart
+                  testId="stats-project-hours-chart"
+                  rows={generalLineRows(
+                    stats.general.days,
+                    stats.general.projectHours,
+                  )}
+                  series={stats.general.projectHours.map((item) => ({
+                    key: item.key,
+                    label: item.name,
+                  }))}
+                />
+              </section>
+            </StatsChartSection>
+          ) : null}
+
+          {showRangeCharts ? (
+            <>
+              <StatsChartSection
+                sectionId="time"
+                title={t("sectionTime")}
+                open={openSection === "time"}
+                onToggle={() =>
+                  setOpenSection((current) =>
+                    toggleStatsChartSection(current, "time"),
+                  )
+                }
+              >
+                <section data-testid="stats-for-whom">
+                  <div className="mb-2 flex flex-wrap items-center gap-2">
+                    <h2 className="text-base font-semibold">{t("forWhom")}</h2>
+                    <Select
+                      value={forWhomGrain}
+                      items={GRAINS.map((g) => ({
+                        value: g,
+                        label: t(`grain.${g}`),
+                      }))}
+                      onValueChange={(value) => {
+                        if (
+                          value === "daily" ||
+                          value === "weekly" ||
+                          value === "monthly" ||
+                          value === "all"
+                        ) {
+                          setForWhomGrain(value);
+                        }
+                      }}
+                    >
+                      <SelectTrigger className="h-8 w-36">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {GRAINS.map((g) => (
+                          <SelectItem key={g} value={g}>
+                            {t(`grain.${g}`)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <StatsForWhomChart
+                    buckets={forWhomBuckets}
+                    clientsLabel={t("clients")}
+                    ownLabel={ownProject}
+                    noneLabel={t("noEmployer")}
+                  />
+                </section>
+
+                <section data-testid="stats-time-flow">
+                  <h2 className="mb-2 text-base font-semibold">
+                    {t("timeFlow")}
+                  </h2>
+                  {stats.sankey.links.length === 0 ? (
+                    <p>{t("sparse")}</p>
+                  ) : (
+                    <StatsTreemapChart
+                      sankey={localizeSankey(stats.sankey, {
+                        own: ownProject,
+                        noEmployer: t("noEmployer"),
+                        noTask: t("noTask"),
+                      })}
+                    />
+                  )}
+                </section>
+              </StatsChartSection>
+
+              <StatsChartSection
+                sectionId="characteristics"
+                title={t("sectionCharacteristics")}
+                open={openSection === "characteristics"}
+                onToggle={() =>
+                  setOpenSection((current) =>
+                    toggleStatsChartSection(current, "characteristics"),
+                  )
+                }
+              >
+                <section data-testid="stats-when">
+                  <div className="mb-2 flex items-center gap-1.5">
+                    <h2 className="text-base font-semibold">
+                      {t("whenIWork")}
+                    </h2>
+                    <span className="group/info relative inline-flex">
+                      <button
+                        type="button"
+                        className="peer inline-flex size-[1.15rem] items-center justify-center border-0 bg-transparent p-0 text-muted-foreground hover:text-accent-foreground focus-visible:text-accent-foreground focus-visible:outline-none"
+                        aria-describedby="stats-when-hint"
+                        aria-label={tCommon("hintAria", {
+                          label: t("whenIWork"),
+                        })}
+                      >
+                        <Icon
+                          icon="mdi:help-circle-outline"
+                          className="size-4"
+                          aria-hidden
+                        />
+                      </button>
+                      <span
+                        id="stats-when-hint"
+                        role="tooltip"
+                        className="pointer-events-none invisible absolute bottom-[calc(100%+0.45rem)] left-0 z-20 w-max max-w-[min(18rem,70vw)] border border-(--border-strong) bg-card px-2.5 py-2 text-left text-[0.78rem] leading-snug font-normal tracking-normal text-muted-foreground normal-case opacity-0 transition-[opacity,visibility] duration-120 peer-hover:visible peer-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:opacity-100"
+                      >
+                        {t("whenIWorkHint")}
+                      </span>
+                    </span>
+                  </div>
+                  <div
+                    className="grid gap-px overflow-x-auto"
+                    style={{
+                      gridTemplateColumns:
+                        "2.5rem repeat(24, minmax(0.7rem, 1fr))",
+                    }}
+                    data-testid="stats-heatmap"
+                  >
+                    <span />
+                    {Array.from({ length: 24 }, (_, hour) => (
+                      <span
+                        key={hour}
+                        className="text-center text-[0.65rem] text-muted-foreground"
+                      >
+                        {hour}
+                      </span>
+                    ))}
+                    {([1, 2, 3, 4, 5, 6, 7] as const).map((day) => (
+                      <HeatRow
+                        key={day}
+                        day={day}
+                        label={t(`weekday.${day}`)}
+                        cells={stats.heatmap}
+                        max={heatMax}
+                      />
+                    ))}
+                  </div>
+                  <div className="mt-3" data-testid="stats-consistency">
+                    <h3 className="mb-2 text-sm font-medium">
+                      {t("consistency")}
+                    </h3>
+                    <div
+                      className="flex flex-wrap gap-1"
+                      data-testid="stats-calendar"
+                    >
+                      {calendarDays.map((day) => {
+                        const alpha =
+                          calMax <= 0 ? 0 : day.workDurationMs / calMax;
+                        const duration = formatDuration(day.workDurationMs);
+                        return (
+                          <span
+                            key={day.ymd}
+                            title={`${day.ymd} ${duration}`}
+                            aria-label={`${day.ymd} ${duration}`}
+                            className="inline-flex size-7 items-center justify-center bg-primary text-[0.65rem] text-foreground"
+                            style={{
+                              opacity:
+                                day.workDurationMs === 0
+                                  ? 0.28
+                                  : 0.45 + alpha * 0.55,
+                            }}
+                          >
+                            {Number(day.ymd.slice(8))}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </section>
+
+                <section data-testid="stats-day-shape">
+                  <div className="mb-2 flex items-center gap-1.5">
+                    <h2 className="text-base font-semibold">{t("dayShape")}</h2>
+                    <span className="group/info relative inline-flex">
+                      <button
+                        type="button"
+                        className="peer inline-flex size-[1.15rem] items-center justify-center border-0 bg-transparent p-0 text-muted-foreground hover:text-accent-foreground focus-visible:text-accent-foreground focus-visible:outline-none"
+                        aria-describedby="stats-day-shape-hint"
+                        aria-label={tCommon("hintAria", {
+                          label: t("dayShape"),
+                        })}
+                      >
+                        <Icon
+                          icon="mdi:help-circle-outline"
+                          className="size-4"
+                          aria-hidden
+                        />
+                      </button>
+                      <span
+                        id="stats-day-shape-hint"
+                        role="tooltip"
+                        className="pointer-events-none invisible absolute bottom-[calc(100%+0.45rem)] left-0 z-20 w-max max-w-[min(18rem,70vw)] border border-(--border-strong) bg-card px-2.5 py-2 text-left text-[0.78rem] leading-snug font-normal tracking-normal text-muted-foreground normal-case opacity-0 transition-[opacity,visibility] duration-120 peer-hover:visible peer-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:opacity-100"
+                      >
+                        {t("dayShapeHint")}
+                      </span>
+                    </span>
+                  </div>
+                  <StatsDayShapeChart
+                    days={stats.dayShape}
+                    workLabel={t("kpiWork")}
+                    pauseLabel={t("kpiPause")}
+                    gapLabel={t("gap")}
+                  />
+                </section>
+
+                <section data-testid="stats-focus">
+                  <h2 className="mb-2 text-base font-semibold">{t("focus")}</h2>
+                  <h3 className="mb-1 text-sm font-medium">
+                    {t("focusWorkSegments")}
+                  </h3>
+                  <p className="mb-2 text-sm text-muted-foreground">
+                    {t("focusWorkSegmentsHint")}
+                  </p>
+                  <StatsFocusHistChart
+                    buckets={stats.focus.workSegmentHistogram.map((b) => ({
+                      key: b.key,
+                      label: t(`focusBucket.${b.key}`),
+                      intervalCount: b.intervalCount,
+                    }))}
+                    countLabel={t("segments")}
+                  />
+                </section>
+              </StatsChartSection>
+
+              <StatsChartSection
+                sectionId="comparative"
+                title={t("sectionComparative")}
+                open={openSection === "comparative"}
+                onToggle={() =>
+                  setOpenSection((current) =>
+                    toggleStatsChartSection(current, "comparative"),
+                  )
+                }
+              >
+                {stats.comparison != null ? (
+                  <section data-testid="stats-comparison">
+                    <h2 className="mb-2 text-base font-semibold">
+                      {t("comparison")}
+                    </h2>
+                    <p className="mb-2 text-sm text-muted-foreground">
+                      {t("comparisonCurrent")}: {ymdDots(range.fromYmd)}–
+                      {ymdDots(range.toYmd)}
+                      {" · "}
+                      {t("comparisonPrevious")}:{" "}
+                      {isoToYmdDots(stats.comparison.previousFrom)}–
+                      {isoToYmdDots(stats.comparison.previousTo)}
+                    </p>
+                    <StatsComparisonCharts
+                      comparison={stats.comparison}
+                      currentLabel={t("comparisonCurrent")}
+                      previousLabel={t("comparisonPrevious")}
+                      workLabel={t("kpiWork")}
+                      medianLabel={t("kpiMedian")}
+                      clientsLabel={t("clients")}
+                      ownLabel={ownProject}
+                      noneLabel={t("noEmployer")}
+                      dash={dash}
+                    />
+                    <p className="mt-2">
+                      {t("kpiWorkDays")}:{" "}
+                      {stats.comparison.current.workDayCount} →{" "}
+                      {stats.comparison.previous.workDayCount}
+                    </p>
+                  </section>
+                ) : null}
+
+                <section data-testid="stats-settlement">
+                  <h2 className="mb-2 text-base font-semibold">
+                    {t("settlement")}
+                  </h2>
+                  {sheetsTotal(stats.settlement) === 0 ? (
+                    <p data-testid="stats-sheets-empty">{t("sheetsEmpty")}</p>
+                  ) : (
+                    <StatsSheetsChart
+                      settlement={stats.settlement}
+                      syncedLabel={t("synced")}
+                      pendingLabel={t("pending")}
+                      noSheetLabel={t("noSheet")}
+                    />
+                  )}
+                </section>
+              </StatsChartSection>
+            </>
+          ) : null}
         </>
       )}
     </div>

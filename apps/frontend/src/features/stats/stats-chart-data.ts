@@ -1,5 +1,6 @@
 import { warsawYmdKey } from "@time-tracking/shared";
 import type {
+  StatsGeneralSeries,
   StatsPeriodComparison,
   StatsSettlement,
 } from "@time-tracking/shared";
@@ -124,4 +125,22 @@ export function sheetsChartRow(
     pending,
     noSheet,
   };
+}
+
+export type GeneralLineRow = {
+  ymd: string;
+  [seriesKey: string]: string | number;
+};
+
+export function generalLineRows(
+  days: string[],
+  series: StatsGeneralSeries[],
+): GeneralLineRow[] {
+  return days.map((ymd, i) => {
+    const row: GeneralLineRow = { ymd };
+    for (const item of series) {
+      row[item.key] = item.points[i]?.workDurationMs ?? 0;
+    }
+    return row;
+  });
 }

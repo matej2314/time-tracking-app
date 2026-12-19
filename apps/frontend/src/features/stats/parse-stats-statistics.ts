@@ -7,6 +7,9 @@ import type {
   StatsFocusBucketKey,
   StatsForWhomBucket,
   StatsForWhomSeries,
+  StatsGeneral,
+  StatsGeneralEmployerCount,
+  StatsGeneralSeries,
   StatsHeatmapCell,
   StatsKpi,
   StatsPeriodComparison,
@@ -363,9 +366,83 @@ function parseFilterOptions(raw: unknown): StatsFilterOptions | null {
   };
 }
 
+function parseGeneralCount(raw: unknown): StatsGeneralEmployerCount | null {
+  if (!isRecord(raw) || typeof raw.key !== "string") return null;
+  if (typeof raw.name !== "string") return null;
+  if (typeof raw.employerIsSystem !== "boolean") return null;
+  if (!isNum(raw.projectCount)) return null;
+  return {
+    key: raw.key,
+    name: raw.name,
+    employerIsSystem: raw.employerIsSystem,
+    projectCount: raw.projectCount,
+  };
+}
+
+function parseGeneralSeries(raw: unknown): StatsGeneralSeries | null {
+  if (!isRecord(raw) || typeof raw.key !== "string") return null;
+  if (typeof raw.name !== "string") return null;
+  if (typeof raw.employerIsSystem !== "boolean") return null;
+  if (!Array.isArray(raw.points)) return null;
+  const points: StatsGeneralSeries["points"] = [];
+  for (const item of raw.points) {
+    if (
+      !isRecord(item) ||
+      typeof item.ymd !== "string" ||
+      !isNum(item.workDurationMs)
+    ) {
+      return null;
+    }
+    points.push({ ymd: item.ymd, workDurationMs: item.workDurationMs });
+  }
+  return {
+    key: raw.key,
+    name: raw.name,
+    employerIsSystem: raw.employerIsSystem,
+    points,
+  };
+}
+
+function parseGeneral(raw: unknown): StatsGeneral | null {
+  if (!isRecord(raw)) return null;
+  if (
+    !Array.isArray(raw.employerProjectCounts) ||
+    !Array.isArray(raw.days) ||
+    !Array.isArray(raw.employerHours) ||
+    !Array.isArray(raw.projectHours)
+  ) {
+    return null;
+  }
+  const employerProjectCounts: StatsGeneralEmployerCount[] = [];
+  for (const item of raw.employerProjectCounts) {
+    const parsed = parseGeneralCount(item);
+    if (parsed == null) return null;
+    employerProjectCounts.push(parsed);
+  }
+  const days: string[] = [];
+  for (const item of raw.days) {
+    if (typeof item !== "string") return null;
+    days.push(item);
+  }
+  const employerHours: StatsGeneralSeries[] = [];
+  for (const item of raw.employerHours) {
+    const parsed = parseGeneralSeries(item);
+    if (parsed == null) return null;
+    employerHours.push(parsed);
+  }
+  const projectHours: StatsGeneralSeries[] = [];
+  for (const item of raw.projectHours) {
+    const parsed = parseGeneralSeries(item);
+    if (parsed == null) return null;
+    projectHours.push(parsed);
+  }
+  return { employerProjectCounts, days, employerHours, projectHours };
+}
+
 export function parseStatsStatistics(raw: unknown): StatsStatistics | null {
   if (!isRecord(raw)) return null;
   const kpi = parseKpi(raw.kpi);
+  const general = parseGeneral(raw.general);
   const forWhom = parseForWhom(raw.forWhom);
   const sankey = parseSankey(raw.sankey);
   const heatmap = parseHeatmap(raw.heatmap);
@@ -377,6 +454,7 @@ export function parseStatsStatistics(raw: unknown): StatsStatistics | null {
   const filterOptions = parseFilterOptions(raw.filterOptions);
   if (
     kpi == null ||
+    general == null ||
     forWhom == null ||
     sankey == null ||
     heatmap == null ||
@@ -391,6 +469,7 @@ export function parseStatsStatistics(raw: unknown): StatsStatistics | null {
   }
   return {
     kpi,
+    general,
     forWhom,
     sankey,
     heatmap,

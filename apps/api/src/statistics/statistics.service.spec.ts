@@ -508,6 +508,44 @@ describe("StatisticsService.stats", () => {
     expect(result.kpi.noTaskWorkDurationMs).toBe(1_800_000);
   });
 
+  it("keeps general groups independent of projectId filter", async () => {
+    const prisma = statsPrisma([
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-08T10:00:00.000Z",
+        endedAt: "2026-03-08T11:00:00.000Z",
+        projectId: projectA,
+      }),
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-08T12:00:00.000Z",
+        endedAt: "2026-03-08T12:30:00.000Z",
+        projectId: projectB,
+        projectName: "Beta",
+        trackingId: trackingOpen,
+      }),
+    ]);
+    prisma.project.findMany.mockResolvedValue([
+      {
+        id: projectA,
+        name: "Alpha",
+        deletedAt: null,
+        employerId: employerA,
+        employer: { id: employerA, name: "Emp", isSystem: false },
+      },
+    ]);
+    const service = new StatisticsService(prisma as never);
+
+    const unfiltered = await service.stats(userId);
+    const filtered = await service.stats(userId, { projectId: projectA });
+
+    expect(filtered.kpi.workDurationMs).toBe(3_600_000);
+    expect(unfiltered.kpi.workDurationMs).toBe(5_400_000);
+    expect(filtered.general).toEqual(unfiltered.general);
+    expect(filtered.general.employerProjectCounts[0]?.projectCount).toBe(1);
+    expect(filtered.general.projectHours).toHaveLength(2);
+  });
+
   it("counts settlement from sheet presence and isSynced", async () => {
     const prisma = statsPrisma([
       statsRow({

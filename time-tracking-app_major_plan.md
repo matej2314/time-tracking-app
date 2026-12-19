@@ -2440,6 +2440,134 @@
 
 ---
 
+## Faza 42 — Zwijane sekcje wykresów na `/stats`
+
+**Status:** `WYKONANY`
+
+**Opis:** Refaktor układu `/stats` względem Fazy 41 (`WYKONANY`) i jej milestone `OSIĄGNIĘTY` — **bez** przepisywania kroków 40.x i 41.x. Trzy zwijane sekcje wykresów wg zaktualizowanego `docs/frontend_ux.md` i `SPEC-FRONTEND.md` F-23: **„Statystyki czasu”**, **„Charakterystyka pracy”**, **„Statystyki porównawcze”**. PageHead, filtry i KPI zostają nad sekcjami. API / BFF `GET /statistics/stats` bez zmian. Kontrakt: `docs/frontend_ux.md`, `docs/dictionary.md`, `docs/dokumentacja_koncepcyjna.md`, `docs/data_flow.md`, `docs/dokumentacja_komunikacji.md`, `SPEC-FRONTEND.md` F-23, `SPEC-KOMUNIKACJA.md` F-18.
+
+**DoD (faza):**
+
+- Na `/stats` z danymi obserwowalne trzy zwijane sekcje w kanonicznej kolejności i składzie; start z otwartą tylko **„Statystyki czasu”**.
+- Otwarcie jednej sekcji zamyka pozostałe; stan sekcji nie jest zapisywany.
+- PageHead, filtry i KPI zawsze widoczne; filtry nadal obowiązują cały widok.
+- Kontrakt `GET /statistics/stats`, `day` i `summary` bez zmian; brak mutacji na `/stats`.
+
+### Krok 42.1 — UI zwijanych sekcji `/stats`
+
+**Status:** `WYKONANY`
+
+**Opis:** Układ `/stats`: po KPI trzy sekcje ze zwijaniem nagłówek + strzałka (ten sam rodzaj co bloki `/home` i `/summary`); skład i kolejność bloków wewnątrz sekcji wg F-23. Stan startowy, wyłączność otwartej sekcji, brak pamięci stanu. Empty bez sekcji wykresów; porównanie okresów nadal ukryte bez `from`/`to`. Odniesienie: Krok 41.3 (`WYKONANY`) — refaktor prezentacji tej powierzchni, nie nowa trasa.
+
+**DoD (krok):**
+
+- Obserwowalne wg zaktualizowanego F-23 na widoku z danymi: start, wyłączność, skład sekcji.
+
+### Krok 42.2 — i18n etykiet sekcji
+
+**Status:** `WYKONANY`
+
+**Opis:** Etykiety trzech sekcji z katalogu PL/EN: **„Statystyki czasu”** / **„Time statistics”**, **„Charakterystyka pracy”** / **„Work characteristics”**, **„Statystyki porównawcze”** / **„Comparative statistics”**. Nazwy bloków wykresów bez zmian. Odniesienie: Krok 40.3 / Faza 36 (`WYKONANY`) — rozszerzenie katalogu, nie nowy mechanizm i18n.
+
+**DoD (krok):**
+
+- Chrome `/stats` pokazuje etykiety sekcji z katalogu w `pl` i `en`.
+
+### Krok 42.3 — Brak zmian kontraktu `GET /statistics/stats`
+
+**Status:** `WYKONANY`
+
+**Opis:** Query, auth, BFF `/api/statistics/stats` i payload bez nowych pól stanu sekcji. Zwijanie i ziarno „Podział czasu pracy” zostają lokalne w UI. Odniesienie: Kroki 41.1 / 41.2 (`WYKONANY`) — kontrakt bez ruszania.
+
+**DoD (krok):**
+
+- F-18 bez nowego pola i bez nowego endpointu.
+
+### Krok 42.4 — Smoke i regresja bez nowego obowiązku E2E
+
+**Status:** `WYKONANY`
+
+**Opis:** Integracja `GET /statistics/stats` bez nowych asercji payloadu. Smoke wejścia na `/stats` z raila zostaje opcjonalny i nie zastępuje ścieżki krytycznej. Brak nowego obowiązku E2E rozwijania sekcji. Odniesienie: Krok 41.4 (`WYKONANY`).
+
+**DoD (krok):**
+
+- `day` / `summary` bez regresji; smoke raila nie zastępuje ścieżki krytycznej.
+
+---
+
+## MILESTONE — Zwijane sekcje wykresów na `/stats`
+
+**Status:** `OSIĄGNIĘTY`
+
+**Opis:** Bramka po **Fazie 42**. Na `/stats` z danymi: PageHead, filtry i KPI nad trzema zwijanymi sekcjami; start z otwartą tylko **„Statystyki czasu”**; otwarcie jednej zamyka pozostałe; brak zapisu stanu sekcji. Payload `GET /statistics/stats` bez zmian. Milestone’y Faz 40 i 41 zostają `OSIĄGNIĘTY`.
+
+---
+
+## Faza 43 — Sekcja „Statystyki ogólne” na `/stats`
+
+**Status:** `WYKONANY`
+
+**Opis:** Refaktor powierzchni `/stats` i payloadu `GET /statistics/stats` względem Fazy 42 (`WYKONANY`) i jej milestone `OSIĄGNIĘTY` — **bez** przepisywania kroków 40.x–42.x. Po legalizacji docs/SPEC: cztery zwijane sekcje, trzy wykresy **„Statystyki ogólne”**, rozszerzony payload, start accordion z otwartą tylko **„Statystyki ogólne”**, empty wg kontraktu. KPI i sekcje 2–4 bez zmiany semantyki poza przesunięciem startu. Kontrakt: `docs/frontend_ux.md`, `docs/dictionary.md`, `docs/dokumentacja_koncepcyjna.md`, `docs/data_flow.md`, `docs/dokumentacja_komunikacji.md`, `docs/architektura.md`, `docs/testy.md`, `SPEC-FRONTEND.md` F-23, `SPEC-KOMUNIKACJA.md` F-18, `SPEC-TESTY.md` F-2b, `SPEC-GRANICE.md` F-15.
+
+**DoD (faza):**
+
+- Na `/stats` obserwowalne cztery zwijane sekcje; start z otwartą tylko **„Statystyki ogólne”**.
+- Trzy wykresy ogólne z payloadu `GET /statistics/stats`; UI nie sumuje listy ani katalogu.
+- Brak mutacji na `/stats`.
+
+### Krok 43.1 — Kontrakt shared + rozszerzenie `GET /statistics/stats`
+
+**Status:** `WYKONANY`
+
+**Opis:** W istniejącym module `statistics`: grupy ogólne w `GET /statistics/stats`; query nazw bez zmian; `day` / `summary` bez zmian. Odniesienie: Kroki 41.1 / 42.3 (`WYKONANY`) — rozszerzenie kontraktu, nie nowy endpoint.
+
+**DoD (krok):**
+
+- Payload niesie grupy pod trzy wykresy **„Statystyki ogólne”**; query widoku nie zawęża tych grup.
+- `GET /statistics/day` i `GET /statistics/summary` bez zmian.
+
+### Krok 43.2 — BFF lustro `/api/statistics/stats` bez zmiany ścieżki
+
+**Status:** `WYKONANY`
+
+**Opis:** BFF nadal cienkie proxy `/api/statistics/stats` (Zod + forward query); bez zmiany ścieżki i bez reguł domenowych. Odniesienie: Krok 41.2 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Ścieżka BFF bez zmian; UI czyta rozszerzony payload przez to samo lustro.
+
+### Krok 43.3 — UI `/stats`: cztery sekcje, wykresy ogólne, i18n etykiet, empty i accordion
+
+**Status:** `WYKONANY`
+
+**Opis:** Układ `/stats`: cztery sekcje, wykresy **„Statystyki ogólne”**, etykiety PL/EN, empty i accordion wg F-23. Odniesienie: Kroki 41.3 / 42.1 / 42.2 (`WYKONANY`) — refaktor prezentacji tej powierzchni, nie nowa trasa.
+
+**DoD (krok):**
+
+- Start: otwarta tylko **„Statystyki ogólne”**; trzy wykresy ogólne z payloadu.
+- Empty i accordion zgodne z F-23; UI nie liczy wykresów ogólnych z katalogu ani listy.
+
+### Krok 43.4 — Integracja payloadu + brak regresji `day` / `summary`
+
+**Status:** `WYKONANY`
+
+**Opis:** Integracja `GET /statistics/stats`: asercje grup ogólnych i niezależności od query; dotychczasowe asercje zostają. Kontrakt `day` / `summary` bez regresji. Odniesienie: Krok 42.4 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Happy path wymaga grup ogólnych; stary payload bez tych grup nie spełnia asercji.
+- `day` / `summary` bez regresji.
+
+---
+
+## MILESTONE — Sekcja „Statystyki ogólne” na `/stats`
+
+**Status:** `OSIĄGNIĘTY`
+
+**Opis:** Bramka po **Fazie 43**. Na `/stats`: PageHead, filtry i KPI nad czterema zwijanymi sekcjami; start z otwartą tylko **„Statystyki ogólne”**; payload `GET /statistics/stats` niesie grupy ogólne. Milestone’y Faz 40–42 zostają `OSIĄGNIĘTY`.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -2453,7 +2581,7 @@
 | Frontend (Edytuj projekt + taski; select taska przy starcie; linia kontekstu pod licznikiem z opcjonalnym taskiem; statystyki dzienne na `/home`; Statystyki na `/summary`; widok `/stats`; modal Klucze API) | `frontend_ux.md` | `SPEC-FRONTEND.md` |
 | Statystyki dzienne (`statistics`, blok na `/home`) | `architektura.md`, `dictionary.md`, komunikacja, data_flow, frontend_ux | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Statystyki na `/summary` (`GET /statistics/summary`) | frontend_ux, komunikacja, data_flow, dictionary, koncepcja, architektura | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
-| Widok `/stats` + `GET /statistics/stats` (Faza 40 — pierwsze wdrożenie; Faza 41 — przebudowa na pełny rdzeń analityczny: nowy payload, cięcie doby, bloki od „Dla kogo” do „Gotowość rozliczenia”; nie obejmuje daily/summary stats) | `frontend_ux.md`, `dokumentacja_komunikacji.md`, `data_flow.md`, `dictionary.md`, koncepcja, `architektura.md`, `testy.md` | `SPEC-KOMUNIKACJA.md` F-18, `SPEC-FRONTEND.md` F-23, `SPEC-TESTY.md`, `SPEC-GRANICE.md` F-15 |
+| Widok `/stats` + `GET /statistics/stats` (Faza 40 — pierwsze wdrożenie; Faza 41 — przebudowa na pełny rdzeń analityczny: nowy payload, cięcie doby, bloki od „Dla kogo” do „Gotowość rozliczenia”; Faza 42 — zwijane sekcje UI; payload F-18 bez zmian; Faza 43 — sekcja ogólna, grupy payloadu, cztery sekcje; nie obejmuje daily/summary stats) | `frontend_ux.md`, `dokumentacja_komunikacji.md`, `data_flow.md`, `dictionary.md`, koncepcja, `architektura.md`, `testy.md` | `SPEC-KOMUNIKACJA.md` F-18, `SPEC-FRONTEND.md` F-23, `SPEC-TESTY.md`, `SPEC-GRANICE.md` F-15 |
 | Ręczne interwały dnia (`/home`, Faza 20.6) | koncepcja, frontend_ux, komunikacja, data_flow, dictionary, sheets_integracja | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md` |
 | Usuń Interval z `/summary` (`DELETE /intervals/:intervalId`, Faza 20.7) | frontend_ux, koncepcja, dictionary, data_flow, komunikacja | `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md` |
 | Zapis nowego wiersza Sheets przez update (Faza 20.8) | `sheets_integracja.md`, `data_flow.md`, `dokumentacja_komunikacji.md`, `testy.md` | `SPEC-SHEETS.md` |

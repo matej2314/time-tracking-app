@@ -26,9 +26,11 @@ import type {
   StatsSankey,
   StatsSankeyLink,
   StatsSankeyNode,
+  StatsGeneral,
   StatsSettlement,
   StatsStatistics,
 } from "@time-tracking/shared";
+import { generalFrom, type StatsCatalogProject } from "./general-stats";
 
 export type StatsAggRow = {
   type: "work" | "pause";
@@ -513,16 +515,26 @@ export function aggregateStats(input: {
   rangeRows: StatsAggRow[];
   filteredRows: StatsAggRow[];
   comparison: StatsPeriodComparison | null;
+  closedRows: StatsAggRow[];
+  catalog: StatsCatalogProject[];
+  now?: Date;
 }): StatsStatistics {
-  const { rangeRows, filteredRows, comparison } = input;
+  const { rangeRows, filteredRows, comparison, closedRows, catalog, now } =
+    input;
   const forWhom: StatsForWhomSeries = {
     daily: forWhomSeries(filteredRows, "daily"),
     weekly: forWhomSeries(filteredRows, "weekly"),
     monthly: forWhomSeries(filteredRows, "monthly"),
     all: forWhomSeries(filteredRows, "all"),
   };
+  const general: StatsGeneral = generalFrom({
+    closedRows,
+    catalog,
+    ...(now !== undefined ? { now } : {}),
+  });
   return {
     kpi: kpiFrom(filteredRows),
+    general,
     forWhom,
     sankey: sankeyFrom(filteredRows),
     heatmap: heatmapFrom(filteredRows),

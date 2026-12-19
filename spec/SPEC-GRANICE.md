@@ -1,7 +1,7 @@
 ---
-wersja: 12
+wersja: 13
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-18
+data_modyfikacji: 2026-12-19
 ---
 
 # SPEC — Granice i monorepo
@@ -47,9 +47,11 @@ F-14. Start procesów **api** i **worker**: `ConfigModule.forRoot` + walidacja e
 
 **Zmiana względem:** milczenie SPEC o odczycie env wyłącznie przez `ConfigModule` przy starcie (bez normy `ConfigService` w providerach). Obowiązuje F-14 wg `docs/architektura.md` / `docs/deployment.md`.
 
-F-15. Agregacja odczytu `stats` zostaje w istniejącym `apps/api/src/statistics/` oraz kontrakcie `packages/shared/src/statistics/`. **Bez** nowego brand ID, **bez** nowego procesu, **bez** nowej tabeli. Dopuszczalny feature folder frontendu pod widok `/stats` zgodny z `docs/architektura_katalogi_pliki.md` — bez nowego drzewa obowiązkowego poza tym.
+F-15. Agregacja odczytu `stats` zostaje w istniejącym `apps/api/src/statistics/` oraz kontrakcie `packages/shared/src/statistics/`. Dopuszczalny odczyt katalogu projektów w tym module pod grupy ogólne (liczba projektów). **Bez** nowego brand ID, **bez** nowego procesu, **bez** nowej tabeli. Dopuszczalny feature folder frontendu pod widok `/stats` zgodny z `docs/architektura_katalogi_pliki.md` — bez nowego drzewa obowiązkowego poza tym.
 
 **Zmiana względem:** trzy procesy bez wzmianki o agregacji `stats` w module `statistics`. Obowiązuje F-15 wg `docs/architektura.md`. Granice procesów bez zmian; statistics nadal w api.
+
+**Zmiana względem:** F-15 bez wzmianki o liczbie projektów katalogu w agregacie `stats`. Obowiązuje dopuszczalny odczyt katalogu projektów w module `statistics` pod grupy ogólne; bez przenoszenia liczenia do frontendu; bez nowego procesu / tabeli.
 
 ## Norma implementacji
 
@@ -128,7 +130,7 @@ F-15. Agregacja odczytu `stats` zostaje w istniejącym `apps/api/src/statistics/
 - [ ] Test lub review: niedozwolone przejście sesji odrzucone poza warstwą UI.
 - [ ] Worker obsługuje joby Sheets wyłącznie przez port; api nie zawiera wywołań Google API.
 - [ ] Brak Zod i class-validator w `packages/shared` (grep / lint granicy pakietu).
-- [ ] Po refaktorach katalogowych: obecne są (lub jawny plan w toku do) `api/src/{logging,config,common,statistics,day-feed}`, `frontend/src/features/*` (w tym `day-feed` / `day-stats`; opcjonalnie feature folder `/stats`), `frontend/locale/{pl,en}.json`, `shared/src/{ids,session,sheets,day-feed,statistics}` zgodnie z docs katalogów. Agregacja `stats` w `api/src/statistics` (F-15); bez nowego procesu.
+- [ ] Po refaktorach katalogowych: obecne są (lub jawny plan w toku do) `api/src/{logging,config,common,statistics,day-feed}`, `frontend/src/features/*` (w tym `day-feed` / `day-stats`; opcjonalnie feature folder `/stats`), `frontend/locale/{pl,en}.json`, `shared/src/{ids,session,sheets,day-feed,statistics}` zgodnie z docs katalogów. Agregacja `stats` w `api/src/statistics` (F-15), w tym odczyt katalogu pod grupy ogólne; bez nowego drzewa obowiązkowego; bez nowego procesu.
 - [ ] Message catalog UI wyłącznie w `apps/frontend/locale/` — brak równoległego katalogu tłumaczeń UI w api/worker.
 - [ ] Review TS: serwisy trackingu/projektów przyjmują brandowane ID; `as*` tylko na granicach.
 - [ ] Api i worker: pino podpięte pod Nest logger; `/metrics` odpowiada tekstem Prometheus na obu procesach.
