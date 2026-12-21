@@ -24,6 +24,12 @@ import {
   type SheetsChartRow,
 } from "@/features/stats/stats-chart-data";
 import { formatDuration } from "@/features/tracking/tracking-format";
+import {
+  STATS_SERIES_GOLD,
+  STATS_SERIES_ROSE,
+  STATS_SERIES_TEAL,
+  assignStatsSeriesColors,
+} from "@/features/stats/stats-series-colors";
 import type {
   StatsDayShape,
   StatsForWhomBucket,
@@ -69,9 +75,9 @@ export function StatsForWhomChart({
     <div data-testid="stats-for-whom-chart">
       <ChartLegend
         items={[
-          { fillClass: "bg-primary", label: clientsLabel },
-          { fillClass: "bg-(--day-shape-gap)", label: ownLabel },
-          { fillClass: "bg-muted-foreground", label: noneLabel },
+          { color: STATS_SERIES_TEAL, label: clientsLabel },
+          { color: STATS_SERIES_GOLD, label: ownLabel },
+          { color: STATS_SERIES_ROSE, label: noneLabel },
         ]}
       />
       <div className="h-60 w-full">
@@ -89,22 +95,22 @@ export function StatsForWhomChart({
               dataKey="clientsWorkDurationMs"
               name={clientsLabel}
               stackId="whom"
-              fill="var(--primary)"
-              activeBar={{ ...BAR_ACTIVE, fill: "var(--primary)" }}
+              fill={STATS_SERIES_TEAL}
+              activeBar={{ ...BAR_ACTIVE, fill: STATS_SERIES_TEAL }}
             />
             <Bar
               dataKey="ownWorkDurationMs"
               name={ownLabel}
               stackId="whom"
-              fill="var(--day-shape-gap)"
-              activeBar={{ ...BAR_ACTIVE, fill: "var(--day-shape-gap)" }}
+              fill={STATS_SERIES_GOLD}
+              activeBar={{ ...BAR_ACTIVE, fill: STATS_SERIES_GOLD }}
             />
             <Bar
               dataKey="noEmployerWorkDurationMs"
               name={noneLabel}
               stackId="whom"
-              fill="var(--muted-foreground)"
-              activeBar={{ ...BAR_ACTIVE, fill: "var(--muted-foreground)" }}
+              fill={STATS_SERIES_ROSE}
+              activeBar={{ ...BAR_ACTIVE, fill: STATS_SERIES_ROSE }}
             />
           </BarChart>
         </ResponsiveContainer>
@@ -349,26 +355,13 @@ export function StatsDayShapeChart({
 }): ReactElement {
   return (
     <div data-testid="stats-day-shape-chart">
-      <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block size-2.5 bg-primary" aria-hidden />
-          {workLabel}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            className="inline-block size-2.5 bg-muted-foreground"
-            aria-hidden
-          />
-          {pauseLabel}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            className="inline-block size-2.5 bg-(--day-shape-gap)"
-            aria-hidden
-          />
-          {gapLabel}
-        </span>
-      </div>
+      <ChartLegend
+        items={[
+          { color: STATS_SERIES_TEAL, label: workLabel },
+          { color: STATS_SERIES_GOLD, label: pauseLabel },
+          { color: STATS_SERIES_ROSE, label: gapLabel },
+        ]}
+      />
       <div className="h-60 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={days}>
@@ -383,19 +376,19 @@ export function StatsDayShapeChart({
               dataKey="workDurationMs"
               name={workLabel}
               stackId="day"
-              fill="var(--primary)"
+              fill={STATS_SERIES_TEAL}
             />
             <Bar
               dataKey="pauseDurationMs"
               name={pauseLabel}
               stackId="day"
-              fill="var(--muted-foreground)"
+              fill={STATS_SERIES_GOLD}
             />
             <Bar
               dataKey="gapDurationMs"
               name={gapLabel}
               stackId="day"
-              fill="var(--day-shape-gap)"
+              fill={STATS_SERIES_ROSE}
             />
           </BarChart>
         </ResponsiveContainer>
@@ -432,14 +425,25 @@ export function StatsFocusHistChart({
 function ChartLegend({
   items,
 }: {
-  items: { fillClass: string; label: string }[];
+  items: { fillClass?: string; color?: string; label: string }[];
 }): ReactElement {
   return (
     <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
       {items.map((item) => (
-        <span key={item.label} className="inline-flex items-center gap-1.5">
+        <span
+          key={item.label}
+          className="inline-flex items-center gap-1.5"
+          style={item.color === undefined ? undefined : { color: item.color }}
+        >
           <span
-            className={`inline-block size-2.5 ${item.fillClass}`}
+            className={
+              item.color === undefined
+                ? `inline-block size-2.5 ${item.fillClass ?? ""}`
+                : "inline-block size-2.5"
+            }
+            style={
+              item.color === undefined ? undefined : { background: item.color }
+            }
             aria-hidden
           />
           {item.label}
@@ -606,10 +610,7 @@ export function StatsComparisonCharts({
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <div
-        className="mt-3 h-65 w-full"
-        data-testid="stats-comparison-shares"
-      >
+      <div className="mt-3 h-65 w-full" data-testid="stats-comparison-shares">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={shareRows}>
             <XAxis
@@ -704,9 +705,9 @@ export function StatsSheetsChart({
     <div data-testid="stats-sheets-chart">
       <ChartLegend
         items={[
-          { fillClass: "bg-primary", label: syncedLabel },
-          { fillClass: "bg-(--chart-2)", label: pendingLabel },
-          { fillClass: "bg-muted-foreground", label: noSheetLabel },
+          { color: STATS_SERIES_TEAL, label: syncedLabel },
+          { color: STATS_SERIES_GOLD, label: pendingLabel },
+          { color: STATS_SERIES_ROSE, label: noSheetLabel },
         ]}
       />
       <div className="h-24 w-full">
@@ -729,22 +730,22 @@ export function StatsSheetsChart({
               dataKey="syncedPct"
               name={syncedLabel}
               stackId="sheets"
-              fill="var(--primary)"
-              activeBar={{ ...BAR_ACTIVE, fill: "var(--primary)" }}
+              fill={STATS_SERIES_TEAL}
+              activeBar={{ ...BAR_ACTIVE, fill: STATS_SERIES_TEAL }}
             />
             <Bar
               dataKey="pendingPct"
               name={pendingLabel}
               stackId="sheets"
-              fill="var(--chart-2)"
-              activeBar={{ ...BAR_ACTIVE, fill: "var(--chart-2)" }}
+              fill={STATS_SERIES_GOLD}
+              activeBar={{ ...BAR_ACTIVE, fill: STATS_SERIES_GOLD }}
             />
             <Bar
               dataKey="noSheetPct"
               name={noSheetLabel}
               stackId="sheets"
-              fill="var(--muted-foreground)"
-              activeBar={{ ...BAR_ACTIVE, fill: "var(--muted-foreground)" }}
+              fill={STATS_SERIES_ROSE}
+              activeBar={{ ...BAR_ACTIVE, fill: STATS_SERIES_ROSE }}
             />
           </BarChart>
         </ResponsiveContainer>
@@ -752,13 +753,6 @@ export function StatsSheetsChart({
     </div>
   );
 }
-
-const LINE_STROKES = [
-  "var(--primary)",
-  "var(--chart-2)",
-  "var(--muted-foreground)",
-  "var(--day-shape-gap)",
-] as const;
 
 export function StatsEmployerProjectCountChart({
   buckets,
@@ -803,18 +797,12 @@ export function StatsCumulativeHoursChart({
   rows: { ymd: string;[key: string]: string | number }[];
   series: { key: string; label: string }[];
 }): ReactElement {
+  const colors = assignStatsSeriesColors(series.map((item) => item.key));
   return (
     <div data-testid={testId}>
       <ChartLegend
         items={series.map((item, index) => ({
-          fillClass:
-            index % 4 === 0
-              ? "bg-primary"
-              : index % 4 === 1
-                ? "bg-(--chart-2)"
-                : index % 4 === 2
-                  ? "bg-muted-foreground"
-                  : "bg-(--day-shape-gap)",
+          color: colors[index] ?? STATS_SERIES_TEAL,
           label: item.label,
         }))}
       />
@@ -837,7 +825,7 @@ export function StatsCumulativeHoursChart({
                 type="monotone"
                 dataKey={item.key}
                 name={item.label}
-                stroke={LINE_STROKES[index % LINE_STROKES.length]}
+                stroke={colors[index] ?? STATS_SERIES_TEAL}
                 dot={false}
               />
             ))}

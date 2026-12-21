@@ -1,17 +1,17 @@
 # Graph Report - time-tracking-app  (2026-12-21)
 
 ## Corpus Check
-- 407 files · ~290,164 words
+- 408 files · ~290,279 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 23 file(s) not represented in the graph (top: (none) 10, .dev 3, .ttf 3)
 
 ## Summary
-- 3926 nodes · 6466 edges · 255 communities (232 shown, 21 thin omitted)
+- 3933 nodes · 6483 edges · 245 communities (222 shown, 21 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 127 edges (avg confidence: 0.83)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `58ecefdf`
+- Built from commit: `55175862`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -63,10 +63,10 @@
 - Time Tracking App — feature plan: Faza 10 feed dnia + SSE na `/home`
 - KROK 1 — Nest: moduł `export` (DTO, service DB→xlsx, controller)
 - KROK 1 — OAuth Sheets (oddzielony od auth UI)
-- google-login.service.ts
+- auth.controller.ts
 - dependencies
 - SPEC — Frontend / UX
-- PrismaService
+- health.controller.ts
 - SPEC — Integracja Sheets
 - pretest-integration-db.sh
 - EmployersService
@@ -103,7 +103,7 @@
 - sheets/callback/route.ts
 - Time Tracking App — feature plan: Faza 20.7 Usuń Interval z `/summary`
 - QueueService
-- AuthUser
+- middleware.ts
 - Time Tracking App — feature plan: Faza 9 mutacje Tracking + sync wierszy + `/summary`
 - devDependencies
 - Time Tracking App — feature plan: Faza 12 multi-user
@@ -144,7 +144,7 @@
 - terminus.stub.ts
 - delay
 - google-refresh-token.ts
-- api-fetch.ts
+- use-day-feed.ts
 - WorkerEnv
 - sheets.service.ts
 - FAZA 1 — Modal „Zadania” + create UX (major Faza 24)
@@ -166,7 +166,7 @@
 - cookies.ts
 - Faza 17 — Create projektu: opcjonalne `githubUrl`
 - stats-slice.ts
-- CurrentUser
+- AuthUser
 - Faza 25 — Paginacja listy arkuszy (`/sheets`)
 - Faza 18 — Create projektu: opcjonalny pracodawca + projekt własny (`self`)
 - Time Tracking App — feature plan: Faza 20 motyw w menu + wyrównanie dropdown
@@ -199,11 +199,11 @@
 - sheets-oauth.service.ts
 - Faza 31 — Design system + shell (rail, PageHead, menu) pod mockup 1
 - Time Tracking App — feature plan: Faza 27 (`keyHash` compact)
-- auth.service.ts
+- projects/route.ts
 - react
 - Faza 30 — Pływający box interwału (poza `/home`)
 - Faza 24 — Modal „Zadania” na `/projects` (rozdzielenie od Edytuj)
-- projects.service.ts
+- projects.service.spec.ts
 - pg-boss/package.json
 - app-shell.tsx
 - Faza 32 — `/home`: Ribbon, spine, connected controls, stats chart
@@ -212,7 +212,7 @@
 - Faza 20.5 — Statystyki dzienne na `/home`
 - Contractor
 - Faza 33 — Katalog: `Employer.note` + prezentacja stack/GitHub (+ API/BFF)
-- SheetsPage
+- sheets/route.ts
 - create
 - day-ribbon.tsx
 - Faza 26 — Klucze API per użytkownik
@@ -227,7 +227,7 @@
 - migrationStore.js
 - scripts
 - tracking.service.spec.ts
-- http-exception.filter.ts
+- api.integration.spec.ts
 - devDependencies
 - mocha
 - pg-boss/README.md
@@ -236,34 +236,24 @@
 - PostgresInterval
 - TrackingService
 - Faza 40 — Widok `/stats` i `GET /statistics/stats`
-- DayFeedHub
+- PrismaService
 - Db
-- api.integration.spec.ts
+- summary/route.ts
 - parse-stats-statistics.ts
-- CreateEmployerDto
-- export-panel.tsx
-- SheetsOauthService
-- GoogleLoginService
+- manual/route.ts
 - Faza 6 — Create katalogu w modalu (`/employers`, `/projects`)
-- queue.service.ts
 - meetsRegisterPasswordPolicy
 - SheetsPort
 - Faza 43 — Sekcja „Statystyki ogólne” na `/stats`
-- DayFeedController
 - Faza 42 — Zwijane sekcje wykresów na `/stats`
 - repository
 - bugs
 - projects/[id]/route.ts
 - manager.js
-- RegisterDto
 - standard
 - ApiEnv
 - ExportService
-- auth-register.integration.spec.ts
 - Faza 44 — Drill-down dnia na „Kiedy pracuję” (`/stats`)
-- IntervalsController
-- intervals/route.ts
-- [intervalId]/route.ts
 - Faza 11 — Eksport `.xlsx` (`/export`)
 - Faza 19 — Document title widoków `(app)`
 - Faza 27 — `ApiKeys.keyHash` bez polityki scrypt w DB
@@ -297,15 +287,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (255 total, 21 thin omitted)
+## Communities (245 total, 21 thin omitted)
 
 ### Community 0 - "Frontend / UX — Time Tracking App"
 Cohesion: 0.12
 Nodes (15): Bramki sesji UI (`/` i `(app)`), Design system (mockup 1), Document title (`metadata.title`), Frontend / UX — Time Tracking App, Język UI (i18n), Kolor i motywy, Komponenty, Ogólne warunki (responsywność i dostępność) (+7 more)
 
 ### Community 1 - "StatisticsController"
-Cohesion: 0.12
-Nodes (15): StatsStatisticsQueryDto, IsIn, IsISO8601, IsOptional, IsUUID, SummaryStatisticsQueryDto, IsIn, IsISO8601 (+7 more)
+Cohesion: 0.10
+Nodes (17): DayStatisticsQueryDto, IsISO8601, StatsStatisticsQueryDto, IsIn, IsISO8601, IsOptional, IsUUID, SummaryStatisticsQueryDto (+9 more)
 
 ### Community 2 - "worker/package.json"
 Cohesion: 0.06
@@ -316,8 +306,8 @@ Cohesion: 0.04
 Nodes (47): description, devDependencies, eslint, @eslint/js, globals, @types/node, typescript, typescript-eslint (+39 more)
 
 ### Community 4 - "stats-charts.tsx"
-Cohesion: 0.07
-Nodes (41): ComparisonBarRow, comparisonDurationRows(), comparisonShareRows(), GeneralLineRow, generalLineRows(), sharePercent(), sheetsChartRow, sheetsTotal() (+33 more)
+Cohesion: 0.06
+Nodes (47): ComparisonBarRow, comparisonDurationRows(), comparisonShareRows(), GeneralLineRow, sharePercent(), sheetsChartRow, axisDuration(), BAR_ACTIVE (+39 more)
 
 ### Community 5 - "api/package.json"
 Cohesion: 0.06
@@ -332,8 +322,8 @@ Cohesion: 0.45
 Nodes (4): resolveOwnerRefreshToken(), resolveOwnerSheetsAuth(), KEY, SHEETS_PORT
 
 ### Community 8 - "stats-panel.tsx"
-Cohesion: 0.09
-Nodes (30): buildStatsQuery(), loadStatsStatistics(), StatsQueryFilters, isoToYmdDots(), ymdDots(), StatsCumulativeHoursChart(), StatsForWhomChart(), calendarDaysForRange() (+22 more)
+Cohesion: 0.12
+Nodes (25): buildStatsQuery(), loadStatsStatistics(), StatsQueryFilters, generalLineRows(), isoToYmdDots(), sheetsTotal(), ymdDots(), StatsCumulativeHoursChart() (+17 more)
 
 ### Community 9 - "components.json"
 Cohesion: 0.09
@@ -416,16 +406,16 @@ Cohesion: 0.33
 Nodes (5): collection, compilerOptions, deleteOutDir, $schema, sourceRoot
 
 ### Community 30 - "projects-panel.tsx"
-Cohesion: 0.12
-Nodes (25): AuthTab, LoginFormProps, Button(), Dialog(), DialogClose(), DialogContent(), DialogFooter(), DialogHeader() (+17 more)
+Cohesion: 0.10
+Nodes (36): AuthTab, LoginFormProps, Button(), Collapse(), Dialog(), DialogClose(), DialogContent(), DialogFooter() (+28 more)
 
 ### Community 31 - "worker/nest-cli.json"
 Cohesion: 0.33
 Nodes (5): collection, compilerOptions, deleteOutDir, $schema, sourceRoot
 
 ### Community 32 - "summary-panel.tsx"
-Cohesion: 0.07
-Nodes (39): Table(), TableBody(), TableCell(), TableHead(), TableHeader(), TableRow(), PAGE_SIZES, PageSize (+31 more)
+Cohesion: 0.06
+Nodes (42): SelectContent(), SelectItem(), SelectTrigger(), SelectValue(), Table(), TableBody(), TableCell(), TableHead() (+34 more)
 
 ### Community 33 - "KROK 2 — Shared etykieta + API/BFF create + CRUD employers bez systemowego `self`"
 Cohesion: 0.07
@@ -440,7 +430,7 @@ Cohesion: 0.50
 Nodes (3): exclude, extends, ./tsconfig.json
 
 ### Community 37 - "ProjectsService"
-Cohesion: 0.29
+Cohesion: 0.32
 Nodes (3): ProjectsService, toView(), Injectable
 
 ### Community 39 - "MetricsService"
@@ -479,9 +469,9 @@ Nodes (25): FAZA 1 — Endpoint eksportu `.xlsx`, FAZA 2 — UI `/export`, Integ
 Cohesion: 0.05
 Nodes (41): `apps/api/package.json`, `apps/api/src/config/root-env-paths.ts` (nowy, kompletny), `apps/frontend/src/app/api/integrations/sheets/callback/route.ts` (nowy, kompletny), `apps/frontend/src/app/api/integrations/sheets/start/route.ts` (nowy, kompletny), `apps/frontend/src/lib/api.ts` — dopisz helper (obok `proxyToApi`), Asercja stopu (api) — jeśli jeszcze nie ma, BFF — proxy OAuth (cienkie; bez UI), `.env.example` — dopisz (bez refresh tokena) (+33 more)
 
-### Community 48 - "google-login.service.ts"
-Cohesion: 0.13
-Nodes (14): ENV_GOOGLE_LOGIN_REDIRECT_URI, GOOGLE_LOGIN_CODE, GOOGLE_LOGIN_OAUTH_STATE_COOKIE, GOOGLE_LOGIN_SCOPES, GoogleLoginCode, GOOGLE_LOGIN_OAUTH_STATE_MAX_AGE_MS, GoogleLoginOAuthStatePayload, requireJwtSecret() (+6 more)
+### Community 48 - "auth.controller.ts"
+Cohesion: 0.10
+Nodes (23): LoginDto, IsNotEmpty, IsString, MinLength, IsRegisterPassword(), RegisterDto, IsString, ENV_GOOGLE_LOGIN_REDIRECT_URI (+15 more)
 
 ### Community 49 - "dependencies"
 Cohesion: 0.12
@@ -491,17 +481,17 @@ Nodes (16): dependencies, @base-ui/react, class-variance-authority, cn, @iconify
 Cohesion: 0.18
 Nodes (10): Cel / zakres względem dokumentacji, Kryteria akceptacji, Nie wolno, Norma implementacji, Poza zakresem, SPEC — Frontend / UX, Wolno, Wymagania (+2 more)
 
-### Community 51 - "PrismaService"
-Cohesion: 0.12
-Nodes (12): ExportFilters, HealthController, Controller, HealthModule, Module, PrismaModule, Global, Module (+4 more)
+### Community 51 - "health.controller.ts"
+Cohesion: 0.32
+Nodes (5): HealthController, Controller, HealthModule, Module, @nestjs/terminus
 
 ### Community 52 - "SPEC — Integracja Sheets"
 Cohesion: 0.18
 Nodes (10): Cel / zakres względem dokumentacji, Kryteria akceptacji, Nie wolno, Norma implementacji, Poza zakresem, SPEC — Integracja Sheets, Wolno, Wymagania (+2 more)
 
 ### Community 54 - "EmployersService"
-Cohesion: 0.08
-Nodes (24): IsNotEmpty, IsOptional, IsString, MaxLength, MinLength, ValidateIf, UpdateEmployerDto, EmployersController (+16 more)
+Cohesion: 0.06
+Nodes (31): CreateEmployerDto, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength, ValidateIf, IsNotEmpty (+23 more)
 
 ### Community 56 - "Integracja Google Sheets — Time Tracking App"
 Cohesion: 0.15
@@ -560,8 +550,8 @@ Cohesion: 0.22
 Nodes (8): Coverage i CI, Integracja i worker, Krytyczna ścieżka E2E (v1), Poza zakresem v1 (testy), Sesja UI — anty-pętla redirectów, Strategia testów — Time Tracking App, Warstwy, Zasada ewolucji
 
 ### Community 71 - "api/src/app.module.ts"
-Cohesion: 0.10
-Nodes (25): ApiKeysModule, Module, AuthModule, Module, validateApiEnv(), rootEnvFilePaths(), DayFeedModule, Module (+17 more)
+Cohesion: 0.09
+Nodes (28): ApiKeysModule, Module, AuthModule, Module, validateApiEnv(), rootEnvFilePaths(), DayFeedModule, Module (+20 more)
 
 ### Community 72 - "Architektura katalogów i plików — Time Tracking App"
 Cohesion: 0.29
@@ -619,9 +609,9 @@ Nodes (8): CookieJar, GET(), redirectHome(), redirectRelative(), NEST_TO_QUERY, 
 Cohesion: 0.13
 Nodes (14): FAZA 1 — Usuń Interval z tabeli `/summary`, KROK 1 — SummaryStatsBlock: refetch na żądanie rodzica, KROK 2 — SummaryPanel: Usuń + confirm → DELETE, KROK 3 — Po sukcesie: refresh listy + refetch Statystyk, KROK 4 — Smoke: brak regresji `/home` / timer / agregatów, Meta, Propozycja commit message, Refaktor — `apps/frontend/src/features/summary/summary-panel.tsx` (+6 more)
 
-### Community 88 - "AuthUser"
-Cohesion: 0.22
-Nodes (9): AuthedRequest, AuthGuard, bearerTokenFrom(), demoUser, Injectable, AuthMeUser, AuthUser, DayStatisticsQueryDto (+1 more)
+### Community 88 - "middleware.ts"
+Cohesion: 0.52
+Nodes (6): isAppLocale(), config, handleI18n, middleware(), negotiateLocale(), pathLocale()
 
 ### Community 89 - "Time Tracking App — feature plan: Faza 9 mutacje Tracking + sync wierszy + `/summary`"
 Cohesion: 0.11
@@ -676,8 +666,8 @@ Cohesion: 0.25
 Nodes (8): `docs/mockups/main/a/index.html`, `docs/mockups/main/a/style.css`, `docs/mockups/main/b/index.html`, `docs/mockups/main/b/style.css`, `docs/mockups/main/c/index.html`, `docs/mockups/main/c/style.css`, FAZA 0 — Trzy propozycje layoutu (HTML/CSS), KROK 1 — `docs/mockups/main/`: auth × a/b/c
 
 ### Community 103 - "[locale]/layout.tsx"
-Cohesion: 0.23
-Nodes (12): inter, LocaleLayout(), spaceGrotesk, viewport, readCookieRaw(), readDomTheme(), ThemeMenuSwitch(), applyTheme() (+4 more)
+Cohesion: 0.20
+Nodes (13): inter, LocaleLayout(), spaceGrotesk, viewport, readCookieRaw(), readDomTheme(), ThemeMenuSwitch(), applyTheme() (+5 more)
 
 ### Community 104 - "Time Tracking App — feature plan: Faza 19 document title `(app)`"
 Cohesion: 0.15
@@ -756,8 +746,8 @@ Cohesion: 0.04
 Nodes (44): Brand `TaskId`, Checklista weryfikacji ręcznej (DoD FAZY 1), Create / update z `tasks[]`, E2E — dopisek do `project-crud-smoke.spec.ts`, FAZA 1.5 — Tytuł Spreadsheet po zmianie nazwy projektu, FAZA 1 — Edycja projektu (stan bieżący) + testy + weryfikacja ręczna, FAZA 2 — Task + tracking + Sheets (reszta Fazy 21 major), Google adapter (+36 more)
 
 ### Community 124 - "intervals.service.ts"
-Cohesion: 0.08
-Nodes (22): INTERVAL_PAGE_SIZES, IntervalPageSize, ListIntervalsQueryDto, IsIn, IsInt, IsISO8601, IsOptional, IsUUID (+14 more)
+Cohesion: 0.07
+Nodes (28): INTERVAL_PAGE_SIZES, IntervalPageSize, ListIntervalsQueryDto, IsIn, IsInt, IsISO8601, IsOptional, IsUUID (+20 more)
 
 ### Community 125 - "MockSheetsAdapter"
 Cohesion: 0.12
@@ -775,9 +765,9 @@ Nodes (9): { delay }, EventEmitter, events, plans, resolveWithinSeconds(), delay
 Cohesion: 0.42
 Nodes (6): ALGORITHM, decryptGoogleRefreshToken(), encryptGoogleRefreshToken(), ENV_GOOGLE_TOKEN_ENCRYPTION_KEY, resolveEncryptionKey(), KEY
 
-### Community 129 - "api-fetch.ts"
-Cohesion: 0.20
-Nodes (20): isInLocalDay(), localDayBounds(), DayFeedClientEvent, DayFeedListItem, DayFeedRemoveEvent, DayFeedUpsertEvent, loadDaySnapshot(), isIntervalType() (+12 more)
+### Community 129 - "use-day-feed.ts"
+Cohesion: 0.21
+Nodes (19): isInLocalDay(), localDayBounds(), DayFeedClientEvent, DayFeedListItem, DayFeedOpenSegment, DayFeedRemoveEvent, DayFeedUpsertEvent, loadDaySnapshot() (+11 more)
 
 ### Community 130 - "WorkerEnv"
 Cohesion: 0.29
@@ -801,7 +791,7 @@ Nodes (5): DeleteSpreadsheetHandler, ENC_KEY, OWNER_CIPHER, Inject, Injectable
 
 ### Community 135 - "shared/src/index.ts"
 Cohesion: 0.06
-Nodes (65): DayFeedEvent, DayFeedInterval, EmployerForPresentation, employerPresentationLabel(), SELF_EMPLOYER_PRESENTATION_LABEL, SYSTEM_SELF_EMPLOYER_NAME, ApiKeyId, asApiKeyId() (+57 more)
+Nodes (68): DayFeedEvent, DayFeedInterval, EmployerForPresentation, employerPresentationLabel(), SELF_EMPLOYER_PRESENTATION_LABEL, SYSTEM_SELF_EMPLOYER_NAME, ApiKeyId, asApiKeyId() (+60 more)
 
 ### Community 136 - "Faza 14 — Polityka hasła przy rejestracji"
 Cohesion: 0.50
@@ -816,16 +806,16 @@ Cohesion: 0.40
 Nodes (5): Faza 16 — Shell: klikalne logo + menu użytkownika, Krok 16.1 — API + BFF: `GET /auth/me`, Krok 16.2 — Logo na widokach app (reguła `/home`), Krok 16.3 — Trigger + dropdown menu użytkownika, Krok 16.4 — Przeniesienie Sheets / Wyloguj; Klucze API disabled
 
 ### Community 139 - "api.ts"
-Cohesion: 0.13
-Nodes (17): GET(), redirectRelative(), GET(), dynamic, GET(), runtime, ExportQuery, GET() (+9 more)
+Cohesion: 0.16
+Nodes (15): GET(), redirectRelative(), GET(), dynamic, GET(), runtime, ExportQuery, GET() (+7 more)
 
 ### Community 140 - "parse-day-statistics.ts"
-Cohesion: 0.24
-Nodes (10): isIntervalType(), isRecord(), parseDayStatistics(), isRecord(), parseSummaryStatistics(), asProjectId(), IntervalType, DayStatisticsProject (+2 more)
+Cohesion: 0.18
+Nodes (14): isIntervalType(), isRecord(), parseDayStatistics(), buildSummaryQuery(), loadSummaryStatistics(), SummaryContentFilters, isRecord(), parseSummaryStatistics() (+6 more)
 
 ### Community 141 - "tracking-panel.tsx"
-Cohesion: 0.08
-Nodes (41): HomePage(), Collapse(), ClosedSpineItem(), formatClock(), OpenSpineItem(), SpineEntry, subtitleParts(), DayFeedOpenSegment (+33 more)
+Cohesion: 0.12
+Nodes (24): DailyStatsBlock(), pauseShareLabel(), loadDayStatistics(), FloatingIntervalBox(), readExpandedInitial(), DurationTranslate, formatDuration(), intervalTypeLabel() (+16 more)
 
 ### Community 142 - "api-keys.service.ts"
 Cohesion: 0.07
@@ -852,20 +842,20 @@ Cohesion: 0.05
 Nodes (38): 6a — nginx (szablon w repo), 6b — kolekcja Postman (root + gitignore), FAZA 1 — Klucze API per użytkownik (major Faza 26), Integracja — Bearer per-user, Integracja — dopiski F-2a (po KROK 4 Bearer też), KROK 1 — Brand `ApiKeyId` + model / migracja `ApiKeys`, KROK 2 — `PasswordHasher`: osobna polityka parametrów dla kluczy, KROK 3 — HTTP + BFF `/api-keys` (cookie-only) (+30 more)
 
 ### Community 148 - "cookies.ts"
-Cohesion: 0.18
-Nodes (16): GET(), redirectRelative(), GET(), redirectHomeAfterClear(), redirectRelative(), safeNextPath(), AppLayout(), Page() (+8 more)
+Cohesion: 0.24
+Nodes (12): GET(), redirectRelative(), GET(), redirectHomeAfterClear(), redirectRelative(), safeNextPath(), ACCESS_COOKIE, clearUiSessionCookies() (+4 more)
 
 ### Community 149 - "Faza 17 — Create projektu: opcjonalne `githubUrl`"
 Cohesion: 0.50
 Nodes (4): Faza 17 — Create projektu: opcjonalne `githubUrl`, Krok 17.1 — UI modal: pole `githubUrl` + submit gdy niepuste, Krok 17.2 — Typy katalogu / BFF Zod lustrzane względem API, Krok 17.3 — Brak regresji create bez URL / z samym `stack`
 
 ### Community 150 - "stats-slice.ts"
-Cohesion: 0.18
-Nodes (25): rangeFromPreset(), rangeFromYmd(), ClippedSpan, clipSpan(), nextWarsawDayStart(), nextWarsawHourStart(), overlapsRange(), previousWarsawPeriodBounds() (+17 more)
+Cohesion: 0.15
+Nodes (29): clearFilters(), defaultStatsRange(), rangeFromPreset(), rangeFromYmd(), StatsRange, StatsRangePreset, ClippedSpan, clipSpan() (+21 more)
 
-### Community 151 - "CurrentUser"
-Cohesion: 0.07
-Nodes (30): CurrentUser, mapTaskItems(), ProjectsController, Body, Controller, Delete, Get, HttpCode (+22 more)
+### Community 151 - "AuthUser"
+Cohesion: 0.08
+Nodes (36): AuthedRequest, AuthGuard, bearerTokenFrom(), demoUser, Injectable, AuthUser, CurrentUser, mapTaskItems() (+28 more)
 
 ### Community 152 - "Faza 25 — Paginacja listy arkuszy (`/sheets`)"
 Cohesion: 0.40
@@ -912,8 +902,8 @@ Cohesion: 0.50
 Nodes (4): Faza 20.8 — Zapis nowego wiersza Sheets przez update (ukryta kolumna A), Krok 20.8.1 — Adapter Google: zapis nowego wiersza przez update na wyliczony indeks, Krok 20.8.2 — Testy unit adaptera (update + brak append; regresja shifta), Krok 20.8.3 — Spójność z `updateSessionRow` / `deleteSessionRow`
 
 ### Community 163 - "AuthService"
-Cohesion: 0.09
-Nodes (18): AuthController, Body, Controller, Get, HttpCode, Post, Query, Req (+10 more)
+Cohesion: 0.08
+Nodes (18): CookieAuthGuard, hasBearer(), Injectable, AuthController, Body, Controller, Get, HttpCode (+10 more)
 
 ### Community 164 - "attorney.js"
 Cohesion: 0.10
@@ -960,8 +950,8 @@ Cohesion: 0.33
 Nodes (6): scripts, build, dev, lint, start, test:e2e
 
 ### Community 175 - "zod"
-Cohesion: 0.10
-Nodes (15): LoginBody, POST(), POST(), RegisterBody, GET(), SHEET_PAGE_SIZES, SheetsQuery, DayStatisticsQuery (+7 more)
+Cohesion: 0.11
+Nodes (13): LoginBody, POST(), DELETE(), IntervalId, GET(), INTERVAL_PAGE_SIZES, IntervalsQuery, DayStatisticsQuery (+5 more)
 
 ### Community 176 - "DeleteRowHandler"
 Cohesion: 0.40
@@ -976,12 +966,12 @@ Cohesion: 0.50
 Nodes (4): Faza 22 — Statystyki na `/summary`, Krok 22.1 — API: `GET /statistics/summary`, Krok 22.2 — BFF: cienkie proxy odczytu summary, Krok 22.3 — UI `/summary`: zwijany blok „Statystyki”
 
 ### Community 180 - "apiFetch"
-Cohesion: 0.08
-Nodes (50): LoginForm(), onRegisterSubmit(), onSubmit(), ApiKeysDialog(), confirmDelete(), createKey(), deleteKey(), formatCreatedAt() (+42 more)
+Cohesion: 0.07
+Nodes (57): LoginForm(), onRegisterSubmit(), onSubmit(), ApiKeysDialog(), confirmDelete(), createKey(), deleteKey(), formatCreatedAt() (+49 more)
 
 ### Community 181 - "sheets-oauth.service.ts"
-Cohesion: 0.16
-Nodes (15): OAuthStatePayload, requireJwtSecret(), SHEETS_OAUTH_STATE_MAX_AGE_MS, signSheetsOAuthState(), verifySheetsOAuthState(), ENV_GOOGLE_CLIENT_ID, ENV_GOOGLE_CLIENT_SECRET, ENV_GOOGLE_REDIRECT_URI (+7 more)
+Cohesion: 0.09
+Nodes (24): OAuthStatePayload, requireJwtSecret(), SHEETS_OAUTH_STATE_MAX_AGE_MS, signSheetsOAuthState(), verifySheetsOAuthState(), ENV_GOOGLE_CLIENT_ID, ENV_GOOGLE_CLIENT_SECRET, ENV_GOOGLE_REDIRECT_URI (+16 more)
 
 ### Community 182 - "Faza 31 — Design system + shell (rail, PageHead, menu) pod mockup 1"
 Cohesion: 0.40
@@ -991,13 +981,13 @@ Nodes (5): Faza 31 — Design system + shell (rail, PageHead, menu) pod mockup 1
 Cohesion: 0.12
 Nodes (15): FAZA 1 — `ApiKeys.keyHash` compact (major Faza 27), KROK 1 — Compact encode + zapis `keyHash`, KROK 2 — Verify Bearer + regresja + F-2a, Meta, Propozycja commit message, Refaktor — `api-key-hasher.ts` (plik cały → zamień na), Refaktor — `api-keys.service.ts` (create), Refaktor — `api-keys.service.ts` (pola + verify) (+7 more)
 
-### Community 184 - "auth.service.ts"
-Cohesion: 0.16
-Nodes (11): CookieAuthGuard, hasBearer(), Injectable, ACCESS_COOKIE, AUTH_COOKIE_PATH, JWT_ACCESS_TTL, JWT_REFRESH_TTL, REFRESH_COOKIE (+3 more)
+### Community 184 - "projects/route.ts"
+Cohesion: 0.40
+Nodes (4): CreateProjectBody, GET(), POST(), ProjectTaskItem
 
 ### Community 185 - "react"
 Cohesion: 0.11
-Nodes (21): nextConfig, withNextIntl, EMPTY_SHEETS, EMPTY_INTERVALS, PageHead(), PageHeadReadout, CatalogEmployer, CatalogProject (+13 more)
+Nodes (21): nextConfig, withNextIntl, AppLayout(), EMPTY_SHEETS, asIntervals(), EMPTY_INTERVALS, SummaryPage(), Page() (+13 more)
 
 ### Community 186 - "Faza 30 — Pływający box interwału (poza `/home`)"
 Cohesion: 0.40
@@ -1007,9 +997,9 @@ Nodes (5): Faza 30 — Pływający box interwału (poza `/home`), Krok 30.1 — 
 Cohesion: 0.40
 Nodes (5): Faza 24 — Modal „Zadania” na `/projects` (rozdzielenie od Edytuj), Krok 24.1 — UI create `/projects`: przewijanie, Enter, pusty wiersz, Krok 24.2 — Modal „Zadania” + zapis natychmiastowy, Krok 24.3 — Przycisk z licznikiem na wierszu listy, Krok 24.4 — Regresja E2E modalu „Zadania”
 
-### Community 188 - "projects.service.ts"
-Cohesion: 0.18
-Nodes (10): activeTasksInclude, ProjectTaskInput, ProjectTaskView, ProjectWithRelations, createHarness(), EmployerRow, employerView(), ProjectRow (+2 more)
+### Community 188 - "projects.service.spec.ts"
+Cohesion: 0.33
+Nodes (6): createHarness(), EmployerRow, employerView(), ProjectRow, SheetRow, TaskRow
 
 ### Community 189 - "pg-boss/package.json"
 Cohesion: 0.12
@@ -1039,9 +1029,9 @@ Nodes (4): assert, Contractor, migrationStore, plans
 Cohesion: 0.50
 Nodes (4): Faza 33 — Katalog: `Employer.note` + prezentacja stack/GitHub (+ API/BFF), Krok 33.1 — Migracja + model `note`, Krok 33.2 — API / BFF employers `note`, Krok 33.3 — UI `/employers` + lista `/projects`
 
-### Community 197 - "SheetsPage"
-Cohesion: 0.67
-Nodes (3): asSheetsList(), parseHasSheetsCredential(), SheetsPage()
+### Community 197 - "sheets/route.ts"
+Cohesion: 0.50
+Nodes (3): GET(), SHEET_PAGE_SIZES, SheetsQuery
 
 ### Community 198 - "create"
 Cohesion: 0.12
@@ -1091,9 +1081,9 @@ Nodes (7): scripts, cover, db:construct, db:migrate, readme, test, tsc
 Cohesion: 0.20
 Nodes (9): createHarness(), dayFrom, dayTo, IntervalRow, manualStarted, manualStopped, projectId, TrackingRow (+1 more)
 
-### Community 212 - "http-exception.filter.ts"
-Cohesion: 0.11
-Nodes (12): AppModule, Module, ErrorEnvelope, isErrorEnvelope(), HttpEnvelopeFilter, normalizeMessage(), toEnvelope(), PinoLogger (+4 more)
+### Community 212 - "api.integration.spec.ts"
+Cohesion: 0.05
+Nodes (30): AppModule, Module, ACCESS_COOKIE, AUTH_COOKIE_PATH, JWT_ACCESS_TTL, JWT_REFRESH_TTL, REFRESH_COOKIE, mockConfig() (+22 more)
 
 ### Community 213 - "devDependencies"
 Cohesion: 0.33
@@ -1119,37 +1109,17 @@ Nodes (4): dependencies, cron-parser, pg, serialize-error
 Cohesion: 0.40
 Nodes (5): Faza 40 — Widok `/stats` i `GET /statistics/stats`, Krok 40.1 — Kontrakt shared + `GET /statistics/stats`, Krok 40.2 — BFF proxy `/api/statistics/stats`, Krok 40.3 — Trasa `/stats`, rail, i18n etykiet, read-only UI, Krok 40.4 — Testy integracyjne + smoke
 
-### Community 221 - "DayFeedHub"
-Cohesion: 0.22
-Nodes (6): BusItem, DayFeedHub, userA, userB, Injectable, TrackingWithIntervals
-
-### Community 223 - "api.integration.spec.ts"
-Cohesion: 0.28
-Nodes (6): cookieJarFromResponse(), hasCookie(), IntervalItemBody, IntervalsBody, login(), SessionBody
+### Community 221 - "PrismaService"
+Cohesion: 0.07
+Nodes (20): DayFeedController, Controller, UseGuards, BusItem, DayFeedHub, userA, userB, Injectable (+12 more)
 
 ### Community 224 - "parse-stats-statistics.ts"
 Cohesion: 0.22
 Nodes (27): FOCUS_KEYS, isFocusKey(), isHour(), isNum(), isRecord(), isShare(), parseCalendar(), parseComparison() (+19 more)
 
-### Community 225 - "CreateEmployerDto"
-Cohesion: 0.25
-Nodes (7): CreateEmployerDto, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength, ValidateIf
-
-### Community 226 - "export-panel.tsx"
-Cohesion: 0.16
-Nodes (11): SelectContent(), SelectItem(), SelectTrigger(), SelectValue(), asFilterValue(), buildQuery(), downloadFileName(), ExportPanel() (+3 more)
-
-### Community 227 - "SheetsOauthService"
-Cohesion: 0.20
-Nodes (9): SheetsOauthController, Controller, Get, Query, Req, Res, UseGuards, SheetsOauthService (+1 more)
-
 ### Community 229 - "Faza 6 — Create katalogu w modalu (`/employers`, `/projects`)"
 Cohesion: 0.67
 Nodes (3): Faza 6 — Create katalogu w modalu (`/employers`, `/projects`), Krok 6.1 — Modal create na `/employers` i `/projects`, Krok 6.2 — Spójność z design systemem
-
-### Community 230 - "queue.service.ts"
-Cohesion: 0.25
-Nodes (4): QueueModule, Global, Module, MemoryJob
 
 ### Community 231 - "meetsRegisterPasswordPolicy"
 Cohesion: 0.57
@@ -1158,10 +1128,6 @@ Nodes (4): meetsRegisterPasswordPolicy(), REGISTER_PASSWORD_MAX_LENGTH, REGISTER
 ### Community 233 - "Faza 43 — Sekcja „Statystyki ogólne” na `/stats`"
 Cohesion: 0.40
 Nodes (5): Faza 43 — Sekcja „Statystyki ogólne” na `/stats`, Krok 43.1 — Kontrakt shared + rozszerzenie `GET /statistics/stats`, Krok 43.2 — BFF lustro `/api/statistics/stats` bez zmiany ścieżki, Krok 43.3 — UI `/stats`: cztery sekcje, wykresy ogólne, i18n etykiet, empty i accordion, Krok 43.4 — Integracja payloadu + brak regresji `day` / `summary`
-
-### Community 234 - "DayFeedController"
-Cohesion: 0.29
-Nodes (4): DayFeedController, Controller, UseGuards, Sse
 
 ### Community 235 - "Faza 42 — Zwijane sekcje wykresów na `/stats`"
 Cohesion: 0.40
@@ -1179,33 +1145,17 @@ Nodes (5): DELETE(), PATCH(), ProjectTaskItem, RouteContext, UpdateProjectBody
 Cohesion: 0.17
 Nodes (11): serialize-error, Attorney, { delay }, EventEmitter, events, INTERNAL_QUEUES, plans, { QUEUES: TIMEKEEPER_QUEUES } (+3 more)
 
-### Community 240 - "RegisterDto"
-Cohesion: 0.50
-Nodes (4): IsRegisterPassword(), RegisterDto, IsString, IsEmail
-
 ### Community 242 - "ApiEnv"
 Cohesion: 0.40
 Nodes (5): ApiEnv, IsNotEmpty, IsOptional, IsString, IsBooleanString
 
 ### Community 243 - "ExportService"
-Cohesion: 0.12
-Nodes (12): ExportQueryDto, IsISO8601, IsOptional, IsUUID, ExportController, Controller, Get, Query (+4 more)
-
-### Community 244 - "auth-register.integration.spec.ts"
-Cohesion: 0.38
-Nodes (3): registerProduction(), wipeAndSeedOwner(), wipeUsersSubtree()
+Cohesion: 0.10
+Nodes (14): ExportQueryDto, IsISO8601, IsOptional, IsUUID, ExportController, Controller, Get, Query (+6 more)
 
 ### Community 245 - "Faza 44 — Drill-down dnia na „Kiedy pracuję” (`/stats`)"
 Cohesion: 0.40
 Nodes (5): Faza 44 — Drill-down dnia na „Kiedy pracuję” (`/stats`), Krok 44.1 — Kontrakt shared + rozszerzenie `GET /statistics/stats` o godziny dni, Krok 44.2 — BFF lustro `/api/statistics/stats` bez zmiany ścieżki, Krok 44.3 — UI `/stats`: klik dni z pracą, dwa wiersze dnia, powrót, filtry, i18n, Krok 44.4 — Integracja payloadu + brak regresji `day` / `summary`
-
-### Community 247 - "IntervalsController"
-Cohesion: 0.25
-Nodes (6): IntervalsController, Controller, Delete, HttpCode, Param, UseGuards
-
-### Community 248 - "intervals/route.ts"
-Cohesion: 0.50
-Nodes (3): GET(), INTERVAL_PAGE_SIZES, IntervalsQuery
 
 ### Community 250 - "Faza 11 — Eksport `.xlsx` (`/export`)"
 Cohesion: 0.67
@@ -1235,17 +1185,17 @@ Nodes (4): Faza 37 — `/home` UX: Łącznie, paski work/pause, paginacja; mobil
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `summary-panel.tsx`, `api-fetch.ts`, `export-panel.tsx`, `stats-charts.tsx`, `[locale]/layout.tsx`, `day-ribbon.tsx`, `frontend/package.json`, `stats-panel.tsx`, `tracking-panel.tsx`, `date-picker.tsx`, `app-shell.tsx`, `projects-panel.tsx`?**
-  _High betweenness centrality (0.010) - this node is a cross-community bridge._
-- **Why does `AuthUser` connect `AuthUser` to `StatisticsController`, `AuthService`, `sheets.service.ts`, `DayFeedController`, `api-keys.service.ts`, `google-login.service.ts`, `ExportService`, `EmployersService`, `IntervalsController`, `auth.service.ts`, `CurrentUser`, `intervals.service.ts`?**
+- **Why does `react` connect `react` to `summary-panel.tsx`, `use-day-feed.ts`, `stats-charts.tsx`, `[locale]/layout.tsx`, `day-ribbon.tsx`, `frontend/package.json`, `stats-panel.tsx`, `tracking-panel.tsx`, `date-picker.tsx`, `apiFetch`, `app-shell.tsx`, `projects-panel.tsx`?**
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+- **Why does `AuthUser` connect `AuthUser` to `StatisticsController`, `AuthService`, `sheets.service.ts`, `api-keys.service.ts`, `auth.controller.ts`, `ExportService`, `api.integration.spec.ts`, `EmployersService`, `intervals.service.ts`, `PrismaService`?**
   _High betweenness centrality (0.009) - this node is a cross-community bridge._
-- **Why does `PrismaService` connect `PrismaService` to `AuthService`, `sheets.service.ts`, `ProjectsService`, `api-keys.service.ts`, `aggregate-stats.ts`, `google-login.service.ts`, `projects.service.ts`, `ExportService`, `auth-register.integration.spec.ts`, `sheets-oauth.service.ts`, `EmployersService`, `http-exception.filter.ts`, `auth.service.ts`, `intervals.service.ts`, `DayFeedHub`, `api.integration.spec.ts`?**
+- **Why does `PrismaService` connect `PrismaService` to `AuthService`, `sheets.service.ts`, `api-keys.service.ts`, `aggregate-stats.ts`, `auth.controller.ts`, `ExportService`, `api.integration.spec.ts`, `health.controller.ts`, `EmployersService`, `sheets-oauth.service.ts`, `QueueService`, `intervals.service.ts`?**
   _High betweenness centrality (0.009) - this node is a cross-community bridge._
 - **What connects `$schema`, `collection`, `sourceRoot` to the rest of the system?**
   _1646 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Frontend / UX — Time Tracking App` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Should `StatisticsController` be split into smaller, more focused modules?**
-  _Cohesion score 0.12105263157894737 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10276679841897234 - nodes in this community are weakly interconnected._
 - **Should `worker/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.06451612903225806 - nodes in this community are weakly interconnected._

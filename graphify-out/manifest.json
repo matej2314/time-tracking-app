@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "time-tracking-app_major_plan.md": {
-    "mtime": 1797855008.8534572,
-    "seen": 1797857803.5307338,
-    "ast_hash": "11d8bc4b8083e18c0f26267fffdaf3a2",
+    "mtime": 1797858717.8544135,
+    "seen": 1797858910.2984786,
+    "ast_hash": "44dbe8a78a4524fcd2d67caf4cbada0c",
     "semantic_hash": ""
   },
   "apps/api/test/integration/setup-env.cjs": {
@@ -2370,9 +2370,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/features/stats/stats-charts.tsx": {
-    "mtime": 1797696297.4017522,
-    "seen": 1797854995.8089676,
-    "ast_hash": "6ff89193eb725e3421d9f5061eead669",
+    "mtime": 1797860078.2052948,
+    "seen": 1797860361.9208302,
+    "ast_hash": "1a3e9909f027ff05ffa0afe4732452c2",
     "semantic_hash": ""
   },
   "apps/frontend/src/features/stats/stats-panel.tsx": {
@@ -2421,6 +2421,12 @@
     "mtime": 1797694561.0710847,
     "seen": 1797854995.8061333,
     "ast_hash": "42210abc1518a4907fa73a26d492f6a8",
+    "semantic_hash": ""
+  },
+  "apps/frontend/src/features/stats/stats-series-colors.ts": {
+    "mtime": 1797858920.5507066,
+    "seen": 1797860361.9208837,
+    "ast_hash": "d25cc8190045a21ed203d0d09d09928f",
     "semantic_hash": ""
   }
 }

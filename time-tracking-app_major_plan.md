@@ -2634,7 +2634,7 @@
 
 ## Faza 45 — Kontrast kolorów etykiet i serii wykresów `/stats`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Refaktor kolorów etykiet i serii wykresów **„Kształt dnia”**, **„Podział czasu pracy”**, **„Gotowość rozliczenia”** (tytuł UI **„Arkusze - synchronizacja”**), **„Pracodawca — godziny pracy”** i **„Projekt — godziny pracy”** względem Faz 41–43 (`WYKONANY`) i ich milestone’ów `OSIĄGNIĘTY` — **bez** przepisywania kroków 40.x–43.x i bez ruszania planowanej Fazy 44 poza kolejnością w pliku. Po legalizacji docs/SPEC: znacznik, etykieta i fill albo stroke tej samej serii mają ten sam kolor; hue z accentu teal i palety projektów. Payload `GET /statistics/stats` bez zmian. Kontrakt: `docs/frontend_ux.md`, `SPEC-FRONTEND.md` F-23 / F-6a.
 
@@ -2645,7 +2645,7 @@
 
 ### Krok 45.1 — UI `/stats`: kolory znacznika, etykiety i serii
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Układ `/stats`: znacznik, etykieta i fill albo stroke serii według kanonu hue w `docs/frontend_ux.md`; light i dark; WCAG 2.2 AA; bez zmiany payloadu. Odniesienie: Kroki 41.3 / 43.3 (`WYKONANY`) — refaktor prezentacji tej powierzchni, nie nowa trasa.
 
@@ -2656,7 +2656,7 @@
 
 ### Krok 45.2 — Smoke / obserwacja `/stats`: serie rozróżnialne
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Smoke / obserwacja `/stats`: serie każdego z tych wykresów rozróżnialne; **„Pracodawca — liczba projektów”** i pozostałe wykresy bez regresji kolorów. Odniesienie: Krok 43.4 (`WYKONANY`) — bez nowej roli smoke trasy.
 
@@ -2668,6 +2668,8 @@
 ---
 
 ## MILESTONE — Kontrast kolorów wykresów `/stats`
+
+**Status:** `OSIĄGNIĘTY`
 
 **Opis:** Bramka po **Fazie 45**. Na `/stats` etykiety i serie wykresów **„Kształt dnia”**, **„Podział czasu pracy”**, **„Gotowość rozliczenia”** / **„Arkusze - synchronizacja”**, **„Pracodawca — godziny pracy”** i **„Projekt — godziny pracy”** mają rozdzielone hue palety projektu. Milestone’y Faz 40–43 zostają `OSIĄGNIĘTY`. Milestone Fazy 44 bez zmiany treści.
 
