@@ -74,7 +74,7 @@ export function StatsForWhomChart({
           { fillClass: "bg-muted-foreground", label: noneLabel },
         ]}
       />
-      <div className="h-[240px] w-full">
+      <div className="h-60 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={buckets}>
             <XAxis dataKey="key" />
@@ -311,7 +311,7 @@ export function StatsTreemapChart({
   const data = useMemo(() => treemapFromSankey(sankey), [sankey]);
   return (
     <div
-      className="h-[152px] w-full min-w-0 overflow-hidden"
+      className="h-38 w-full min-w-0 overflow-hidden"
       data-testid="stats-treemap-chart"
     >
       <ResponsiveContainer width="100%" height="100%" debounce={50}>
@@ -369,7 +369,7 @@ export function StatsDayShapeChart({
           {gapLabel}
         </span>
       </div>
-      <div className="h-[240px] w-full">
+      <div className="h-60 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={days}>
             <XAxis dataKey="ymd" />
@@ -412,7 +412,7 @@ export function StatsFocusHistChart({
   countLabel: string;
 }): ReactElement {
   return (
-    <div className="h-[240px] w-full" data-testid="stats-focus-hist">
+    <div className="h-60 w-full" data-testid="stats-focus-hist">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={buckets}>
           <XAxis dataKey="label" />
@@ -569,7 +569,7 @@ export function StatsComparisonCharts({
           { fillClass: "bg-(--chart-2)", label: previousLabel },
         ]}
       />
-      <div className="h-[260px] w-full" data-testid="stats-comparison-duration">
+      <div className="h-65 w-full" data-testid="stats-comparison-duration">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={durationRows}>
             <XAxis
@@ -607,7 +607,7 @@ export function StatsComparisonCharts({
         </ResponsiveContainer>
       </div>
       <div
-        className="mt-3 h-[260px] w-full"
+        className="mt-3 h-65 w-full"
         data-testid="stats-comparison-shares"
       >
         <ResponsiveContainer width="100%" height="100%">
@@ -709,7 +709,7 @@ export function StatsSheetsChart({
           { fillClass: "bg-muted-foreground", label: noSheetLabel },
         ]}
       />
-      <div className="h-[96px] w-full">
+      <div className="h-24 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} layout="vertical">
             <XAxis type="number" domain={[0, 100]} tickFormatter={axisShare} />
@@ -769,7 +769,7 @@ export function StatsEmployerProjectCountChart({
 }): ReactElement {
   return (
     <div data-testid="stats-employer-project-count-chart">
-      <div className="h-[240px] w-full">
+      <div className="h-60 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={buckets}>
             <XAxis dataKey="label" />
@@ -800,7 +800,7 @@ export function StatsCumulativeHoursChart({
   series,
 }: {
   testId: string;
-  rows: { ymd: string; [key: string]: string | number }[];
+  rows: { ymd: string;[key: string]: string | number }[];
   series: { key: string; label: string }[];
 }): ReactElement {
   return (
@@ -818,7 +818,7 @@ export function StatsCumulativeHoursChart({
           label: item.label,
         }))}
       />
-      <div className="h-[240px] w-full">
+      <div className="h-60 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={rows}>
             <XAxis dataKey="ymd" tickFormatter={ymdDots} />

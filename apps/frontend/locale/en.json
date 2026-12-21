@@ -293,7 +293,7 @@
     "forWhom": "Work time split",
     "timeFlow": "Time flow",
     "whenIWork": "When I work",
-    "whenIWorkHint": "Heatmap: total work for that weekday and hour. Calendar: work time on each day in the range; a stronger color means more work.",
+    "whenIWorkHint": "Heatmap: total work for that weekday and hour. Calendar: work time on each day in the range; a stronger color means more work. Click a day with work to see that day's hours; click the same day again to return to the week.",
     "consistency": "Consistency",
     "dayShape": "Day shape",
     "dayShapeHint": "Bar: from the day's first start to last stop. Work time — tracked work. Pauses — pauses during a session. Gap — untracked time between sessions.",

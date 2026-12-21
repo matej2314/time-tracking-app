@@ -86,6 +86,17 @@ export type StatsCalendarDay = {
   workDurationMs: number;
 };
 
+export type StatsDayHourCell = {
+  hour: number;
+  workDurationMs: number;
+  pauseDurationMs: number;
+};
+
+export type StatsDayHours = {
+  ymd: string;
+  hours: StatsDayHourCell[];
+};
+
 export type StatsDayShape = {
   ymd: string;
   workDurationMs: number;
@@ -169,6 +180,7 @@ export type StatsStatistics = {
   sankey: StatsSankey;
   heatmap: StatsHeatmapCell[];
   calendar: StatsCalendarDay[];
+  dayHours: StatsDayHours[];
   dayShape: StatsDayShape[];
   focus: StatsFocus;
   comparison: StatsPeriodComparison | null;

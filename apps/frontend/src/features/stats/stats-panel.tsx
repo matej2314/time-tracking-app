@@ -254,6 +254,7 @@ export function StatsPanel(): ReactElement {
     "general",
   );
   const [hadChartData, setHadChartData] = useState(false);
+  const [selectedYmd, setSelectedYmd] = useState<string | null>(null);
 
   const filters = useMemo(() => queryFrom(range, content), [range, content]);
 
@@ -338,16 +339,38 @@ export function StatsPanel(): ReactElement {
     0,
   );
 
+  useEffect(() => {
+    if (selectedYmd == null || stats == null) return;
+    const days = calendarDaysForRange(
+      stats.calendar,
+      range.fromYmd,
+      range.toYmd,
+    );
+    const day = days.find((item) => item.ymd === selectedYmd);
+    if (day == null || day.workDurationMs <= 0) setSelectedYmd(null);
+  }, [stats, range.fromYmd, range.toYmd, selectedYmd]);
+
+  const selectedDayHours =
+    selectedYmd == null || stats == null
+      ? null
+      : (stats.dayHours.find((day) => day.ymd === selectedYmd)?.hours ??
+        Array.from({ length: 24 }, (_, hour) => ({
+          hour,
+          workDurationMs: 0,
+          pauseDurationMs: 0,
+        })));
+  const showPauseRow = content.type !== "work";
+
   const forWhomBuckets =
     stats == null
       ? []
       : stats.forWhom[forWhomGrain].map((bucket) => ({
-        ...bucket,
-        key:
-          forWhomGrain === "weekly"
-            ? warsawIsoWeekRangeLabel(bucket.key, locale)
-            : bucket.key,
-      }));
+          ...bucket,
+          key:
+            forWhomGrain === "weekly"
+              ? warsawIsoWeekRangeLabel(bucket.key, locale)
+              : bucket.key,
+        }));
 
   const presetItems = [
     { value: "currentMonth", label: t("presetCurrentMonth") },
@@ -808,33 +831,70 @@ export function StatsPanel(): ReactElement {
                       </span>
                     </span>
                   </div>
-                  <div
-                    className="grid gap-px overflow-x-auto"
-                    style={{
-                      gridTemplateColumns:
-                        "2.5rem repeat(24, minmax(0.7rem, 1fr))",
-                    }}
-                    data-testid="stats-heatmap"
-                  >
-                    <span />
-                    {Array.from({ length: 24 }, (_, hour) => (
-                      <span
-                        key={hour}
-                        className="text-center text-[0.65rem] text-muted-foreground"
+                  {selectedYmd == null || selectedDayHours == null ? (
+                    <div
+                      className="grid gap-px overflow-x-auto"
+                      style={{
+                        gridTemplateColumns:
+                          "2.5rem repeat(24, minmax(0.7rem, 1fr))",
+                      }}
+                      data-testid="stats-heatmap"
+                    >
+                      <span />
+                      {Array.from({ length: 24 }, (_, hour) => (
+                        <span
+                          key={hour}
+                          className="text-center text-[0.65rem] text-muted-foreground"
+                        >
+                          {hour}
+                        </span>
+                      ))}
+                      {([1, 2, 3, 4, 5, 6, 7] as const).map((day) => (
+                        <HeatRow
+                          key={day}
+                          day={day}
+                          label={t(`weekday.${day}`)}
+                          cells={stats.heatmap}
+                          max={heatMax}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <div data-testid="stats-day-view">
+                      <p className="mb-2 text-sm text-muted-foreground">
+                        {ymdDots(selectedYmd)}
+                      </p>
+                      <div
+                        className="grid gap-px overflow-x-auto"
+                        style={{
+                          gridTemplateColumns:
+                            "4.5rem repeat(24, minmax(0.7rem, 1fr))",
+                        }}
                       >
-                        {hour}
-                      </span>
-                    ))}
-                    {([1, 2, 3, 4, 5, 6, 7] as const).map((day) => (
-                      <HeatRow
-                        key={day}
-                        day={day}
-                        label={t(`weekday.${day}`)}
-                        cells={stats.heatmap}
-                        max={heatMax}
-                      />
-                    ))}
-                  </div>
+                        <span />
+                        {Array.from({ length: 24 }, (_, hour) => (
+                          <span
+                            key={hour}
+                            className="text-center text-[0.65rem] text-muted-foreground"
+                          >
+                            {hour}
+                          </span>
+                        ))}
+                        <DayHourRow
+                          label={t("typeWork")}
+                          hours={selectedDayHours}
+                          kind="work"
+                        />
+                        {showPauseRow ? (
+                          <DayHourRow
+                            label={t("typePause")}
+                            hours={selectedDayHours}
+                            kind="pause"
+                          />
+                        ) : null}
+                      </div>
+                    </div>
+                  )}
                   <div className="mt-3" data-testid="stats-consistency">
                     <h3 className="mb-2 text-sm font-medium">
                       {t("consistency")}
@@ -847,18 +907,32 @@ export function StatsPanel(): ReactElement {
                         const alpha =
                           calMax <= 0 ? 0 : day.workDurationMs / calMax;
                         const duration = formatDuration(day.workDurationMs);
-                        return (
+                        return day.workDurationMs > 0 ? (
+                          <button
+                            key={day.ymd}
+                            type="button"
+                            title={`${day.ymd} ${duration}`}
+                            aria-label={`${day.ymd} ${duration}`}
+                            aria-pressed={selectedYmd === day.ymd}
+                            className="inline-flex size-7 items-center justify-center bg-primary text-[0.65rem] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            style={{
+                              opacity: 0.45 + alpha * 0.55,
+                            }}
+                            onClick={() =>
+                              setSelectedYmd((current) =>
+                                current === day.ymd ? null : day.ymd,
+                              )
+                            }
+                          >
+                            {Number(day.ymd.slice(8))}
+                          </button>
+                        ) : (
                           <span
                             key={day.ymd}
                             title={`${day.ymd} ${duration}`}
                             aria-label={`${day.ymd} ${duration}`}
                             className="inline-flex size-7 items-center justify-center bg-primary text-[0.65rem] text-foreground"
-                            style={{
-                              opacity:
-                                day.workDurationMs === 0
-                                  ? 0.28
-                                  : 0.45 + alpha * 0.55,
-                            }}
+                            style={{ opacity: 0.28 }}
                           >
                             {Number(day.ymd.slice(8))}
                           </span>
@@ -1021,6 +1095,39 @@ function HeatRow({
             title={formatDuration(ms)}
             className="h-4 bg-primary"
             style={{ opacity: ms === 0 ? 0.08 : 0.2 + alpha * 0.8 }}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+function DayHourRow({
+  label,
+  hours,
+  kind,
+}: {
+  label: string;
+  hours: StatsStatistics["dayHours"][number]["hours"];
+  kind: "work" | "pause";
+}): ReactElement {
+  const max = hours.reduce((n, cell) => {
+    const ms = kind === "work" ? cell.workDurationMs : cell.pauseDurationMs;
+    return Math.max(n, ms);
+  }, 0);
+  return (
+    <>
+      <span className="text-[0.7rem] text-muted-foreground">{label}</span>
+      {hours.map((cell) => {
+        const ms = kind === "work" ? cell.workDurationMs : cell.pauseDurationMs;
+        const alpha = max <= 0 ? 0 : ms / max;
+        return (
+          <span
+            key={cell.hour}
+            title={formatDuration(ms)}
+            className="h-4 bg-primary"
+            style={{ opacity: ms === 0 ? 0.08 : 0.2 + alpha * 0.8 }}
+            data-empty={ms === 0 ? "true" : "false"}
           />
         );
       })}

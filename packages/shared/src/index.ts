@@ -89,6 +89,8 @@ export type {
   DayStatisticsProject,
   DayStatisticsSegment,
   StatsCalendarDay,
+  StatsDayHourCell,
+  StatsDayHours,
   StatsDayShape,
   StatsFilterOptions,
   StatsFocus,

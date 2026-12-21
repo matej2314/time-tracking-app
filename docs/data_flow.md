@@ -1,7 +1,7 @@
 ---
-wersja: 24
+wersja: 25
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-19
+data_modyfikacji: 2026-12-21
 ---
 
 # Przepływy danych — Time Tracking App
@@ -323,10 +323,11 @@ UI (/stats) → BFF → GET /statistics/stats?[filtry] → API (moduł statistic
 
 - Osobny od przepływu 6a′ (`day`) i 6a″ (`summary`). Transport bez zmian: BFF → API → DB.
 - Zakres KPI i bloków sekcji 2–4: **zamknięte** sesje (`stoppedAt`) i interwały (`endedAt`) zalogowanego użytkownika; otwarty odcinek aktywnej sesji **nie** wchodzi. Interwał wchodzi, gdy **nachodzi** na `[from, to]`; czas liczony po przycięciu. Interwał przez północ **dzieli się** na doby `Europe/Warsaw`. Heatmapa rozkłada `work` na wszystkie godziny odcinka. Strefa granic doby / tygodnia ISO / miesiąca: **`Europe/Warsaw`**. Query `from` / `to` — ISO-8601 UTC. Klient **nie** podaje `timeZone`. Grupy **„Statystyki ogólne”** liczą całą historię zamkniętej pracy oraz katalog projektów i **nie** stosują tego zakresu query.
-- Zmiana filtrów / zakresu → **ponowny** odczyt `GET /statistics/stats`. Grupy ogólne w odpowiedzi **nie** zależą od query zakresu ani treści; pozostałe grupy nadal respektują query.
+- Zmiana filtrów / zakresu → **ponowny** odczyt `GET /statistics/stats`. Grupy ogólne w odpowiedzi **nie** zależą od query zakresu ani treści; pozostałe grupy nadal respektują query. Payload po filtrze niesie godziny dni nowego wycinka.
 - Przełączenie ziarna serii „Podział czasu pracy” (`daily` / `weekly` / `monthly` / `all`) → **lokalnie** z już pobranego payloadu; **nie** jest drugim endpointem. Porównanie okresu liczy serwer.
 - Rozwijanie i zwijanie **czterech** sekcji wykresów `/stats` jest lokalne w UI; **nie** jest drugim endpointem i **nie** ponawia `GET /statistics/stats`.
-- UI **nie** buduje widoku z `GET /intervals` ani z `summary` / `day` ani nie składa wykresów ogólnych z katalogu. Payload gotowy pod KPI, grupy ogólne i bloki analityczne — **bez** tabel / rankingów jako wymaganego kształtu. Nadal jeden odczyt; bez SSE na `/stats`.
+- Wybór dnia w **„Regularność”** i powrót do heatmapy tygodnia są lokalne w UI; **nie** ponawiają `GET /statistics/stats` i **nie** są drugim endpointem (jak ziarno **„Podział czasu pracy”** i zwijanie sekcji).
+- UI **nie** buduje widoku z `GET /intervals` ani z `summary` / `day` ani nie składa wykresów ogólnych z katalogu. Payload gotowy pod KPI, grupy ogólne i bloki analityczne, w tym godziny dni zakresu pod widok jednego dnia — **bez** tabel / rankingów jako wymaganego kształtu. Nadal jeden odczyt; bez SSE na `/stats`.
 
 **Zmiana względem:** brak przepływu odczytu `/stats`. Obowiązuje sekcja 6a‴.
 
@@ -335,6 +336,8 @@ UI (/stats) → BFF → GET /statistics/stats?[filtry] → API (moduł statistic
 **Zmiana względem:** payload 6a‴ ze scatterem sesji, stosunkiem pauza/`work` i życiem projektów. Obowiązuje payload pod pozostałe bloki `/stats`; skupienie = histogram odcinków `work`. Transport bez zmian.
 
 **Zmiana względem:** 6a‴ z trzema sekcjami i payloadem bez grup ogólnych. Obowiązuje ten sam transport i jeden odczyt; payload niesie grupy **„Statystyki ogólne”**; zwijanie czterech sekcji zostaje lokalne.
+
+**Zmiana względem:** 6a‴ bez lokalnego przełączenia heatmapy na jeden dzień. Obowiązuje jeden odczyt i lokalny drill-down dnia z payloadu `GET /statistics/stats`. UI nadal nie buduje `/stats` z `GET /intervals` ani z `day` / `summary`.
 
 ---
 

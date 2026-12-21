@@ -420,6 +420,65 @@ describe("StatisticsService.stats", () => {
     expect(total).toBe(105 * 60_000);
   });
 
+  it("spreads day hours across Warsaw hours for work and pause", async () => {
+    const prisma = statsPrisma([
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-08T10:30:00.000Z",
+        endedAt: "2026-03-08T12:15:00.000Z",
+        stoppedAt: "2026-03-08T12:15:00.000Z",
+      }),
+      statsRow({
+        type: "pause",
+        startedAt: "2026-03-08T12:15:00.000Z",
+        endedAt: "2026-03-08T12:45:00.000Z",
+        stoppedAt: "2026-03-08T12:45:00.000Z",
+      }),
+    ]);
+    const service = new StatisticsService(prisma as never);
+
+    const result = await service.stats(userId);
+    const day = result.dayHours.find((d) => d.ymd === "2026-03-08");
+    expect(day).toBeDefined();
+    expect(day?.hours).toHaveLength(24);
+    expect(day?.hours.map((c) => c.hour)).toEqual(
+      Array.from({ length: 24 }, (_, hour) => hour),
+    );
+    const workTotal =
+      day?.hours.reduce((n, c) => n + c.workDurationMs, 0) ?? 0;
+    const pauseTotal =
+      day?.hours.reduce((n, c) => n + c.pauseDurationMs, 0) ?? 0;
+    expect(workTotal).toBe(105 * 60_000);
+    expect(pauseTotal).toBe(30 * 60_000);
+    expect(
+      (day?.hours.filter((c) => c.workDurationMs > 0).length ?? 0) >= 2,
+    ).toBe(true);
+  });
+
+  it("keeps heatmap names and splits day hours across Warsaw midnight", async () => {
+    const prisma = statsPrisma([
+      statsRow({
+        type: "work",
+        startedAt: "2026-03-29T21:30:00.000Z",
+        endedAt: "2026-03-29T23:30:00.000Z",
+        stoppedAt: "2026-03-29T23:30:00.000Z",
+      }),
+    ]);
+    const service = new StatisticsService(prisma as never);
+
+    const result = await service.stats(userId);
+
+    expect(result.calendar.map((d) => d.ymd)).toEqual([
+      "2026-03-29",
+      "2026-03-30",
+    ]);
+    expect(result.dayHours.map((d) => d.ymd)).toEqual([
+      "2026-03-29",
+      "2026-03-30",
+    ]);
+    expect(Array.isArray(result.heatmap)).toBe(true);
+  });
+
   it("splits employer buckets into clients, own, and none", async () => {
     const prisma = statsPrisma([
       statsRow({

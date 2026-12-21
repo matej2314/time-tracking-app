@@ -12,6 +12,8 @@ import {
 } from "@time-tracking/shared";
 import type {
   StatsCalendarDay,
+  StatsDayHourCell,
+  StatsDayHours,
   StatsDayShape,
   StatsFilterOptions,
   StatsFocus,
@@ -431,6 +433,42 @@ function calendarFrom(rows: StatsAggRow[]): StatsCalendarDay[] {
     .sort((a, b) => a.ymd.localeCompare(b.ymd));
 }
 
+function emptyDayHours(): StatsDayHourCell[] {
+  return Array.from({ length: 24 }, (_, hour) => ({
+    hour,
+    workDurationMs: 0,
+    pauseDurationMs: 0,
+  }));
+}
+
+export function dayHoursFrom(rows: StatsAggRow[]): StatsDayHours[] {
+  const days = new Map<string, StatsDayHourCell[]>();
+  for (const row of rows) {
+    for (const daySlice of splitByWarsawMidnight({
+      startedAt: row.startedAt,
+      endedAt: row.endedAt,
+    })) {
+      const ymd = warsawYmdKey(daySlice.startedAt);
+      let hours = days.get(ymd);
+      if (hours == null) {
+        hours = emptyDayHours();
+        days.set(ymd, hours);
+      }
+      for (const hourSlice of splitByWarsawHour(daySlice)) {
+        const hour = warsawParts(hourSlice.startedAt).hour;
+        const cell = hours[hour];
+        if (cell == null) continue;
+        const add = durationMs(hourSlice);
+        if (row.type === "work") cell.workDurationMs += add;
+        else cell.pauseDurationMs += add;
+      }
+    }
+  }
+  return [...days.entries()]
+    .map(([ymd, hours]) => ({ ymd, hours }))
+    .sort((a, b) => a.ymd.localeCompare(b.ymd));
+}
+
 function dayShapeFrom(rows: StatsAggRow[]): StatsDayShape[] {
   const days = new Map<
     string,
@@ -539,6 +577,7 @@ export function aggregateStats(input: {
     sankey: sankeyFrom(filteredRows),
     heatmap: heatmapFrom(filteredRows),
     calendar: calendarFrom(filteredRows),
+    dayHours: dayHoursFrom(filteredRows),
     dayShape: dayShapeFrom(filteredRows),
     focus: focusFrom(filteredRows),
     comparison,

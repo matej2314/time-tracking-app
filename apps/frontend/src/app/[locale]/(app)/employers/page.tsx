@@ -51,7 +51,7 @@ export default async function EmployersPage({
   return (
     <>
       <PageHead title={t("pageTitle")} />
-      <div className="mx-auto w-full max-w-[var(--measure)] px-[clamp(1rem,3vw,2.2rem)] pt-6">
+      <div className="mx-auto w-full max-w-(--measure) px-[clamp(1rem,3vw,2.2rem)] pt-6">
         <EmployersPanel initialEmployers={result.body as CatalogEmployer[]} />
       </div>
     </>

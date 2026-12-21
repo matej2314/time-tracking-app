@@ -1,7 +1,7 @@
 ---
-wersja: 14
+wersja: 15
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-19
+data_modyfikacji: 2026-12-21
 ---
 
 # SPEC — Testy
@@ -24,7 +24,7 @@ F-2a. Przy wdrożonym zakresie kluczy API — scenariusze kontraktowe (integracj
 
 **Zmiana względem:** F-2a bez asercji formatu `keyHash`. Obowiązuje: po create brak `$scrypt$` / `ln=` (i równoważnych) w persistence — wg `SPEC-BEZPIECZENSTWO.md` F-3a / `SPEC-PERSISTENCE.md` F-11.
 
-F-2b. Przy wdrożonym zakresie widoku `/stats` — scenariusze kontraktowe integracji `GET /statistics/stats`: happy path **nie** wymaga tabel ani `kpi` Fazy 41; asercje payloadu: cięcie doby, heatmapa godzin, pięć KPI, kubełki pracodawcy, porównanie okresu, `isSynced` z DB; grupy ogólne (katalog per pracodawca, narastający zamknięty `work` per pracodawca i per projekt, doby `Europe/Warsaw`); query zakresu/treści **nie** zmienia grup ogólnych i nadal zmienia dotychczasowe KPI i bloki; 401 bez sesji; izolacja per `userId`; tylko zamknięte interwały; filtr treściowy; kubełek bez FK; default zakresu **nie** jest liczony w UI z listy interwałów. UI **nie** jest źródłem sum `/stats`. Kontrakt `day` / `summary` bez regresji.
+F-2b. Przy wdrożonym zakresie widoku `/stats` — scenariusze kontraktowe integracji `GET /statistics/stats`: happy path **nie** wymaga tabel ani `kpi` Fazy 41; asercje payloadu: cięcie doby, heatmapa godzin, godziny dni zakresu (`work` i `pause`), pięć KPI, kubełki pracodawcy, porównanie okresu, `isSynced` z DB; grupy ogólne (katalog per pracodawca, narastający zamknięty `work` per pracodawca i per projekt, doby `Europe/Warsaw`); query zakresu/treści **nie** zmienia grup ogólnych i nadal zmienia dotychczasowe KPI i bloki; 401 bez sesji; izolacja per `userId`; tylko zamknięte interwały; filtr treściowy; kubełek bez FK; default zakresu **nie** jest liczony w UI z listy interwałów. Dotychczasowe asercje F-2b zostają. UI **nie** jest źródłem sum `/stats`. Kontrakt `day` / `summary` bez regresji. Smoke `/stats` bez zmiany roli trasy.
 
 **Zmiana względem:** F-2 bez scenariusza `GET /statistics/stats`. Obowiązuje F-2b wg `SPEC-KOMUNIKACJA.md` F-18 / `docs/testy.md`.
 
@@ -33,6 +33,8 @@ F-2b. Przy wdrożonym zakresie widoku `/stats` — scenariusze kontraktowe integ
 **Zmiana względem:** F-2b happy path Fazy 41. Obowiązuje happy path nowego payloadu i reguł cięcia wg `SPEC-KOMUNIKACJA.md` F-18 / `docs/testy.md`. Smoke F-3 bez zmian roli.
 
 **Zmiana względem:** F-2b happy path bez grup ogólnych. Obowiązuje asercja grup **„Statystyki ogólne”** i ich niezależność od query. Smoke F-3 bez zmiany roli.
+
+**Zmiana względem:** F-2b bez asercji godzin dnia. Obowiązuje happy path z godzinami dni zakresu (`work` i `pause`) w `GET /statistics/stats` wg `SPEC-KOMUNIKACJA.md` F-18 / `docs/testy.md`. Smoke F-3 bez zmiany roli.
 
 F-3. E2E v1 używa **Playwright** i obejmuje co najmniej: login → start/pause/resume/stop → podsumowanie. Dozwolony smoke paneli `/home` (zwijane „Statystyki dzienne” + „Interwały dobowe”; opcjonalnie Dodaj / Usuń), smoke bloku „Statystyki” na `/summary`, opcjonalny smoke **Usuń Interval** na `/summary` oraz smoke wejścia na `/stats` z raila (pozycja między Sheets a Summary) obok ścieżki krytycznej — bez zastępowania jej.
 
@@ -99,7 +101,7 @@ Warstwa: E2E Playwright i/lub test BFF/layout — byle asercja pokrywała clear 
 - [ ] CI / skrypty E2E nie wołają produkcyjnego Google Sheets.
 - [ ] Brak gate’a coverage % w konfiguracji v1.
 - [ ] Przy wdrożonym zakresie bramek sesji (F-8): fail refresh / martwa sesja → login bez pętli + cookies wyczyszczone; happy path wygasły access + ważny refresh → wejście do appki bez pętli.
-- [ ] Przy wdrożonym zakresie `/stats` (F-2b): integracja `GET /statistics/stats` (happy path bez tabel i bez `kpi` Fazy 41; cięcie doby, heatmapa godzin, pięć KPI, kubełki pracodawcy, porównanie, `isSynced`; grupy ogólne i ich niezależność od query; 401, izolacja, filtr, wykluczenie otwartego interwału; `day` / `summary` bez regresji); UI nie sumuje metryk `/stats`.
+- [ ] Przy wdrożonym zakresie `/stats` (F-2b): integracja `GET /statistics/stats` (happy path bez tabel i bez `kpi` Fazy 41; cięcie doby, heatmapa godzin, godziny dni zakresu z `work` i `pause`, pięć KPI, kubełki pracodawcy, porównanie, `isSynced`; grupy ogólne i ich niezależność od query; 401, izolacja, filtr, wykluczenie otwartego interwału; `day` / `summary` bez regresji); UI nie sumuje metryk `/stats`.
 - [ ] Przy wdrożonym zakresie `/stats`: smoke E2E wejścia z raila nie zastępuje ścieżki krytycznej i nie wymaga nowej roli.
 
 ## Poza zakresem

@@ -1,6 +1,8 @@
 import { asEmployerId, asProjectId, asTaskId } from "@time-tracking/shared";
 import type {
   StatsCalendarDay,
+  StatsDayHourCell,
+  StatsDayHours,
   StatsDayShape,
   StatsFilterOptions,
   StatsFocus,
@@ -190,6 +192,42 @@ function parseCalendar(raw: unknown): StatsCalendarDay[] | null {
       return null;
     }
     out.push({ ymd: item.ymd, workDurationMs: item.workDurationMs });
+  }
+  return out;
+}
+
+function isHour(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= 23
+  );
+}
+
+function parseDayHourCell(raw: unknown): StatsDayHourCell | null {
+  if (!isRecord(raw) || !isHour(raw.hour)) return null;
+  if (!isNum(raw.workDurationMs) || !isNum(raw.pauseDurationMs)) return null;
+  return {
+    hour: raw.hour,
+    workDurationMs: raw.workDurationMs,
+    pauseDurationMs: raw.pauseDurationMs,
+  };
+}
+
+function parseDayHours(raw: unknown): StatsDayHours[] | null {
+  if (!Array.isArray(raw)) return null;
+  const out: StatsDayHours[] = [];
+  for (const item of raw) {
+    if (!isRecord(item) || typeof item.ymd !== "string") return null;
+    if (!Array.isArray(item.hours) || item.hours.length !== 24) return null;
+    const hours: StatsDayHourCell[] = [];
+    for (let i = 0; i < 24; i++) {
+      const cell = parseDayHourCell(item.hours[i]);
+      if (cell == null || cell.hour !== i) return null;
+      hours.push(cell);
+    }
+    out.push({ ymd: item.ymd, hours });
   }
   return out;
 }
@@ -447,6 +485,7 @@ export function parseStatsStatistics(raw: unknown): StatsStatistics | null {
   const sankey = parseSankey(raw.sankey);
   const heatmap = parseHeatmap(raw.heatmap);
   const calendar = parseCalendar(raw.calendar);
+  const dayHours = parseDayHours(raw.dayHours);
   const dayShape = parseDayShape(raw.dayShape);
   const focus = parseFocus(raw.focus);
   const comparison = parseComparison(raw.comparison);
@@ -459,6 +498,7 @@ export function parseStatsStatistics(raw: unknown): StatsStatistics | null {
     sankey == null ||
     heatmap == null ||
     calendar == null ||
+    dayHours == null ||
     dayShape == null ||
     focus == null ||
     comparison === undefined ||
@@ -474,6 +514,7 @@ export function parseStatsStatistics(raw: unknown): StatsStatistics | null {
     sankey,
     heatmap,
     calendar,
+    dayHours,
     dayShape,
     focus,
     comparison,

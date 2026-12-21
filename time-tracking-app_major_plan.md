@@ -2568,6 +2568,111 @@
 
 ---
 
+## Faza 44 — Drill-down dnia na „Kiedy pracuję” (`/stats`)
+
+**Status:** `WYKONANY`
+
+**Opis:** Refaktor powierzchni **„Kiedy pracuję”** / **„Regularność”** i payloadu `GET /statistics/stats` względem Faz 41–43 (`WYKONANY`) i ich milestone’ów `OSIĄGNIĘTY` — **bez** przepisywania kroków 40.x–43.x. Po legalizacji docs/SPEC: heatmapa tygodnia zostaje stanem startowym; klik dnia z pracą w **„Regularność”** pokazuje dwa wiersze godzin **„Praca”** / **„Przerwa”** na tej samej siatce 0–23; payload niesie godziny dni zakresu. Query i ścieżka endpointu bez zmian nazw. Kontrakt: `docs/frontend_ux.md`, `docs/dictionary.md`, `docs/dokumentacja_koncepcyjna.md`, `docs/data_flow.md`, `docs/dokumentacja_komunikacji.md`, `docs/architektura.md`, `docs/testy.md`, `SPEC-FRONTEND.md` F-23, `SPEC-KOMUNIKACJA.md` F-18, `SPEC-TESTY.md` F-2b, `SPEC-GRANICE.md` F-15.
+
+**DoD (faza):**
+
+- Na `/stats` obserwowalny drill-down dnia z **„Regularność”** na siatkę **„Kiedy pracuję”**; dane z jednego odczytu `GET /statistics/stats`.
+- Brak mutacji na `/stats`; brak taśmy doby / Ribbon z `/home` jako wizualizacji tego drill-downu.
+
+### Krok 44.1 — Kontrakt shared + rozszerzenie `GET /statistics/stats` o godziny dni
+
+**Status:** `WYKONANY`
+
+**Opis:** W istniejącym module `statistics`: payload `GET /statistics/stats` niesie godziny dni zakresu (`work` / `pause`) obok heatmapy tygodnia i kalendarza; query i ścieżka bez zmian; `day` / `summary` bez zmian. Odniesienie: Kroki 41.1 / 43.1 (`WYKONANY`) — rozszerzenie kontraktu, nie nowy endpoint.
+
+**DoD (krok):**
+
+- Payload wystarcza do narysowania widoku dnia bez drugiego odczytu.
+- Nazwy query, `heatmap` i `calendar` bez zmian; `GET /statistics/day` i `GET /statistics/summary` bez zmian.
+
+### Krok 44.2 — BFF lustro `/api/statistics/stats` bez zmiany ścieżki
+
+**Status:** `WYKONANY`
+
+**Opis:** BFF nadal cienkie proxy `/api/statistics/stats` (Zod + forward query); bez zmiany ścieżki i bez reguł domenowych. Odniesienie: Krok 43.2 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Ścieżka BFF bez zmian; UI czyta rozszerzony payload przez to samo lustro.
+
+### Krok 44.3 — UI `/stats`: klik dni z pracą, dwa wiersze dnia, powrót, filtry, i18n
+
+**Status:** `WYKONANY`
+
+**Opis:** Układ `/stats`: klik dni z pracą w **„Regularność”**, dwa wiersze dnia, powrót do heatmapy tygodnia, zachowanie filtrów i etykiety PL/EN wg F-23. Bez Ribbon. Odniesienie: Kroki 41.3 / 43.3 (`WYKONANY`) — refaktor prezentacji tej powierzchni, nie nowa trasa.
+
+**DoD (krok):**
+
+- Klik dnia z pracą pokazuje widok dnia; ponowny klik wraca do tygodnia; dni bez pracy nieklikalne.
+- Filtry dat bez zmian; wejście na `/stats` = heatmapa tygodnia; brak zapisu wyboru w `localStorage`.
+
+### Krok 44.4 — Integracja payloadu + brak regresji `day` / `summary`
+
+**Status:** `WYKONANY`
+
+**Opis:** Integracja `GET /statistics/stats`: asercje godzin dni zakresu (`work` / `pause`); dotychczasowe asercje heatmapy tygodnia, kalendarza, KPI i grup ogólnych zostają. Kontrakt `day` / `summary` bez regresji. Odniesienie: Krok 43.4 (`WYKONANY`).
+
+**DoD (krok):**
+
+- Happy path wymaga godzin dni zakresu; payload bez tej grupy nie spełnia asercji.
+- `day` / `summary` bez regresji.
+
+---
+
+## MILESTONE — Drill-down dnia na „Kiedy pracuję”
+
+**Status:** `OSIĄGNIĘTY`
+
+**Opis:** Bramka po **Fazie 44**. Na `/stats` klik dnia z pracą w **„Regularność”** pokazuje godziny tego dnia na siatce **„Kiedy pracuję”**; payload `GET /statistics/stats` niesie godziny dni. Milestone’y Faz 40–43 zostają `OSIĄGNIĘTY`.
+
+---
+
+## Faza 45 — Kontrast kolorów etykiet i serii wykresów `/stats`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Refaktor kolorów etykiet i serii wykresów **„Kształt dnia”**, **„Podział czasu pracy”**, **„Gotowość rozliczenia”** (tytuł UI **„Arkusze - synchronizacja”**), **„Pracodawca — godziny pracy”** i **„Projekt — godziny pracy”** względem Faz 41–43 (`WYKONANY`) i ich milestone’ów `OSIĄGNIĘTY` — **bez** przepisywania kroków 40.x–43.x i bez ruszania planowanej Fazy 44 poza kolejnością w pliku. Po legalizacji docs/SPEC: znacznik, etykieta i fill albo stroke tej samej serii mają ten sam kolor; hue z accentu teal i palety projektów. Payload `GET /statistics/stats` bez zmian. Kontrakt: `docs/frontend_ux.md`, `SPEC-FRONTEND.md` F-23 / F-6a.
+
+**DoD (faza):**
+
+- Obserwowalny kontrast etykiet i serii na wykresach z tej fazy, w tym na liniach godzin.
+- Brak mutacji na `/stats`; brak nowego endpointu.
+
+### Krok 45.1 — UI `/stats`: kolory znacznika, etykiety i serii
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Układ `/stats`: znacznik, etykieta i fill albo stroke serii według kanonu hue w `docs/frontend_ux.md`; light i dark; WCAG 2.2 AA; bez zmiany payloadu. Odniesienie: Kroki 41.3 / 43.3 (`WYKONANY`) — refaktor prezentacji tej powierzchni, nie nowa trasa.
+
+**DoD (krok):**
+
+- Na wymienionych wykresach znacznik, tekst etykiety i seria mają ten sam kolor; sąsiednie serie rozróżnialne.
+- Tokeny chrome `--primary` / `--chart-2` / `--muted-foreground` bez przebudowy pod te wykresy; payload bez zmian.
+
+### Krok 45.2 — Smoke / obserwacja `/stats`: serie rozróżnialne
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Smoke / obserwacja `/stats`: serie każdego z tych wykresów rozróżnialne; **„Pracodawca — liczba projektów”** i pozostałe wykresy bez regresji kolorów. Odniesienie: Krok 43.4 (`WYKONANY`) — bez nowej roli smoke trasy.
+
+**DoD (krok):**
+
+- Serie wykresów z Kroku 45.1 da się rozróżnić na `/stats`.
+- Pozostałe wykresy `/stats` bez regresji kolorów.
+
+---
+
+## MILESTONE — Kontrast kolorów wykresów `/stats`
+
+**Opis:** Bramka po **Fazie 45**. Na `/stats` etykiety i serie wykresów **„Kształt dnia”**, **„Podział czasu pracy”**, **„Gotowość rozliczenia”** / **„Arkusze - synchronizacja”**, **„Pracodawca — godziny pracy”** i **„Projekt — godziny pracy”** mają rozdzielone hue palety projektu. Milestone’y Faz 40–43 zostają `OSIĄGNIĘTY`. Milestone Fazy 44 bez zmiany treści.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -2581,7 +2686,7 @@
 | Frontend (Edytuj projekt + taski; select taska przy starcie; linia kontekstu pod licznikiem z opcjonalnym taskiem; statystyki dzienne na `/home`; Statystyki na `/summary`; widok `/stats`; modal Klucze API) | `frontend_ux.md` | `SPEC-FRONTEND.md` |
 | Statystyki dzienne (`statistics`, blok na `/home`) | `architektura.md`, `dictionary.md`, komunikacja, data_flow, frontend_ux | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Statystyki na `/summary` (`GET /statistics/summary`) | frontend_ux, komunikacja, data_flow, dictionary, koncepcja, architektura | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
-| Widok `/stats` + `GET /statistics/stats` (Faza 40 — pierwsze wdrożenie; Faza 41 — przebudowa na pełny rdzeń analityczny: nowy payload, cięcie doby, bloki od „Dla kogo” do „Gotowość rozliczenia”; Faza 42 — zwijane sekcje UI; payload F-18 bez zmian; Faza 43 — sekcja ogólna, grupy payloadu, cztery sekcje; nie obejmuje daily/summary stats) | `frontend_ux.md`, `dokumentacja_komunikacji.md`, `data_flow.md`, `dictionary.md`, koncepcja, `architektura.md`, `testy.md` | `SPEC-KOMUNIKACJA.md` F-18, `SPEC-FRONTEND.md` F-23, `SPEC-TESTY.md`, `SPEC-GRANICE.md` F-15 |
+| Widok `/stats` + `GET /statistics/stats` (Faza 40 — pierwsze wdrożenie; Faza 41 — przebudowa na pełny rdzeń analityczny: nowy payload, cięcie doby, bloki od „Dla kogo” do „Gotowość rozliczenia”; Faza 42 — zwijane sekcje UI; payload F-18 bez zmian; Faza 43 — sekcja ogólna, grupy payloadu, cztery sekcje; Faza 44 — drill-down dnia na „Kiedy pracuję”; payload godzin dni; bez nowego endpointu; Faza 45 — kontrast kolorów etykiet i serii wykresów; bez nowego endpointu; nie obejmuje daily/summary stats) | `frontend_ux.md`, `dokumentacja_komunikacji.md`, `data_flow.md`, `dictionary.md`, koncepcja, `architektura.md`, `testy.md` | `SPEC-KOMUNIKACJA.md` F-18, `SPEC-FRONTEND.md` F-23, `SPEC-TESTY.md`, `SPEC-GRANICE.md` F-15 |
 | Ręczne interwały dnia (`/home`, Faza 20.6) | koncepcja, frontend_ux, komunikacja, data_flow, dictionary, sheets_integracja | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md` |
 | Usuń Interval z `/summary` (`DELETE /intervals/:intervalId`, Faza 20.7) | frontend_ux, koncepcja, dictionary, data_flow, komunikacja | `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md` |
 | Zapis nowego wiersza Sheets przez update (Faza 20.8) | `sheets_integracja.md`, `data_flow.md`, `dokumentacja_komunikacji.md`, `testy.md` | `SPEC-SHEETS.md` |

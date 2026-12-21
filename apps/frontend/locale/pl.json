@@ -293,7 +293,7 @@
     "forWhom": "Podział czasu pracy",
     "timeFlow": "Przepływ czasu",
     "whenIWork": "Kiedy pracuję",
-    "whenIWorkHint": "Heatmapa: suma pracy w danym dniu tygodnia i godzinie. Kalendarz: czas pracy każdego dnia zakresu; mocniejszy kolor oznacza więcej pracy.",
+    "whenIWorkHint": "Heatmapa: suma pracy w danym dniu tygodnia i godzinie. Kalendarz: czas pracy każdego dnia zakresu; mocniejszy kolor oznacza więcej pracy. Klik dnia z pracą pokazuje godziny tego dnia; ponowny klik wraca do tygodnia.",
     "consistency": "Regularność",
     "dayShape": "Kształt dnia",
     "dayShapeHint": "Słupek: od pierwszego startu do ostatniego stopu dnia. Czas pracy — śledzona praca. Przerwy — pauzy w trakcie sesji. Luka — czas bez trackingu między sesjami.",
