@@ -1,5 +1,5 @@
 ---
-wersja: 9
+wersja: 10
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-21
 ---
@@ -29,8 +29,10 @@ Jak weryfikujemy produkt. Kontrakty i przepływy: `dokumentacja_komunikacji.md`,
 2. Tracking: start → pause → resume → stop.
 3. Widok podsumowania (dane z API / intervali, nie Sheets).
 
-Opcjonalnie w tym samym zakresie produktowym: smoke CRUD projektu; smoke paneli `/home` (zwijane „Statystyki dzienne” + „Interwały dobowe” po zamknięciu interwału); smoke wejścia na `/stats` z raila (pozycja między Sheets a Summary) — gdy nie rozdyma suite. Smoke `/stats` **nie** zastępuje ścieżki krytycznej login → tracking → summary. Bez obowiązku E2E rozwijania sekcji `/stats`.
+Opcjonalnie w tym samym zakresie produktowym: smoke CRUD projektu; smoke paneli `/home` (zwijane „Statystyki dzienne” + „Interwały dobowe” po zamknięciu interwału); smoke wejścia na `/stats` z raila (pozycja między Sheets a Summary) — gdy nie rozdyma suite. Smoke `/stats` **nie** zastępuje ścieżki krytycznej login → tracking → summary. Bez obowiązku E2E rozwijania sekcji `/stats`. Bez obowiązku E2E kliku dnia ani resetu. Reset **„Kiedy pracuję”** jest zachowaniem UI; obserwacja buttonu nie wchodzi do ścieżki krytycznej.
 **Świadomie nie w E2E v1:** pełne UI wszystkich ekranów; prawdziwy Google OAuth/Sheets (w E2E: mock / test double adaptera po stronie workera lub pominięcie asercji arkusza).
+
+**Zmiana względem:** brak wzmianki o resecie widoku dnia. Obowiązuje: payload bez zmian; obserwacja buttonu nie wchodzi do ścieżki krytycznej.
 
 ### Sesja UI — anty-pętla redirectów
 
@@ -50,6 +52,7 @@ Warstwa: E2E Playwright i/lub test BFF/layout — byle asercja pokrywała clear 
   - **Zmiana względem:** happy path Fazy 41 (tabele / stary `kpi` / heatmapa godziny startu / interwał po `startedAt`). Obowiązuje nowy payload i reguły cięcia.
   - **Zmiana względem:** happy path bez grup ogólnych. Obowiązuje asercja trzech grup **„Statystyki ogólne”** i niezależności tych grup od query.
   - **Zmiana względem:** happy path bez godzin jednego dnia. Obowiązuje asercja godzin dni zakresu (`work` i `pause`) w payloadzie `GET /statistics/stats`.
+  - Reset **„Kiedy pracuję”** jest zachowaniem UI; integracja `GET /statistics/stats` bez nowej asercji z tego powodu. Payload bez zmian.
 - Worker: unit/handler z **mockiem** `SheetsPort`; sweeper bez żywego Google.
 - Adapter Google (unit / mock `googleapis`): zapis nowego wiersza przez `values.update` na zakres od kolumny A; ścieżka sync **nie** woła `values.append` przy ukrytej A (regresja shifta — `sheets_integracja.md`).
 - Sync Sheets „na żywo”: poza obowiązkowym CI E2E v1 (osobny / ręczny smoke przy OAuth).

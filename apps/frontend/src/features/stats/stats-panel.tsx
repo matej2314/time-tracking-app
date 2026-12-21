@@ -830,6 +830,22 @@ export function StatsPanel(): ReactElement {
                         {t("whenIWorkHint")}
                       </span>
                     </span>
+                    {selectedYmd != null ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        data-testid="stats-when-reset"
+                        aria-label={t("whenIWorkReset")}
+                        onClick={() => setSelectedYmd(null)}
+                      >
+                        <Icon
+                          icon="carbon:reset"
+                          className="size-4"
+                          aria-hidden
+                        />
+                      </Button>
+                    ) : null}
                   </div>
                   {selectedYmd == null || selectedDayHours == null ? (
                     <div
@@ -918,11 +934,7 @@ export function StatsPanel(): ReactElement {
                             style={{
                               opacity: 0.45 + alpha * 0.55,
                             }}
-                            onClick={() =>
-                              setSelectedYmd((current) =>
-                                current === day.ymd ? null : day.ymd,
-                              )
-                            }
+                            onClick={() => setSelectedYmd(day.ymd)}
                           >
                             {Number(day.ymd.slice(8))}
                           </button>

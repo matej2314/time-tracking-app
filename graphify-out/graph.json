@@ -387,7 +387,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "dayfeedclientevent",
       "source_file": "apps/frontend/src/features/day-feed/day-feed.types.ts",
@@ -400,7 +400,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "dayfeedlistitem",
       "source_file": "apps/frontend/src/features/day-feed/day-feed.types.ts",
@@ -413,7 +413,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "dayfeedopensegment",
       "source_file": "apps/frontend/src/features/day-feed/day-feed.types.ts",
@@ -426,7 +426,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "dayfeedremoveevent",
       "source_file": "apps/frontend/src/features/day-feed/day-feed.types.ts",
@@ -439,7 +439,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "dayfeedupsertevent",
       "source_file": "apps/frontend/src/features/day-feed/day-feed.types.ts",
@@ -1044,19 +1044,6 @@
       "source_location": "L95"
     },
     {
-      "id": "packages_shared_src_statistics_index_statsdayshape",
-      "label": "StatsDayShape",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 135,
-      "community_name": "shared/src/index.ts",
-      "file_type": "code",
-      "norm_label": "statsdayshape",
-      "source_file": "packages/shared/src/statistics/index.ts",
-      "source_location": "L100"
-    },
-    {
       "id": "packages_shared_src_statistics_index_statsfilteroptions",
       "label": "StatsFilterOptions",
       "_callable": true,
@@ -1146,19 +1133,6 @@
       "norm_label": "statsgeneralseriespoint",
       "source_file": "packages/shared/src/statistics/index.ts",
       "source_location": "L156"
-    },
-    {
-      "id": "packages_shared_src_statistics_index_statsgrain",
-      "label": "StatsGrain",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 135,
-      "community_name": "shared/src/index.ts",
-      "file_type": "code",
-      "norm_label": "statsgrain",
-      "source_file": "packages/shared/src/statistics/index.ts",
-      "source_location": "L37"
     },
     {
       "id": "packages_shared_src_statistics_index_statsheatmapcell",
@@ -1291,19 +1265,6 @@
       "source_location": "L5"
     },
     {
-      "id": "packages_shared_src_statistics_index_daystatistics",
-      "label": "DayStatistics",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 140,
-      "community_name": "parse-day-statistics.ts",
-      "file_type": "code",
-      "norm_label": "daystatistics",
-      "source_file": "packages/shared/src/statistics/index.ts",
-      "source_location": "L18"
-    },
-    {
       "id": "packages_shared_src_statistics_index_daystatisticsproject",
       "label": "DayStatisticsProject",
       "_callable": true,
@@ -1354,6 +1315,19 @@
       "norm_label": "summarystatisticsproject",
       "source_file": "packages/shared/src/statistics/index.ts",
       "source_location": "L24"
+    },
+    {
+      "id": "apps_frontend_src_features_day_feed_day_feed_list_spineentry",
+      "label": "SpineEntry",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 141,
+      "community_name": "tracking-panel.tsx",
+      "file_type": "code",
+      "norm_label": "spineentry",
+      "source_file": "apps/frontend/src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L27"
     },
     {
       "id": "apps_frontend_src_features_tracking_tracking_format_durationtranslate",
@@ -1445,6 +1419,19 @@
       "norm_label": "trackingsession",
       "source_file": "packages/shared/src/session/index.ts",
       "source_location": "L13"
+    },
+    {
+      "id": "packages_shared_src_statistics_index_daystatistics",
+      "label": "DayStatistics",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 141,
+      "community_name": "tracking-panel.tsx",
+      "file_type": "code",
+      "norm_label": "daystatistics",
+      "source_file": "packages/shared/src/statistics/index.ts",
+      "source_location": "L18"
     },
     {
       "id": "apps_api_src_api_keys_api_key_hasher_apikeyhasherpolicy",
@@ -2006,32 +1993,6 @@
       "source_location": "L9"
     },
     {
-      "id": "apps_frontend_src_features_stats_stats_range_statsrange",
-      "label": "StatsRange",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 150,
-      "community_name": "stats-slice.ts",
-      "file_type": "code",
-      "norm_label": "statsrange",
-      "source_file": "apps/frontend/src/features/stats/stats-range.ts",
-      "source_location": "L17"
-    },
-    {
-      "id": "apps_frontend_src_features_stats_stats_range_statsrangepreset",
-      "label": "StatsRangePreset",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 150,
-      "community_name": "stats-slice.ts",
-      "file_type": "code",
-      "norm_label": "statsrangepreset",
-      "source_file": "apps/frontend/src/features/stats/stats-range.ts",
-      "source_location": "L10"
-    },
-    {
       "id": "packages_shared_src_statistics_stats_slice_clippedspan",
       "label": "ClippedSpan",
       "_callable": true,
@@ -2409,19 +2370,6 @@
       "source_location": "L35"
     },
     {
-      "id": "apps_frontend_src_features_export_export_panel_filters",
-      "label": "Filters",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 180,
-      "community_name": "apiFetch",
-      "file_type": "code",
-      "norm_label": "filters",
-      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
-      "source_location": "L36"
-    },
-    {
       "id": "apps_api_src_integrations_sheets_oauth_state_oauthstatepayload",
       "label": "OAuthStatePayload",
       "_callable": true,
@@ -2500,13 +2448,52 @@
       "source_location": "L26"
     },
     {
+      "id": "apps_frontend_src_features_sheets_sheets_types_catalogsheet",
+      "label": "CatalogSheet",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 184,
+      "community_name": "sheets/page.tsx",
+      "file_type": "code",
+      "norm_label": "catalogsheet",
+      "source_file": "apps/frontend/src/features/sheets/sheets.types.ts",
+      "source_location": "L3"
+    },
+    {
+      "id": "apps_frontend_src_features_sheets_sheets_types_sheetslistresult",
+      "label": "SheetsListResult",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 184,
+      "community_name": "sheets/page.tsx",
+      "file_type": "code",
+      "norm_label": "sheetslistresult",
+      "source_file": "apps/frontend/src/features/sheets/sheets.types.ts",
+      "source_location": "L15"
+    },
+    {
+      "id": "apps_frontend_src_features_sheets_sheets_types_sheetstatus",
+      "label": "SheetStatus",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 184,
+      "community_name": "sheets/page.tsx",
+      "file_type": "code",
+      "norm_label": "sheetstatus",
+      "source_file": "apps/frontend/src/features/sheets/sheets.types.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "apps_frontend_src_components_page_head_pageheadreadout",
       "label": "PageHeadReadout",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "pageheadreadout",
       "source_file": "apps/frontend/src/components/page-head.tsx",
@@ -2519,7 +2506,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "catalogemployer",
       "source_file": "apps/frontend/src/features/catalog/catalog.types.ts",
@@ -2532,7 +2519,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "catalogproject",
       "source_file": "apps/frontend/src/features/catalog/catalog.types.ts",
@@ -2545,7 +2532,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "catalogprojecttask",
       "source_file": "apps/frontend/src/features/catalog/catalog.types.ts",
@@ -2558,7 +2545,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "applocale",
       "source_file": "apps/frontend/src/i18n/routing.ts",
@@ -2617,19 +2604,6 @@
       "source_location": "L31"
     },
     {
-      "id": "apps_frontend_src_components_sheets_oauth_toast_sheetsoauthcode",
-      "label": "SheetsOauthCode",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 190,
-      "community_name": "app-shell.tsx",
-      "file_type": "code",
-      "norm_label": "sheetsoauthcode",
-      "source_file": "apps/frontend/src/components/sheets-oauth-toast.tsx",
-      "source_location": "L19"
-    },
-    {
       "id": "vendor_pg_boss_src_boss_boss",
       "label": "Boss",
       "_callable": true,
@@ -2654,6 +2628,19 @@
       "norm_label": "contractor",
       "source_file": "vendor/pg-boss/src/contractor.js",
       "source_location": "L7"
+    },
+    {
+      "id": "apps_frontend_src_features_export_export_panel_filters",
+      "label": "Filters",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 197,
+      "community_name": "export-panel.tsx",
+      "file_type": "code",
+      "norm_label": "filters",
+      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
+      "source_location": "L36"
     },
     {
       "id": "apps_frontend_src_features_day_feed_day_ribbon_ribbondetails",
@@ -2994,6 +2981,19 @@
       "source_location": "L20"
     },
     {
+      "id": "apps_frontend_src_components_sheets_oauth_toast_sheetsoauthcode",
+      "label": "SheetsOauthCode",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 223,
+      "community_name": "sheets-oauth-toast.tsx",
+      "file_type": "code",
+      "norm_label": "sheetsoauthcode",
+      "source_file": "apps/frontend/src/components/sheets-oauth-toast.tsx",
+      "source_location": "L19"
+    },
+    {
       "id": "packages_shared_src_sheets_index_sheetsport",
       "label": "SheetsPort",
       "_callable": true,
@@ -3005,19 +3005,6 @@
       "norm_label": "sheetsport",
       "source_file": "packages/shared/src/sheets/index.ts",
       "source_location": "L51"
-    },
-    {
-      "id": "apps_frontend_src_app_api_projects_id_route_routecontext",
-      "label": "RouteContext",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 238,
-      "community_name": "projects/[id]/route.ts",
-      "file_type": "code",
-      "norm_label": "routecontext",
-      "source_file": "apps/frontend/src/app/api/projects/[id]/route.ts",
-      "source_location": "L22"
     },
     {
       "id": "apps_api_src_config_env_validation_apienv",
@@ -3189,19 +3176,6 @@
       "source_location": "L51"
     },
     {
-      "id": "apps_frontend_src_features_day_feed_day_feed_list_spineentry",
-      "label": "SpineEntry",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "spineentry",
-      "source_file": "apps/frontend/src/features/day-feed/day-feed-list.tsx",
-      "source_location": "L27"
-    },
-    {
       "id": "apps_frontend_src_lib_envelope_message_translateerrors",
       "label": "TranslateErrors",
       "_callable": true,
@@ -3226,45 +3200,6 @@
       "norm_label": "pagesize",
       "source_file": "apps/frontend/src/features/sheets/sheets-panel.tsx",
       "source_location": "L31"
-    },
-    {
-      "id": "apps_frontend_src_features_sheets_sheets_types_catalogsheet",
-      "label": "CatalogSheet",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 32,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "catalogsheet",
-      "source_file": "apps/frontend/src/features/sheets/sheets.types.ts",
-      "source_location": "L3"
-    },
-    {
-      "id": "apps_frontend_src_features_sheets_sheets_types_sheetslistresult",
-      "label": "SheetsListResult",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 32,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "sheetslistresult",
-      "source_file": "apps/frontend/src/features/sheets/sheets.types.ts",
-      "source_location": "L15"
-    },
-    {
-      "id": "apps_frontend_src_features_sheets_sheets_types_sheetstatus",
-      "label": "SheetStatus",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 32,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "sheetstatus",
-      "source_file": "apps/frontend/src/features/sheets/sheets.types.ts",
-      "source_location": "L1"
     },
     {
       "id": "apps_frontend_src_features_summary_summary_panel_filters",
@@ -3436,45 +3371,6 @@
       "source_location": "L9"
     },
     {
-      "id": "apps_frontend_src_features_stats_stats_chart_data_comparisonbarrow",
-      "label": "ComparisonBarRow",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "stats-charts.tsx",
-      "file_type": "code",
-      "norm_label": "comparisonbarrow",
-      "source_file": "apps/frontend/src/features/stats/stats-chart-data.ts",
-      "source_location": "L8"
-    },
-    {
-      "id": "apps_frontend_src_features_stats_stats_chart_data_generallinerow",
-      "label": "GeneralLineRow",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "stats-charts.tsx",
-      "file_type": "code",
-      "norm_label": "generallinerow",
-      "source_file": "apps/frontend/src/features/stats/stats-chart-data.ts",
-      "source_location": "L130"
-    },
-    {
-      "id": "apps_frontend_src_features_stats_stats_chart_data_sheetschartrow",
-      "label": "sheetsChartRow",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "stats-charts.tsx",
-      "file_type": "code",
-      "norm_label": "sheetschartrow",
-      "source_file": "apps/frontend/src/features/stats/stats-chart-data.ts",
-      "source_location": "L100"
-    },
-    {
       "id": "apps_frontend_src_features_stats_stats_charts_timeflowtile",
       "label": "TimeFlowTile",
       "_callable": true,
@@ -3501,6 +3397,19 @@
       "source_location": "L19"
     },
     {
+      "id": "packages_shared_src_statistics_index_statsdayshape",
+      "label": "StatsDayShape",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "stats-charts.tsx",
+      "file_type": "code",
+      "norm_label": "statsdayshape",
+      "source_file": "packages/shared/src/statistics/index.ts",
+      "source_location": "L100"
+    },
+    {
       "id": "packages_shared_src_statistics_index_statsforwhombucket",
       "label": "StatsForWhomBucket",
       "_callable": true,
@@ -3512,58 +3421,6 @@
       "norm_label": "statsforwhombucket",
       "source_file": "packages/shared/src/statistics/index.ts",
       "source_location": "L49"
-    },
-    {
-      "id": "packages_shared_src_statistics_index_statsgeneralseries",
-      "label": "StatsGeneralSeries",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "stats-charts.tsx",
-      "file_type": "code",
-      "norm_label": "statsgeneralseries",
-      "source_file": "packages/shared/src/statistics/index.ts",
-      "source_location": "L161"
-    },
-    {
-      "id": "packages_shared_src_statistics_index_statsperiodcomparison",
-      "label": "StatsPeriodComparison",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "stats-charts.tsx",
-      "file_type": "code",
-      "norm_label": "statsperiodcomparison",
-      "source_file": "packages/shared/src/statistics/index.ts",
-      "source_location": "L124"
-    },
-    {
-      "id": "packages_shared_src_statistics_index_statssankey",
-      "label": "StatsSankey",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "stats-charts.tsx",
-      "file_type": "code",
-      "norm_label": "statssankey",
-      "source_file": "packages/shared/src/statistics/index.ts",
-      "source_location": "L71"
-    },
-    {
-      "id": "packages_shared_src_statistics_index_statssettlement",
-      "label": "StatsSettlement",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "stats-charts.tsx",
-      "file_type": "code",
-      "norm_label": "statssettlement",
-      "source_file": "packages/shared/src/statistics/index.ts",
-      "source_location": "L131"
     },
     {
       "id": "apps_api_src_auth_dto_login_dto_logindto",
@@ -3956,6 +3813,45 @@
       "source_location": "L5"
     },
     {
+      "id": "apps_frontend_src_features_stats_stats_chart_data_comparisonbarrow",
+      "label": "ComparisonBarRow",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "comparisonbarrow",
+      "source_file": "apps/frontend/src/features/stats/stats-chart-data.ts",
+      "source_location": "L8"
+    },
+    {
+      "id": "apps_frontend_src_features_stats_stats_chart_data_generallinerow",
+      "label": "GeneralLineRow",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "generallinerow",
+      "source_file": "apps/frontend/src/features/stats/stats-chart-data.ts",
+      "source_location": "L130"
+    },
+    {
+      "id": "apps_frontend_src_features_stats_stats_chart_data_sheetschartrow",
+      "label": "sheetsChartRow",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "sheetschartrow",
+      "source_file": "apps/frontend/src/features/stats/stats-chart-data.ts",
+      "source_location": "L100"
+    },
+    {
       "id": "apps_frontend_src_features_stats_stats_panel_contentfilters",
       "label": "ContentFilters",
       "_callable": true,
@@ -3980,6 +3876,97 @@
       "norm_label": "statschartsectionid",
       "source_file": "apps/frontend/src/features/stats/stats-panel.tsx",
       "source_location": "L166"
+    },
+    {
+      "id": "apps_frontend_src_features_stats_stats_range_statsrange",
+      "label": "StatsRange",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "statsrange",
+      "source_file": "apps/frontend/src/features/stats/stats-range.ts",
+      "source_location": "L17"
+    },
+    {
+      "id": "apps_frontend_src_features_stats_stats_range_statsrangepreset",
+      "label": "StatsRangePreset",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "statsrangepreset",
+      "source_file": "apps/frontend/src/features/stats/stats-range.ts",
+      "source_location": "L10"
+    },
+    {
+      "id": "packages_shared_src_statistics_index_statsgeneralseries",
+      "label": "StatsGeneralSeries",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "statsgeneralseries",
+      "source_file": "packages/shared/src/statistics/index.ts",
+      "source_location": "L161"
+    },
+    {
+      "id": "packages_shared_src_statistics_index_statsgrain",
+      "label": "StatsGrain",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "statsgrain",
+      "source_file": "packages/shared/src/statistics/index.ts",
+      "source_location": "L37"
+    },
+    {
+      "id": "packages_shared_src_statistics_index_statsperiodcomparison",
+      "label": "StatsPeriodComparison",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "statsperiodcomparison",
+      "source_file": "packages/shared/src/statistics/index.ts",
+      "source_location": "L124"
+    },
+    {
+      "id": "packages_shared_src_statistics_index_statssankey",
+      "label": "StatsSankey",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "statssankey",
+      "source_file": "packages/shared/src/statistics/index.ts",
+      "source_location": "L71"
+    },
+    {
+      "id": "packages_shared_src_statistics_index_statssettlement",
+      "label": "StatsSettlement",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "statssettlement",
+      "source_file": "packages/shared/src/statistics/index.ts",
+      "source_location": "L131"
     },
     {
       "id": "packages_shared_src_statistics_index_statsstatistics",
@@ -4058,6 +4045,19 @@
       "norm_label": "routecontext",
       "source_file": "apps/frontend/src/app/api/employers/[id]/route.ts",
       "source_location": "L12"
+    },
+    {
+      "id": "apps_frontend_src_app_api_projects_id_route_routecontext",
+      "label": "RouteContext",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "routecontext",
+      "source_file": "apps/frontend/src/app/api/projects/[id]/route.ts",
+      "source_location": "L22"
     },
     {
       "id": "apps_frontend_src_app_api_sheets_sheetid_route_routecontext",
@@ -4220,16 +4220,28 @@
       "source_location": "L47"
     },
     {
-      "id": "apps_frontend_src_components_ui_switch_switch",
-      "label": "Switch()",
+      "id": "apps_frontend_src_components_ui_sonner_readdomtheme",
+      "label": "readDomTheme()",
       "_callable": true,
       "_origin": "ast",
       "community": 103,
       "community_name": "[locale]/layout.tsx",
       "file_type": "code",
-      "norm_label": "switch()",
-      "source_file": "apps/frontend/src/components/ui/switch.tsx",
-      "source_location": "L6"
+      "norm_label": "readdomtheme()",
+      "source_file": "apps/frontend/src/components/ui/sonner.tsx",
+      "source_location": "L16"
+    },
+    {
+      "id": "apps_frontend_src_components_ui_sonner_toaster",
+      "label": "Toaster()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 103,
+      "community_name": "[locale]/layout.tsx",
+      "file_type": "code",
+      "norm_label": "toaster()",
+      "source_file": "apps/frontend/src/components/ui/sonner.tsx",
+      "source_location": "L20"
     },
     {
       "id": "apps_frontend_src_lib_theme_themefromcookie",
@@ -5821,7 +5833,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "isinlocalday()",
       "source_file": "apps/frontend/src/features/day-feed/day-bounds.ts",
@@ -5833,7 +5845,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "localdaybounds()",
       "source_file": "apps/frontend/src/features/day-feed/day-bounds.ts",
@@ -5845,7 +5857,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "loaddaysnapshot()",
       "source_file": "apps/frontend/src/features/day-feed/load-day-snapshot.ts",
@@ -5857,7 +5869,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "isintervaltype()",
       "source_file": "apps/frontend/src/features/day-feed/parse-day-feed-item.ts",
@@ -5869,7 +5881,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "optionalstringornull()",
       "source_file": "apps/frontend/src/features/day-feed/parse-day-feed-item.ts",
@@ -5881,7 +5893,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "parsedayfeeditem()",
       "source_file": "apps/frontend/src/features/day-feed/parse-day-feed-item.ts",
@@ -5893,7 +5905,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "mergeupsert()",
       "source_file": "apps/frontend/src/features/day-feed/use-day-feed.ts",
@@ -5905,7 +5917,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "parseevent()",
       "source_file": "apps/frontend/src/features/day-feed/use-day-feed.ts",
@@ -5917,7 +5929,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "usedayfeed()",
       "source_file": "apps/frontend/src/features/day-feed/use-day-feed.ts",
@@ -5929,7 +5941,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "applysnapshot()",
       "source_file": "apps/frontend/src/features/day-feed/use-day-feed.ts",
@@ -5941,7 +5953,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "bindsource()",
       "source_file": "apps/frontend/src/features/day-feed/use-day-feed.ts",
@@ -5953,7 +5965,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "boot()",
       "source_file": "apps/frontend/src/features/day-feed/use-day-feed.ts",
@@ -5965,7 +5977,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "clearsoftfailtimer()",
       "source_file": "apps/frontend/src/features/day-feed/use-day-feed.ts",
@@ -5977,11 +5989,35 @@
       "_callable": true,
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "refreshsession()",
       "source_file": "apps/frontend/src/lib/api-fetch.ts",
       "source_location": "L6"
+    },
+    {
+      "id": "apps_frontend_src_lib_api_fetch_requestpath",
+      "label": "requestPath()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 129,
+      "community_name": "api-fetch.ts",
+      "file_type": "code",
+      "norm_label": "requestpath()",
+      "source_file": "apps/frontend/src/lib/api-fetch.ts",
+      "source_location": "L27"
+    },
+    {
+      "id": "apps_frontend_src_lib_api_fetch_shouldrefreshon401",
+      "label": "shouldRefreshOn401()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 129,
+      "community_name": "api-fetch.ts",
+      "file_type": "code",
+      "norm_label": "shouldrefreshon401()",
+      "source_file": "apps/frontend/src/lib/api-fetch.ts",
+      "source_location": "L41"
     },
     {
       "id": "apps_worker_src_config_env_validation_validateworkerenv",
@@ -6284,40 +6320,16 @@
       "source_location": "L63"
     },
     {
-      "id": "apps_frontend_src_app_api_auth_google_callback_route_get",
-      "label": "GET()",
+      "id": "apps_frontend_src_app_api_auth_register_route_post",
+      "label": "POST()",
       "_callable": true,
       "_origin": "ast",
       "community": 139,
       "community_name": "api.ts",
       "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "apps/frontend/src/app/api/auth/google/callback/route.ts",
-      "source_location": "L15"
-    },
-    {
-      "id": "apps_frontend_src_app_api_auth_google_callback_route_redirectrelative",
-      "label": "redirectRelative()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 139,
-      "community_name": "api.ts",
-      "file_type": "code",
-      "norm_label": "redirectrelative()",
-      "source_file": "apps/frontend/src/app/api/auth/google/callback/route.ts",
-      "source_location": "L8"
-    },
-    {
-      "id": "apps_frontend_src_app_api_auth_google_route_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 139,
-      "community_name": "api.ts",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "apps/frontend/src/app/api/auth/google/route.ts",
-      "source_location": "L6"
+      "norm_label": "post()",
+      "source_file": "apps/frontend/src/app/api/auth/register/route.ts",
+      "source_location": "L20"
     },
     {
       "id": "apps_frontend_src_app_api_events_day_feed_route_get",
@@ -6344,18 +6356,6 @@
       "source_location": "L17"
     },
     {
-      "id": "apps_frontend_src_app_api_integrations_sheets_start_route_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 139,
-      "community_name": "api.ts",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "apps/frontend/src/app/api/integrations/sheets/start/route.ts",
-      "source_location": "L6"
-    },
-    {
       "id": "apps_frontend_src_lib_api_apibaseurl",
       "label": "apiBaseUrl()",
       "_callable": true,
@@ -6378,18 +6378,6 @@
       "norm_label": "proxybinarytoapi()",
       "source_file": "apps/frontend/src/lib/api.ts",
       "source_location": "L100"
-    },
-    {
-      "id": "apps_frontend_src_lib_api_proxyoauthgettoapi",
-      "label": "proxyOAuthGetToApi()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 139,
-      "community_name": "api.ts",
-      "file_type": "code",
-      "norm_label": "proxyoauthgettoapi()",
-      "source_file": "apps/frontend/src/lib/api.ts",
-      "source_location": "L58"
     },
     {
       "id": "vendor_pg_boss_types_d_pgboss_archive",
@@ -6980,18 +6968,6 @@
       "source_location": "L13"
     },
     {
-      "id": "apps_frontend_src_features_summary_load_summary_statistics_loadsummarystatistics",
-      "label": "loadSummaryStatistics()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 140,
-      "community_name": "parse-day-statistics.ts",
-      "file_type": "code",
-      "norm_label": "loadsummarystatistics()",
-      "source_file": "apps/frontend/src/features/summary/load-summary-statistics.ts",
-      "source_location": "L24"
-    },
-    {
       "id": "apps_frontend_src_features_summary_parse_summary_statistics_isrecord",
       "label": "isRecord()",
       "_callable": true,
@@ -7028,6 +7004,66 @@
       "source_location": "L22"
     },
     {
+      "id": "apps_frontend_src_components_ui_collapse_collapse",
+      "label": "Collapse()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 141,
+      "community_name": "tracking-panel.tsx",
+      "file_type": "code",
+      "norm_label": "collapse()",
+      "source_file": "apps/frontend/src/components/ui/collapse.tsx",
+      "source_location": "L5"
+    },
+    {
+      "id": "apps_frontend_src_features_day_feed_day_feed_list_closedspineitem",
+      "label": "ClosedSpineItem()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 141,
+      "community_name": "tracking-panel.tsx",
+      "file_type": "code",
+      "norm_label": "closedspineitem()",
+      "source_file": "apps/frontend/src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L120"
+    },
+    {
+      "id": "apps_frontend_src_features_day_feed_day_feed_list_formatclock",
+      "label": "formatClock()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 141,
+      "community_name": "tracking-panel.tsx",
+      "file_type": "code",
+      "norm_label": "formatclock()",
+      "source_file": "apps/frontend/src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L31"
+    },
+    {
+      "id": "apps_frontend_src_features_day_feed_day_feed_list_openspineitem",
+      "label": "OpenSpineItem()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 141,
+      "community_name": "tracking-panel.tsx",
+      "file_type": "code",
+      "norm_label": "openspineitem()",
+      "source_file": "apps/frontend/src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L58"
+    },
+    {
+      "id": "apps_frontend_src_features_day_feed_day_feed_list_subtitleparts",
+      "label": "subtitleParts()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 141,
+      "community_name": "tracking-panel.tsx",
+      "file_type": "code",
+      "norm_label": "subtitleparts()",
+      "source_file": "apps/frontend/src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L44"
+    },
+    {
       "id": "apps_frontend_src_features_day_stats_daily_stats_block_dailystatsblock",
       "label": "DailyStatsBlock()",
       "_callable": true,
@@ -7062,6 +7098,42 @@
       "norm_label": "loaddaystatistics()",
       "source_file": "apps/frontend/src/features/day-stats/load-day-statistics.ts",
       "source_location": "L6"
+    },
+    {
+      "id": "apps_frontend_src_features_summary_load_summary_statistics_loadsummarystatistics",
+      "label": "loadSummaryStatistics()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 141,
+      "community_name": "tracking-panel.tsx",
+      "file_type": "code",
+      "norm_label": "loadsummarystatistics()",
+      "source_file": "apps/frontend/src/features/summary/load-summary-statistics.ts",
+      "source_location": "L24"
+    },
+    {
+      "id": "apps_frontend_src_features_summary_summary_stats_block_isemptyaggregate",
+      "label": "isEmptyAggregate()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 141,
+      "community_name": "tracking-panel.tsx",
+      "file_type": "code",
+      "norm_label": "isemptyaggregate()",
+      "source_file": "apps/frontend/src/features/summary/summary-stats-block.tsx",
+      "source_location": "L15"
+    },
+    {
+      "id": "apps_frontend_src_features_summary_summary_stats_block_summarystatsblock",
+      "label": "SummaryStatsBlock()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 141,
+      "community_name": "tracking-panel.tsx",
+      "file_type": "code",
+      "norm_label": "summarystatsblock()",
+      "source_file": "apps/frontend/src/features/summary/summary-stats-block.tsx",
+      "source_location": "L23"
     },
     {
       "id": "apps_frontend_src_features_tracking_floating_interval_box_boxcollapse",
@@ -7220,18 +7292,6 @@
       "source_location": "L113"
     },
     {
-      "id": "apps_frontend_src_features_tracking_tracking_parse_projectsfrombody",
-      "label": "projectsFromBody()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 141,
-      "community_name": "tracking-panel.tsx",
-      "file_type": "code",
-      "norm_label": "projectsfrombody()",
-      "source_file": "apps/frontend/src/features/tracking/tracking-parse.ts",
-      "source_location": "L24"
-    },
-    {
       "id": "apps_frontend_src_features_tracking_tracking_parse_sessionfromactive",
       "label": "sessionFromActive()",
       "_callable": true,
@@ -7254,18 +7314,6 @@
       "norm_label": "sessionfrombody()",
       "source_file": "apps/frontend/src/features/tracking/tracking-parse.ts",
       "source_location": "L53"
-    },
-    {
-      "id": "apps_frontend_src_features_tracking_tracking_parse_tasksfromproject",
-      "label": "tasksFromProject()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 141,
-      "community_name": "tracking-panel.tsx",
-      "file_type": "code",
-      "norm_label": "tasksfromproject()",
-      "source_file": "apps/frontend/src/features/tracking/tracking-parse.ts",
-      "source_location": "L4"
     },
     {
       "id": "apps_frontend_src_features_tracking_use_tracking_session_usetrackingsession",
@@ -7302,6 +7350,18 @@
       "norm_label": "displayemployerlabel()",
       "source_file": "apps/frontend/src/lib/employer-label.ts",
       "source_location": "L2"
+    },
+    {
+      "id": "apps_frontend_src_lib_employer_label_employersubtitlelabel",
+      "label": "employerSubtitleLabel()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 141,
+      "community_name": "tracking-panel.tsx",
+      "file_type": "code",
+      "norm_label": "employersubtitlelabel()",
+      "source_file": "apps/frontend/src/lib/employer-label.ts",
+      "source_location": "L15"
     },
     {
       "id": "apps_api_src_api_keys_api_key_hasher_createapikeyhasher",
@@ -7566,30 +7626,6 @@
       "norm_label": "clearuisessioncookies()",
       "source_file": "apps/frontend/src/lib/cookies.ts",
       "source_location": "L17"
-    },
-    {
-      "id": "apps_frontend_src_features_stats_stats_panel_statspanel_clearfilters",
-      "label": "clearFilters()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 150,
-      "community_name": "stats-slice.ts",
-      "file_type": "code",
-      "norm_label": "clearfilters()",
-      "source_file": "apps/frontend/src/features/stats/stats-panel.tsx",
-      "source_location": "L297"
-    },
-    {
-      "id": "apps_frontend_src_features_stats_stats_range_defaultstatsrange",
-      "label": "defaultStatsRange()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 150,
-      "community_name": "stats-slice.ts",
-      "file_type": "code",
-      "norm_label": "defaultstatsrange()",
-      "source_file": "apps/frontend/src/features/stats/stats-range.ts",
-      "source_location": "L80"
     },
     {
       "id": "apps_frontend_src_features_stats_stats_range_rangefrompreset",
@@ -8840,60 +8876,12 @@
       "source_location": "L19"
     },
     {
-      "id": "apps_frontend_src_app_api_auth_login_route_post",
-      "label": "POST()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 175,
-      "community_name": "zod",
-      "file_type": "code",
-      "norm_label": "post()",
-      "source_file": "apps/frontend/src/app/api/auth/login/route.ts",
-      "source_location": "L10"
-    },
-    {
-      "id": "apps_frontend_src_app_api_intervals_intervalid_route_delete",
-      "label": "DELETE()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 175,
-      "community_name": "zod",
-      "file_type": "code",
-      "norm_label": "delete()",
-      "source_file": "apps/frontend/src/app/api/intervals/[intervalId]/route.ts",
-      "source_location": "L9"
-    },
-    {
-      "id": "apps_frontend_src_app_api_intervals_route_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 175,
-      "community_name": "zod",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "apps/frontend/src/app/api/intervals/route.ts",
-      "source_location": "L25"
-    },
-    {
-      "id": "apps_frontend_src_app_api_statistics_day_route_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 175,
-      "community_name": "zod",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "apps/frontend/src/app/api/statistics/day/route.ts",
-      "source_location": "L12"
-    },
-    {
       "id": "apps_frontend_src_app_api_tracking_action_route_post",
       "label": "POST()",
       "_callable": true,
       "_origin": "ast",
       "community": 175,
-      "community_name": "zod",
+      "community_name": "[action]/route.ts",
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "apps/frontend/src/app/api/tracking/[action]/route.ts",
@@ -9824,78 +9812,6 @@
       "source_location": "L236"
     },
     {
-      "id": "apps_frontend_src_features_export_export_panel_asfiltervalue",
-      "label": "asFilterValue()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 180,
-      "community_name": "apiFetch",
-      "file_type": "code",
-      "norm_label": "asfiltervalue()",
-      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
-      "source_location": "L28"
-    },
-    {
-      "id": "apps_frontend_src_features_export_export_panel_buildquery",
-      "label": "buildQuery()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 180,
-      "community_name": "apiFetch",
-      "file_type": "code",
-      "norm_label": "buildquery()",
-      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
-      "source_location": "L43"
-    },
-    {
-      "id": "apps_frontend_src_features_export_export_panel_downloadfilename",
-      "label": "downloadFileName()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 180,
-      "community_name": "apiFetch",
-      "file_type": "code",
-      "norm_label": "downloadfilename()",
-      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
-      "source_location": "L52"
-    },
-    {
-      "id": "apps_frontend_src_features_export_export_panel_exportpanel",
-      "label": "ExportPanel()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 180,
-      "community_name": "apiFetch",
-      "file_type": "code",
-      "norm_label": "exportpanel()",
-      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
-      "source_location": "L62"
-    },
-    {
-      "id": "apps_frontend_src_features_export_export_panel_exportpanel_download",
-      "label": "download()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 180,
-      "community_name": "apiFetch",
-      "file_type": "code",
-      "norm_label": "download()",
-      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
-      "source_location": "L99"
-    },
-    {
-      "id": "apps_frontend_src_features_export_export_panel_fromfiltervalue",
-      "label": "fromFilterValue()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 180,
-      "community_name": "apiFetch",
-      "file_type": "code",
-      "norm_label": "fromfiltervalue()",
-      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
-      "source_location": "L32"
-    },
-    {
       "id": "apps_frontend_src_features_sheets_sheets_panel_formatcreatedat",
       "label": "formatCreatedAt()",
       "_callable": true,
@@ -10172,40 +10088,52 @@
       "source_location": "L17"
     },
     {
-      "id": "apps_frontend_src_app_api_projects_route_get",
-      "label": "GET()",
+      "id": "apps_frontend_src_app_locale_app_sheets_page_assheetslist",
+      "label": "asSheetsList()",
       "_callable": true,
       "_origin": "ast",
       "community": 184,
-      "community_name": "projects/route.ts",
+      "community_name": "sheets/page.tsx",
       "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "apps/frontend/src/app/api/projects/route.ts",
-      "source_location": "L22"
+      "norm_label": "assheetslist()",
+      "source_file": "apps/frontend/src/app/[locale]/(app)/sheets/page.tsx",
+      "source_location": "L39"
     },
     {
-      "id": "apps_frontend_src_app_api_projects_route_post",
-      "label": "POST()",
+      "id": "apps_frontend_src_app_locale_app_sheets_page_generatemetadata",
+      "label": "generateMetadata()",
       "_callable": true,
       "_origin": "ast",
       "community": 184,
-      "community_name": "projects/route.ts",
+      "community_name": "sheets/page.tsx",
       "file_type": "code",
-      "norm_label": "post()",
-      "source_file": "apps/frontend/src/app/api/projects/route.ts",
-      "source_location": "L30"
+      "norm_label": "generatemetadata()",
+      "source_file": "apps/frontend/src/app/[locale]/(app)/sheets/page.tsx",
+      "source_location": "L14"
     },
     {
-      "id": "apps_frontend_src_app_layout_rootlayout",
-      "label": "RootLayout()",
+      "id": "apps_frontend_src_app_locale_app_sheets_page_parsehassheetscredential",
+      "label": "parseHasSheetsCredential()",
       "_callable": true,
       "_origin": "ast",
-      "community": 185,
-      "community_name": "react",
+      "community": 184,
+      "community_name": "sheets/page.tsx",
       "file_type": "code",
-      "norm_label": "rootlayout()",
-      "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L3"
+      "norm_label": "parsehassheetscredential()",
+      "source_file": "apps/frontend/src/app/[locale]/(app)/sheets/page.tsx",
+      "source_location": "L51"
+    },
+    {
+      "id": "apps_frontend_src_app_locale_app_sheets_page_sheetspage",
+      "label": "SheetsPage()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 184,
+      "community_name": "sheets/page.tsx",
+      "file_type": "code",
+      "norm_label": "sheetspage()",
+      "source_file": "apps/frontend/src/app/[locale]/(app)/sheets/page.tsx",
+      "source_location": "L67"
     },
     {
       "id": "apps_frontend_src_app_locale_app_employers_page_generatemetadata",
@@ -10213,7 +10141,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "generatemetadata()",
       "source_file": "apps/frontend/src/app/[locale]/(app)/employers/page.tsx",
@@ -10225,7 +10153,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "generatemetadata()",
       "source_file": "apps/frontend/src/app/[locale]/(app)/export/page.tsx",
@@ -10237,11 +10165,23 @@
       "_callable": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "generatemetadata()",
       "source_file": "apps/frontend/src/app/[locale]/(app)/home/page.tsx",
       "source_location": "L17"
+    },
+    {
+      "id": "apps_frontend_src_app_locale_app_home_page_homepage",
+      "label": "HomePage()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 185,
+      "community_name": "summary/page.tsx",
+      "file_type": "code",
+      "norm_label": "homepage()",
+      "source_file": "apps/frontend/src/app/[locale]/(app)/home/page.tsx",
+      "source_location": "L31"
     },
     {
       "id": "apps_frontend_src_app_locale_app_layout_applayout",
@@ -10249,7 +10189,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "applayout()",
       "source_file": "apps/frontend/src/app/[locale]/(app)/layout.tsx",
@@ -10261,23 +10201,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "generatemetadata()",
       "source_file": "apps/frontend/src/app/[locale]/(app)/projects/page.tsx",
       "source_location": "L18"
-    },
-    {
-      "id": "apps_frontend_src_app_locale_app_sheets_page_generatemetadata",
-      "label": "generateMetadata()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 185,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "generatemetadata()",
-      "source_file": "apps/frontend/src/app/[locale]/(app)/sheets/page.tsx",
-      "source_location": "L14"
     },
     {
       "id": "apps_frontend_src_app_locale_app_stats_page_generatemetadata",
@@ -10285,7 +10213,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "generatemetadata()",
       "source_file": "apps/frontend/src/app/[locale]/(app)/stats/page.tsx",
@@ -10297,7 +10225,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "statspage()",
       "source_file": "apps/frontend/src/app/[locale]/(app)/stats/page.tsx",
@@ -10309,7 +10237,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "asintervals()",
       "source_file": "apps/frontend/src/app/[locale]/(app)/summary/page.tsx",
@@ -10321,7 +10249,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "generatemetadata()",
       "source_file": "apps/frontend/src/app/[locale]/(app)/summary/page.tsx",
@@ -10333,7 +10261,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "summarypage()",
       "source_file": "apps/frontend/src/app/[locale]/(app)/summary/page.tsx",
@@ -10345,7 +10273,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "page()",
       "source_file": "apps/frontend/src/app/[locale]/page.tsx",
@@ -10357,11 +10285,35 @@
       "_callable": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "trackingredirectpage()",
       "source_file": "apps/frontend/src/app/[locale]/tracking/page.tsx",
       "source_location": "L7"
+    },
+    {
+      "id": "apps_frontend_src_components_locale_menu_switch_localemenuswitch",
+      "label": "LocaleMenuSwitch()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 185,
+      "community_name": "summary/page.tsx",
+      "file_type": "code",
+      "norm_label": "localemenuswitch()",
+      "source_file": "apps/frontend/src/components/locale-menu-switch.tsx",
+      "source_location": "L8"
+    },
+    {
+      "id": "apps_frontend_src_components_locale_menu_switch_localemenuswitch_setlocale",
+      "label": "setLocale()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 185,
+      "community_name": "summary/page.tsx",
+      "file_type": "code",
+      "norm_label": "setlocale()",
+      "source_file": "apps/frontend/src/components/locale-menu-switch.tsx",
+      "source_location": "L14"
     },
     {
       "id": "apps_frontend_src_components_page_head_pagehead",
@@ -10369,11 +10321,35 @@
       "_callable": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "pagehead()",
       "source_file": "apps/frontend/src/components/page-head.tsx",
       "source_location": "L9"
+    },
+    {
+      "id": "apps_frontend_src_features_tracking_tracking_parse_projectsfrombody",
+      "label": "projectsFromBody()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 185,
+      "community_name": "summary/page.tsx",
+      "file_type": "code",
+      "norm_label": "projectsfrombody()",
+      "source_file": "apps/frontend/src/features/tracking/tracking-parse.ts",
+      "source_location": "L24"
+    },
+    {
+      "id": "apps_frontend_src_features_tracking_tracking_parse_tasksfromproject",
+      "label": "tasksFromProject()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 185,
+      "community_name": "summary/page.tsx",
+      "file_type": "code",
+      "norm_label": "tasksfromproject()",
+      "source_file": "apps/frontend/src/features/tracking/tracking-parse.ts",
+      "source_location": "L4"
     },
     {
       "id": "apps_frontend_src_lib_ui_session_decideuisession",
@@ -10381,7 +10357,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "decideuisession()",
       "source_file": "apps/frontend/src/lib/ui-session.ts",
@@ -10393,7 +10369,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "loginfrommebody()",
       "source_file": "apps/frontend/src/lib/ui-session.ts",
@@ -10506,54 +10482,6 @@
       "norm_label": "readrailopeninitial()",
       "source_file": "apps/frontend/src/components/app-shell.tsx",
       "source_location": "L42"
-    },
-    {
-      "id": "apps_frontend_src_components_locale_menu_switch_localemenuswitch",
-      "label": "LocaleMenuSwitch()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 190,
-      "community_name": "app-shell.tsx",
-      "file_type": "code",
-      "norm_label": "localemenuswitch()",
-      "source_file": "apps/frontend/src/components/locale-menu-switch.tsx",
-      "source_location": "L8"
-    },
-    {
-      "id": "apps_frontend_src_components_locale_menu_switch_localemenuswitch_setlocale",
-      "label": "setLocale()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 190,
-      "community_name": "app-shell.tsx",
-      "file_type": "code",
-      "norm_label": "setlocale()",
-      "source_file": "apps/frontend/src/components/locale-menu-switch.tsx",
-      "source_location": "L14"
-    },
-    {
-      "id": "apps_frontend_src_components_sheets_oauth_toast_issheetsoauthcode",
-      "label": "isSheetsOauthCode()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 190,
-      "community_name": "app-shell.tsx",
-      "file_type": "code",
-      "norm_label": "issheetsoauthcode()",
-      "source_file": "apps/frontend/src/components/sheets-oauth-toast.tsx",
-      "source_location": "L21"
-    },
-    {
-      "id": "apps_frontend_src_components_sheets_oauth_toast_sheetsoauthtoast",
-      "label": "SheetsOauthToast()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 190,
-      "community_name": "app-shell.tsx",
-      "file_type": "code",
-      "norm_label": "sheetsoauthtoast()",
-      "source_file": "apps/frontend/src/components/sheets-oauth-toast.tsx",
-      "source_location": "L25"
     },
     {
       "id": "apps_frontend_src_components_ui_dropdown_menu_dropdownmenu",
@@ -11012,16 +10940,76 @@
       "source_location": "L42"
     },
     {
-      "id": "apps_frontend_src_app_api_sheets_route_get",
-      "label": "GET()",
+      "id": "apps_frontend_src_features_export_export_panel_asfiltervalue",
+      "label": "asFilterValue()",
       "_callable": true,
       "_origin": "ast",
       "community": 197,
-      "community_name": "sheets/route.ts",
+      "community_name": "export-panel.tsx",
       "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "apps/frontend/src/app/api/sheets/route.ts",
-      "source_location": "L20"
+      "norm_label": "asfiltervalue()",
+      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
+      "source_location": "L28"
+    },
+    {
+      "id": "apps_frontend_src_features_export_export_panel_buildquery",
+      "label": "buildQuery()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 197,
+      "community_name": "export-panel.tsx",
+      "file_type": "code",
+      "norm_label": "buildquery()",
+      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
+      "source_location": "L43"
+    },
+    {
+      "id": "apps_frontend_src_features_export_export_panel_downloadfilename",
+      "label": "downloadFileName()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 197,
+      "community_name": "export-panel.tsx",
+      "file_type": "code",
+      "norm_label": "downloadfilename()",
+      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
+      "source_location": "L52"
+    },
+    {
+      "id": "apps_frontend_src_features_export_export_panel_exportpanel",
+      "label": "ExportPanel()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 197,
+      "community_name": "export-panel.tsx",
+      "file_type": "code",
+      "norm_label": "exportpanel()",
+      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
+      "source_location": "L62"
+    },
+    {
+      "id": "apps_frontend_src_features_export_export_panel_exportpanel_download",
+      "label": "download()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 197,
+      "community_name": "export-panel.tsx",
+      "file_type": "code",
+      "norm_label": "download()",
+      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
+      "source_location": "L99"
+    },
+    {
+      "id": "apps_frontend_src_features_export_export_panel_fromfiltervalue",
+      "label": "fromFilterValue()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 197,
+      "community_name": "export-panel.tsx",
+      "file_type": "code",
+      "norm_label": "fromfiltervalue()",
+      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
+      "source_location": "L32"
     },
     {
       "id": "vendor_pg_boss_src_plans_advisorylock",
@@ -12632,16 +12620,28 @@
       "source_location": "L21"
     },
     {
-      "id": "apps_frontend_src_app_api_statistics_summary_route_get",
-      "label": "GET()",
+      "id": "apps_frontend_src_components_sheets_oauth_toast_issheetsoauthcode",
+      "label": "isSheetsOauthCode()",
       "_callable": true,
       "_origin": "ast",
       "community": 223,
-      "community_name": "summary/route.ts",
+      "community_name": "sheets-oauth-toast.tsx",
       "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "apps/frontend/src/app/api/statistics/summary/route.ts",
-      "source_location": "L15"
+      "norm_label": "issheetsoauthcode()",
+      "source_file": "apps/frontend/src/components/sheets-oauth-toast.tsx",
+      "source_location": "L21"
+    },
+    {
+      "id": "apps_frontend_src_components_sheets_oauth_toast_sheetsoauthtoast",
+      "label": "SheetsOauthToast()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 223,
+      "community_name": "sheets-oauth-toast.tsx",
+      "file_type": "code",
+      "norm_label": "sheetsoauthtoast()",
+      "source_file": "apps/frontend/src/components/sheets-oauth-toast.tsx",
+      "source_location": "L25"
     },
     {
       "id": "apps_frontend_src_features_stats_parse_stats_statistics_isfocuskey",
@@ -12956,18 +12956,6 @@
       "source_location": "L26"
     },
     {
-      "id": "apps_frontend_src_app_api_tracking_manual_route_post",
-      "label": "POST()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 225,
-      "community_name": "manual/route.ts",
-      "file_type": "code",
-      "norm_label": "post()",
-      "source_file": "apps/frontend/src/app/api/tracking/manual/route.ts",
-      "source_location": "L16"
-    },
-    {
       "id": "packages_shared_src_password_register_password_policy_meetsregisterpasswordpolicy",
       "label": "meetsRegisterPasswordPolicy()",
       "_callable": true,
@@ -13050,30 +13038,6 @@
       "norm_label": ".updatespreadsheettitle()",
       "source_file": "packages/shared/src/sheets/index.ts",
       "source_location": "L72"
-    },
-    {
-      "id": "apps_frontend_src_app_api_projects_id_route_delete",
-      "label": "DELETE()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 238,
-      "community_name": "projects/[id]/route.ts",
-      "file_type": "code",
-      "norm_label": "delete()",
-      "source_file": "apps/frontend/src/app/api/projects/[id]/route.ts",
-      "source_location": "L45"
-    },
-    {
-      "id": "apps_frontend_src_app_api_projects_id_route_patch",
-      "label": "PATCH()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 238,
-      "community_name": "projects/[id]/route.ts",
-      "file_type": "code",
-      "norm_label": "patch()",
-      "source_file": "apps/frontend/src/app/api/projects/[id]/route.ts",
-      "source_location": "L24"
     },
     {
       "id": "apps_api_src_export_export_controller_exportcontroller_constructor",
@@ -13244,6 +13208,18 @@
       "source_location": "L16"
     },
     {
+      "id": "apps_frontend_src_app_layout_rootlayout",
+      "label": "RootLayout()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 30,
+      "community_name": "projects-panel.tsx",
+      "file_type": "code",
+      "norm_label": "rootlayout()",
+      "source_file": "apps/frontend/src/app/layout.tsx",
+      "source_location": "L3"
+    },
+    {
       "id": "apps_frontend_src_components_login_form_passwordtoggle",
       "label": "PasswordToggle()",
       "_callable": true,
@@ -13266,18 +13242,6 @@
       "norm_label": "button()",
       "source_file": "apps/frontend/src/components/ui/button.tsx",
       "source_location": "L47"
-    },
-    {
-      "id": "apps_frontend_src_components_ui_collapse_collapse",
-      "label": "Collapse()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "collapse()",
-      "source_file": "apps/frontend/src/components/ui/collapse.tsx",
-      "source_location": "L5"
     },
     {
       "id": "apps_frontend_src_components_ui_dialog_dialog",
@@ -13436,136 +13400,16 @@
       "source_location": "L6"
     },
     {
-      "id": "apps_frontend_src_components_ui_sonner_readdomtheme",
-      "label": "readDomTheme()",
+      "id": "apps_frontend_src_components_ui_switch_switch",
+      "label": "Switch()",
       "_callable": true,
       "_origin": "ast",
       "community": 30,
       "community_name": "projects-panel.tsx",
       "file_type": "code",
-      "norm_label": "readdomtheme()",
-      "source_file": "apps/frontend/src/components/ui/sonner.tsx",
-      "source_location": "L16"
-    },
-    {
-      "id": "apps_frontend_src_components_ui_sonner_toaster",
-      "label": "Toaster()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "toaster()",
-      "source_file": "apps/frontend/src/components/ui/sonner.tsx",
-      "source_location": "L20"
-    },
-    {
-      "id": "apps_frontend_src_features_day_feed_day_feed_list_closedspineitem",
-      "label": "ClosedSpineItem()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "closedspineitem()",
-      "source_file": "apps/frontend/src/features/day-feed/day-feed-list.tsx",
-      "source_location": "L120"
-    },
-    {
-      "id": "apps_frontend_src_features_day_feed_day_feed_list_formatclock",
-      "label": "formatClock()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "formatclock()",
-      "source_file": "apps/frontend/src/features/day-feed/day-feed-list.tsx",
-      "source_location": "L31"
-    },
-    {
-      "id": "apps_frontend_src_features_day_feed_day_feed_list_openspineitem",
-      "label": "OpenSpineItem()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "openspineitem()",
-      "source_file": "apps/frontend/src/features/day-feed/day-feed-list.tsx",
-      "source_location": "L58"
-    },
-    {
-      "id": "apps_frontend_src_features_day_feed_day_feed_list_subtitleparts",
-      "label": "subtitleParts()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "subtitleparts()",
-      "source_file": "apps/frontend/src/features/day-feed/day-feed-list.tsx",
-      "source_location": "L44"
-    },
-    {
-      "id": "apps_frontend_src_features_summary_summary_stats_block_isemptyaggregate",
-      "label": "isEmptyAggregate()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "isemptyaggregate()",
-      "source_file": "apps/frontend/src/features/summary/summary-stats-block.tsx",
-      "source_location": "L15"
-    },
-    {
-      "id": "apps_frontend_src_features_summary_summary_stats_block_summarystatsblock",
-      "label": "SummaryStatsBlock()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "summarystatsblock()",
-      "source_file": "apps/frontend/src/features/summary/summary-stats-block.tsx",
-      "source_location": "L23"
-    },
-    {
-      "id": "apps_frontend_src_lib_api_fetch_requestpath",
-      "label": "requestPath()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "requestpath()",
-      "source_file": "apps/frontend/src/lib/api-fetch.ts",
-      "source_location": "L27"
-    },
-    {
-      "id": "apps_frontend_src_lib_api_fetch_shouldrefreshon401",
-      "label": "shouldRefreshOn401()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "shouldrefreshon401()",
-      "source_file": "apps/frontend/src/lib/api-fetch.ts",
-      "source_location": "L41"
-    },
-    {
-      "id": "apps_frontend_src_lib_employer_label_employersubtitlelabel",
-      "label": "employerSubtitleLabel()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "employersubtitlelabel()",
-      "source_file": "apps/frontend/src/lib/employer-label.ts",
-      "source_location": "L15"
+      "norm_label": "switch()",
+      "source_file": "apps/frontend/src/components/ui/switch.tsx",
+      "source_location": "L6"
     },
     {
       "id": "apps_frontend_src_components_ui_select_selectcontent",
@@ -14204,42 +14048,6 @@
       "source_location": "L28"
     },
     {
-      "id": "apps_frontend_src_features_stats_stats_chart_data_comparisondurationrows",
-      "label": "comparisonDurationRows()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "stats-charts.tsx",
-      "file_type": "code",
-      "norm_label": "comparisondurationrows()",
-      "source_file": "apps/frontend/src/features/stats/stats-chart-data.ts",
-      "source_location": "L48"
-    },
-    {
-      "id": "apps_frontend_src_features_stats_stats_chart_data_comparisonsharerows",
-      "label": "comparisonShareRows()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "stats-charts.tsx",
-      "file_type": "code",
-      "norm_label": "comparisonsharerows()",
-      "source_file": "apps/frontend/src/features/stats/stats-chart-data.ts",
-      "source_location": "L67"
-    },
-    {
-      "id": "apps_frontend_src_features_stats_stats_chart_data_sharepercent",
-      "label": "sharePercent()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "stats-charts.tsx",
-      "file_type": "code",
-      "norm_label": "sharepercent()",
-      "source_file": "apps/frontend/src/features/stats/stats-chart-data.ts",
-      "source_location": "L43"
-    },
-    {
       "id": "apps_frontend_src_features_stats_stats_charts_axisduration",
       "label": "axisDuration()",
       "_callable": true,
@@ -14348,18 +14156,6 @@
       "source_location": "L476"
     },
     {
-      "id": "apps_frontend_src_features_stats_stats_charts_statscomparisoncharts",
-      "label": "StatsComparisonCharts()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "stats-charts.tsx",
-      "file_type": "code",
-      "norm_label": "statscomparisoncharts()",
-      "source_file": "apps/frontend/src/features/stats/stats-charts.tsx",
-      "source_location": "L536"
-    },
-    {
       "id": "apps_frontend_src_features_stats_stats_charts_statscomparisontooltip",
       "label": "StatsComparisonTooltip()",
       "_callable": true,
@@ -14370,6 +14166,18 @@
       "norm_label": "statscomparisontooltip()",
       "source_file": "apps/frontend/src/features/stats/stats-charts.tsx",
       "source_location": "L506"
+    },
+    {
+      "id": "apps_frontend_src_features_stats_stats_charts_statscumulativehourschart",
+      "label": "StatsCumulativeHoursChart()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "stats-charts.tsx",
+      "file_type": "code",
+      "norm_label": "statscumulativehourschart()",
+      "source_file": "apps/frontend/src/features/stats/stats-charts.tsx",
+      "source_location": "L791"
     },
     {
       "id": "apps_frontend_src_features_stats_stats_charts_statsdayshapechart",
@@ -14384,18 +14192,6 @@
       "source_location": "L345"
     },
     {
-      "id": "apps_frontend_src_features_stats_stats_charts_statsemployerprojectcountchart",
-      "label": "StatsEmployerProjectCountChart()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "stats-charts.tsx",
-      "file_type": "code",
-      "norm_label": "statsemployerprojectcountchart()",
-      "source_file": "apps/frontend/src/features/stats/stats-charts.tsx",
-      "source_location": "L757"
-    },
-    {
       "id": "apps_frontend_src_features_stats_stats_charts_statsfocushistchart",
       "label": "StatsFocusHistChart()",
       "_callable": true,
@@ -14406,30 +14202,6 @@
       "norm_label": "statsfocushistchart()",
       "source_file": "apps/frontend/src/features/stats/stats-charts.tsx",
       "source_location": "L400"
-    },
-    {
-      "id": "apps_frontend_src_features_stats_stats_charts_statsforwhomchart",
-      "label": "StatsForWhomChart()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "stats-charts.tsx",
-      "file_type": "code",
-      "norm_label": "statsforwhomchart()",
-      "source_file": "apps/frontend/src/features/stats/stats-charts.tsx",
-      "source_location": "L63"
-    },
-    {
-      "id": "apps_frontend_src_features_stats_stats_charts_statssheetschart",
-      "label": "StatsSheetsChart()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "stats-charts.tsx",
-      "file_type": "code",
-      "norm_label": "statssheetschart()",
-      "source_file": "apps/frontend/src/features/stats/stats-charts.tsx",
-      "source_location": "L692"
     },
     {
       "id": "apps_frontend_src_features_stats_stats_charts_statssheetstooltip",
@@ -15212,6 +14984,30 @@
       "source_location": "L29"
     },
     {
+      "id": "apps_frontend_src_features_stats_stats_chart_data_comparisondurationrows",
+      "label": "comparisonDurationRows()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "comparisondurationrows()",
+      "source_file": "apps/frontend/src/features/stats/stats-chart-data.ts",
+      "source_location": "L48"
+    },
+    {
+      "id": "apps_frontend_src_features_stats_stats_chart_data_comparisonsharerows",
+      "label": "comparisonShareRows()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "comparisonsharerows()",
+      "source_file": "apps/frontend/src/features/stats/stats-chart-data.ts",
+      "source_location": "L67"
+    },
+    {
       "id": "apps_frontend_src_features_stats_stats_chart_data_generallinerows",
       "label": "generalLineRows()",
       "_callable": true,
@@ -15234,6 +15030,18 @@
       "norm_label": "isotoymddots()",
       "source_file": "apps/frontend/src/features/stats/stats-chart-data.ts",
       "source_location": "L37"
+    },
+    {
+      "id": "apps_frontend_src_features_stats_stats_chart_data_sharepercent",
+      "label": "sharePercent()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "sharepercent()",
+      "source_file": "apps/frontend/src/features/stats/stats-chart-data.ts",
+      "source_location": "L43"
     },
     {
       "id": "apps_frontend_src_features_stats_stats_chart_data_sheetstotal",
@@ -15260,16 +15068,52 @@
       "source_location": "L24"
     },
     {
-      "id": "apps_frontend_src_features_stats_stats_charts_statscumulativehourschart",
-      "label": "StatsCumulativeHoursChart()",
+      "id": "apps_frontend_src_features_stats_stats_charts_statscomparisoncharts",
+      "label": "StatsComparisonCharts()",
       "_callable": true,
       "_origin": "ast",
       "community": 8,
       "community_name": "stats-panel.tsx",
       "file_type": "code",
-      "norm_label": "statscumulativehourschart()",
+      "norm_label": "statscomparisoncharts()",
       "source_file": "apps/frontend/src/features/stats/stats-charts.tsx",
-      "source_location": "L791"
+      "source_location": "L536"
+    },
+    {
+      "id": "apps_frontend_src_features_stats_stats_charts_statsemployerprojectcountchart",
+      "label": "StatsEmployerProjectCountChart()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "statsemployerprojectcountchart()",
+      "source_file": "apps/frontend/src/features/stats/stats-charts.tsx",
+      "source_location": "L757"
+    },
+    {
+      "id": "apps_frontend_src_features_stats_stats_charts_statsforwhomchart",
+      "label": "StatsForWhomChart()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "statsforwhomchart()",
+      "source_file": "apps/frontend/src/features/stats/stats-charts.tsx",
+      "source_location": "L63"
+    },
+    {
+      "id": "apps_frontend_src_features_stats_stats_charts_statssheetschart",
+      "label": "StatsSheetsChart()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "statssheetschart()",
+      "source_file": "apps/frontend/src/features/stats/stats-charts.tsx",
+      "source_location": "L692"
     },
     {
       "id": "apps_frontend_src_features_stats_stats_panel_calendardaysforrange",
@@ -15293,7 +15137,7 @@
       "file_type": "code",
       "norm_label": "dayhourrow()",
       "source_file": "apps/frontend/src/features/stats/stats-panel.tsx",
-      "source_location": "L1105"
+      "source_location": "L1117"
     },
     {
       "id": "apps_frontend_src_features_stats_stats_panel_eachymd",
@@ -15317,7 +15161,7 @@
       "file_type": "code",
       "norm_label": "heatrow()",
       "source_file": "apps/frontend/src/features/stats/stats-panel.tsx",
-      "source_location": "L1074"
+      "source_location": "L1086"
     },
     {
       "id": "apps_frontend_src_features_stats_stats_panel_isempty",
@@ -15353,7 +15197,7 @@
       "file_type": "code",
       "norm_label": "kpi()",
       "source_file": "apps/frontend/src/features/stats/stats-panel.tsx",
-      "source_location": "L1065"
+      "source_location": "L1077"
     },
     {
       "id": "apps_frontend_src_features_stats_stats_panel_localizesankey",
@@ -15416,6 +15260,18 @@
       "source_location": "L242"
     },
     {
+      "id": "apps_frontend_src_features_stats_stats_panel_statspanel_clearfilters",
+      "label": "clearFilters()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "clearfilters()",
+      "source_file": "apps/frontend/src/features/stats/stats-panel.tsx",
+      "source_location": "L297"
+    },
+    {
       "id": "apps_frontend_src_features_stats_stats_panel_togglestatschartsection",
       "label": "toggleStatsChartSection()",
       "_callable": true,
@@ -15426,6 +15282,18 @@
       "norm_label": "togglestatschartsection()",
       "source_file": "apps/frontend/src/features/stats/stats-panel.tsx",
       "source_location": "L169"
+    },
+    {
+      "id": "apps_frontend_src_features_stats_stats_range_defaultstatsrange",
+      "label": "defaultStatsRange()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "defaultstatsrange()",
+      "source_file": "apps/frontend/src/features/stats/stats-range.ts",
+      "source_location": "L80"
     },
     {
       "id": "apps_frontend_src_features_stats_stats_range_warsawisoweekrangelabel",
@@ -15524,6 +15392,18 @@
       "source_location": "L19"
     },
     {
+      "id": "apps_frontend_src_app_api_auth_login_route_post",
+      "label": "POST()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "post()",
+      "source_file": "apps/frontend/src/app/api/auth/login/route.ts",
+      "source_location": "L10"
+    },
+    {
       "id": "apps_frontend_src_app_api_auth_logout_route_post",
       "label": "POST()",
       "_callable": true,
@@ -15558,18 +15438,6 @@
       "norm_label": "post()",
       "source_file": "apps/frontend/src/app/api/auth/refresh/route.ts",
       "source_location": "L6"
-    },
-    {
-      "id": "apps_frontend_src_app_api_auth_register_route_post",
-      "label": "POST()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 83,
-      "community_name": "cookieHeaderFrom",
-      "file_type": "code",
-      "norm_label": "post()",
-      "source_file": "apps/frontend/src/app/api/auth/register/route.ts",
-      "source_location": "L20"
     },
     {
       "id": "apps_frontend_src_app_api_employers_id_route_delete",
@@ -15620,6 +15488,90 @@
       "source_location": "L20"
     },
     {
+      "id": "apps_frontend_src_app_api_intervals_intervalid_route_delete",
+      "label": "DELETE()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "delete()",
+      "source_file": "apps/frontend/src/app/api/intervals/[intervalId]/route.ts",
+      "source_location": "L9"
+    },
+    {
+      "id": "apps_frontend_src_app_api_intervals_route_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "apps/frontend/src/app/api/intervals/route.ts",
+      "source_location": "L25"
+    },
+    {
+      "id": "apps_frontend_src_app_api_projects_id_route_delete",
+      "label": "DELETE()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "delete()",
+      "source_file": "apps/frontend/src/app/api/projects/[id]/route.ts",
+      "source_location": "L45"
+    },
+    {
+      "id": "apps_frontend_src_app_api_projects_id_route_patch",
+      "label": "PATCH()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "patch()",
+      "source_file": "apps/frontend/src/app/api/projects/[id]/route.ts",
+      "source_location": "L24"
+    },
+    {
+      "id": "apps_frontend_src_app_api_projects_route_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "apps/frontend/src/app/api/projects/route.ts",
+      "source_location": "L22"
+    },
+    {
+      "id": "apps_frontend_src_app_api_projects_route_post",
+      "label": "POST()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "post()",
+      "source_file": "apps/frontend/src/app/api/projects/route.ts",
+      "source_location": "L30"
+    },
+    {
+      "id": "apps_frontend_src_app_api_sheets_route_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "apps/frontend/src/app/api/sheets/route.ts",
+      "source_location": "L20"
+    },
+    {
       "id": "apps_frontend_src_app_api_sheets_sheetid_route_delete",
       "label": "DELETE()",
       "_callable": true,
@@ -15630,6 +15582,18 @@
       "norm_label": "delete()",
       "source_file": "apps/frontend/src/app/api/sheets/[sheetId]/route.ts",
       "source_location": "L8"
+    },
+    {
+      "id": "apps_frontend_src_app_api_statistics_day_route_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "apps/frontend/src/app/api/statistics/day/route.ts",
+      "source_location": "L12"
     },
     {
       "id": "apps_frontend_src_app_api_statistics_stats_route_get",
@@ -15644,6 +15608,18 @@
       "source_location": "L18"
     },
     {
+      "id": "apps_frontend_src_app_api_statistics_summary_route_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "apps/frontend/src/app/api/statistics/summary/route.ts",
+      "source_location": "L15"
+    },
+    {
       "id": "apps_frontend_src_app_api_tracking_active_route_get",
       "label": "GET()",
       "_callable": true,
@@ -15654,6 +15630,18 @@
       "norm_label": "get()",
       "source_file": "apps/frontend/src/app/api/tracking/active/route.ts",
       "source_location": "L6"
+    },
+    {
+      "id": "apps_frontend_src_app_api_tracking_manual_route_post",
+      "label": "POST()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "post()",
+      "source_file": "apps/frontend/src/app/api/tracking/manual/route.ts",
+      "source_location": "L16"
     },
     {
       "id": "apps_frontend_src_app_locale_app_employers_page_employerspage",
@@ -15680,18 +15668,6 @@
       "source_location": "L32"
     },
     {
-      "id": "apps_frontend_src_app_locale_app_home_page_homepage",
-      "label": "HomePage()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 83,
-      "community_name": "cookieHeaderFrom",
-      "file_type": "code",
-      "norm_label": "homepage()",
-      "source_file": "apps/frontend/src/app/[locale]/(app)/home/page.tsx",
-      "source_location": "L31"
-    },
-    {
       "id": "apps_frontend_src_app_locale_app_projects_page_projectspage",
       "label": "ProjectsPage()",
       "_callable": true,
@@ -15702,42 +15678,6 @@
       "norm_label": "projectspage()",
       "source_file": "apps/frontend/src/app/[locale]/(app)/projects/page.tsx",
       "source_location": "L32"
-    },
-    {
-      "id": "apps_frontend_src_app_locale_app_sheets_page_assheetslist",
-      "label": "asSheetsList()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 83,
-      "community_name": "cookieHeaderFrom",
-      "file_type": "code",
-      "norm_label": "assheetslist()",
-      "source_file": "apps/frontend/src/app/[locale]/(app)/sheets/page.tsx",
-      "source_location": "L39"
-    },
-    {
-      "id": "apps_frontend_src_app_locale_app_sheets_page_parsehassheetscredential",
-      "label": "parseHasSheetsCredential()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 83,
-      "community_name": "cookieHeaderFrom",
-      "file_type": "code",
-      "norm_label": "parsehassheetscredential()",
-      "source_file": "apps/frontend/src/app/[locale]/(app)/sheets/page.tsx",
-      "source_location": "L51"
-    },
-    {
-      "id": "apps_frontend_src_app_locale_app_sheets_page_sheetspage",
-      "label": "SheetsPage()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 83,
-      "community_name": "cookieHeaderFrom",
-      "file_type": "code",
-      "norm_label": "sheetspage()",
-      "source_file": "apps/frontend/src/app/[locale]/(app)/sheets/page.tsx",
-      "source_location": "L67"
     },
     {
       "id": "apps_frontend_src_lib_api_proxytoapi",
@@ -15762,6 +15702,42 @@
       "norm_label": "cookieheaderfrom()",
       "source_file": "apps/frontend/src/lib/cookies.ts",
       "source_location": "L7"
+    },
+    {
+      "id": "apps_frontend_src_app_api_auth_google_callback_route_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 85,
+      "community_name": "sheets/callback/route.ts",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "apps/frontend/src/app/api/auth/google/callback/route.ts",
+      "source_location": "L15"
+    },
+    {
+      "id": "apps_frontend_src_app_api_auth_google_callback_route_redirectrelative",
+      "label": "redirectRelative()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 85,
+      "community_name": "sheets/callback/route.ts",
+      "file_type": "code",
+      "norm_label": "redirectrelative()",
+      "source_file": "apps/frontend/src/app/api/auth/google/callback/route.ts",
+      "source_location": "L8"
+    },
+    {
+      "id": "apps_frontend_src_app_api_auth_google_route_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 85,
+      "community_name": "sheets/callback/route.ts",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "apps/frontend/src/app/api/auth/google/route.ts",
+      "source_location": "L6"
     },
     {
       "id": "apps_frontend_src_app_api_integrations_sheets_callback_route_get",
@@ -15798,6 +15774,30 @@
       "norm_label": "redirectrelative()",
       "source_file": "apps/frontend/src/app/api/integrations/sheets/callback/route.ts",
       "source_location": "L17"
+    },
+    {
+      "id": "apps_frontend_src_app_api_integrations_sheets_start_route_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 85,
+      "community_name": "sheets/callback/route.ts",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "apps/frontend/src/app/api/integrations/sheets/start/route.ts",
+      "source_location": "L6"
+    },
+    {
+      "id": "apps_frontend_src_lib_api_proxyoauthgettoapi",
+      "label": "proxyOAuthGetToApi()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 85,
+      "community_name": "sheets/callback/route.ts",
+      "file_type": "code",
+      "norm_label": "proxyoauthgettoapi()",
+      "source_file": "apps/frontend/src/lib/api.ts",
+      "source_location": "L58"
     },
     {
       "id": "apps_frontend_src_lib_sheets_oauth_sheetsoauthqueryfromgoogleerror",
@@ -16167,7 +16167,7 @@
       "community_name": "Frontend / UX \u2014 Time Tracking App",
       "file_type": "document",
       "frontmatter": {
-        "wersja": "48",
+        "wersja": "49",
         "data_utworzenia": "2026-11-29",
         "data_modyfikacji": "2026-12-21"
       },
@@ -16198,7 +16198,7 @@
       "node_kind": "heading",
       "norm_label": "design system (mockup 1)",
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L158"
+      "source_location": "L159"
     },
     {
       "id": "docs_frontend_ux_document_title_metadata_title",
@@ -16234,7 +16234,7 @@
       "node_kind": "heading",
       "norm_label": "jezyk ui (i18n)",
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L212"
+      "source_location": "L213"
     },
     {
       "id": "docs_frontend_ux_kolor_i_motywy",
@@ -16246,7 +16246,7 @@
       "node_kind": "heading",
       "norm_label": "kolor i motywy",
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L175"
+      "source_location": "L176"
     },
     {
       "id": "docs_frontend_ux_komponenty",
@@ -16258,7 +16258,7 @@
       "node_kind": "heading",
       "norm_label": "komponenty",
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L230"
+      "source_location": "L231"
     },
     {
       "id": "docs_frontend_ux_og\u00f3lne_warunki_responsywno\u015b\u0107_i_dost\u0119pno\u015b\u0107",
@@ -16282,7 +16282,7 @@
       "node_kind": "heading",
       "norm_label": "poza v1",
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L242"
+      "source_location": "L243"
     },
     {
       "id": "docs_frontend_ux_spacing_i_layout",
@@ -16294,7 +16294,7 @@
       "node_kind": "heading",
       "norm_label": "spacing i layout",
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L199"
+      "source_location": "L200"
     },
     {
       "id": "docs_frontend_ux_stany",
@@ -16306,7 +16306,7 @@
       "node_kind": "heading",
       "norm_label": "stany",
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L237"
+      "source_location": "L238"
     },
     {
       "id": "docs_frontend_ux_trasy_app_router",
@@ -16330,7 +16330,7 @@
       "node_kind": "heading",
       "norm_label": "typografia",
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L166"
+      "source_location": "L167"
     },
     {
       "id": "docs_frontend_ux_zachowania_ux",
@@ -16354,7 +16354,7 @@
       "node_kind": "heading",
       "norm_label": "zrod\u0142o prawdy uk\u0142adu",
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L148"
+      "source_location": "L149"
     },
     {
       "id": "apps_api_src_statistics_dto_day_statistics_query_dto",
@@ -17464,17 +17464,6 @@
       "file_type": "code",
       "norm_label": "theme-menu-switch.tsx",
       "source_file": "apps/frontend/src/components/theme-menu-switch.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_components_ui_switch",
-      "label": "switch.tsx",
-      "_origin": "ast",
-      "community": 103,
-      "community_name": "[locale]/layout.tsx",
-      "file_type": "code",
-      "norm_label": "switch.tsx",
-      "source_file": "apps/frontend/src/components/ui/switch.tsx",
       "source_location": "L1"
     },
     {
@@ -20642,7 +20631,7 @@
       "label": "day-bounds.ts",
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "day-bounds.ts",
       "source_file": "apps/frontend/src/features/day-feed/day-bounds.ts",
@@ -20653,7 +20642,7 @@
       "label": "day-feed.types.ts",
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "day-feed.types.ts",
       "source_file": "apps/frontend/src/features/day-feed/day-feed.types.ts",
@@ -20664,7 +20653,7 @@
       "label": "load-day-snapshot.ts",
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "load-day-snapshot.ts",
       "source_file": "apps/frontend/src/features/day-feed/load-day-snapshot.ts",
@@ -20675,7 +20664,7 @@
       "label": "parse-day-feed-item.ts",
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "parse-day-feed-item.ts",
       "source_file": "apps/frontend/src/features/day-feed/parse-day-feed-item.ts",
@@ -20686,10 +20675,21 @@
       "label": "use-day-feed.ts",
       "_origin": "ast",
       "community": 129,
-      "community_name": "use-day-feed.ts",
+      "community_name": "api-fetch.ts",
       "file_type": "code",
       "norm_label": "use-day-feed.ts",
       "source_file": "apps/frontend/src/features/day-feed/use-day-feed.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_lib_api_fetch",
+      "label": "api-fetch.ts",
+      "_origin": "ast",
+      "community": 129,
+      "community_name": "api-fetch.ts",
+      "file_type": "code",
+      "norm_label": "api-fetch.ts",
+      "source_file": "apps/frontend/src/lib/api-fetch.ts",
       "source_location": "L1"
     },
     {
@@ -22283,26 +22283,26 @@
       "source_location": "L936"
     },
     {
-      "id": "apps_frontend_src_app_api_auth_google_callback_route",
-      "label": "google/callback/route.ts",
+      "id": "apps_frontend_src_app_api_auth_register_route",
+      "label": "register/route.ts",
       "_origin": "ast",
       "community": 139,
       "community_name": "api.ts",
       "file_type": "code",
-      "norm_label": "google/callback/route.ts",
-      "source_file": "apps/frontend/src/app/api/auth/google/callback/route.ts",
+      "norm_label": "register/route.ts",
+      "source_file": "apps/frontend/src/app/api/auth/register/route.ts",
       "source_location": "L1"
     },
     {
-      "id": "apps_frontend_src_app_api_auth_google_route",
-      "label": "google/route.ts",
+      "id": "apps_frontend_src_app_api_auth_register_route_registerbody",
+      "label": "RegisterBody",
       "_origin": "ast",
       "community": 139,
       "community_name": "api.ts",
       "file_type": "code",
-      "norm_label": "google/route.ts",
-      "source_file": "apps/frontend/src/app/api/auth/google/route.ts",
-      "source_location": "L1"
+      "norm_label": "registerbody",
+      "source_file": "apps/frontend/src/app/api/auth/register/route.ts",
+      "source_location": "L6"
     },
     {
       "id": "apps_frontend_src_app_api_events_day_feed_route",
@@ -22360,17 +22360,6 @@
       "source_location": "L7"
     },
     {
-      "id": "apps_frontend_src_app_api_integrations_sheets_start_route",
-      "label": "start/route.ts",
-      "_origin": "ast",
-      "community": 139,
-      "community_name": "api.ts",
-      "file_type": "code",
-      "norm_label": "start/route.ts",
-      "source_file": "apps/frontend/src/app/api/integrations/sheets/start/route.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "apps_frontend_src_lib_api",
       "label": "api.ts",
       "_origin": "ast",
@@ -22415,6 +22404,28 @@
       "source_location": "L1"
     },
     {
+      "id": "apps_frontend_src_components_ui_collapse",
+      "label": "collapse.tsx",
+      "_origin": "ast",
+      "community": 141,
+      "community_name": "tracking-panel.tsx",
+      "file_type": "code",
+      "norm_label": "collapse.tsx",
+      "source_file": "apps/frontend/src/components/ui/collapse.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_features_day_feed_day_feed_list",
+      "label": "day-feed-list.tsx",
+      "_origin": "ast",
+      "community": 141,
+      "community_name": "tracking-panel.tsx",
+      "file_type": "code",
+      "norm_label": "day-feed-list.tsx",
+      "source_file": "apps/frontend/src/features/day-feed/day-feed-list.tsx",
+      "source_location": "L1"
+    },
+    {
       "id": "apps_frontend_src_features_day_stats_daily_stats_block",
       "label": "daily-stats-block.tsx",
       "_origin": "ast",
@@ -22434,6 +22445,17 @@
       "file_type": "code",
       "norm_label": "load-day-statistics.ts",
       "source_file": "apps/frontend/src/features/day-stats/load-day-statistics.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_features_summary_summary_stats_block",
+      "label": "summary-stats-block.tsx",
+      "_origin": "ast",
+      "community": 141,
+      "community_name": "tracking-panel.tsx",
+      "file_type": "code",
+      "norm_label": "summary-stats-block.tsx",
+      "source_file": "apps/frontend/src/features/summary/summary-stats-block.tsx",
       "source_location": "L1"
     },
     {
@@ -22512,6 +22534,28 @@
       "norm_label": "employer-label.ts",
       "source_file": "apps/frontend/src/lib/employer-label.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_lib_utils",
+      "label": "utils.ts",
+      "_origin": "ast",
+      "community": 141,
+      "community_name": "tracking-panel.tsx",
+      "file_type": "code",
+      "norm_label": "utils.ts",
+      "source_file": "apps/frontend/src/lib/utils.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "ref_iconify_react",
+      "label": "@iconify/react",
+      "_origin": "ast",
+      "community": 141,
+      "community_name": "tracking-panel.tsx",
+      "file_type": "concept",
+      "norm_label": "@iconify/react",
+      "source_file": "apps/frontend/package.json",
+      "source_location": "L14"
     },
     {
       "id": "apps_api_src_api_keys_api_key_hasher",
@@ -27313,110 +27357,11 @@
       "source_location": "L10"
     },
     {
-      "id": "apps_frontend_src_app_api_auth_login_route",
-      "label": "login/route.ts",
-      "_origin": "ast",
-      "community": 175,
-      "community_name": "zod",
-      "file_type": "code",
-      "norm_label": "login/route.ts",
-      "source_file": "apps/frontend/src/app/api/auth/login/route.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_api_auth_login_route_loginbody",
-      "label": "LoginBody",
-      "_origin": "ast",
-      "community": 175,
-      "community_name": "zod",
-      "file_type": "code",
-      "norm_label": "loginbody",
-      "source_file": "apps/frontend/src/app/api/auth/login/route.ts",
-      "source_location": "L5"
-    },
-    {
-      "id": "apps_frontend_src_app_api_intervals_intervalid_route",
-      "label": "[intervalId]/route.ts",
-      "_origin": "ast",
-      "community": 175,
-      "community_name": "zod",
-      "file_type": "code",
-      "norm_label": "[intervalid]/route.ts",
-      "source_file": "apps/frontend/src/app/api/intervals/[intervalId]/route.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_api_intervals_intervalid_route_intervalid",
-      "label": "IntervalId",
-      "_origin": "ast",
-      "community": 175,
-      "community_name": "zod",
-      "file_type": "code",
-      "norm_label": "intervalid",
-      "source_file": "apps/frontend/src/app/api/intervals/[intervalId]/route.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "apps_frontend_src_app_api_intervals_route",
-      "label": "intervals/route.ts",
-      "_origin": "ast",
-      "community": 175,
-      "community_name": "zod",
-      "file_type": "code",
-      "norm_label": "intervals/route.ts",
-      "source_file": "apps/frontend/src/app/api/intervals/route.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_api_intervals_route_interval_page_sizes",
-      "label": "INTERVAL_PAGE_SIZES",
-      "_origin": "ast",
-      "community": 175,
-      "community_name": "zod",
-      "file_type": "code",
-      "norm_label": "interval_page_sizes",
-      "source_file": "apps/frontend/src/app/api/intervals/route.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "apps_frontend_src_app_api_intervals_route_intervalsquery",
-      "label": "IntervalsQuery",
-      "_origin": "ast",
-      "community": 175,
-      "community_name": "zod",
-      "file_type": "code",
-      "norm_label": "intervalsquery",
-      "source_file": "apps/frontend/src/app/api/intervals/route.ts",
-      "source_location": "L9"
-    },
-    {
-      "id": "apps_frontend_src_app_api_statistics_day_route",
-      "label": "day/route.ts",
-      "_origin": "ast",
-      "community": 175,
-      "community_name": "zod",
-      "file_type": "code",
-      "norm_label": "day/route.ts",
-      "source_file": "apps/frontend/src/app/api/statistics/day/route.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_api_statistics_day_route_daystatisticsquery",
-      "label": "DayStatisticsQuery",
-      "_origin": "ast",
-      "community": 175,
-      "community_name": "zod",
-      "file_type": "code",
-      "norm_label": "daystatisticsquery",
-      "source_file": "apps/frontend/src/app/api/statistics/day/route.ts",
-      "source_location": "L7"
-    },
-    {
       "id": "apps_frontend_src_app_api_tracking_action_route",
       "label": "[action]/route.ts",
       "_origin": "ast",
       "community": 175,
-      "community_name": "zod",
+      "community_name": "[action]/route.ts",
       "file_type": "code",
       "norm_label": "[action]/route.ts",
       "source_file": "apps/frontend/src/app/api/tracking/[action]/route.ts",
@@ -27427,7 +27372,7 @@
       "label": "ACTIONS",
       "_origin": "ast",
       "community": 175,
-      "community_name": "zod",
+      "community_name": "[action]/route.ts",
       "file_type": "code",
       "norm_label": "actions",
       "source_file": "apps/frontend/src/app/api/tracking/[action]/route.ts",
@@ -27438,22 +27383,11 @@
       "label": "StartBody",
       "_origin": "ast",
       "community": 175,
-      "community_name": "zod",
+      "community_name": "[action]/route.ts",
       "file_type": "code",
       "norm_label": "startbody",
       "source_file": "apps/frontend/src/app/api/tracking/[action]/route.ts",
       "source_location": "L9"
-    },
-    {
-      "id": "ref_zod",
-      "label": "zod",
-      "_origin": "ast",
-      "community": 175,
-      "community_name": "zod",
-      "file_type": "concept",
-      "norm_label": "zod",
-      "source_file": "apps/frontend/package.json",
-      "source_location": "L27"
     },
     {
       "id": "apps_worker_src_sheets_delete_row_handler_spec",
@@ -27788,17 +27722,6 @@
       "norm_label": "typescript",
       "source_file": "apps/api/package.json",
       "source_location": "L54"
-    },
-    {
-      "id": "apps_frontend_src_features_export_export_panel",
-      "label": "export-panel.tsx",
-      "_origin": "ast",
-      "community": 180,
-      "community_name": "apiFetch",
-      "file_type": "code",
-      "norm_label": "export-panel.tsx",
-      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
-      "source_location": "L1"
     },
     {
       "id": "apps_api_src_integrations_sheets_oauth_state",
@@ -28284,44 +28207,44 @@
       "source_location": "L327"
     },
     {
-      "id": "apps_frontend_src_app_api_projects_route",
-      "label": "projects/route.ts",
+      "id": "apps_frontend_src_app_locale_app_sheets_page",
+      "label": "sheets/page.tsx",
       "_origin": "ast",
       "community": 184,
-      "community_name": "projects/route.ts",
+      "community_name": "sheets/page.tsx",
       "file_type": "code",
-      "norm_label": "projects/route.ts",
-      "source_file": "apps/frontend/src/app/api/projects/route.ts",
+      "norm_label": "sheets/page.tsx",
+      "source_file": "apps/frontend/src/app/[locale]/(app)/sheets/page.tsx",
       "source_location": "L1"
     },
     {
-      "id": "apps_frontend_src_app_api_projects_route_createprojectbody",
-      "label": "CreateProjectBody",
+      "id": "apps_frontend_src_app_locale_app_sheets_page_empty_sheets",
+      "label": "EMPTY_SHEETS",
       "_origin": "ast",
       "community": 184,
-      "community_name": "projects/route.ts",
+      "community_name": "sheets/page.tsx",
       "file_type": "code",
-      "norm_label": "createprojectbody",
-      "source_file": "apps/frontend/src/app/api/projects/route.ts",
-      "source_location": "L13"
+      "norm_label": "empty_sheets",
+      "source_file": "apps/frontend/src/app/[locale]/(app)/sheets/page.tsx",
+      "source_location": "L28"
     },
     {
-      "id": "apps_frontend_src_app_api_projects_route_projecttaskitem",
-      "label": "ProjectTaskItem",
+      "id": "apps_frontend_src_features_sheets_sheets_types",
+      "label": "sheets.types.ts",
       "_origin": "ast",
       "community": 184,
-      "community_name": "projects/route.ts",
+      "community_name": "sheets/page.tsx",
       "file_type": "code",
-      "norm_label": "projecttaskitem",
-      "source_file": "apps/frontend/src/app/api/projects/route.ts",
-      "source_location": "L7"
+      "norm_label": "sheets.types.ts",
+      "source_file": "apps/frontend/src/features/sheets/sheets.types.ts",
+      "source_location": "L1"
     },
     {
       "id": "apps_frontend_next_config",
       "label": "next.config.ts",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "next.config.ts",
       "source_file": "apps/frontend/next.config.ts",
@@ -28332,7 +28255,7 @@
       "label": "nextConfig",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "nextconfig",
       "source_file": "apps/frontend/next.config.ts",
@@ -28343,29 +28266,18 @@
       "label": "withNextIntl",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "withnextintl",
       "source_file": "apps/frontend/next.config.ts",
       "source_location": "L5"
     },
     {
-      "id": "apps_frontend_src_app_layout",
-      "label": "app/layout.tsx",
-      "_origin": "ast",
-      "community": 185,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "app/layout.tsx",
-      "source_file": "apps/frontend/src/app/layout.tsx",
-      "source_location": "L1"
-    },
-    {
       "id": "apps_frontend_src_app_locale_app_employers_page",
       "label": "employers/page.tsx",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "employers/page.tsx",
       "source_file": "apps/frontend/src/app/[locale]/(app)/employers/page.tsx",
@@ -28376,7 +28288,7 @@
       "label": "export/page.tsx",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "export/page.tsx",
       "source_file": "apps/frontend/src/app/[locale]/(app)/export/page.tsx",
@@ -28387,7 +28299,7 @@
       "label": "home/page.tsx",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "home/page.tsx",
       "source_file": "apps/frontend/src/app/[locale]/(app)/home/page.tsx",
@@ -28398,7 +28310,7 @@
       "label": "(app)/layout.tsx",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "(app)/layout.tsx",
       "source_file": "apps/frontend/src/app/[locale]/(app)/layout.tsx",
@@ -28409,40 +28321,18 @@
       "label": "projects/page.tsx",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "projects/page.tsx",
       "source_file": "apps/frontend/src/app/[locale]/(app)/projects/page.tsx",
       "source_location": "L1"
     },
     {
-      "id": "apps_frontend_src_app_locale_app_sheets_page",
-      "label": "sheets/page.tsx",
-      "_origin": "ast",
-      "community": 185,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "sheets/page.tsx",
-      "source_file": "apps/frontend/src/app/[locale]/(app)/sheets/page.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_locale_app_sheets_page_empty_sheets",
-      "label": "EMPTY_SHEETS",
-      "_origin": "ast",
-      "community": 185,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "empty_sheets",
-      "source_file": "apps/frontend/src/app/[locale]/(app)/sheets/page.tsx",
-      "source_location": "L28"
-    },
-    {
       "id": "apps_frontend_src_app_locale_app_stats_page",
       "label": "stats/page.tsx",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "stats/page.tsx",
       "source_file": "apps/frontend/src/app/[locale]/(app)/stats/page.tsx",
@@ -28453,7 +28343,7 @@
       "label": "summary/page.tsx",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "summary/page.tsx",
       "source_file": "apps/frontend/src/app/[locale]/(app)/summary/page.tsx",
@@ -28464,7 +28354,7 @@
       "label": "EMPTY_INTERVALS",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "empty_intervals",
       "source_file": "apps/frontend/src/app/[locale]/(app)/summary/page.tsx",
@@ -28475,7 +28365,7 @@
       "label": "[locale]/page.tsx",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "[locale]/page.tsx",
       "source_file": "apps/frontend/src/app/[locale]/page.tsx",
@@ -28486,7 +28376,7 @@
       "label": "tracking/page.tsx",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "tracking/page.tsx",
       "source_file": "apps/frontend/src/app/[locale]/tracking/page.tsx",
@@ -28497,7 +28387,7 @@
       "label": "locale-menu-switch.tsx",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "locale-menu-switch.tsx",
       "source_file": "apps/frontend/src/components/locale-menu-switch.tsx",
@@ -28508,7 +28398,7 @@
       "label": "page-head.tsx",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "page-head.tsx",
       "source_file": "apps/frontend/src/components/page-head.tsx",
@@ -28519,7 +28409,7 @@
       "label": "catalog.types.ts",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "catalog.types.ts",
       "source_file": "apps/frontend/src/features/catalog/catalog.types.ts",
@@ -28530,7 +28420,7 @@
       "label": "navigation.ts",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "navigation.ts",
       "source_file": "apps/frontend/src/i18n/navigation.ts",
@@ -28541,7 +28431,7 @@
       "label": "{ Link, redirect, usePathname, useRouter, getPathname }",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "{ link, redirect, usepathname, userouter, getpathname }",
       "source_file": "apps/frontend/src/i18n/navigation.ts",
@@ -28552,7 +28442,7 @@
       "label": "request.ts",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "request.ts",
       "source_file": "apps/frontend/src/i18n/request.ts",
@@ -28563,7 +28453,7 @@
       "label": "routing.ts",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "routing.ts",
       "source_file": "apps/frontend/src/i18n/routing.ts",
@@ -28574,7 +28464,7 @@
       "label": "routing",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "code",
       "norm_label": "routing",
       "source_file": "apps/frontend/src/i18n/routing.ts",
@@ -28585,33 +28475,11 @@
       "label": "next",
       "_origin": "ast",
       "community": 185,
-      "community_name": "react",
+      "community_name": "summary/page.tsx",
       "file_type": "concept",
       "norm_label": "next",
       "source_file": "apps/frontend/package.json",
       "source_location": "L19"
-    },
-    {
-      "id": "ref_next_intl",
-      "label": "next-intl",
-      "_origin": "ast",
-      "community": 185,
-      "community_name": "react",
-      "file_type": "concept",
-      "norm_label": "next-intl",
-      "source_file": "apps/frontend/package.json",
-      "source_location": "L20"
-    },
-    {
-      "id": "ref_react",
-      "label": "react",
-      "_origin": "ast",
-      "community": 185,
-      "community_name": "react",
-      "file_type": "concept",
-      "norm_label": "react",
-      "source_file": "apps/frontend/package.json",
-      "source_location": "L21"
     },
     {
       "id": "time_tracking_app_major_plan_faza_30_p\u0142ywaj\u0105cy_box_interwa\u0142u_poza_home",
@@ -29086,28 +28954,6 @@
       "source_location": "L32"
     },
     {
-      "id": "apps_frontend_src_components_sheets_oauth_toast",
-      "label": "sheets-oauth-toast.tsx",
-      "_origin": "ast",
-      "community": 190,
-      "community_name": "app-shell.tsx",
-      "file_type": "code",
-      "norm_label": "sheets-oauth-toast.tsx",
-      "source_file": "apps/frontend/src/components/sheets-oauth-toast.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_components_sheets_oauth_toast_sheets_oauth_codes",
-      "label": "SHEETS_OAUTH_CODES",
-      "_origin": "ast",
-      "community": 190,
-      "community_name": "app-shell.tsx",
-      "file_type": "code",
-      "norm_label": "sheets_oauth_codes",
-      "source_file": "apps/frontend/src/components/sheets-oauth-toast.tsx",
-      "source_location": "L9"
-    },
-    {
       "id": "apps_frontend_src_components_ui_dropdown_menu",
       "label": "dropdown-menu.tsx",
       "_origin": "ast",
@@ -29379,37 +29225,15 @@
       "source_location": "L2008"
     },
     {
-      "id": "apps_frontend_src_app_api_sheets_route",
-      "label": "sheets/route.ts",
+      "id": "apps_frontend_src_features_export_export_panel",
+      "label": "export-panel.tsx",
       "_origin": "ast",
       "community": 197,
-      "community_name": "sheets/route.ts",
+      "community_name": "export-panel.tsx",
       "file_type": "code",
-      "norm_label": "sheets/route.ts",
-      "source_file": "apps/frontend/src/app/api/sheets/route.ts",
+      "norm_label": "export-panel.tsx",
+      "source_file": "apps/frontend/src/features/export/export-panel.tsx",
       "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_api_sheets_route_sheet_page_sizes",
-      "label": "SHEET_PAGE_SIZES",
-      "_origin": "ast",
-      "community": 197,
-      "community_name": "sheets/route.ts",
-      "file_type": "code",
-      "norm_label": "sheet_page_sizes",
-      "source_file": "apps/frontend/src/app/api/sheets/route.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "apps_frontend_src_app_api_sheets_route_sheetsquery",
-      "label": "SheetsQuery",
-      "_origin": "ast",
-      "community": 197,
-      "community_name": "sheets/route.ts",
-      "file_type": "code",
-      "norm_label": "sheetsquery",
-      "source_file": "apps/frontend/src/app/api/sheets/route.ts",
-      "source_location": "L9"
     },
     {
       "id": "apps_frontend_src_features_day_feed_day_ribbon",
@@ -30240,6 +30064,17 @@
       "norm_label": "buttonvariants",
       "source_file": "apps/frontend/src/components/ui/button.tsx",
       "source_location": "L5"
+    },
+    {
+      "id": "ref_lucide_react",
+      "label": "lucide-react",
+      "_origin": "ast",
+      "community": 207,
+      "community_name": "date-picker.tsx",
+      "file_type": "concept",
+      "norm_label": "lucide-react",
+      "source_file": "apps/frontend/package.json",
+      "source_location": "L18"
     },
     {
       "id": "time_tracking_app_major_plan_faza_36_i18n_frontendu_pl_en_next_intl",
@@ -31754,26 +31589,26 @@
       "source_location": ""
     },
     {
-      "id": "apps_frontend_src_app_api_statistics_summary_route",
-      "label": "summary/route.ts",
+      "id": "apps_frontend_src_components_sheets_oauth_toast",
+      "label": "sheets-oauth-toast.tsx",
       "_origin": "ast",
       "community": 223,
-      "community_name": "summary/route.ts",
+      "community_name": "sheets-oauth-toast.tsx",
       "file_type": "code",
-      "norm_label": "summary/route.ts",
-      "source_file": "apps/frontend/src/app/api/statistics/summary/route.ts",
+      "norm_label": "sheets-oauth-toast.tsx",
+      "source_file": "apps/frontend/src/components/sheets-oauth-toast.tsx",
       "source_location": "L1"
     },
     {
-      "id": "apps_frontend_src_app_api_statistics_summary_route_summarystatisticsquery",
-      "label": "SummaryStatisticsQuery",
+      "id": "apps_frontend_src_components_sheets_oauth_toast_sheets_oauth_codes",
+      "label": "SHEETS_OAUTH_CODES",
       "_origin": "ast",
       "community": 223,
-      "community_name": "summary/route.ts",
+      "community_name": "sheets-oauth-toast.tsx",
       "file_type": "code",
-      "norm_label": "summarystatisticsquery",
-      "source_file": "apps/frontend/src/app/api/statistics/summary/route.ts",
-      "source_location": "L7"
+      "norm_label": "sheets_oauth_codes",
+      "source_file": "apps/frontend/src/components/sheets-oauth-toast.tsx",
+      "source_location": "L9"
     },
     {
       "id": "apps_frontend_src_features_stats_parse_stats_statistics",
@@ -31798,62 +31633,76 @@
       "source_location": "L257"
     },
     {
-      "id": "apps_frontend_src_app_api_tracking_manual_route",
-      "label": "manual/route.ts",
+      "id": "time_tracking_app_major_plan_faza_35_ribbon_szczeg\u00f3\u0142y_odcinka_task_w_feedzie_manual",
+      "label": "Faza 35 \u2014 Ribbon: szczeg\u00f3\u0142y odcinka + Task w feedzie / manual",
       "_origin": "ast",
       "community": 225,
-      "community_name": "manual/route.ts",
-      "file_type": "code",
-      "norm_label": "manual/route.ts",
-      "source_file": "apps/frontend/src/app/api/tracking/manual/route.ts",
-      "source_location": "L1"
+      "community_name": "Faza 35 \u2014 Ribbon: szczeg\u00f3\u0142y odcinka + Task w feedzie / manual",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "faza 35 \u2014 ribbon: szczego\u0142y odcinka + task w feedzie / manual",
+      "source_file": "time-tracking-app_major_plan.md",
+      "source_location": "L2074"
     },
     {
-      "id": "apps_frontend_src_app_api_tracking_manual_route_manualbody",
-      "label": "ManualBody",
+      "id": "time_tracking_app_major_plan_krok_35_1_shared_api_task_w_day_feed_intervals_manual",
+      "label": "Krok 35.1 \u2014 Shared + API: Task w day-feed / intervals / manual",
       "_origin": "ast",
       "community": 225,
-      "community_name": "manual/route.ts",
-      "file_type": "code",
-      "norm_label": "manualbody",
-      "source_file": "apps/frontend/src/app/api/tracking/manual/route.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "time_tracking_app_major_plan_faza_6_create_katalogu_w_modalu_employers_projects",
-      "label": "Faza 6 \u2014 Create katalogu w modalu (`/employers`, `/projects`)",
-      "_origin": "ast",
-      "community": 229,
-      "community_name": "Faza 6 \u2014 Create katalogu w modalu (`/employers`, `/projects`)",
+      "community_name": "Faza 35 \u2014 Ribbon: szczeg\u00f3\u0142y odcinka + Task w feedzie / manual",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "faza 6 \u2014 create katalogu w modalu (`/employers`, `/projects`)",
+      "norm_label": "krok 35.1 \u2014 shared + api: task w day-feed / intervals / manual",
       "source_file": "time-tracking-app_major_plan.md",
-      "source_location": "L420"
+      "source_location": "L2086"
     },
     {
-      "id": "time_tracking_app_major_plan_krok_6_1_modal_create_na_employers_i_projects",
-      "label": "Krok 6.1 \u2014 Modal create na `/employers` i `/projects`",
+      "id": "time_tracking_app_major_plan_krok_35_2_frontend_ribbon_click_dialog_dodaj_z_taskiem",
+      "label": "Krok 35.2 \u2014 Frontend: Ribbon click + Dialog + Dodaj z Taskiem",
       "_origin": "ast",
-      "community": 229,
-      "community_name": "Faza 6 \u2014 Create katalogu w modalu (`/employers`, `/projects`)",
+      "community": 225,
+      "community_name": "Faza 35 \u2014 Ribbon: szczeg\u00f3\u0142y odcinka + Task w feedzie / manual",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "krok 6.1 \u2014 modal create na `/employers` i `/projects`",
+      "norm_label": "krok 35.2 \u2014 frontend: ribbon click + dialog + dodaj z taskiem",
       "source_file": "time-tracking-app_major_plan.md",
-      "source_location": "L432"
+      "source_location": "L2096"
     },
     {
-      "id": "time_tracking_app_major_plan_krok_6_2_sp\u00f3jno\u015b\u0107_z_design_systemem",
-      "label": "Krok 6.2 \u2014 Sp\u00f3jno\u015b\u0107 z design systemem",
+      "id": "time_tracking_app_major_plan_faza_46_reset_widoku_kiedy_pracuj\u0119_stats",
+      "label": "Faza 46 \u2014 Reset widoku \u201eKiedy pracuj\u0119\u201d (`/stats`)",
       "_origin": "ast",
-      "community": 229,
-      "community_name": "Faza 6 \u2014 Create katalogu w modalu (`/employers`, `/projects`)",
+      "community": 226,
+      "community_name": "Faza 46 \u2014 Reset widoku \u201eKiedy pracuj\u0119\u201d (`/stats`)",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "krok 6.2 \u2014 spojnosc z design systemem",
+      "norm_label": "faza 46 \u2014 reset widoku \u201ekiedy pracuje\u201d (`/stats`)",
       "source_file": "time-tracking-app_major_plan.md",
-      "source_location": "L443"
+      "source_location": "L2678"
+    },
+    {
+      "id": "time_tracking_app_major_plan_krok_46_1_ui_stats_button_resetu_widoczno\u015b\u0107_powr\u00f3t_i18n_nazwy_dost\u0119pno\u015bci_filtry",
+      "label": "Krok 46.1 \u2014 UI `/stats`: button resetu, widoczno\u015b\u0107, powr\u00f3t, i18n nazwy dost\u0119pno\u015bci, filtry",
+      "_origin": "ast",
+      "community": 226,
+      "community_name": "Faza 46 \u2014 Reset widoku \u201eKiedy pracuj\u0119\u201d (`/stats`)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "krok 46.1 \u2014 ui `/stats`: button resetu, widocznosc, powrot, i18n nazwy dostepnosci, filtry",
+      "source_file": "time-tracking-app_major_plan.md",
+      "source_location": "L2690"
+    },
+    {
+      "id": "time_tracking_app_major_plan_krok_46_2_smoke_obserwacja_stats_button_po_wyborze_dnia",
+      "label": "Krok 46.2 \u2014 Smoke / obserwacja `/stats`: button po wyborze dnia",
+      "_origin": "ast",
+      "community": 226,
+      "community_name": "Faza 46 \u2014 Reset widoku \u201eKiedy pracuj\u0119\u201d (`/stats`)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "krok 46.2 \u2014 smoke / obserwacja `/stats`: button po wyborze dnia",
+      "source_file": "time-tracking-app_major_plan.md",
+      "source_location": "L2702"
     },
     {
       "id": "packages_db_tsconfig",
@@ -32194,39 +32043,6 @@
       "norm_label": "url",
       "source_file": "vendor/pg-boss/package.json",
       "source_location": "L72"
-    },
-    {
-      "id": "apps_frontend_src_app_api_projects_id_route",
-      "label": "projects/[id]/route.ts",
-      "_origin": "ast",
-      "community": 238,
-      "community_name": "projects/[id]/route.ts",
-      "file_type": "code",
-      "norm_label": "projects/[id]/route.ts",
-      "source_file": "apps/frontend/src/app/api/projects/[id]/route.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_api_projects_id_route_projecttaskitem",
-      "label": "ProjectTaskItem",
-      "_origin": "ast",
-      "community": 238,
-      "community_name": "projects/[id]/route.ts",
-      "file_type": "code",
-      "norm_label": "projecttaskitem",
-      "source_file": "apps/frontend/src/app/api/projects/[id]/route.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "apps_frontend_src_app_api_projects_id_route_updateprojectbody",
-      "label": "UpdateProjectBody",
-      "_origin": "ast",
-      "community": 238,
-      "community_name": "projects/[id]/route.ts",
-      "file_type": "code",
-      "norm_label": "updateprojectbody",
-      "source_file": "apps/frontend/src/app/api/projects/[id]/route.ts",
-      "source_location": "L13"
     },
     {
       "id": "vendor_pg_boss_src_manager",
@@ -32823,42 +32639,6 @@
       "norm_label": "time tracking app",
       "source_file": "README.md",
       "source_location": "L1"
-    },
-    {
-      "id": "time_tracking_app_major_plan_faza_11_eksport_xlsx_export",
-      "label": "Faza 11 \u2014 Eksport `.xlsx` (`/export`)",
-      "_origin": "ast",
-      "community": 250,
-      "community_name": "Faza 11 \u2014 Eksport `.xlsx` (`/export`)",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "faza 11 \u2014 eksport `.xlsx` (`/export`)",
-      "source_file": "time-tracking-app_major_plan.md",
-      "source_location": "L620"
-    },
-    {
-      "id": "time_tracking_app_major_plan_krok_11_1_endpoint_eksportu_xlsx",
-      "label": "Krok 11.1 \u2014 Endpoint eksportu `.xlsx`",
-      "_origin": "ast",
-      "community": 250,
-      "community_name": "Faza 11 \u2014 Eksport `.xlsx` (`/export`)",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "krok 11.1 \u2014 endpoint eksportu `.xlsx`",
-      "source_file": "time-tracking-app_major_plan.md",
-      "source_location": "L630"
-    },
-    {
-      "id": "time_tracking_app_major_plan_krok_11_2_ui_export",
-      "label": "Krok 11.2 \u2014 UI `/export`",
-      "_origin": "ast",
-      "community": 250,
-      "community_name": "Faza 11 \u2014 Eksport `.xlsx` (`/export`)",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "krok 11.2 \u2014 ui `/export`",
-      "source_file": "time-tracking-app_major_plan.md",
-      "source_location": "L640"
     },
     {
       "id": "time_tracking_app_major_plan_faza_19_document_title_widok\u00f3w_app",
@@ -34267,6 +34047,17 @@
       "source_location": "L37"
     },
     {
+      "id": "apps_frontend_src_app_layout",
+      "label": "app/layout.tsx",
+      "_origin": "ast",
+      "community": 30,
+      "community_name": "projects-panel.tsx",
+      "file_type": "code",
+      "norm_label": "app/layout.tsx",
+      "source_file": "apps/frontend/src/app/layout.tsx",
+      "source_location": "L1"
+    },
+    {
       "id": "apps_frontend_src_components_login_form",
       "label": "login-form.tsx",
       "_origin": "ast",
@@ -34286,17 +34077,6 @@
       "file_type": "code",
       "norm_label": "button.tsx",
       "source_file": "apps/frontend/src/components/ui/button.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_components_ui_collapse",
-      "label": "collapse.tsx",
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "collapse.tsx",
-      "source_file": "apps/frontend/src/components/ui/collapse.tsx",
       "source_location": "L1"
     },
     {
@@ -34366,6 +34146,17 @@
       "source_location": "L14"
     },
     {
+      "id": "apps_frontend_src_components_ui_switch",
+      "label": "switch.tsx",
+      "_origin": "ast",
+      "community": 30,
+      "community_name": "projects-panel.tsx",
+      "file_type": "code",
+      "norm_label": "switch.tsx",
+      "source_file": "apps/frontend/src/components/ui/switch.tsx",
+      "source_location": "L1"
+    },
+    {
       "id": "apps_frontend_src_features_api_keys_api_keys_dialog",
       "label": "api-keys-dialog.tsx",
       "_origin": "ast",
@@ -34432,39 +34223,6 @@
       "source_location": "L1"
     },
     {
-      "id": "apps_frontend_src_features_day_feed_day_feed_list",
-      "label": "day-feed-list.tsx",
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "day-feed-list.tsx",
-      "source_file": "apps/frontend/src/features/day-feed/day-feed-list.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_features_summary_summary_stats_block",
-      "label": "summary-stats-block.tsx",
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "summary-stats-block.tsx",
-      "source_file": "apps/frontend/src/features/summary/summary-stats-block.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_lib_api_fetch",
-      "label": "api-fetch.ts",
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "api-fetch.ts",
-      "source_file": "apps/frontend/src/lib/api-fetch.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "apps_frontend_src_lib_envelope_message",
       "label": "envelope-message.ts",
       "_origin": "ast",
@@ -34473,17 +34231,6 @@
       "file_type": "code",
       "norm_label": "envelope-message.ts",
       "source_file": "apps/frontend/src/lib/envelope-message.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_lib_utils",
-      "label": "utils.ts",
-      "_origin": "ast",
-      "community": 30,
-      "community_name": "projects-panel.tsx",
-      "file_type": "code",
-      "norm_label": "utils.ts",
-      "source_file": "apps/frontend/src/lib/utils.ts",
       "source_location": "L1"
     },
     {
@@ -34498,26 +34245,26 @@
       "source_location": "L17"
     },
     {
-      "id": "ref_iconify_react",
-      "label": "@iconify/react",
+      "id": "ref_next_intl",
+      "label": "next-intl",
       "_origin": "ast",
       "community": 30,
       "community_name": "projects-panel.tsx",
       "file_type": "concept",
-      "norm_label": "@iconify/react",
+      "norm_label": "next-intl",
       "source_file": "apps/frontend/package.json",
-      "source_location": "L14"
+      "source_location": "L20"
     },
     {
-      "id": "ref_lucide_react",
-      "label": "lucide-react",
+      "id": "ref_react",
+      "label": "react",
       "_origin": "ast",
       "community": 30,
       "community_name": "projects-panel.tsx",
       "file_type": "concept",
-      "norm_label": "lucide-react",
+      "norm_label": "react",
       "source_file": "apps/frontend/package.json",
-      "source_location": "L18"
+      "source_location": "L21"
     },
     {
       "id": "ref_sonner",
@@ -34639,17 +34386,6 @@
       "norm_label": "page_sizes",
       "source_file": "apps/frontend/src/features/sheets/sheets-panel.tsx",
       "source_location": "L30"
-    },
-    {
-      "id": "apps_frontend_src_features_sheets_sheets_types",
-      "label": "sheets.types.ts",
-      "_origin": "ast",
-      "community": 32,
-      "community_name": "summary-panel.tsx",
-      "file_type": "code",
-      "norm_label": "sheets.types.ts",
-      "source_file": "apps/frontend/src/features/sheets/sheets.types.ts",
-      "source_location": "L1"
     },
     {
       "id": "apps_frontend_src_features_summary_summary_panel",
@@ -35421,17 +35157,6 @@
       "norm_label": "injectable",
       "source_file": "",
       "source_location": ""
-    },
-    {
-      "id": "apps_frontend_src_features_stats_stats_chart_data",
-      "label": "stats-chart-data.ts",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "stats-charts.tsx",
-      "file_type": "code",
-      "norm_label": "stats-chart-data.ts",
-      "source_file": "apps/frontend/src/features/stats/stats-chart-data.ts",
-      "source_location": "L1"
     },
     {
       "id": "apps_frontend_src_features_stats_stats_charts",
@@ -38595,7 +38320,7 @@
       "community_name": "SPEC \u2014 Frontend / UX",
       "file_type": "document",
       "frontmatter": {
-        "wersja": "48",
+        "wersja": "49",
         "data_utworzenia": "2026-11-29",
         "data_modyfikacji": "2026-12-21"
       },
@@ -38626,7 +38351,7 @@
       "node_kind": "heading",
       "norm_label": "kryteria akceptacji",
       "source_file": "spec/SPEC-FRONTEND.md",
-      "source_location": "L321"
+      "source_location": "L323"
     },
     {
       "id": "spec_spec_frontend_nie_wolno",
@@ -38638,7 +38363,7 @@
       "node_kind": "heading",
       "norm_label": "nie wolno",
       "source_file": "spec/SPEC-FRONTEND.md",
-      "source_location": "L258"
+      "source_location": "L260"
     },
     {
       "id": "spec_spec_frontend_norma_implementacji",
@@ -38650,7 +38375,7 @@
       "node_kind": "heading",
       "norm_label": "norma implementacji",
       "source_file": "spec/SPEC-FRONTEND.md",
-      "source_location": "L225"
+      "source_location": "L227"
     },
     {
       "id": "spec_spec_frontend_poza_zakresem",
@@ -38662,7 +38387,7 @@
       "node_kind": "heading",
       "norm_label": "poza zakresem",
       "source_file": "spec/SPEC-FRONTEND.md",
-      "source_location": "L361"
+      "source_location": "L363"
     },
     {
       "id": "spec_spec_frontend_spec_frontend_ux",
@@ -38686,7 +38411,7 @@
       "node_kind": "heading",
       "norm_label": "wolno",
       "source_file": "spec/SPEC-FRONTEND.md",
-      "source_location": "L249"
+      "source_location": "L251"
     },
     {
       "id": "spec_spec_frontend_wymagania",
@@ -38710,7 +38435,7 @@
       "node_kind": "heading",
       "norm_label": "wzorce i decyzje",
       "source_file": "spec/SPEC-FRONTEND.md",
-      "source_location": "L227"
+      "source_location": "L229"
     },
     {
       "id": "spec_spec_frontend_zatwierdzony_stack_obszar",
@@ -38722,7 +38447,7 @@
       "node_kind": "heading",
       "norm_label": "zatwierdzony stack (obszar)",
       "source_file": "spec/SPEC-FRONTEND.md",
-      "source_location": "L313"
+      "source_location": "L315"
     },
     {
       "id": "apps_api_src_health_health_controller",
@@ -40496,7 +40221,7 @@
       "community_name": "Dokumentacja koncepcyjna \u2014 Time Tracking App",
       "file_type": "document",
       "frontmatter": {
-        "wersja": "29",
+        "wersja": "30",
         "data_utworzenia": "2026-11-29",
         "data_modyfikacji": "2026-12-21"
       },
@@ -40551,7 +40276,7 @@
       "node_kind": "heading",
       "norm_label": "g\u0142owne za\u0142ozenia",
       "source_file": "docs/dokumentacja_koncepcyjna.md",
-      "source_location": "L93"
+      "source_location": "L94"
     },
     {
       "id": "docs_dokumentacja_koncepcyjna_integracje_i_jako\u015b\u0107_w_zakresie",
@@ -40563,7 +40288,7 @@
       "node_kind": "heading",
       "norm_label": "integracje i jakosc w zakresie",
       "source_file": "docs/dokumentacja_koncepcyjna.md",
-      "source_location": "L62"
+      "source_location": "L63"
     },
     {
       "id": "docs_dokumentacja_koncepcyjna_kryteria_sukcesu_pierwszej_kompletnej_wersji",
@@ -40575,7 +40300,7 @@
       "node_kind": "heading",
       "norm_label": "kryteria sukcesu pierwszej kompletnej wersji",
       "source_file": "docs/dokumentacja_koncepcyjna.md",
-      "source_location": "L117"
+      "source_location": "L118"
     },
     {
       "id": "docs_dokumentacja_koncepcyjna_poza_zakresem_\u015bwiadomie_p\u00f3\u017aniej_lub_poza_tym_repo",
@@ -40587,7 +40312,7 @@
       "node_kind": "heading",
       "norm_label": "poza zakresem (swiadomie pozniej lub poza tym repo)",
       "source_file": "docs/dokumentacja_koncepcyjna.md",
-      "source_location": "L79"
+      "source_location": "L80"
     },
     {
       "id": "docs_dokumentacja_koncepcyjna_rdze\u0144_domenowy",
@@ -40611,7 +40336,7 @@
       "node_kind": "heading",
       "norm_label": "s\u0142ownik skrotowy",
       "source_file": "docs/dokumentacja_koncepcyjna.md",
-      "source_location": "L102"
+      "source_location": "L103"
     },
     {
       "id": "docs_dokumentacja_koncepcyjna_zakres_produktu_pierwsza_kompletna_wersja",
@@ -40635,7 +40360,7 @@
       "node_kind": "heading",
       "norm_label": "za\u0142ozenia jakosci / dx przy dojsciu do kompletnego produktu",
       "source_file": "docs/dokumentacja_koncepcyjna.md",
-      "source_location": "L70"
+      "source_location": "L71"
     },
     {
       "id": "docs_data_flow",
@@ -40645,7 +40370,7 @@
       "community_name": "Przep\u0142ywy danych \u2014 Time Tracking App",
       "file_type": "document",
       "frontmatter": {
-        "wersja": "25",
+        "wersja": "26",
         "data_utworzenia": "2026-11-29",
         "data_modyfikacji": "2026-12-21"
       },
@@ -40868,7 +40593,7 @@
       "node_kind": "heading",
       "norm_label": "6b. eksport `.xlsx` (on-demand)",
       "source_file": "docs/data_flow.md",
-      "source_location": "L344"
+      "source_location": "L346"
     },
     {
       "id": "docs_data_flow_7_oauth_sheets_connect_sheets_skr\u00f3t",
@@ -40880,7 +40605,7 @@
       "node_kind": "heading",
       "norm_label": "7. oauth sheets \u2014 connect sheets (skrot)",
       "source_file": "docs/data_flow.md",
-      "source_location": "L354"
+      "source_location": "L356"
     },
     {
       "id": "docs_data_flow_mapa_proces\u00f3w_skr\u00f3t",
@@ -40916,7 +40641,7 @@
       "node_kind": "heading",
       "norm_label": "swiadomie poza tym dokumentem",
       "source_file": "docs/data_flow.md",
-      "source_location": "L377"
+      "source_location": "L379"
     },
     {
       "id": "spec_spec_komunikacja",
@@ -41200,7 +40925,7 @@
       "community_name": "SPEC \u2014 Testy",
       "file_type": "document",
       "frontmatter": {
-        "wersja": "15",
+        "wersja": "16",
         "data_utworzenia": "2026-11-29",
         "data_modyfikacji": "2026-12-21"
       },
@@ -41231,7 +40956,7 @@
       "node_kind": "heading",
       "norm_label": "kryteria akceptacji",
       "source_file": "spec/SPEC-TESTY.md",
-      "source_location": "L94"
+      "source_location": "L96"
     },
     {
       "id": "spec_spec_testy_nie_wolno",
@@ -41243,7 +40968,7 @@
       "node_kind": "heading",
       "norm_label": "nie wolno",
       "source_file": "spec/SPEC-TESTY.md",
-      "source_location": "L80"
+      "source_location": "L82"
     },
     {
       "id": "spec_spec_testy_norma_implementacji",
@@ -41255,7 +40980,7 @@
       "node_kind": "heading",
       "norm_label": "norma implementacji",
       "source_file": "spec/SPEC-TESTY.md",
-      "source_location": "L62"
+      "source_location": "L64"
     },
     {
       "id": "spec_spec_testy_poza_zakresem",
@@ -41267,7 +40992,7 @@
       "node_kind": "heading",
       "norm_label": "poza zakresem",
       "source_file": "spec/SPEC-TESTY.md",
-      "source_location": "L107"
+      "source_location": "L109"
     },
     {
       "id": "spec_spec_testy_spec_testy",
@@ -41291,7 +41016,7 @@
       "node_kind": "heading",
       "norm_label": "wolno",
       "source_file": "spec/SPEC-TESTY.md",
-      "source_location": "L70"
+      "source_location": "L72"
     },
     {
       "id": "spec_spec_testy_wymagania",
@@ -41315,7 +41040,7 @@
       "node_kind": "heading",
       "norm_label": "wzorce i decyzje",
       "source_file": "spec/SPEC-TESTY.md",
-      "source_location": "L64"
+      "source_location": "L66"
     },
     {
       "id": "spec_spec_testy_zatwierdzony_stack_obszar",
@@ -41327,7 +41052,7 @@
       "node_kind": "heading",
       "norm_label": "zatwierdzony stack (obszar)",
       "source_file": "spec/SPEC-TESTY.md",
-      "source_location": "L88"
+      "source_location": "L90"
     },
     {
       "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_1_fundament",
@@ -41898,7 +41623,7 @@
       "community_name": "Strategia test\u00f3w \u2014 Time Tracking App",
       "file_type": "document",
       "frontmatter": {
-        "wersja": "9",
+        "wersja": "10",
         "data_utworzenia": "2026-11-29",
         "data_modyfikacji": "2026-12-21"
       },
@@ -41917,7 +41642,7 @@
       "node_kind": "heading",
       "norm_label": "coverage i ci",
       "source_file": "docs/testy.md",
-      "source_location": "L57"
+      "source_location": "L60"
     },
     {
       "id": "docs_testy_integracja_i_worker",
@@ -41929,7 +41654,7 @@
       "node_kind": "heading",
       "norm_label": "integracja i worker",
       "source_file": "docs/testy.md",
-      "source_location": "L46"
+      "source_location": "L48"
     },
     {
       "id": "docs_testy_krytyczna_\u015bcie\u017cka_e2e_v1",
@@ -41953,7 +41678,7 @@
       "node_kind": "heading",
       "norm_label": "poza zakresem v1 (testy)",
       "source_file": "docs/testy.md",
-      "source_location": "L63"
+      "source_location": "L66"
     },
     {
       "id": "docs_testy_sesja_ui_anty_p\u0119tla_redirect\u00f3w",
@@ -41965,7 +41690,7 @@
       "node_kind": "heading",
       "norm_label": "sesja ui \u2014 anty-petla redirectow",
       "source_file": "docs/testy.md",
-      "source_location": "L35"
+      "source_location": "L37"
     },
     {
       "id": "docs_testy_strategia_test\u00f3w_time_tracking_app",
@@ -42621,7 +42346,7 @@
       "community_name": "S\u0142ownik \u2014 Time Tracking App",
       "file_type": "document",
       "frontmatter": {
-        "wersja": "31",
+        "wersja": "32",
         "data_utworzenia": "2026-11-29",
         "data_modyfikacji": "2026-12-21"
       },
@@ -42828,7 +42553,7 @@
       "community_name": "SPEC \u2014 spis",
       "file_type": "document",
       "frontmatter": {
-        "wersja": "43",
+        "wersja": "44",
         "data_utworzenia": "2026-11-29",
         "data_modyfikacji": "2026-12-21"
       },
@@ -42974,6 +42699,17 @@
       "source_location": "L1"
     },
     {
+      "id": "apps_frontend_src_features_stats_stats_chart_data",
+      "label": "stats-chart-data.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "stats-panel.tsx",
+      "file_type": "code",
+      "norm_label": "stats-chart-data.ts",
+      "source_file": "apps/frontend/src/features/stats/stats-chart-data.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "apps_frontend_src_features_stats_stats_panel",
       "label": "stats-panel.tsx",
       "_origin": "ast",
@@ -43031,6 +42767,18 @@
       "source_location": "L588"
     },
     {
+      "id": "time_tracking_app_major_plan_faza_11_eksport_xlsx_export",
+      "label": "Faza 11 \u2014 Eksport `.xlsx` (`/export`)",
+      "_origin": "ast",
+      "community": 80,
+      "community_name": "Time Tracking App \u2014 major plan implementacji",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "faza 11 \u2014 eksport `.xlsx` (`/export`)",
+      "source_file": "time-tracking-app_major_plan.md",
+      "source_location": "L620"
+    },
+    {
       "id": "time_tracking_app_major_plan_faza_23_linia_kontekstu_pod_licznikiem_opcjonalna_nazwa_taska",
       "label": "Faza 23 \u2014 Linia kontekstu pod licznikiem: opcjonalna nazwa taska",
       "_origin": "ast",
@@ -43043,18 +42791,6 @@
       "source_location": "L1463"
     },
     {
-      "id": "time_tracking_app_major_plan_faza_35_ribbon_szczeg\u00f3\u0142y_odcinka_task_w_feedzie_manual",
-      "label": "Faza 35 \u2014 Ribbon: szczeg\u00f3\u0142y odcinka + Task w feedzie / manual",
-      "_origin": "ast",
-      "community": 80,
-      "community_name": "Time Tracking App \u2014 major plan implementacji",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "faza 35 \u2014 ribbon: szczego\u0142y odcinka + task w feedzie / manual",
-      "source_file": "time-tracking-app_major_plan.md",
-      "source_location": "L2074"
-    },
-    {
       "id": "time_tracking_app_major_plan_faza_39_home_duration_hh_mm_ss_w_daily_stats_interwa\u0142ach_ribbon_details",
       "label": "Faza 39 \u2014 `/home`: duration `HH:MM:SS` w daily stats / interwa\u0142ach / Ribbon details",
       "_origin": "ast",
@@ -43065,6 +42801,18 @@
       "norm_label": "faza 39 \u2014 `/home`: duration `hh:mm:ss` w daily stats / interwa\u0142ach / ribbon details",
       "source_file": "time-tracking-app_major_plan.md",
       "source_location": "L2285"
+    },
+    {
+      "id": "time_tracking_app_major_plan_faza_6_create_katalogu_w_modalu_employers_projects",
+      "label": "Faza 6 \u2014 Create katalogu w modalu (`/employers`, `/projects`)",
+      "_origin": "ast",
+      "community": 80,
+      "community_name": "Time Tracking App \u2014 major plan implementacji",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "faza 6 \u2014 create katalogu w modalu (`/employers`, `/projects`)",
+      "source_file": "time-tracking-app_major_plan.md",
+      "source_location": "L420"
     },
     {
       "id": "time_tracking_app_major_plan_krok_10_1_kontrakt_sse_feedu_dnia",
@@ -43091,6 +42839,30 @@
       "source_location": "L608"
     },
     {
+      "id": "time_tracking_app_major_plan_krok_11_1_endpoint_eksportu_xlsx",
+      "label": "Krok 11.1 \u2014 Endpoint eksportu `.xlsx`",
+      "_origin": "ast",
+      "community": 80,
+      "community_name": "Time Tracking App \u2014 major plan implementacji",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "krok 11.1 \u2014 endpoint eksportu `.xlsx`",
+      "source_file": "time-tracking-app_major_plan.md",
+      "source_location": "L630"
+    },
+    {
+      "id": "time_tracking_app_major_plan_krok_11_2_ui_export",
+      "label": "Krok 11.2 \u2014 UI `/export`",
+      "_origin": "ast",
+      "community": 80,
+      "community_name": "Time Tracking App \u2014 major plan implementacji",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "krok 11.2 \u2014 ui `/export`",
+      "source_file": "time-tracking-app_major_plan.md",
+      "source_location": "L640"
+    },
+    {
       "id": "time_tracking_app_major_plan_krok_23_1_ui_home_opcjonalny_blok_taska_w_linii_pod_licznikiem",
       "label": "Krok 23.1 \u2014 UI `/home`: opcjonalny blok taska w linii pod licznikiem",
       "_origin": "ast",
@@ -43101,30 +42873,6 @@
       "norm_label": "krok 23.1 \u2014 ui `/home`: opcjonalny blok taska w linii pod licznikiem",
       "source_file": "time-tracking-app_major_plan.md",
       "source_location": "L1475"
-    },
-    {
-      "id": "time_tracking_app_major_plan_krok_35_1_shared_api_task_w_day_feed_intervals_manual",
-      "label": "Krok 35.1 \u2014 Shared + API: Task w day-feed / intervals / manual",
-      "_origin": "ast",
-      "community": 80,
-      "community_name": "Time Tracking App \u2014 major plan implementacji",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "krok 35.1 \u2014 shared + api: task w day-feed / intervals / manual",
-      "source_file": "time-tracking-app_major_plan.md",
-      "source_location": "L2086"
-    },
-    {
-      "id": "time_tracking_app_major_plan_krok_35_2_frontend_ribbon_click_dialog_dodaj_z_taskiem",
-      "label": "Krok 35.2 \u2014 Frontend: Ribbon click + Dialog + Dodaj z Taskiem",
-      "_origin": "ast",
-      "community": 80,
-      "community_name": "Time Tracking App \u2014 major plan implementacji",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "krok 35.2 \u2014 frontend: ribbon click + dialog + dodaj z taskiem",
-      "source_file": "time-tracking-app_major_plan.md",
-      "source_location": "L2096"
     },
     {
       "id": "time_tracking_app_major_plan_krok_39_1_ui_wsp\u00f3lny_formatduration_na_daily_stats_spine_ribbon_details",
@@ -43139,6 +42887,30 @@
       "source_location": "L2297"
     },
     {
+      "id": "time_tracking_app_major_plan_krok_6_1_modal_create_na_employers_i_projects",
+      "label": "Krok 6.1 \u2014 Modal create na `/employers` i `/projects`",
+      "_origin": "ast",
+      "community": 80,
+      "community_name": "Time Tracking App \u2014 major plan implementacji",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "krok 6.1 \u2014 modal create na `/employers` i `/projects`",
+      "source_file": "time-tracking-app_major_plan.md",
+      "source_location": "L432"
+    },
+    {
+      "id": "time_tracking_app_major_plan_krok_6_2_sp\u00f3jno\u015b\u0107_z_design_systemem",
+      "label": "Krok 6.2 \u2014 Sp\u00f3jno\u015b\u0107 z design systemem",
+      "_origin": "ast",
+      "community": 80,
+      "community_name": "Time Tracking App \u2014 major plan implementacji",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "krok 6.2 \u2014 spojnosc z design systemem",
+      "source_file": "time-tracking-app_major_plan.md",
+      "source_location": "L443"
+    },
+    {
       "id": "time_tracking_app_major_plan_mapa_odwo\u0142a\u0144_lekka",
       "label": "Mapa odwo\u0142a\u0144 (lekka)",
       "_origin": "ast",
@@ -43148,7 +42920,7 @@
       "node_kind": "heading",
       "norm_label": "mapa odwo\u0142an (lekka)",
       "source_file": "time-tracking-app_major_plan.md",
-      "source_location": "L2676"
+      "source_location": "L2723"
     },
     {
       "id": "time_tracking_app_major_plan_milestone_a_fundament_i_kontrakty_gotowe_pod_domen\u0119_i_integracje",
@@ -43257,6 +43029,18 @@
       "norm_label": "milestone \u2014 przebudowa `/stats` na pe\u0142ny rdzen analityczny",
       "source_file": "time-tracking-app_major_plan.md",
       "source_location": "L2435"
+    },
+    {
+      "id": "time_tracking_app_major_plan_milestone_reset_widoku_kiedy_pracuj\u0119",
+      "label": "MILESTONE \u2014 Reset widoku \u201eKiedy pracuj\u0119\u201d",
+      "_origin": "ast",
+      "community": 80,
+      "community_name": "Time Tracking App \u2014 major plan implementacji",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "milestone \u2014 reset widoku \u201ekiedy pracuje\u201d",
+      "source_file": "time-tracking-app_major_plan.md",
+      "source_location": "L2715"
     },
     {
       "id": "time_tracking_app_major_plan_milestone_ribbon_szczeg\u00f3\u0142y_odcinka_task_w_feedzie_manual",
@@ -43715,6 +43499,28 @@
       "source_location": "L7"
     },
     {
+      "id": "apps_frontend_src_app_api_auth_login_route",
+      "label": "login/route.ts",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "login/route.ts",
+      "source_file": "apps/frontend/src/app/api/auth/login/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_auth_login_route_loginbody",
+      "label": "LoginBody",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "loginbody",
+      "source_file": "apps/frontend/src/app/api/auth/login/route.ts",
+      "source_location": "L5"
+    },
+    {
       "id": "apps_frontend_src_app_api_auth_logout_route",
       "label": "logout/route.ts",
       "_origin": "ast",
@@ -43746,28 +43552,6 @@
       "norm_label": "refresh/route.ts",
       "source_file": "apps/frontend/src/app/api/auth/refresh/route.ts",
       "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_api_auth_register_route",
-      "label": "register/route.ts",
-      "_origin": "ast",
-      "community": 83,
-      "community_name": "cookieHeaderFrom",
-      "file_type": "code",
-      "norm_label": "register/route.ts",
-      "source_file": "apps/frontend/src/app/api/auth/register/route.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_frontend_src_app_api_auth_register_route_registerbody",
-      "label": "RegisterBody",
-      "_origin": "ast",
-      "community": 83,
-      "community_name": "cookieHeaderFrom",
-      "file_type": "code",
-      "norm_label": "registerbody",
-      "source_file": "apps/frontend/src/app/api/auth/register/route.ts",
-      "source_location": "L6"
     },
     {
       "id": "apps_frontend_src_app_api_employers_id_route",
@@ -43814,6 +43598,160 @@
       "source_location": "L7"
     },
     {
+      "id": "apps_frontend_src_app_api_intervals_intervalid_route",
+      "label": "[intervalId]/route.ts",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "[intervalid]/route.ts",
+      "source_file": "apps/frontend/src/app/api/intervals/[intervalId]/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_intervals_intervalid_route_intervalid",
+      "label": "IntervalId",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "intervalid",
+      "source_file": "apps/frontend/src/app/api/intervals/[intervalId]/route.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "apps_frontend_src_app_api_intervals_route",
+      "label": "intervals/route.ts",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "intervals/route.ts",
+      "source_file": "apps/frontend/src/app/api/intervals/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_intervals_route_interval_page_sizes",
+      "label": "INTERVAL_PAGE_SIZES",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "interval_page_sizes",
+      "source_file": "apps/frontend/src/app/api/intervals/route.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "apps_frontend_src_app_api_intervals_route_intervalsquery",
+      "label": "IntervalsQuery",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "intervalsquery",
+      "source_file": "apps/frontend/src/app/api/intervals/route.ts",
+      "source_location": "L9"
+    },
+    {
+      "id": "apps_frontend_src_app_api_projects_id_route",
+      "label": "projects/[id]/route.ts",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "projects/[id]/route.ts",
+      "source_file": "apps/frontend/src/app/api/projects/[id]/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_projects_id_route_projecttaskitem",
+      "label": "ProjectTaskItem",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "projecttaskitem",
+      "source_file": "apps/frontend/src/app/api/projects/[id]/route.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "apps_frontend_src_app_api_projects_id_route_updateprojectbody",
+      "label": "UpdateProjectBody",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "updateprojectbody",
+      "source_file": "apps/frontend/src/app/api/projects/[id]/route.ts",
+      "source_location": "L13"
+    },
+    {
+      "id": "apps_frontend_src_app_api_projects_route",
+      "label": "projects/route.ts",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "projects/route.ts",
+      "source_file": "apps/frontend/src/app/api/projects/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_projects_route_createprojectbody",
+      "label": "CreateProjectBody",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "createprojectbody",
+      "source_file": "apps/frontend/src/app/api/projects/route.ts",
+      "source_location": "L13"
+    },
+    {
+      "id": "apps_frontend_src_app_api_projects_route_projecttaskitem",
+      "label": "ProjectTaskItem",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "projecttaskitem",
+      "source_file": "apps/frontend/src/app/api/projects/route.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "apps_frontend_src_app_api_sheets_route",
+      "label": "sheets/route.ts",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "sheets/route.ts",
+      "source_file": "apps/frontend/src/app/api/sheets/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_sheets_route_sheet_page_sizes",
+      "label": "SHEET_PAGE_SIZES",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "sheet_page_sizes",
+      "source_file": "apps/frontend/src/app/api/sheets/route.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "apps_frontend_src_app_api_sheets_route_sheetsquery",
+      "label": "SheetsQuery",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "sheetsquery",
+      "source_file": "apps/frontend/src/app/api/sheets/route.ts",
+      "source_location": "L9"
+    },
+    {
       "id": "apps_frontend_src_app_api_sheets_sheetid_route",
       "label": "[sheetId]/route.ts",
       "_origin": "ast",
@@ -43823,6 +43761,28 @@
       "norm_label": "[sheetid]/route.ts",
       "source_file": "apps/frontend/src/app/api/sheets/[sheetId]/route.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_statistics_day_route",
+      "label": "day/route.ts",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "day/route.ts",
+      "source_file": "apps/frontend/src/app/api/statistics/day/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_statistics_day_route_daystatisticsquery",
+      "label": "DayStatisticsQuery",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "daystatisticsquery",
+      "source_file": "apps/frontend/src/app/api/statistics/day/route.ts",
+      "source_location": "L7"
     },
     {
       "id": "apps_frontend_src_app_api_statistics_stats_route",
@@ -43847,6 +43807,28 @@
       "source_location": "L7"
     },
     {
+      "id": "apps_frontend_src_app_api_statistics_summary_route",
+      "label": "summary/route.ts",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "summary/route.ts",
+      "source_file": "apps/frontend/src/app/api/statistics/summary/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_statistics_summary_route_summarystatisticsquery",
+      "label": "SummaryStatisticsQuery",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "summarystatisticsquery",
+      "source_file": "apps/frontend/src/app/api/statistics/summary/route.ts",
+      "source_location": "L7"
+    },
+    {
       "id": "apps_frontend_src_app_api_tracking_active_route",
       "label": "active/route.ts",
       "_origin": "ast",
@@ -43856,6 +43838,39 @@
       "norm_label": "active/route.ts",
       "source_file": "apps/frontend/src/app/api/tracking/active/route.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_tracking_manual_route",
+      "label": "manual/route.ts",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "manual/route.ts",
+      "source_file": "apps/frontend/src/app/api/tracking/manual/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_tracking_manual_route_manualbody",
+      "label": "ManualBody",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "code",
+      "norm_label": "manualbody",
+      "source_file": "apps/frontend/src/app/api/tracking/manual/route.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "ref_zod",
+      "label": "zod",
+      "_origin": "ast",
+      "community": 83,
+      "community_name": "cookieHeaderFrom",
+      "file_type": "concept",
+      "norm_label": "zod",
+      "source_file": "apps/frontend/package.json",
+      "source_location": "L27"
     },
     {
       "id": "feature_plans_wykonany_time_tracking_app_feature_plan_faza_2_rdzen_api",
@@ -44014,6 +44029,28 @@
       "source_location": "L693"
     },
     {
+      "id": "apps_frontend_src_app_api_auth_google_callback_route",
+      "label": "google/callback/route.ts",
+      "_origin": "ast",
+      "community": 85,
+      "community_name": "sheets/callback/route.ts",
+      "file_type": "code",
+      "norm_label": "google/callback/route.ts",
+      "source_file": "apps/frontend/src/app/api/auth/google/callback/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_auth_google_route",
+      "label": "google/route.ts",
+      "_origin": "ast",
+      "community": 85,
+      "community_name": "sheets/callback/route.ts",
+      "file_type": "code",
+      "norm_label": "google/route.ts",
+      "source_file": "apps/frontend/src/app/api/auth/google/route.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "apps_frontend_src_app_api_integrations_sheets_callback_route",
       "label": "sheets/callback/route.ts",
       "_origin": "ast",
@@ -44022,6 +44059,17 @@
       "file_type": "code",
       "norm_label": "sheets/callback/route.ts",
       "source_file": "apps/frontend/src/app/api/integrations/sheets/callback/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_frontend_src_app_api_integrations_sheets_start_route",
+      "label": "start/route.ts",
+      "_origin": "ast",
+      "community": 85,
+      "community_name": "sheets/callback/route.ts",
+      "file_type": "code",
+      "norm_label": "start/route.ts",
+      "source_file": "apps/frontend/src/app/api/integrations/sheets/start/route.ts",
       "source_location": "L1"
     },
     {
@@ -52435,7 +52483,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/stats/stats-panel.tsx",
-      "source_location": "L1127",
+      "source_location": "L1139",
       "weight": 1.0
     },
     {
@@ -52447,7 +52495,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/stats/stats-panel.tsx",
-      "source_location": "L1095",
+      "source_location": "L1107",
       "weight": 1.0
     },
     {
@@ -52459,7 +52507,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/stats/stats-panel.tsx",
-      "source_location": "L1019",
+      "source_location": "L1031",
       "weight": 1.0
     },
     {
@@ -52471,7 +52519,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/stats/stats-panel.tsx",
-      "source_location": "L1045",
+      "source_location": "L1057",
       "weight": 1.0
     },
     {
@@ -52675,7 +52723,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/frontend/src/features/stats/stats-panel.tsx",
-      "source_location": "L865",
+      "source_location": "L881",
       "weight": 1.0
     },
     {
@@ -93865,7 +93913,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/features/stats/stats-panel.tsx",
-      "source_location": "L1065",
+      "source_location": "L1077",
       "weight": 1.0
     },
     {
@@ -93876,7 +93924,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/features/stats/stats-panel.tsx",
-      "source_location": "L1074",
+      "source_location": "L1086",
       "weight": 1.0
     },
     {
@@ -93887,7 +93935,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/frontend/src/features/stats/stats-panel.tsx",
-      "source_location": "L1105",
+      "source_location": "L1117",
       "weight": 1.0
     },
     {
@@ -97308,7 +97356,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/data_flow.md",
-      "source_location": "L344",
+      "source_location": "L346",
       "weight": 1.0
     },
     {
@@ -97319,7 +97367,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/data_flow.md",
-      "source_location": "L354",
+      "source_location": "L356",
       "weight": 1.0
     },
     {
@@ -97330,7 +97378,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/data_flow.md",
-      "source_location": "L377",
+      "source_location": "L379",
       "weight": 1.0
     },
     {
@@ -97737,7 +97785,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/dokumentacja_koncepcyjna.md",
-      "source_location": "L102",
+      "source_location": "L103",
       "weight": 1.0
     },
     {
@@ -97748,7 +97796,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/dokumentacja_koncepcyjna.md",
-      "source_location": "L117",
+      "source_location": "L118",
       "weight": 1.0
     },
     {
@@ -97781,7 +97829,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/dokumentacja_koncepcyjna.md",
-      "source_location": "L79",
+      "source_location": "L80",
       "weight": 1.0
     },
     {
@@ -97803,7 +97851,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/dokumentacja_koncepcyjna.md",
-      "source_location": "L93",
+      "source_location": "L94",
       "weight": 1.0
     },
     {
@@ -97825,7 +97873,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/dokumentacja_koncepcyjna.md",
-      "source_location": "L62",
+      "source_location": "L63",
       "weight": 1.0
     },
     {
@@ -97836,7 +97884,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/dokumentacja_koncepcyjna.md",
-      "source_location": "L70",
+      "source_location": "L71",
       "weight": 1.0
     },
     {
@@ -97858,7 +97906,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L166",
+      "source_location": "L167",
       "weight": 1.0
     },
     {
@@ -97869,7 +97917,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L175",
+      "source_location": "L176",
       "weight": 1.0
     },
     {
@@ -97880,7 +97928,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L199",
+      "source_location": "L200",
       "weight": 1.0
     },
     {
@@ -97902,7 +97950,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L148",
+      "source_location": "L149",
       "weight": 1.0
     },
     {
@@ -97913,7 +97961,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L158",
+      "source_location": "L159",
       "weight": 1.0
     },
     {
@@ -97924,7 +97972,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L212",
+      "source_location": "L213",
       "weight": 1.0
     },
     {
@@ -97935,7 +97983,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L242",
+      "source_location": "L243",
       "weight": 1.0
     },
     {
@@ -97968,7 +98016,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L230",
+      "source_location": "L231",
       "weight": 1.0
     },
     {
@@ -97979,7 +98027,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/frontend_ux.md",
-      "source_location": "L237",
+      "source_location": "L238",
       "weight": 1.0
     },
     {
@@ -98287,7 +98335,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/testy.md",
-      "source_location": "L35",
+      "source_location": "L37",
       "weight": 1.0
     },
     {
@@ -98331,7 +98379,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/testy.md",
-      "source_location": "L46",
+      "source_location": "L48",
       "weight": 1.0
     },
     {
@@ -98342,7 +98390,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/testy.md",
-      "source_location": "L57",
+      "source_location": "L60",
       "weight": 1.0
     },
     {
@@ -98353,7 +98401,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/testy.md",
-      "source_location": "L63",
+      "source_location": "L66",
       "weight": 1.0
     },
     {
@@ -109969,7 +110017,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "spec/SPEC-FRONTEND.md",
-      "source_location": "L227",
+      "source_location": "L229",
       "weight": 1.0
     },
     {
@@ -109980,7 +110028,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "spec/SPEC-FRONTEND.md",
-      "source_location": "L249",
+      "source_location": "L251",
       "weight": 1.0
     },
     {
@@ -109991,7 +110039,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "spec/SPEC-FRONTEND.md",
-      "source_location": "L258",
+      "source_location": "L260",
       "weight": 1.0
     },
     {
@@ -110002,7 +110050,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "spec/SPEC-FRONTEND.md",
-      "source_location": "L313",
+      "source_location": "L315",
       "weight": 1.0
     },
     {
@@ -110024,7 +110072,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "spec/SPEC-FRONTEND.md",
-      "source_location": "L225",
+      "source_location": "L227",
       "weight": 1.0
     },
     {
@@ -110035,7 +110083,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "spec/SPEC-FRONTEND.md",
-      "source_location": "L321",
+      "source_location": "L323",
       "weight": 1.0
     },
     {
@@ -110046,7 +110094,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "spec/SPEC-FRONTEND.md",
-      "source_location": "L361",
+      "source_location": "L363",
       "weight": 1.0
     },
     {
@@ -110596,7 +110644,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "spec/SPEC-TESTY.md",
-      "source_location": "L64",
+      "source_location": "L66",
       "weight": 1.0
     },
     {
@@ -110607,7 +110655,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "spec/SPEC-TESTY.md",
-      "source_location": "L70",
+      "source_location": "L72",
       "weight": 1.0
     },
     {
@@ -110618,7 +110666,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "spec/SPEC-TESTY.md",
-      "source_location": "L80",
+      "source_location": "L82",
       "weight": 1.0
     },
     {
@@ -110629,7 +110677,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "spec/SPEC-TESTY.md",
-      "source_location": "L88",
+      "source_location": "L90",
       "weight": 1.0
     },
     {
@@ -110640,7 +110688,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "spec/SPEC-TESTY.md",
-      "source_location": "L107",
+      "source_location": "L109",
       "weight": 1.0
     },
     {
@@ -110662,7 +110710,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "spec/SPEC-TESTY.md",
-      "source_location": "L62",
+      "source_location": "L64",
       "weight": 1.0
     },
     {
@@ -110684,7 +110732,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "spec/SPEC-TESTY.md",
-      "source_location": "L94",
+      "source_location": "L96",
       "weight": 1.0
     },
     {
@@ -112404,6 +112452,28 @@
       "weight": 1.0
     },
     {
+      "source": "time_tracking_app_major_plan_faza_46_reset_widoku_kiedy_pracuj\u0119_stats",
+      "target": "time_tracking_app_major_plan_krok_46_1_ui_stats_button_resetu_widoczno\u015b\u0107_powr\u00f3t_i18n_nazwy_dost\u0119pno\u015bci_filtry",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "time-tracking-app_major_plan.md",
+      "source_location": "L2690",
+      "weight": 1.0
+    },
+    {
+      "source": "time_tracking_app_major_plan_faza_46_reset_widoku_kiedy_pracuj\u0119_stats",
+      "target": "time_tracking_app_major_plan_krok_46_2_smoke_obserwacja_stats_button_po_wyborze_dnia",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "time-tracking-app_major_plan.md",
+      "source_location": "L2702",
+      "weight": 1.0
+    },
+    {
       "source": "time_tracking_app_major_plan_faza_4_frontend_ux_pierwszej_kompletnej_wersji",
       "target": "time_tracking_app_major_plan_krok_4_1_shell_layout_design_system_dark_mode",
       "relation": "contains",
@@ -113142,13 +113212,35 @@
     },
     {
       "source": "time_tracking_app_major_plan_time_tracking_app_major_plan_implementacji",
+      "target": "time_tracking_app_major_plan_faza_46_reset_widoku_kiedy_pracuj\u0119_stats",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "time-tracking-app_major_plan.md",
+      "source_location": "L2678",
+      "weight": 1.0
+    },
+    {
+      "source": "time_tracking_app_major_plan_time_tracking_app_major_plan_implementacji",
+      "target": "time_tracking_app_major_plan_milestone_reset_widoku_kiedy_pracuj\u0119",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "time-tracking-app_major_plan.md",
+      "source_location": "L2715",
+      "weight": 1.0
+    },
+    {
+      "source": "time_tracking_app_major_plan_time_tracking_app_major_plan_implementacji",
       "target": "time_tracking_app_major_plan_mapa_odwo\u0142a\u0144_lekka",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "time-tracking-app_major_plan.md",
-      "source_location": "L2676",
+      "source_location": "L2723",
       "weight": 1.0
     },
     {
@@ -121219,5 +121311,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "55175862d6638bf4bae22945518a23f6a1956d67"
+  "built_at_commit": "7e0cab4e62e3b4cf2be17ce0ced1f4a755953b4c"
 }

@@ -2675,6 +2675,51 @@
 
 ---
 
+## Faza 46 — Reset widoku „Kiedy pracuję” (`/stats`)
+
+**Status:** `WYKONANY`
+
+**Opis:** Refaktor powierzchni **„Kiedy pracuję”** / **„Regularność”** względem Fazy 44 (`WYKONANY`) i jej milestone’u `OSIĄGNIĘTY` — **bez** przepisywania kroków 44.x ani Fazy 45. Po legalizacji docs/SPEC: button resetu przy nagłówku **„Kiedy pracuję”**; widoczność tylko po kliku etykiety dnia w **„Regularność”**; powrót buttonem do heatmapy tygodnia bieżących filtrów; ponowny klik tego samego dnia nie resetuje widoku; payload bez zmian. Kontrakt: `docs/frontend_ux.md`, `docs/dictionary.md`, `docs/dokumentacja_koncepcyjna.md`, `docs/data_flow.md`, `docs/testy.md`, `SPEC-FRONTEND.md` F-23, `SPEC-TESTY.md`.
+
+**DoD (faza):**
+
+- Na `/stats` po wyborze dnia z **„Regularność”** button resetu przy **„Kiedy pracuję”** przywraca heatmapę tygodnia bieżących filtrów.
+- Sama zmiana filtrów buttonu nie pokazuje; ponowny klik tego samego dnia nie resetuje widoku.
+- Brak mutacji na `/stats`; payload `GET /statistics/stats` bez zmian; brak nowego endpointu.
+
+### Krok 46.1 — UI `/stats`: button resetu, widoczność, powrót, i18n nazwy dostępności, filtry
+
+**Status:** `WYKONANY`
+
+**Opis:** Układ `/stats`: button resetu przy nagłówku **„Kiedy pracuję”**, widoczność, powrót buttonem, i18n nazwy dostępności i zachowanie filtrów wg F-23. Odniesienie: Krok 44.3 (`WYKONANY`) — refaktor prezentacji tej powierzchni.
+
+**DoD (krok):**
+
+- Button ukryty przy wejściu i przy samej zmianie filtrów; po kliku dnia z pracą w **„Regularność”** widoczny.
+- Klik buttonu wraca do heatmapy tygodnia bieżących filtrów; ponowny klik tego samego dnia zostaje w widoku dnia.
+- Dostępna nazwa PL/EN buttonu z katalogu; filtry bez resetu przez ten button.
+
+### Krok 46.2 — Smoke / obserwacja `/stats`: button po wyborze dnia
+
+**Status:** `WYKONANY`
+
+**Opis:** Smoke / obserwacja `/stats`: button po wyborze dnia; brak buttonu przy samej zmianie filtrów; payload bez regresji. Odniesienie: Krok 44.4 (`WYKONANY`) — bez nowej roli smoke trasy i bez nowej asercji integracji z powodu resetu.
+
+**DoD (krok):**
+
+- Po wyborze dnia obserwowalny button resetu; przy samej zmianie filtrów button nie pojawia się.
+- Smoke wejścia na `/stats` bez zmiany roli; integracja `GET /statistics/stats` bez nowej asercji z powodu resetu.
+
+---
+
+## MILESTONE — Reset widoku „Kiedy pracuję”
+
+**Status:** `OSIĄGNIĘTY`
+
+**Opis:** Bramka po **Fazie 46**. Na `/stats` po wyborze dnia z **„Regularność”** button resetu przywraca heatmapę tygodnia. Milestone’y Faz 40–45 zostają `OSIĄGNIĘTY`.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -2688,7 +2733,7 @@
 | Frontend (Edytuj projekt + taski; select taska przy starcie; linia kontekstu pod licznikiem z opcjonalnym taskiem; statystyki dzienne na `/home`; Statystyki na `/summary`; widok `/stats`; modal Klucze API) | `frontend_ux.md` | `SPEC-FRONTEND.md` |
 | Statystyki dzienne (`statistics`, blok na `/home`) | `architektura.md`, `dictionary.md`, komunikacja, data_flow, frontend_ux | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Statystyki na `/summary` (`GET /statistics/summary`) | frontend_ux, komunikacja, data_flow, dictionary, koncepcja, architektura | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
-| Widok `/stats` + `GET /statistics/stats` (Faza 40 — pierwsze wdrożenie; Faza 41 — przebudowa na pełny rdzeń analityczny: nowy payload, cięcie doby, bloki od „Dla kogo” do „Gotowość rozliczenia”; Faza 42 — zwijane sekcje UI; payload F-18 bez zmian; Faza 43 — sekcja ogólna, grupy payloadu, cztery sekcje; Faza 44 — drill-down dnia na „Kiedy pracuję”; payload godzin dni; bez nowego endpointu; Faza 45 — kontrast kolorów etykiet i serii wykresów; bez nowego endpointu; nie obejmuje daily/summary stats) | `frontend_ux.md`, `dokumentacja_komunikacji.md`, `data_flow.md`, `dictionary.md`, koncepcja, `architektura.md`, `testy.md` | `SPEC-KOMUNIKACJA.md` F-18, `SPEC-FRONTEND.md` F-23, `SPEC-TESTY.md`, `SPEC-GRANICE.md` F-15 |
+| Widok `/stats` + `GET /statistics/stats` (Faza 40 — pierwsze wdrożenie; Faza 41 — przebudowa na pełny rdzeń analityczny: nowy payload, cięcie doby, bloki od „Dla kogo” do „Gotowość rozliczenia”; Faza 42 — zwijane sekcje UI; payload F-18 bez zmian; Faza 43 — sekcja ogólna, grupy payloadu, cztery sekcje; Faza 44 — drill-down dnia na „Kiedy pracuję”; payload godzin dni; bez nowego endpointu; Faza 45 — kontrast kolorów etykiet i serii wykresów; bez nowego endpointu; Faza 46 — reset widoku dnia; bez nowego endpointu; nie obejmuje daily/summary stats) | `frontend_ux.md`, `dokumentacja_komunikacji.md`, `data_flow.md`, `dictionary.md`, koncepcja, `architektura.md`, `testy.md` | `SPEC-KOMUNIKACJA.md` F-18, `SPEC-FRONTEND.md` F-23, `SPEC-TESTY.md`, `SPEC-GRANICE.md` F-15 |
 | Ręczne interwały dnia (`/home`, Faza 20.6) | koncepcja, frontend_ux, komunikacja, data_flow, dictionary, sheets_integracja | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md` |
 | Usuń Interval z `/summary` (`DELETE /intervals/:intervalId`, Faza 20.7) | frontend_ux, koncepcja, dictionary, data_flow, komunikacja | `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md` |
 | Zapis nowego wiersza Sheets przez update (Faza 20.8) | `sheets_integracja.md`, `data_flow.md`, `dokumentacja_komunikacji.md`, `testy.md` | `SPEC-SHEETS.md` |
