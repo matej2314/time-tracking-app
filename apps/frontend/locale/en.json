@@ -28,13 +28,13 @@
   },
   "meta": {
     "home": "Tracking - Tracking App",
-    "employers": "Employers = Tracking App",
-    "projects": "Projects = Tracking App",
-    "stats": "Stats = Tracking App",
-    "summary": "Summary = Tracking App",
-    "export": "Export = Tracking App",
-    "sheets": "Sheets = Tracking App",
-    "template": "{view} = Tracking App"
+    "employers": "Employers - Tracking App",
+    "projects": "Projects - Tracking App",
+    "stats": "Stats - Tracking App",
+    "summary": "Summary - Tracking App",
+    "export": "Export - Tracking App",
+    "sheets": "Sheets - Tracking App",
+    "template": "{view} - Tracking App"
   },
   "auth": {
     "loginTab": "Sign in",
