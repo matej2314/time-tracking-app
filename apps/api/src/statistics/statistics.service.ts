@@ -1,8 +1,10 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import {
   asProjectId,
+  asUserId,
   overlapsRange,
   previousWarsawPeriodBounds,
+  type AdminStatistics,
   type DayStatistics,
   type DayStatisticsProject,
   type DayStatisticsSegment,
@@ -66,6 +68,50 @@ export class StatisticsService {
     });
 
     return this.aggregateDay(rows);
+  }
+
+  /** Agregaty wszystkich kont: celowo bez filtra `userId` (wyjątek F-19). */
+  async admin(): Promise<AdminStatistics> {
+    const [users, intervals] = await Promise.all([
+      this.prisma.user.findMany({
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          login: true,
+          createdAt: true,
+          _count: { select: { projects: { where: { deletedAt: null } } } },
+        },
+      }),
+      // shortcut: sumowanie w Node po całej historii wszystkich kont; przejść na agregację SQL, gdy odpowiedź zacznie być odczuwalnie wolna.
+      this.prisma.trackingInterval.findMany({
+        where: { type: "work", endedAt: { not: null } },
+        select: {
+          startedAt: true,
+          endedAt: true,
+          tracking: { select: { userId: true } },
+        },
+      }),
+    ]);
+
+    const workMsByUser = new Map<string, number>();
+    for (const { startedAt, endedAt, tracking } of intervals) {
+      if (!endedAt) continue;
+      workMsByUser.set(
+        tracking.userId,
+        (workMsByUser.get(tracking.userId) ?? 0) +
+          Math.max(0, endedAt.getTime() - startedAt.getTime()),
+      );
+    }
+
+    return {
+      users: users.map((user) => ({
+        userId: asUserId(user.id),
+        email: user.login,
+        projectCount: user._count.projects,
+        workMs: workMsByUser.get(user.id) ?? 0,
+        registeredAt: user.createdAt.toISOString(),
+      })),
+    };
   }
 
   async summary(

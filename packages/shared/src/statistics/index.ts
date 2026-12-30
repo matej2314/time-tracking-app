@@ -1,4 +1,4 @@
-import type { EmployerId, ProjectId, TaskId } from "../ids";
+import type { EmployerId, ProjectId, TaskId, UserId } from "../ids";
 import type { IntervalType } from "../session";
 
 export type DayStatisticsSegment = {
@@ -186,4 +186,18 @@ export type StatsStatistics = {
   comparison: StatsPeriodComparison | null;
   settlement: StatsSettlement;
   filterOptions: StatsFilterOptions;
+};
+
+export type AdminStatisticsUser = {
+  userId: UserId;
+  email: string;
+  projectCount: number;
+  workMs: number;
+  /** ISO-8601 UTC */
+  registeredAt: string;
+};
+
+/** Odpowiedź `GET /statistics/admin`. */
+export type AdminStatistics = {
+  users: AdminStatisticsUser[];
 };

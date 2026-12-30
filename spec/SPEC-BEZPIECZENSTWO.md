@@ -1,7 +1,7 @@
 ---
-wersja: 12
+wersja: 13
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-13
+data_modyfikacji: 2026-12-30
 ---
 
 # SPEC — Bezpieczeństwo i auth
@@ -12,11 +12,13 @@ Norma implementacji auth i sekretów wg `docs/auth_security.md`. Nie redefiniuje
 
 ## Wymagania
 
-F-1. Auth UI: login/hasło + `PasswordHasher` **oraz** (w production) Google OAuth login; sesja przez cookies JWT `tt_access` / `tt_refresh` (httpOnly, path `/`, `sameSite: lax`, `secure` sterowane `COOKIE_SECURE`). Sukces Google login ustawia **te same** cookies co `POST /auth/login`. Odczyt bieżącej tożsamości: `GET /auth/me` (sesja cookie lub Bearer) → `{ user: { id, login, hasSheetsCredential } }` — `hasSheetsCredential` = obecność credentiala Sheets w DB (boolean); **bez** haseł, **bez** `googleRefreshToken` / ciphertext / plaintextu tokenów w odpowiedzi.
+F-1. Auth UI: login/hasło + `PasswordHasher` **oraz** (w production) Google OAuth login; sesja przez cookies JWT `tt_access` / `tt_refresh` (httpOnly, path `/`, `sameSite: lax`, `secure` sterowane `COOKIE_SECURE`). Sukces Google login ustawia **te same** cookies co `POST /auth/login`. Odczyt bieżącej tożsamości: `GET /auth/me` (sesja cookie lub Bearer) → `{ user: { id, login, hasSheetsCredential, isAdmin } }` — `hasSheetsCredential` = obecność credentiala Sheets w DB (boolean); `isAdmin` liczone po stronie API (F-12); **bez** haseł, **bez** `googleRefreshToken` / ciphertext / plaintextu tokenów; **bez** wartości `ADMIN_EMAIL_ADDRESS` w odpowiedzi.
 
 **Zmiana względem:** F-1 bez jawnego odczytu `/auth/me`. Obowiązuje endpoint tożsamości wg `docs/auth_security.md` / `SPEC-KOMUNIKACJA.md`.
 
 **Zmiana względem:** `/auth/me` bez flagi credentiala. Obowiązuje `hasSheetsCredential`; zakaz ekspozycji sekretów Sheets w HTTP.
+
+**Zmiana względem:** `/auth/me` bez `isAdmin`. Obowiązuje `isAdmin` wg F-12 / `docs/auth_security.md`.
 
 F-2. TTL JWT: access **15m**, refresh **7d** (lub równoważne maxAge cookie spójne z TTL).
 
@@ -36,9 +38,11 @@ F-5. `GET /health` i `GET /metrics` bez wymogu auth.
 
 F-6. Hasła, JWT, plaintext / hash kluczy API i tokeny Google **nie** trafiają do logów ani do warstw obrazu Docker; root `.dockerignore` trzyma m.in. `.env*` i `client_secret*.json` poza kontekstem builda (szczegóły: `docs/deployment.md`, `SPEC-GRANICE.md` F-13).
 
-F-7. `POST /auth/register` (e-mail + hasło): aktywny **tylko** przy `NODE_ENV=production`; hasło hashowane `PasswordHasher` przed zapisem do DB; **bez limitu** liczby użytkowników (kolejne konta dozwolone; konflikt tylko przy kolizji unikalnego e-mail/login); sukces **bez** ustawiania cookies sesji.
+F-7. `POST /auth/register` (e-mail + hasło): aktywny **tylko** przy `NODE_ENV=production`; hasło hashowane `PasswordHasher` przed zapisem do DB; **bez limitu** liczby użytkowników (kolejne konta dozwolone; konflikt **409** przy kolizji unikalnego e-mail/login **oraz** gdy e-mail jest dokładnie równy `ADMIN_EMAIL_ADDRESS` — ta sama odpowiedź 409 co zajęty adres); sukces **bez** ustawiania cookies sesji.
 
 **Zmiana względem:** wcześniejsze F-7 „max **1** użytkownik w instancji” oraz wcześniejszy zapis ograniczający Auth UI do login/refresh/logout. Obowiązuje register multi-user w production wg `docs/auth_security.md`.
+
+**Zmiana względem:** F-7 konflikt wyłącznie przy kolizji unikalnego e-mail/login. Obowiązuje także odrzucenie adresu admina tą samą odpowiedzią **409** (F-12).
 
 F-8. Przy `POST /auth/register` hasło musi spełniać politykę złożoności z `docs/auth_security.md`: długość **12–32**; ≥1 cyfra `0-9`; ≥1 wielka litera `A-Z`; ≥1 znak specjalny z listy ``!@#$%^&*()_+-=[]{}|;:,.<>?``; alfabet liter/cyfr tylko ASCII; klasy nie zastępują się nawzajem; **bez** wymogu małej litery. Naruszenie → odrzucenie walidacji (envelope) **przed** hashem/zapisem. API = SoT; BFF może lustrzać. `POST /auth/login` **nie** rewaliduje złożoności (hash / match jak dziś); istniejące konta bez forced reset.
 
@@ -62,17 +66,22 @@ F-11. **Sesja UI ważna vs obecność cookie:** obecność `tt_access` / `tt_ref
 
 **Zmiana względem:** domniemanie / cisza pozwalające traktować „cookie w jarze” jako sesję ważną. Obowiązuje walidacja / odnowienie + clear przy fail — wg `docs/auth_security.md`.
 
+F-12. **Administrator instancji** (wg `docs/auth_security.md`, `docs/dokumentacja_komunikacji.md`): konto, którego `User.login` jest **dokładnie** równy `ADMIN_EMAIL_ADDRESS`; porównanie rozróżnia wielkość liter. Zmienna nieustawiona lub pusta → nikt nie jest adminem; aplikacja startuje normalnie. `GET /auth/me` zwraca `isAdmin: boolean` liczone w API. `POST /auth/register` odrzuca adres admina tą samą odpowiedzią **409** co zajęty adres. `GET /statistics/admin`: sesja **wyłącznie** z cookie; brak sesji lub `Authorization: Bearer` → **401**; zalogowany nie-admin → **403**. Autoryzacja egzekwowana w **API** — ukrycie pozycji menu **nie** wystarcza. To **jawny wyjątek** od izolacji per `userId` i od „RBAC poza zakresem”: jeden admin, bez systemu ról, tylko agregaty widoku `/admin` (`email`/`login`, `projectCount`, `workMs`, `registeredAt`). Przed ustawieniem zmiennej operator sprawdza, że konto o tym adresie należy do administratora albo nie istnieje.
+
+**Zmiana względem:** brak normy administratora; izolacja per `userId` bez wyjątku. Obowiązuje F-12.
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
 
 - Guard / `APP_GUARD`: zasoby chronione (poza `/api-keys*`) akceptują **albo** ważną sesję cookie (subject = `userId`), **albo** poprawny Bearer klucza użytkownika (lookup hasha → `userId`).
 - Endpointy `/api-keys*` — **tylko** cookie; Bearer odrzucany.
-- Chronione listy i mutacje działają w kontekście zalogowanego `userId` — bez wglądu w dane innych użytkowników.
+- Chronione listy i mutacje działają w kontekście zalogowanego `userId` — bez wglądu w dane innych użytkowników. **Wyjątek F-12:** `GET /statistics/admin` (cookie, tylko admin) zwraca agregaty wszystkich użytkowników.
+- `GET /statistics/admin` **nie** przyjmuje Bearer (F-12).
 - Refresh rotuje/odnawia cookies zgodnie z serwisem auth; logout czyści cookies.
 - BFF: przed uznaniem sesji UI za ważną — me OK albo udane odnowienie; przy fail / martwej sesji clear `tt_*` (+ bounce) przed loginem (F-11).
 - BFF przekazuje cookies; nie przechowuje haseł.
-- Register poza production niedostępny; kolizja unikalnego e-mail/login → konflikt (409 / envelope).
+- Register poza production niedostępny; kolizja unikalnego e-mail/login **oraz** adres admina (F-12) → konflikt (409 / envelope).
 - Walidacja polityki hasła (F-8) wyłącznie na `POST /auth/register`; login DTO **bez** tych reguł.
 - Google login poza production niedostępny; cookies po callback = ten sam mechanizm co po loginie hasłem; token Sheets **nie** trafia do `tt_*`.
 - OAuth state: pure helper + `jwtSecret` z callera (ConfigService); bez `process.env` w module helpera.
@@ -109,6 +118,9 @@ F-11. **Sesja UI ważna vs obecność cookie:** obecność `tt_access` / `tt_ref
 - Uznawać użytkownika za zalogowanego wyłącznie na podstawie obecności `tt_access` / `tt_refresh` bez me / udanego refresh (F-11).
 - Po fail odnowienia / martwej sesji zostawiać `tt_refresh` (lub inne `tt_*`) i redirectować z powrotem do `(app)` / `/home` bez clear (F-11).
 - Traktować sam `tt_refresh_bounce` jako zamiennik clear cookies (F-11).
+- Wysyłać `ADMIN_EMAIL_ADDRESS` do frontendu lub logów (F-12).
+- Udostępniać `GET /statistics/admin` przez Bearer (F-12).
+- Uznawać ukrycie pozycji menu **„Admin”** za wystarczającą autoryzację widoku `/admin` (F-12).
 
 ### Zatwierdzony stack (obszar)
 
@@ -126,20 +138,24 @@ F-11. **Sesja UI ważna vs obecność cookie:** obecność `tt_access` / `tt_ref
 - [ ] Grep / review: brak logowania sekretów na ścieżkach auth, OAuth i kluczy API.
 - [ ] `/health` i `/metrics` bez cookie i bez Bearer.
 - [ ] Po sukcesie register hasło w DB jest hashem (nie plaintext); odpowiedź **bez** cookies sesji.
-- [ ] Druga rejestracja z innym e-mailem w production → sukces (kolejne konto); kolizja e-mail/login → odrzucenie (konflikt).
+- [ ] Druga rejestracja z innym e-mailem w production → sukces (kolejne konto); kolizja e-mail/login **oraz** adres `ADMIN_EMAIL_ADDRESS` → odrzucenie (konflikt 409).
 - [ ] Poza production `POST /auth/register` i Google login niedostępne.
 - [ ] Register z hasłem poniżej polityki F-8 → odrzucenie walidacji (bez zapisu / bez hasha sukcesu).
 - [ ] Login ze starym/słabszym hasłem istniejącego konta → bez wymogu spełnienia F-8 przy samym loginie.
 - [ ] Po OAuth Sheets (Connect) lub Google login path refresh token trafia do `User.googleRefreshToken` (zaszyfrowany), nie do `.env.google` jako SoT.
 - [ ] Pierwszy Google login tworzy User; ponowny z tym samym e-mailem loguje istniejące konto.
-- [ ] `GET /auth/me` przy ważnej sesji zwraca `id` + `login` + `hasSheetsCredential`; bez sekretów / `googleRefreshToken` w body; bez sesji → 401.
+- [ ] `GET /auth/me` przy ważnej sesji zwraca `id` + `login` + `hasSheetsCredential` + `isAdmin`; bez sekretów / `googleRefreshToken` / wartości `ADMIN_EMAIL_ADDRESS` w body; bez sesji → 401.
+- [ ] F-12: `User.login` dokładnie równy ustawionemu `ADMIN_EMAIL_ADDRESS` → `isAdmin: true`; inna wielkość liter, brak lub pusta zmienna → `isAdmin: false`; aplikacja startuje przy braku zmiennej.
+- [ ] F-12: `GET /statistics/admin` z cookie admina → 200; cookie nie-admina → 403; brak sesji lub Bearer → 401.
+- [ ] F-12: `POST /auth/register` z adresem równym `ADMIN_EMAIL_ADDRESS` → 409 (ta sama klasa odpowiedzi co zajęty adres).
+- [ ] Review: wartość `ADMIN_EMAIL_ADDRESS` nie trafia do odpowiedzi HTTP frontendu ani do logów.
 - [ ] Review: helpery OAuth state przyjmują `jwtSecret` z callera; brak `process.env.JWT_SECRET` w module helpera; Nest auth/OAuth czyta sekrety przez ConfigService (F-10).
 - [ ] Fail refresh / martwa sesja: BFF czyści `tt_access`, `tt_refresh`, `tt_refresh_bounce`; użytkownik ląduje na `/` bez pętli; pozostały `tt_refresh` nie pcha z powrotem do `(app)` bez walidacji (F-11).
 - [ ] Wygasły access + ważny refresh → odnowienie → wejście do appki; sam `tt_refresh` bez udanego odnowienia **nie** otwiera `(app)` (F-11).
 
 ## Poza zakresem
 
-- MFA, RBAC, rate limit.
+- MFA, RBAC jako system ról (wielu adminów, uprawnienia, zarządzanie użytkownikami), rate limit. Jeden administrator instancji (F-12) — **w zakresie**.
 - Implementacja serwera MCP.
 - Sentry / WAF.
 - Multi-tenancy SaaS; potwierdzenie e-mail; osobny flow „ustaw hasło później” dla kont tylko-Google.

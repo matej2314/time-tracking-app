@@ -1,7 +1,7 @@
 ---
-wersja: 16
+wersja: 17
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-21
+data_modyfikacji: 2026-12-30
 ---
 
 # SPEC — Testy
@@ -37,6 +37,25 @@ F-2b. Przy wdrożonym zakresie widoku `/stats` — scenariusze kontraktowe integ
 **Zmiana względem:** F-2b bez asercji godzin dnia. Obowiązuje happy path z godzinami dni zakresu (`work` i `pause`) w `GET /statistics/stats` wg `SPEC-KOMUNIKACJA.md` F-18 / `docs/testy.md`. Smoke F-3 bez zmiany roli.
 
 **Zmiana względem:** F-2b / F-3 bez wzmianki o resecie widoku dnia. Obowiązuje brak nowej asercji payloadu i brak zmiany roli smoke.
+
+F-2c. Przy wdrożonym zakresie widoku `/admin` — scenariusze kontraktowe integracji `GET /statistics/admin` oraz powiązanego auth:
+
+| Scenariusz | Oczekiwany wynik |
+|------------|------------------|
+| Admin (cookie; `login` dokładnie równy ustawionemu `ADMIN_EMAIL_ADDRESS`) | **200**; `{ users: [...] }` z poprawnymi `projectCount` i sumą `workMs`; wszyscy użytkownicy od najnowszej rejestracji |
+| Inny zalogowany użytkownik | **403** |
+| Brak sesji | **401** |
+| `Authorization: Bearer` (nawet z kluczem admina) | **401** |
+| Brak / pusta `ADMIN_EMAIL_ADDRESS` | zalogowany → **403**; `GET /auth/me` → `isAdmin: false` |
+| `POST /auth/register` z adresem równym `ADMIN_EMAIL_ADDRESS` | **409** (jak zajęty adres) |
+| Użytkownik bez projektów | `projectCount` = 0, `workMs` = 0 |
+| Projekt soft-deleted | nie wchodzi do `projectCount`; zamknięty `work` tego projektu **wchodzi** do `workMs` |
+| Interwał `pause` | poza `workMs` |
+| Otwarty interwał (`endedAt` puste) | poza `workMs` |
+
+Kontrakt `GET /statistics/day` / `summary` / `stats` bez regresji z powodu F-2c.
+
+**Zmiana względem:** brak F-2c. Obowiązuje F-2c wg `SPEC-KOMUNIKACJA.md` F-19 / `SPEC-BEZPIECZENSTWO.md` F-12.
 
 F-3. E2E v1 używa **Playwright** i obejmuje co najmniej: login → start/pause/resume/stop → podsumowanie. Dozwolony smoke paneli `/home` (zwijane „Statystyki dzienne” + „Interwały dobowe”; opcjonalnie Dodaj / Usuń), smoke bloku „Statystyki” na `/summary`, opcjonalny smoke **Usuń Interval** na `/summary` oraz smoke wejścia na `/stats` z raila (pozycja między Sheets a Summary) obok ścieżki krytycznej — bez zastępowania jej. Bez nowego obowiązku E2E resetu ani kliku dnia. Smoke wejścia na `/stats` zostaje.
 
@@ -105,6 +124,7 @@ Warstwa: E2E Playwright i/lub test BFF/layout — byle asercja pokrywała clear 
 - [ ] Przy wdrożonym zakresie bramek sesji (F-8): fail refresh / martwa sesja → login bez pętli + cookies wyczyszczone; happy path wygasły access + ważny refresh → wejście do appki bez pętli.
 - [ ] Przy wdrożonym zakresie `/stats` (F-2b): integracja `GET /statistics/stats` (happy path bez tabel i bez `kpi` Fazy 41; cięcie doby, heatmapa godzin, godziny dni zakresu z `work` i `pause`, pięć KPI, kubełki pracodawcy, porównanie, `isSynced`; grupy ogólne i ich niezależność od query; 401, izolacja, filtr, wykluczenie otwartego interwału; `day` / `summary` bez regresji); UI nie sumuje metryk `/stats`.
 - [ ] Przy wdrożonym zakresie `/stats`: smoke E2E wejścia z raila nie zastępuje ścieżki krytycznej i nie wymaga nowej roli. Zakres `/stats` bez nowej bramki E2E resetu; integracja payloadu bez zmian z tego powodu.
+- [ ] Przy wdrożonym zakresie `/admin` (F-2c): integracja pokrywa admin → 200 z licznikami i `workMs`; inny użytkownik → 403; brak sesji i Bearer → 401; brak zmiennej → 403 i `isAdmin: false`; register adresu admina → 409; zera bez projektów; soft-deleted poza `projectCount` i w `workMs`; `pause` i otwarty interwał poza `workMs`.
 
 ## Poza zakresem
 

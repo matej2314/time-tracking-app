@@ -7,7 +7,6 @@
 **/playwright-report
 **/blob-report
 apps/frontend/e2e
-apps/api/test
 apps/api/coverage
 apps/worker/coverage
 **/*.tsbuildinfo

@@ -4,7 +4,7 @@
 
 **Cel planu:** domknięcie **pierwszej kompletnej wersji** produktu od działającego stanu wyjściowego monorepo (auth, tracking, CRUD, mock Sheets) — nie „demo od zera”.
 
-**Poza planem v1** (zgodnie z `docs/dokumentacja_koncepcyjna.md`): Dashboard Grafana; deploy przez Jenkins na VPS; implementacja serwera/modułu MCP (osobne repo); multi-tenancy SaaS / RBAC; Google Sheets jako źródło prawdy.
+**Poza planem v1** (zgodnie z `docs/dokumentacja_koncepcyjna.md`): Dashboard Grafana; deploy przez Jenkins na VPS; implementacja serwera/modułu MCP (osobne repo); multi-tenancy SaaS / RBAC jako system ról; Google Sheets jako źródło prawdy. **Wyjątek (Faza 47):** jeden administrator instancji i widok `/admin` z agregatami — bez ról, wielu adminów i zarządzania użytkownikami.
 
 **Statusy (fazy / kroki):** `NIE_ROZPOCZĘTY` | `W_TRAKCIE` | `WYKONANY` | `ODŁOŻONA` / `ODŁOŻONY`  
 **Milestone:** domyślnie bez statusu; po spełnieniu DoD → wyłącznie `OSIĄGNIĘTY`
@@ -2720,6 +2720,81 @@
 
 ---
 
+## Faza 47 — Widok „Admin” i `GET /statistics/admin`
+
+**Status:** `W_TRAKCIE`
+
+**Opis:** Po Fazach 40–41 (`GET /statistics/stats` **bez zmian**) oraz Fazach 12–13 (multi-user, izolacja `userId`). **Wyjątek** od nagłówka **„Poza planem v1: … RBAC”** i od izolacji per `userId`: jeden administrator instancji (`User.login` dokładnie równy `ADMIN_EMAIL_ADDRESS`, porównanie z wielkością liter), bez systemu ról. Brak / pusta zmienna → nikt nie jest adminem; start aplikacji normalny. `GET /auth/me` zwraca `isAdmin`; wartość zmiennej nie idzie do frontendu. Register adresu admina → 409 jak zajęty adres. `GET /statistics/admin` tylko cookie: brak sesji lub Bearer → 401; nie-admin → 403. Trasa `/admin` (`/en/admin`), menu **„Admin”**; nie-admin → 404. Tabela: wszyscy użytkownicy od najnowszej rejestracji; kolumny login, liczba nieusuniętych projektów, godziny zamkniętego `work` z całej historii (także soft-deleted projektów; API ms, UI 1 miejsce po przecinku), data rejestracji (dzień `Europe/Warsaw`). Odpowiedź `{ users: [{ userId, email, projectCount, workMs, registeredAt }] }`. Kontrakt: `docs/dokumentacja_koncepcyjna.md`, `docs/auth_security.md`, `docs/dokumentacja_komunikacji.md`, `docs/data_flow.md`, `docs/frontend_ux.md`, `docs/deployment.md`, `SPEC-BEZPIECZENSTWO.md` F-12, `SPEC-KOMUNIKACJA.md` F-19, `SPEC-FRONTEND.md` F-24, `SPEC-GRANICE.md` F-14 / F-15, `SPEC-TESTY.md` F-2c. Fazy 40–46 i ich milestone’y `OSIĄGNIĘTY` bez zmian treści.
+
+**DoD (faza):**
+
+- Admin widzi `/admin` z tabelą; pozostali nie mają pozycji w railu i przy wejściu dostają 404.
+- API: cookie admina → 200 z poprawnym payloadem; nie-admin → 403; brak sesji lub Bearer → 401; brak zmiennej → nikt nie jest adminem, `isAdmin: false`.
+- `GET /statistics/day`, `/summary`, `/stats` bez zmian kontraktu.
+- `.env.example` ma `ADMIN_EMAIL_ADDRESS` z przykładową wartością `admin@example.com`; compose przekazuje zmienną do `api`.
+
+### Krok 47.1 — Typy w `packages/shared`
+
+**Status:** `WYKONANY`
+
+**Opis:** Typy odpowiedzi `GET /statistics/admin` (`users[]`: `userId`, `email`, `projectCount`, `workMs`, `registeredAt`) w `packages/shared`, zgodnie z F-19 / F-15. Bez Zod w shared.
+
+**DoD (krok):**
+
+- Shared eksportuje kształt odpowiedzi admin; api i frontend mogą go użyć bez dublowania pól.
+
+### Krok 47.2 — API: zmienna w walidacji env, `isAdmin`, blokada rejestracji
+
+**Status:** `WYKONANY`
+
+**Opis:** `ADMIN_EMAIL_ADDRESS` w `validateApiEnv` (opcjonalna) i odczyt przez `ConfigService`. `GET /auth/me` liczy `isAdmin`. `POST /auth/register` odrzuca adres admina odpowiedzią 409. Porównanie dokładne, z wielkością liter. Wartość zmiennej poza odpowiedziami HTTP i logami.
+
+**DoD (krok):**
+
+- Brak / pusta zmienna → start OK, `isAdmin: false`.
+- Zgodny `login` → `isAdmin: true`.
+- Register adresu admina → 409.
+
+### Krok 47.3 — API: endpoint w module `statistics` i testy integracyjne F-2c
+
+**Status:** `WYKONANY`
+
+**Opis:** `GET /statistics/admin` w `apps/api/src/statistics/`: cookie-only; 401 / 403 wg F-19; agregaty wg decyzji kontraktu. Testy integracyjne jak `SPEC-TESTY.md` F-2c (admin 200 z licznikami i `workMs`; inny użytkownik 403; brak sesji i Bearer 401; brak zmiennej 403 i `isAdmin: false`; register 409; zera bez projektów; soft-deleted poza `projectCount` i w `workMs`; `pause` i otwarty interwał poza sumą). `day` / `summary` / `stats` bez zmian.
+
+**DoD (krok):**
+
+- Endpoint spełnia F-19; scenariusze F-2c mają oczekiwany wynik.
+
+### Krok 47.4 — BFF i UI `/admin`, menu, i18n
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** BFF `/api/statistics/admin` (proxy cookie). Trasa `/admin` i `/en/admin`; PageHead **„Admin”**; tabela z kolumnami F-24; godziny z 1 miejscem po przecinku; dzień rejestracji `Europe/Warsaw`; stany ładowanie / pusty / błąd. Pozycja raila tylko przy `isAdmin`; wejście nie-admina → 404. Klucze i18n PL/EN. `metadata.title` `Admin - Tracking App`.
+
+**DoD (krok):**
+
+- Admin widzi tabelę; nie-admin nie widzi pozycji i dostaje 404 na trasie.
+- UI nie składa tabeli z innych list ani z `GET /statistics/stats`.
+
+### Krok 47.5 — `.env.example` i przekazanie zmiennej do `api` w compose
+
+**Status:** `WYKONANY`
+
+**Opis:** `.env.example` zawiera `ADMIN_EMAIL_ADDRESS` z przykładową wartością `admin@example.com` (nie prawdziwy adres). Pliki compose przekazują zmienną do procesu `api`. Operator ustawia zmienną dopiero po sprawdzeniu, że konto należy do administratora albo nie istnieje (`docs/deployment.md`).
+
+**DoD (krok):**
+
+- W repo nie ma prawdziwego adresu admina.
+- Compose dev i prod przekazują `ADMIN_EMAIL_ADDRESS` do `api`.
+
+---
+
+## MILESTONE — Widok Admin
+
+**Opis:** Bramka po **Fazie 47**. Admin widzi tabelę użytkowników na `/admin`; pozostali nie mają dostępu w UI (brak pozycji, 404) ani w API (403 / 401). Milestone’y Faz 40–46 zostają bez zmiany statusu.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -2734,6 +2809,7 @@
 | Statystyki dzienne (`statistics`, blok na `/home`) | `architektura.md`, `dictionary.md`, komunikacja, data_flow, frontend_ux | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Statystyki na `/summary` (`GET /statistics/summary`) | frontend_ux, komunikacja, data_flow, dictionary, koncepcja, architektura | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Widok `/stats` + `GET /statistics/stats` (Faza 40 — pierwsze wdrożenie; Faza 41 — przebudowa na pełny rdzeń analityczny: nowy payload, cięcie doby, bloki od „Dla kogo” do „Gotowość rozliczenia”; Faza 42 — zwijane sekcje UI; payload F-18 bez zmian; Faza 43 — sekcja ogólna, grupy payloadu, cztery sekcje; Faza 44 — drill-down dnia na „Kiedy pracuję”; payload godzin dni; bez nowego endpointu; Faza 45 — kontrast kolorów etykiet i serii wykresów; bez nowego endpointu; Faza 46 — reset widoku dnia; bez nowego endpointu; nie obejmuje daily/summary stats) | `frontend_ux.md`, `dokumentacja_komunikacji.md`, `data_flow.md`, `dictionary.md`, koncepcja, `architektura.md`, `testy.md` | `SPEC-KOMUNIKACJA.md` F-18, `SPEC-FRONTEND.md` F-23, `SPEC-TESTY.md`, `SPEC-GRANICE.md` F-15 |
+| Widok `/admin` + `GET /statistics/admin` (Faza 47; cookie-only; `isAdmin`; wyjątek od izolacji `userId` i od RBAC jako systemu ról; Fazy 40–41 / `GET /statistics/stats` bez zmian) | `dokumentacja_koncepcyjna.md`, `auth_security.md`, `dokumentacja_komunikacji.md`, `data_flow.md`, `frontend_ux.md`, `deployment.md` | `SPEC-BEZPIECZENSTWO.md` F-12, `SPEC-KOMUNIKACJA.md` F-19, `SPEC-FRONTEND.md` F-24, `SPEC-GRANICE.md` F-14 / F-15, `SPEC-TESTY.md` F-2c |
 | Ręczne interwały dnia (`/home`, Faza 20.6) | koncepcja, frontend_ux, komunikacja, data_flow, dictionary, sheets_integracja | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md` |
 | Usuń Interval z `/summary` (`DELETE /intervals/:intervalId`, Faza 20.7) | frontend_ux, koncepcja, dictionary, data_flow, komunikacja | `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md` |
 | Zapis nowego wiersza Sheets przez update (Faza 20.8) | `sheets_integracja.md`, `data_flow.md`, `dokumentacja_komunikacji.md`, `testy.md` | `SPEC-SHEETS.md` |

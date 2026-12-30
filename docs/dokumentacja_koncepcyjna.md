@@ -1,7 +1,7 @@
 ---
-wersja: 30
+wersja: 31
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-21
+data_modyfikacji: 2026-12-30
 ---
 
 # Dokumentacja koncepcyjna — Time Tracking App
@@ -23,17 +23,20 @@ Stan wyjściowy repozytorium to działający monorepo (api, worker, frontend, Po
 | Segment | Potrzeba |
 |---------|----------|
 | **Użytkownik konta (na wspólnej instancji)** | Start/pauza/wznowienie/stop pracy nad własnymi projektami; zarządzanie własnymi projektami i pracodawcami; podgląd historii intervali i podsumowań; feed dnia na `/home`; sterowanie trackingiem także z **pływającego boxa interwału** poza `/home`; eksport `.xlsx`; zarządzanie arkuszami — w izolacji od innych kont. |
+| **Administrator instancji** | Jedno konto, którego `User.login` jest dokładnie równy `ADMIN_EMAIL_ADDRESS` (porównanie rozróżnia wielkość liter). Widzi tabelę użytkowników na `/admin` (agregaty: login, liczba nieusuniętych projektów, suma godzin zamkniętego `work`, data rejestracji). Bez systemu ról, bez zarządzania kontami. Gdy zmienna nieustawiona lub pusta — nikt nie jest adminem; aplikacja startuje normalnie. |
 | **Warstwa UI (Next.js + BFF)** | Cienki klient HTTP do API: walidacja wejścia, proxy, licznik segmentowy (panel `/home` + pływający box poza `/home`), widoki zarządzania, podsumowania, eksportu i arkuszy; odbiór SSE feedu dnia. Chrome UI dwujęzyczny (`pl` / `en`); treść użytkownika bez i18n; API nie jest źródłem prawdy tekstów UI. |
 | **Przyszły klient MCP (osobne repozytorium)** | Te same operacje trackingu i CRUD oraz odczyt kontekstu z bazy — przez API z unikalnym kluczem w nagłówku. |
 | **Integracja Google Sheets** | Automatyczny arkusz przy projekcie; wiersz z wynikiem sesji po stop; aktualizacja/usuwanie wiersza po mutacji sesji; właścicielem arkuszy jest zalogowany użytkownik; credential per konto (`User.googleRefreshToken`) — przy Google login (production) z tego samego consentu, przy koncie hasłowym przez osobne „Połącz Sheets”. |
 
 **Zmiana względem:** wcześniejsza norma „instancja jednoużytkownikowa / max **1** konto”. Obowiązuje: **wielu niezależnych użytkowników** na jednej instancji VPS; dane domenowe i credential Sheets izolowane per konto (`userId`). Brak multi-tenancy SaaS (osobne tenanty / billing). W **production** kolejne konta powstają przez rejestrację e-mail + hasło **bez limitu** liczby użytkowników; w **dev** bootstrap bez zmian (seed).
 
+**Zmiana względem:** izolacja per `userId` bez wyjątku oraz „RBAC poza zakresem” bez doprecyzowania. Obowiązuje: izolacja zostaje dla zwykłych kont; **jawny wyjątek** — administrator instancji czyta wyłącznie agregaty z widoku `/admin` (login, liczba nieusuniętych projektów, suma `workMs`, data rejestracji). To **nie** jest system ról ani RBAC: jeden admin, porównanie `User.login` z `ADMIN_EMAIL_ADDRESS`.
+
 ## Zakres produktu (pierwsza kompletna wersja)
 
 ### Rdzeń domenowy
 
-- Auth UI: login e-mail + hasło **oraz** (w production) Google OAuth login → sesja JWT w cookie projektowym (`tt_access` / `tt_refresh`); w production — rejestracja e-mail + hasło **bez limitu** liczby kont (bez sesji po register). Login hasłem i register pozostają pełnoprawnym fallbackiem.
+- Auth UI: login e-mail + hasło **oraz** (w production) Google OAuth login → sesja JWT w cookie projektowym (`tt_access` / `tt_refresh`); w production — rejestracja e-mail + hasło **bez limitu** liczby kont (bez sesji po register). Login hasłem i register pozostają pełnoprawnym fallbackiem. `GET /auth/me` zwraca dodatkowo `isAdmin: boolean` liczone po stronie API; wartość `ADMIN_EMAIL_ADDRESS` **nie** trafia do frontendu. `POST /auth/register` odrzuca adres admina tą samą odpowiedzią **409** co zajęty adres (rejestracja nie potwierdza e-maila). Przed ustawieniem zmiennej operator sprawdza, że konto o tym adresie należy do administratora albo nie istnieje.
 - Tracking: `start` / `stop` / `pause` / `resume`; maksymalnie jedna aktywna sesja **per użytkownik** (kolejny start → 403 + komunikat w UI). Przy `start` opcjonalny wybór **Task** aktywnego (nie soft-deleted) z wybranego projektu; przy `resume` nowy interval `work` **dziedziczy** `taskId` z ostatniego zamkniętego `work` tej sesji (UI resume bez wyboru taska; nowy task dopiero po `stop` i kolejnym `start`).
 - Czas pracy sesji = suma intervali pracy; czasy w DB w ISO-8601 UTC; UI i arkusze — formatowanie prezentacyjne.
 - Encje i relacje: użytkownik, pracodawca, projekt, **task**, arkusz (sheet), tracking, tracking interval. Project → wiele Task (projekt bez tasków dozwolony); Interval → opcjonalnie jeden Task (`taskId` nullable). Soft delete taska zachowuje rekord i powiązania historii; hard delete / nullowanie `taskId` „dla porządku” — poza produktem.
@@ -53,6 +56,8 @@ Stan wyjściowy repozytorium to działający monorepo (api, worker, frontend, Po
   - **Zmiana względem:** drill-down dnia bez buttonu resetu. Obowiązuje wybór dnia z **„Regularność”** oraz reset do heatmapy tygodnia bieżących filtrów. Źródło nadal `GET /statistics/stats`.
   - **Zmiana względem:** widok z blokami zawsze rozwiniętymi jeden pod drugim. Obowiązuje grupowanie w zwijane sekcje; wejście pokazuje filtry i KPI.
   - **Zmiana względem:** grupowanie w trzy zwijane sekcje i start **„Statystyki czasu”**. Obowiązuje **cztery** sekcje; pierwsza **„Statystyki ogólne”**; wejście pokazuje filtry, KPI i otwartą **„Statystyki ogólne”**; pozostałe sekcje zwinięte. Sekcja ogólna niezależna od zakresu miesiąca i filtrów treściowych. Zakres produktu i tylko odczyt na `/stats` bez zmian.
+- Widok administratora instancji (`/admin`, locale `en`: `/en/admin`): tabela wszystkich użytkowników (z adminem), od najnowszej rejestracji; tylko odczyt, bez filtrów i paginacji. Kolumny: użytkownik (= `login`), liczba projektów (nieusunięte), liczba godzin (suma zamkniętych interwałów `work` z całej historii, także z usuniętych projektów; API w ms, UI w godzinach z 1 miejscem po przecinku), data rejestracji (`createdAt`, dzień w `Europe/Warsaw`). Źródło: `GET /statistics/admin` (sesja wyłącznie z cookie). Pozycja menu **„Admin”** w obu językach tylko gdy `isAdmin`; dla pozostałych brak pozycji, wejście na trasę → 404. `GET /statistics/day`, `/summary` i `/stats` bez zmian. Szczegóły UX: `frontend_ux.md`; kontrakt: `dokumentacja_komunikacji.md`.
+  - **Zmiana względem:** brak widoku przekrojowego użytkowników i zakaz wglądu w dane innych kont bez wyjątku. Obowiązuje widok `/admin` wyłącznie dla administratora instancji, z agregatami powyżej.
 - Widok `/export`: ręczne generowanie pliku **`.xlsx` on-demand** z filtrami łączonymi (projekt / pracodawca / zakres dat) — fallback względem syncu Sheets.
 - Widok `/sheets`: lista arkuszy ze statusem `active` / `archived`; delete wg semantyki statusu (patrz Sheets).
 - Obowiązkowa zmiana layoutu aplikacji względem stanu wyjściowego UI.
@@ -84,7 +89,7 @@ Bez osobnych „feature’ów produktowych”, ale jako oczekiwany stan kodu:
 | Dashboard Grafana | Później (pino + `/metrics` pozostają w zakresie observability bazowej) |
 | Deploy tej aplikacji przez istniejący pipeline Jenkins na VPS | Później (pipeline istnieje; dopięcie poza pierwszą kompletną wersją w tym dokumencie) |
 | Implementacja serwera / modułu MCP | Osobne repozytorium |
-| Multi-tenancy SaaS (osobne tenanty / billing); RBAC | Poza produktem (multi-user na jednej instancji — w zakresie) |
+| Multi-tenancy SaaS (osobne tenanty / billing); RBAC jako system ról | Poza produktem (multi-user na jednej instancji — w zakresie). **Wyjątek:** jeden administrator instancji i widok `/admin` z agregatami — w zakresie; bez ról, wielu adminów i zarządzania użytkownikami |
 | Google Sheets jako źródło prawdy | Poza produktem |
 | Eksport w formatach innych niż `.xlsx` | Poza pierwszą kompletną wersją |
 | Polling / WebSocket jako kanon feedu `/home` | Poza produktem (kanon = SSE) |
@@ -126,4 +131,5 @@ Szczegóły pojęć: `dictionary.md`. Struktura systemu: `architektura.md`. Auth
 - Delete projektu archiwizuje Sheet (`archived`) bez usuwania Spreadsheet w Google.
 - API pozwala wykonać tracking i CRUD w sposób używalny dla przyszłego klienta MCP (klucz w nagłówku).
 - Zamknięcie przeglądarki nie kończy aktywnej sesji; drugi start przy aktywnej sesji kończy się 403.
+- Administrator instancji (gdy `ADMIN_EMAIL_ADDRESS` ustawione i `User.login` dokładnie zgodny) widzi `/admin` z tabelą użytkowników; pozostali nie mają pozycji menu i przy wejściu na trasę dostają 404; API `GET /statistics/admin` bez sesji cookie albo z Bearer → 401, zalogowany nie-admin → 403. `GET /auth/me` niesie `isAdmin`; rejestracja adresu admina → 409.
 - Suite obejmuje m.in. typy, lint, unit, integrację API oraz E2E na krytycznej ścieżce.

@@ -85,6 +85,8 @@ export {
 export type { ClippedSpan } from "./statistics/stats-slice";
 
 export type {
+  AdminStatistics,
+  AdminStatisticsUser,
   DayStatistics,
   DayStatisticsProject,
   DayStatisticsSegment,

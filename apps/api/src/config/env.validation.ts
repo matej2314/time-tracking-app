@@ -52,6 +52,11 @@ class ApiEnv {
   @IsOptional()
   @IsString()
   GOOGLE_TOKEN_ENCRYPTION_KEY?: string;
+
+  /** Nieustawiona lub pusta → nikt nie jest adminem. */
+  @IsOptional()
+  @IsString()
+  ADMIN_EMAIL_ADDRESS?: string;
 }
 
 export function validateApiEnv(config: Record<string, unknown>): ApiEnv {

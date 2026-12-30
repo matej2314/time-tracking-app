@@ -1,7 +1,7 @@
 ---
-wersja: 26
+wersja: 27
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-21
+data_modyfikacji: 2026-12-30
 ---
 
 # Przepływy danych — Time Tracking App
@@ -17,7 +17,8 @@ UI ──BFF──► API ──enqueue──► Worker ──SheetsPort──�
  ├── SSE ◄── API (feed dnia /home)
  ├── BFF ──► GET /statistics/day (agregat doby /home)
  ├── BFF ──► GET /statistics/summary (agregat /summary; opcjonalne filtry treściowe)
- └── BFF ──► GET /statistics/stats (agregat widoku /stats)
+ ├── BFF ──► GET /statistics/stats (agregat widoku /stats)
+ └── BFF ──► GET /statistics/admin (tabela użytkowników; tylko cookie, tylko admin)
 ```
 
 ---
@@ -111,7 +112,9 @@ sequenceDiagram
   end
 ```
 
-Na ścieżce register **nie** ma cookies sesji. Po sukcesie użytkownik loguje się osobno (`POST /auth/login`). Poza production endpoint i UI rejestracji niedostępne / nieaktywne. Konflikt tylko przy kolizji unikalnego e-mail/login.
+Na ścieżce register **nie** ma cookies sesji. Po sukcesie użytkownik loguje się osobno (`POST /auth/login`). Poza production endpoint i UI rejestracji niedostępne / nieaktywne. Konflikt **409** przy kolizji unikalnego e-mail/login **oraz** gdy e-mail jest dokładnie równy `ADMIN_EMAIL_ADDRESS` (ta sama odpowiedź 409 co zajęty adres).
+
+**Zmiana względem:** konflikt rejestracji wyłącznie przy kolizji unikalnego e-mail/login. Obowiązuje także odrzucenie adresu admina tą samą odpowiedzią **409**.
 
 ---
 
@@ -343,6 +346,23 @@ UI (/stats) → BFF → GET /statistics/stats?[filtry] → API (moduł statistic
 
 ---
 
+## 6a⁗. Widok `/admin` (tabela użytkowników)
+
+```text
+UI (/admin) → BFF → GET /statistics/admin → API (moduł statistics) → DB (użytkownicy + liczba nieusuniętych projektów + suma zamkniętego work)
+```
+
+- Osobny od przepływów 6a′ (`day`), 6a″ (`summary`) i 6a‴ (`/stats`). Kontrakt tych trzech **bez zmian**.
+- Auth: sesja **wyłącznie** z cookie. Brak sesji lub `Authorization: Bearer` → **401**; zalogowany nie-admin → **403**. Autoryzacja w API.
+- Admin = `User.login` dokładnie równy `ADMIN_EMAIL_ADDRESS` (wielkość liter ma znaczenie). Zmienna nieustawiona lub pusta → nikt nie jest adminem; endpoint → 403 dla zalogowanych, `isAdmin: false` w `GET /auth/me`.
+- Odpowiedź: `{ users: [{ userId, email, projectCount, workMs, registeredAt }] }`. Wszyscy użytkownicy (z adminem), od najnowszej rejestracji. `projectCount` = nieusunięte projekty. `workMs` = suma zamkniętych interwałów `work` z całej historii, także z usuniętych projektów; pauza i otwarty interwał poza sumą. `registeredAt` ISO-8601 UTC; UI pokazuje dzień w `Europe/Warsaw`. Godziny w UI z 1 miejscem po przecinku.
+- UI **nie** składa tabeli z list użytkowników ani z `GET /statistics/stats`. Bez filtrów, paginacji i mutacji.
+- `GET /auth/me` (BFF → API) niesie `isAdmin` — shell pokazuje pozycję **„Admin”** tylko przy `true`. Wartość `ADMIN_EMAIL_ADDRESS` nie idzie do frontendu.
+
+**Zmiana względem:** brak przepływu odczytu `/admin`. Obowiązuje sekcja 6a⁗.
+
+---
+
 ## 6b. Eksport `.xlsx` (on-demand)
 
 ```text
@@ -385,5 +405,7 @@ Osobny mechanizm od loginu hasłem; **nie** zastępuje Google login UI. Właści
 - Sumowanie feedu dnia wyłącznie po stronie UI zamiast `GET /statistics/day`.
 - Sumowanie tabeli `/summary` / stron paginacji zamiast `GET /statistics/summary`.
 - Budowanie `/stats` z `GET /intervals` albo z `summary` / `day` zamiast `GET /statistics/stats`.
+- Budowanie `/admin` z list kont albo z `GET /statistics/stats` zamiast `GET /statistics/admin`.
+- Udostępnianie `GET /statistics/admin` przez Bearer.
 - Traktowanie przełączenia ziarna wykresu `/stats` jako drugiego endpointu.
 - Trwały magazyn plików eksportu.

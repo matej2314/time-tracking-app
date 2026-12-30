@@ -1,7 +1,7 @@
 ---
-wersja: 37
+wersja: 38
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-21
+data_modyfikacji: 2026-12-30
 ---
 
 # SPEC — Komunikacja / I/O
@@ -12,7 +12,7 @@ Norma implementacji powierzchni z `docs/dokumentacja_komunikacji.md` oraz orkies
 
 ## Wymagania
 
-F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/login`, `GET /auth/google`, `GET /auth/google/callback`, `/auth/refresh`, `/auth/logout`, **`GET /auth/me`**), **klucze API** (`GET /api-keys`, `POST /api-keys`, `DELETE /api-keys/:keyId` — F-17), tracking (w tym `POST /tracking/manual`, `PATCH` / `DELETE /tracking/:trackingId`), CRUD employers/projects, `GET /intervals`, **`DELETE /intervals/:intervalId`**, **`GET /statistics/day`**, **`GET /statistics/summary`**, **`GET /statistics/stats`**, `GET /sheets` (dual-mode paginacja — F-16), `DELETE /sheets/:sheetId`, `GET /export`, `GET /events/day-feed` (SSE), OAuth Sheets (Connect) pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`. Google login (`/auth/google*`) **tylko** `NODE_ENV=production`; sukces callback → cookies `tt_*`; przy Google path także zapis `User.googleRefreshToken`. OAuth Sheets `/integrations/sheets/*` pozostaje dla ścieżki hasłowej. `GET /auth/me` wymaga sesji cookie **lub** Bearer (klucz użytkownika) i zwraca `{ user: { id, login, hasSheetsCredential } }` — `hasSheetsCredential: boolean` = obecność credentiala w DB; **bez** haseł / tokenów / `googleRefreshToken` / ciphertext.
+F-1. Publiczny kontrakt HTTP Nest obejmuje: auth (`POST /auth/register`, `/auth/login`, `GET /auth/google`, `GET /auth/google/callback`, `/auth/refresh`, `/auth/logout`, **`GET /auth/me`**), **klucze API** (`GET /api-keys`, `POST /api-keys`, `DELETE /api-keys/:keyId` — F-17), tracking (w tym `POST /tracking/manual`, `PATCH` / `DELETE /tracking/:trackingId`), CRUD employers/projects, `GET /intervals`, **`DELETE /intervals/:intervalId`**, **`GET /statistics/day`**, **`GET /statistics/summary`**, **`GET /statistics/stats`**, **`GET /statistics/admin`**, `GET /sheets` (dual-mode paginacja — F-16), `DELETE /sheets/:sheetId`, `GET /export`, `GET /events/day-feed` (SSE), OAuth Sheets (Connect) pod `/integrations/sheets/*`, `GET /health`, `GET /metrics`. Google login (`/auth/google*`) **tylko** `NODE_ENV=production`; sukces callback → cookies `tt_*`; przy Google path także zapis `User.googleRefreshToken`. OAuth Sheets `/integrations/sheets/*` pozostaje dla ścieżki hasłowej. `GET /auth/me` wymaga sesji cookie **lub** Bearer (klucz użytkownika) i zwraca `{ user: { id, login, hasSheetsCredential, isAdmin } }` — `hasSheetsCredential: boolean` = obecność credentiala w DB; `isAdmin: boolean` liczone w API; **bez** haseł / tokenów / `googleRefreshToken` / ciphertext / wartości `ADMIN_EMAIL_ADDRESS`.
 
 **Employers — note:** body/view create/update/list zwykłego pracodawcy obejmuje opcjonalne **`note`** (nullable string; pominięcie / `null` / pusty ≡ brak; **nie** wymagane).
 
@@ -44,15 +44,19 @@ Zmiana względem: wcześniejsze F-1 bez mutacji Tracking, sheets list/delete, ex
 
 **Zmiana względem:** F-1 z `day` + `summary` bez `GET /statistics/stats`. Obowiązuje także `GET /statistics/stats` (F-18) wg `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md` (sekcja 6a‴).
 
+**Zmiana względem:** F-1 bez `GET /statistics/admin` oraz `/auth/me` bez `isAdmin`. Obowiązuje F-19 oraz `isAdmin` w `GET /auth/me` wg `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md` (sekcja 6a⁗).
+
 **Zmiana względem:** F-1 z mutacjami tylko przez lifecycle start/pause/resume/stop oraz `PATCH`/`DELETE /tracking/:trackingId`. Obowiązuje także `POST /tracking/manual` i `DELETE /intervals/:intervalId` wg powyżej.
 
-F-2. Błędy HTTP API zwracają JSON: `{ statusCode, message, code? }` — jeden kształt dla walidacji, auth i błędów biznesowych mapowanych na HTTP. Przy register: naruszenie polityki hasła (`SPEC-BEZPIECZENSTWO.md` F-8 / `docs/auth_security.md`) → **błąd walidacji** (envelope); konflikt (409) wyłącznie przy kolizji unikalnego e-mail/login — **bez** mapowania „limitu 1 użytkownika” i **bez** używania 409 na niespełnioną złożoność.
+F-2. Błędy HTTP API zwracają JSON: `{ statusCode, message, code? }` — jeden kształt dla walidacji, auth i błędów biznesowych mapowanych na HTTP. Przy register: naruszenie polityki hasła (`SPEC-BEZPIECZENSTWO.md` F-8 / `docs/auth_security.md`) → **błąd walidacji** (envelope); konflikt (409) przy kolizji unikalnego e-mail/login **oraz** gdy e-mail jest dokładnie równy `ADMIN_EMAIL_ADDRESS` (ta sama odpowiedź 409) — **bez** mapowania „limitu 1 użytkownika” i **bez** używania 409 na niespełnioną złożoność.
 
 **Zmiana względem:** wcześniejsze F-2 z konfliktem limitu 1 przy register. Obowiązuje multi-user register wg `docs/dokumentacja_komunikacji.md`.
 
 **Zmiana względem:** F-2 bez rozróżnienia walidacji polityki hasła vs 409. Obowiązuje: polityka → walidacja; 409 tylko unikalność.
 
-F-3. UI (przez BFF) używa cookies `tt_access` / `tt_refresh` (po loginie hasłem **lub** Google callback w production); klient MCP / API machine używa `Authorization: Bearer <plaintext>` (klucz API użytkownika). Cookie **lub** Bearer chronią te same zasoby (poza health/metrics i poza `/api-keys*`), w tym **`GET /auth/me`**. Endpointy `/api-keys*` — **tylko** cookie (F-17). Sukces `POST /auth/register` **nie** ustawia cookies. Chronione zasoby działają w kontekście subject cookie JWT / właściciela klucza Bearer — izolacja per `userId`. `POST /auth/login` bez rewalidacji złożoności hasła.
+**Zmiana względem:** F-2 409 wyłącznie przy kolizji unikalnego e-mail/login. Obowiązuje także 409 przy adresie admina (F-19 / `SPEC-BEZPIECZENSTWO.md` F-12).
+
+F-3. UI (przez BFF) używa cookies `tt_access` / `tt_refresh` (po loginie hasłem **lub** Google callback w production); klient MCP / API machine używa `Authorization: Bearer <plaintext>` (klucz API użytkownika). Cookie **lub** Bearer chronią te same zasoby (poza health/metrics, poza `/api-keys*` i poza **`GET /statistics/admin`**), w tym **`GET /auth/me`**. Endpointy `/api-keys*` — **tylko** cookie (F-17). **`GET /statistics/admin`** — **tylko** cookie (F-19); Bearer → 401. Sukces `POST /auth/register` **nie** ustawia cookies. Chronione zasoby działają w kontekście subject cookie JWT / właściciela klucza Bearer — izolacja per `userId`. **Wyjątek F-19:** admin czyta agregaty wszystkich użytkowników. `POST /auth/login` bez rewalidacji złożoności hasła.
 
 F-4. BFF waliduje wejście (Zod) i proxy’uje; **zero** reguł domenowych trackingu / syncu. Przy rejestracji BFF sprawdza równość hasło / powtórzone hasło przed proxy i **może** lustrzać politykę złożoności (F-8); API = SoT odrzucenia. API nie przyjmuje pola confirm. Przy create `/projects` BFF mapuje włączony switch „projekt własny” → `self: true` (cienkie mapowanie UI→flaga; **bez** resolve ID systemowego `self` w BFF).
 
@@ -148,6 +152,10 @@ F-18. `GET /statistics/stats` zwraca jeden response gotowy do wizualizacji widok
 
 **Zmiana względem:** F-18 bez godzin jednego dnia. Obowiązuje F-18 z godzinami dni zakresu (`work` i `pause`) w tym samym response; pola `heatmap` i `calendar` bez zmiany nazw. UI przełącza dzień lokalnie; query, auth, BFF, F-14 i F-15 bez zmian.
 
+F-19. `GET /statistics/admin` zwraca `{ users: [{ userId, email, projectCount, workMs, registeredAt }] }` pod widok `/admin`. Wszyscy użytkownicy (z adminem), od najnowszej rejestracji; tylko odczyt; bez filtrów i paginacji. `email` = `login`. `projectCount` = nieusunięte projekty. `workMs` = suma zamkniętych interwałów `work` z całej historii, także z usuniętych projektów; pauza i otwarty interwał poza sumą. `registeredAt` = `createdAt` w ISO-8601 UTC. Auth: sesja **wyłącznie** z cookie. Brak sesji lub `Authorization: Bearer` → **401**; zalogowany nie-admin → **403**. Admin = `User.login` dokładnie równy `ADMIN_EMAIL_ADDRESS` (F-12 w `SPEC-BEZPIECZENSTWO.md`). Agregacja w api (moduł `statistics`). BFF: cienkie proxy `/api/statistics/admin` (forward cookie); zero reguł domenowych. UI **nie** składa tabeli z innych list ani z F-18. Kontrakt F-14, F-15 i F-18 **bez zmian**.
+
+**Zmiana względem:** brak F-19; „Poza zakresem” wykluczało endpointy `/statistics/*` inne niż `day`, `summary` i `stats`. Obowiązuje F-19 wg `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md` (sekcja 6a⁗).
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
@@ -156,7 +164,7 @@ F-18. `GET /statistics/stats` zwraca jeden response gotowy do wizualizacji widok
 - Pause/resume/stop/start jako akcje na zasobie trackingu; start z opcjonalnym `taskId`; resume z dziedziczeniem; `POST /tracking/manual` dla zamkniętej sesji z `/home` (opcjonalne `taskId`); `PATCH`/`DELETE /tracking/:trackingId` dla mutacji Tracking (Faza 9); `DELETE /intervals/:intervalId` dla Usuń Interval z `/home` **i** `/summary`.
 - Filtry i paginacja `GET /intervals` egzekwowane w api (query → zapytanie DB), nie w BFF jako „biznes”; elementy listy + day-feed upsert z opcjonalnym `taskId`/`taskName`.
 - Opcjonalna paginacja `GET /sheets` (F-16) egzekwowana w api; BFF tylko forward `page`/`pageSize`.
-- Agregaty `GET /statistics/day`, `GET /statistics/summary` oraz `GET /statistics/stats` wyliczane w api (moduł `statistics`) z interwałów DB; `stats` dodatkowo czyta katalog projektów pod grupy ogólne; BFF tylko proxy.
+- Agregaty `GET /statistics/day`, `GET /statistics/summary`, `GET /statistics/stats` oraz `GET /statistics/admin` wyliczane w api (moduł `statistics`) z interwałów DB; `stats` dodatkowo czyta katalog projektów pod grupy ogólne; `admin` czyta użytkowników i liczniki wg F-19; BFF tylko proxy.
 - OAuth Sheets Connect izolowany od login/hasło UI (prefiks `/integrations/sheets/*`); Google login UI pod `/auth/google*` (production-only) — osobna ścieżka od Connect.
 - Orkiestracja stop/manual/sync/sweeper i mutacji wierszy zgodna z `docs/data_flow.md` (kolejność commit → enqueue; fail-soft na Sheets; payload wiersza z DB obejmuje **nazwę taska** sesji).
 - Delete projektu: Sheet → `archived`; soft delete tasków; **bez** enqueue delete spreadsheet.
@@ -173,6 +181,8 @@ F-18. `GET /statistics/stats` zwraca jeden response gotowy do wizualizacji widok
 
 - Logować ani zwracać haseł, refresh tokenów ani plaintextu kluczy API poza jednorazową odpowiedzią `POST /api-keys` (cookies / Bearer według klienta).
 - Przyjmować Bearer na `/api-keys*` albo ujawniać plaintext / `keyHash` w `GET /api-keys`.
+- Przyjmować Bearer na `GET /statistics/admin` albo zwracać wartość `ADMIN_EMAIL_ADDRESS` w odpowiedzi HTTP (F-19).
+- Wymagać od UI składania tabeli `/admin` z list kont albo z `GET /statistics/stats` zamiast odczytu `GET /statistics/admin` (F-19).
 - Wołać Google API z BFF lub api (tylko worker + port).
 - Publikować jobów Sheets pod innymi nazwami niż w shared bez aktualizacji docs komunikacji i tego SPEC.
 - Traktować odpowiedź Sheets jako źródło prawdy dla `GET /intervals` lub `GET /export`.
@@ -224,8 +234,9 @@ F-18. `GET /statistics/stats` zwraca jeden response gotowy do wizualizacji widok
 - [ ] `GET /statistics/day` (cookie lub Bearer) zwraca sumy `work`/`pause` na poziomie doby + listę per projekt z sumą `work`, sumą `pause` i uporządkowanymi segmentami (typ + ms) w zakresie bieżącej doby lokalnej; bez sesji → 401; izolacja per `userId`; BFF proxy bez reguł domenowych.
 - [ ] `GET /statistics/summary` (cookie lub Bearer) zwraca sumy `work`/`pause` + listę per projekt dla `work`; bez filtrów treściowych → pełna historia zamkniętych; z `projectId`/`employerId`/`type`/`from`/`to` → agregat w zakresie filtrów (**nie** strona tabeli); `page`/`pageSize` bez wpływu; **bez** wymogu segmentów / `pause` per projekt; bez sesji → 401; izolacja per `userId`; BFF proxy bez reguł domenowych.
 - [ ] `GET /statistics/stats` (cookie lub Bearer): happy path **nie** wymaga tabel ani `kpi` Fazy 41; payload niesie grupy pól pod pięć KPI, trzy wykresy **„Statystyki ogólne”** (katalog per pracodawca, narastający zamknięty `work` per pracodawca i per projekt, doby `Europe/Warsaw`) i bloki analityczne, nachodzenie na zakres i cięcie doby, heatmapę godzin, godziny dni zakresu (`work` i `pause`), trzy kubełki pracodawcy, porównanie okresu (gdy są daty) i liczniki `isSynced` z DB; query zakresu/treści **nie** zmienia grup ogólnych i nadal zmienia dotychczasowe KPI i bloki; bez sesji → 401; izolacja per `userId`; filtr treściowy zawęża dotychczasowy agregat; otwarty interwał **nie** wchodzi; BFF `/api/statistics/stats` = Zod + forward query bez reguł domenowych; UI nie składa godzin dnia z `GET /intervals`.
-- [ ] Register z hasłem poniżej polityki → błąd walidacji (envelope), nie 409; 409 tylko przy kolizji e-mail/login.
-- [ ] `GET /auth/me` z ważną sesją (cookie lub Bearer) → `{ user: { id, login, hasSheetsCredential } }`; bez sesji → 401 + envelope; odpowiedź bez haseł / tokenów / ciphertext Sheets.
+- [ ] Register z hasłem poniżej polityki → błąd walidacji (envelope), nie 409; 409 przy kolizji e-mail/login **oraz** przy adresie `ADMIN_EMAIL_ADDRESS`.
+- [ ] `GET /auth/me` z ważną sesją (cookie lub Bearer) → `{ user: { id, login, hasSheetsCredential, isAdmin } }`; bez sesji → 401 + envelope; odpowiedź bez haseł / tokenów / ciphertext Sheets / wartości `ADMIN_EMAIL_ADDRESS`.
+- [ ] `GET /statistics/admin` (tylko cookie, F-19): admin → 200 z `{ users: [{ userId, email, projectCount, workMs, registeredAt }] }`, wszyscy użytkownicy od najnowszej rejestracji; nie-admin → 403; brak sesji lub Bearer → 401; BFF `/api/statistics/admin` = proxy cookie bez reguł domenowych; F-14 / F-15 / F-18 bez regresji.
 
 ## Poza zakresem
 
@@ -236,4 +247,4 @@ F-18. `GET /statistics/stats` zwraca jeden response gotowy do wizualizacji widok
 - Webhooki, CLI, wersjonowanie `/api/v1` (brak prefiksu wersji w v1, o ile docs nie zmienią).
 - WebSocket / polling jako kanon feedu `/home`.
 - Formaty eksportu inne niż `.xlsx`.
-- Endpointy `/statistics/*` inne niż `day`, `summary` i `stats` (F-14 / F-15 / F-18). Filtry treściowe na `summary` — w zakresie F-15; bez paginacji i bez segmentów day na summary.
+- Endpointy `/statistics/*` inne niż `day`, `summary`, `stats` i `admin` (F-14 / F-15 / F-18 / F-19). Filtry treściowe na `summary` — w zakresie F-15; bez paginacji i bez segmentów day na summary. Filtry i paginacja na `admin` — poza F-19.

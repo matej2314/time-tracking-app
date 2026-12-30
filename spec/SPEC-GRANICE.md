@@ -1,7 +1,7 @@
 ---
-wersja: 13
+wersja: 14
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-19
+data_modyfikacji: 2026-12-30
 ---
 
 # SPEC — Granice i monorepo
@@ -43,15 +43,19 @@ F-12. Jenkins / pipeline VPS **nie** jest wymogiem kompletności monorepo v1 (po
 F-13. Obrazy **produkcyjne**: runner bez kopiowania całego monorepo; frontend = Next `standalone`; api/worker = artefakt deploy (`pnpm deploy --prod` lub równoważny wycinek) + Prisma Client; migrate = CLI Prisma + schema/migrations. Root **`.dockerignore`** wyklucza m.in. `node_modules`, artefakty builda, testy e2e oraz sekrety z kontekstu builda.
 Zmiana względem: wcześniejsze F-10/F-11 i stack Docker (tylko „Dockerfile per app” + split compose, bez rozróżnienia prod slim vs `Dockerfile.dev` / `.dockerignore`).
 
-F-14. Start procesów **api** i **worker**: `ConfigModule.forRoot` + walidacja env (`validateApiEnv` / `validateWorkerEnv`). Po starcie klasy Nest objęte kontraktem konfiguracji (serwisy / kontrolery auth, queue, Sheets OAuth oraz factory adaptera Sheets) **nie** czytają ad-hoc `process.env` dla zmiennych z walidacji — używają **`ConfigService`**. Schemat walidacji api obejmuje **`QUEUE_DRIVER`**: `memory` = kolejka in-process; brak / inna wartość = pg-boss (zgodnie z `docs/deployment.md`). W workerze wybór **`SHEETS_ADAPTER`** w factory adaptera pochodzi z wartości ConfigService (`inject` w `useFactory`). **Wyjątek:** gate’y oparte o `NODE_ENV` mogą czytać `process.env.NODE_ENV`. Norma **nie** obejmuje defaultów env w `packages/shared` (np. klucz szyfrowania refresh tokena).
+F-14. Start procesów **api** i **worker**: `ConfigModule.forRoot` + walidacja env (`validateApiEnv` / `validateWorkerEnv`). Po starcie klasy Nest objęte kontraktem konfiguracji (serwisy / kontrolery auth, queue, Sheets OAuth oraz factory adaptera Sheets) **nie** czytają ad-hoc `process.env` dla zmiennych z walidacji — używają **`ConfigService`**. Schemat walidacji api obejmuje **`QUEUE_DRIVER`**: `memory` = kolejka in-process; brak / inna wartość = pg-boss (zgodnie z `docs/deployment.md`). Schemat walidacji api (`validateApiEnv`) obejmuje także opcjonalne **`ADMIN_EMAIL_ADDRESS`**: nieustawiona lub pusta → nikt nie jest adminem; odczyt po starcie przez **`ConfigService`**. W workerze wybór **`SHEETS_ADAPTER`** w factory adaptera pochodzi z wartości ConfigService (`inject` w `useFactory`). **Wyjątek:** gate’y oparte o `NODE_ENV` mogą czytać `process.env.NODE_ENV`. Norma **nie** obejmuje defaultów env w `packages/shared` (np. klucz szyfrowania refresh tokena).
 
 **Zmiana względem:** milczenie SPEC o odczycie env wyłącznie przez `ConfigModule` przy starcie (bez normy `ConfigService` w providerach). Obowiązuje F-14 wg `docs/architektura.md` / `docs/deployment.md`.
 
-F-15. Agregacja odczytu `stats` zostaje w istniejącym `apps/api/src/statistics/` oraz kontrakcie `packages/shared/src/statistics/`. Dopuszczalny odczyt katalogu projektów w tym module pod grupy ogólne (liczba projektów). **Bez** nowego brand ID, **bez** nowego procesu, **bez** nowej tabeli. Dopuszczalny feature folder frontendu pod widok `/stats` zgodny z `docs/architektura_katalogi_pliki.md` — bez nowego drzewa obowiązkowego poza tym.
+**Zmiana względem:** F-14 bez `ADMIN_EMAIL_ADDRESS`. Obowiązuje opcjonalna zmienna w `validateApiEnv` i odczyt przez `ConfigService` wg `docs/deployment.md`.
+
+F-15. Agregacja odczytu `stats` oraz `GET /statistics/admin` zostaje w istniejącym `apps/api/src/statistics/` oraz kontrakcie `packages/shared/src/statistics/` (typy odpowiedzi admin w `packages/shared`). Dopuszczalny odczyt katalogu projektów w tym module pod grupy ogólne (liczba projektów) oraz odczyt użytkowników / projektów / interwałów pod tabelę `/admin`. **Bez** nowego brand ID, **bez** nowego procesu, **bez** nowej tabeli. Dopuszczalny feature folder frontendu pod widok `/stats` oraz `/admin` zgodny z `docs/architektura_katalogi_pliki.md` — bez nowego drzewa obowiązkowego poza tym.
 
 **Zmiana względem:** trzy procesy bez wzmianki o agregacji `stats` w module `statistics`. Obowiązuje F-15 wg `docs/architektura.md`. Granice procesów bez zmian; statistics nadal w api.
 
 **Zmiana względem:** F-15 bez wzmianki o liczbie projektów katalogu w agregacie `stats`. Obowiązuje dopuszczalny odczyt katalogu projektów w module `statistics` pod grupy ogólne; bez przenoszenia liczenia do frontendu; bez nowego procesu / tabeli.
+
+**Zmiana względem:** F-15 tylko agregacja `stats`. Obowiązuje także agregacja `GET /statistics/admin` w `apps/api/src/statistics/` oraz typy odpowiedzi w `packages/shared`; bez nowego procesu i bez zmiany schematu bazy.
 
 ## Norma implementacji
 
@@ -114,6 +118,8 @@ F-15. Agregacja odczytu `stats` zostaje w istniejącym `apps/api/src/statistics/
 - Wymagać Jenkinsfile w tym repo jako warunku v1 bez zmiany `docs/deployment.md`.
 - Czytać ad-hoc `process.env` dla zmiennych z walidacji env w objętych serwisach / kontrolerach Nest / factory adaptera Sheets (poza wyjątkiem `NODE_ENV` z F-14).
 - Pomijać `QUEUE_DRIVER` w schemacie walidacji env api.
+- Pomijać `ADMIN_EMAIL_ADDRESS` w schemacie walidacji env api (F-14); czytać tę zmienną ad-hoc z `process.env` w objętych serwisach Nest.
+- Liczyć agregat `/admin` poza `apps/api/src/statistics/` albo składać go w BFF / UI.
 
 ### Zatwierdzony stack (obszar)
 
@@ -138,6 +144,7 @@ F-15. Agregacja odczytu `stats` zostaje w istniejącym `apps/api/src/statistics/
 - [ ] Oba compose zawierają api, worker, frontend (+ db + migrate).
 - [ ] Review Dockerfile prod: brak `COPY --from=build /app /app` w runnerze; frontend standalone; api/worker deploy/wycinek; migrate bez Nest.
 - [ ] Review: objęte serwisy/kontrolery Nest i factory Sheets używają ConfigService; `QUEUE_DRIVER` w `validateApiEnv`; brak ad-hoc `process.env` poza `NODE_ENV` (F-14).
+- [ ] Review: `ADMIN_EMAIL_ADDRESS` w `validateApiEnv` (opcjonalna); odczyt przez ConfigService; agregacja `/admin` w `api/src/statistics`; typy w `packages/shared` (F-14, F-15).
 
 ## Poza zakresem
 

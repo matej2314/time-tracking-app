@@ -1,7 +1,7 @@
 ---
-wersja: 3
+wersja: 4
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-11
+data_modyfikacji: 2026-12-30
 ---
 
 # Deployment — Time Tracking App
@@ -59,8 +59,11 @@ Nie uruchamiaj jednocześnie pełnego stacku z `docker-compose.dev.yml` i `docke
 | Zmienna | Rola |
 |---------|------|
 | `QUEUE_DRIVER` | Sterownik kolejki w procesie **api**. Wartość `memory` = joby w procesie (typowo testy integracyjne). Brak / inna wartość = **pg-boss** na `DATABASE_URL` (domyślne zachowanie runtime). Część walidowanego kontraktu env api (`.env.example`); odczyt po starcie przez `ConfigService` — szczegóły: `architektura.md`. |
+| `ADMIN_EMAIL_ADDRESS` | Opcjonalny adres administratora instancji. Część walidowanego kontraktu env api. Nieustawiona lub pusta → nikt nie jest adminem; aplikacja startuje normalnie. Porównanie z `User.login` dokładne, z rozróżnieniem wielkości liter. Wartość **nie** trafia do frontendu ani do logów. Odczyt przez `ConfigService`. |
 
 Pozostałe nazwy (`JWT_SECRET`, DB, Google app secrets, …) jak w compose / `.env.example`. Norma odczytu ConfigService **nie** obejmuje defaultów env w `packages/shared` (np. klucz szyfrowania refresh tokena przy braku argumentu).
+
+**Kolejność ustawienia `ADMIN_EMAIL_ADDRESS`:** przed wpisaniem zmiennej operator sprawdza, że konto o tym adresie należy do administratora albo nie istnieje. W production konto admina powstaje **przed** ustawieniem zmiennej (logowanie na istniejące konto) **albo** przez logowanie Google. Potem operator ustawia zmienną w env procesu `api` i restartuje `api`. Poza production adminem jest istniejące konto (seed), którego `login` zgadza się ze zmienną. W dokumentacji **nie** wpisuje się prawdziwego adresu.
 
 ## Poza zakresem tego repo / v1 docs
 

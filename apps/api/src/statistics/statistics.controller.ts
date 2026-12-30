@@ -1,5 +1,13 @@
-import { Controller, Get, Query, UseGuards } from "@nestjs/common";
+import {
+  Controller,
+  ForbiddenException,
+  Get,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
+import { CookieAuthGuard } from "../api-keys/cookie-auth.guard";
 import { AuthGuard } from "../auth/auth.guard";
+import { AuthService } from "../auth/auth.service";
 import { CurrentUser } from "../auth/current-user.decorator";
 import { DayStatisticsQueryDto } from "./dto/day-statistics-query.dto";
 import { StatsStatisticsQueryDto } from "./dto/stats-statistics-query.dto";
@@ -7,6 +15,7 @@ import { SummaryStatisticsQueryDto } from "./dto/summary-statistics-query.dto";
 import { StatisticsService } from "./statistics.service";
 import type { AuthUser } from "../auth/auth-user";
 import type {
+  AdminStatistics,
   DayStatistics,
   StatsStatistics,
   SummaryStatistics,
@@ -15,7 +24,19 @@ import type {
 @Controller("statistics")
 @UseGuards(AuthGuard)
 export class StatisticsController {
-  constructor(private readonly statistics: StatisticsService) {}
+  constructor(
+    private readonly statistics: StatisticsService,
+    private readonly auth: AuthService,
+  ) {}
+
+  @Get("admin")
+  @UseGuards(CookieAuthGuard)
+  admin(@CurrentUser() user: AuthUser): Promise<AdminStatistics> {
+    if (!this.auth.isAdmin(user.login)) {
+      throw new ForbiddenException();
+    }
+    return this.statistics.admin();
+  }
 
   @Get("day")
   day(

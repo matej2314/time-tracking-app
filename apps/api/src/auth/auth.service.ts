@@ -56,6 +56,11 @@ export class AuthService {
 
     const passwordHash = await this.hasher.hash(password);
 
+    // Po hashowaniu, żeby czas odpowiedzi nie zdradzał adresu admina.
+    if (this.isAdmin(email)) {
+      throw new ConflictException("User already registered");
+    }
+
     try {
       const user = await this.prisma.user.create({
         data: { login: email, passwordHash },
@@ -171,6 +176,12 @@ export class AuthService {
       select: { googleRefreshToken: true },
     });
     return row?.googleRefreshToken != null && row.googleRefreshToken !== "";
+  }
+
+  /** Porównanie dokładne (wielkość liter ma znaczenie); brak lub pusta zmienna → nikt. */
+  isAdmin(login: string): boolean {
+    const admin = this.config.get<string>("ADMIN_EMAIL_ADDRESS");
+    return Boolean(admin) && login === admin;
   }
 
   private requireJwtSecret(): string {

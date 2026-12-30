@@ -86,6 +86,7 @@ export class AuthController {
         id: user.id,
         login: user.login,
         hasSheetsCredential,
+        isAdmin: this.auth.isAdmin(user.login),
       },
     };
   }

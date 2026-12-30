@@ -142,7 +142,7 @@ export class GoogleLoginService {
         user = await this.prisma.user.create({
           data: { login: email, passwordHash: null },
         });
-        this.logger.log(`Google login created user login=${email}`);
+        this.logger.log(`Google login created userId=${user.id}`);
       } catch (err) {
         if (
           err instanceof Prisma.PrismaClientKnownRequestError &&
@@ -153,14 +153,14 @@ export class GoogleLoginService {
             throw err;
           }
           this.logger.log(
-            `Google login race resolved to existing login=${email}`,
+            `Google login race resolved to existing userId=${user.id}`,
           );
         } else {
           throw err;
         }
       }
     } else {
-      this.logger.log(`Google login existing user login=${email}`);
+      this.logger.log(`Google login existing userId=${user.id}`);
     }
 
     const refresh = tokens.refresh_token;

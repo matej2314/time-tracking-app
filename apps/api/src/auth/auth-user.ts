@@ -5,4 +5,7 @@ export type AuthUser = {
   login: string;
 };
 
-export type AuthMeUser = AuthUser & { hasSheetsCredential: boolean };
+export type AuthMeUser = AuthUser & {
+  hasSheetsCredential: boolean;
+  isAdmin: boolean;
+};

@@ -1,7 +1,7 @@
 ---
-wersja: 49
+wersja: 51
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-21
+data_modyfikacji: 2026-12-30
 ---
 
 # Frontend / UX — Time Tracking App
@@ -20,10 +20,13 @@ Warstwa UI i doświadczenie użytkownika. Granice BFF: `dokumentacja_komunikacji
 | `/stats` | Statystyki / Stats: układ analityczny pełnego rdzenia, **tylko odczyt** (pięć KPI, wykresy w **czterech** zwijanych sekcjach; filtry i KPI nad sekcjami; pierwsza sekcja „Statystyki ogólne”; bloki od „Podział czasu pracy” do „Gotowość rozliczenia”; bez tabel jako treści widoku) |
 | `/export` | Ręczne generowanie eksportu `.xlsx` (filtry łączone) |
 | `/sheets` | PageHead (Aktywne / Wszystkie); tabela Arkusz/Projekt/Status/Wiersze/Utworzony; empty states wg credentiala; select `pageSize` + nawigacja; delete |
+| `/admin` | Admin: tabela użytkowników (tylko odczyt); widoczna wyłącznie gdy `isAdmin`; pozostali — brak pozycji w railu, wejście na trasę → 404 |
 
 **Zmiana względem:** wcześniejszy zestaw czterech tras po zalogowaniu bez `/export` i `/sheets`. Obowiązuje: shell z **railem** bocznym + nawigacją między `/home`, `/employers`, `/projects`, `/summary`, `/export`, `/sheets` + **menu użytkownika** (w railu — w tym switch motywu i języka; patrz Design system oraz **Język UI (i18n)**).
 
 **Zmiana względem:** rail bez trasy `/stats` oraz „sześć widoków”. Obowiązuje **siedem** widoków po zalogowaniu w kolejności: `/home`, `/employers`, `/projects`, `/sheets`, `/stats`, `/summary`, `/export`.
+
+**Zmiana względem:** rail bez trasy `/admin`. Obowiązuje ósma pozycja **„Admin”** (`/admin`, `/en/admin`) wyłącznie gdy `GET /auth/me` zwraca `isAdmin: true`. Dla pozostałych kont siedem widoków bez zmian; wejście na `/admin` → 404.
 
 Ścieżki w tabeli to kanon dla locale **`pl`** (bez prefixu URL). Wariant **`en`** używa prefixu `/en` (np. `/en/home`) — patrz **Język UI (i18n)**.
 
@@ -47,21 +50,24 @@ Definicja sesji ważnej / martwej oraz clear cookies: `auth_security.md`. Ta sam
 
 Tytuł zakładki przeglądarki dla tras po zalogowaniu (`(app)`). **Bez** zmiany widocznych `<h1>` w panelach ani etykiet nawigacji w shellu. Wartości pochodzą z katalogu tłumaczeń wg aktywnego locale (patrz **Język UI (i18n)**).
 
-Szablon (locale `pl`): `{Widok} = Tracking App`. Wyjątek: `/home` → stały `Tracking - Tracking App` (nie `Home`, nie szablon z `=`). Trasa `/` (login/register) **poza** tą normą tytułów — teksty loginu też z katalogu, ale bez wymogu szablonu `{Widok} = …`.
+Szablon (locale `pl`): `{Widok} - Tracking App`. Wyjątek: `/home` → stały `Tracking - Tracking App` (nie `Home`). Trasa `/` (login/register) **poza** tą normą tytułów — teksty loginu też z katalogu, ale bez wymogu szablonu `{Widok} - …`.
 
 | Ścieżka (`pl`) | Tytuł zakładki (`pl`) |
 |---------|----------------|
 | `/home` | `Tracking - Tracking App` |
-| `/employers` | `Pracodawcy = Tracking App` |
-| `/projects` | `Projekty = Tracking App` |
-| `/summary` | `Podsumowanie = Tracking App` |
-| `/export` | `Eksport = Tracking App` |
-| `/sheets` | `Arkusze = Tracking App` |
-| `/stats` | `Statystyki = Tracking App` |
+| `/employers` | `Pracodawcy - Tracking App` |
+| `/projects` | `Projekty - Tracking App` |
+| `/summary` | `Podsumowanie - Tracking App` |
+| `/export` | `Eksport - Tracking App` |
+| `/sheets` | `Arkusze - Tracking App` |
+| `/stats` | `Statystyki - Tracking App` |
+| `/admin` | `Admin - Tracking App` |
 
 Dla `/en/...` te same klucze, tekst z `en.json`.
 
 **Zmiana względem:** brak normy tytułów zakładek w docs. Obowiązuje kanon powyżej + locale.
+
+**Zmiana względem:** separator ` = ` w szablonie i tytułach. Obowiązuje ` - `.
 
 ## Ogólne warunki (responsywność i dostępność)
 
@@ -123,6 +129,8 @@ Dla `/en/...` te same klucze, tekst z `en.json`.
   - **Kolory etykiet i serii:** na wykresach **„Kształt dnia”**, **„Podział czasu pracy”**, **„Gotowość rozliczenia”** (tytuł w UI: **„Arkusze - synchronizacja”**; semantyka rozliczenia bez zmian), **„Pracodawca — godziny pracy”** i **„Projekt — godziny pracy”** znacznik legendy, tekst etykiety serii oraz fill słupka albo stroke linii tej serii mają ten sam kolor. Sąsiednie serie jednego wykresu różnią się hue na tyle, że da się je rozróżnić bez zgadywania. Light i dark trzymają te same role hue; tekst etykiet serii i znaczniki spełniają WCAG 2.2 AA względem tła karty. Źródło barw: accent teal DS + stała paleta projektów (rose, gold, olive, green, teal, sky, blue, slate, pink, crimson). Bez nowej palety, bez pickera, bez fioletu „AI”, bez terracotta jako accentu. Accent teal zostaje jedynym accentem chrome. Kolory serii są osobne od szarości UI; **nie** przebudowywać `--primary`, `--chart-2` ani `--muted-foreground` pod te wykresy. Payload `GET /statistics/stats` bez zmian.
   - **Przypisanie hue:** **„Kształt dnia”:** Praca = teal, Przerwy = gold, Luka = rose. **„Podział czasu pracy”:** Klienci = teal, projekt własny = gold, bez pracodawcy = rose. **„Gotowość rozliczenia”** / UI **„Arkusze - synchronizacja”:** Zsynchronizowane = teal, Oczekujące = gold, Sesje projektów bez arkusza = rose. **„Pracodawca — godziny pracy”** i **„Projekt — godziny pracy”:** hue z palety projektów, nie z czterech tokenów teal / sky / szarości. Każda seria (linia + znacznik + etykieta) ma kolor z palety. Liczba serii zostaje bez top-N. Po wyczerpaniu 10 hue palety kolor może się powtórzyć, o ile sąsiednie serie w legendzie nadal się różnią. **„Projekt — godziny pracy”:** kolor serii stabilny dla `projectId`, ta sama paleta co gradient wiersza `/summary`. **„Pracodawca — godziny pracy”:** kolor serii stabilny dla klucza kubełka (id pracodawcy, **„projekt własny”**, **„bez pracodawcy”**). Przy kolizji tego samego hue u sąsiednich serii w legendzie seria dostaje inny hue palety. **„Pracodawca — liczba projektów”**, heatmapa, treemap, **„Skupienie”** i **„Porównanie okresów”** bez wymogu zmiany kolorów w tej legalizacji.
   - **Zmiana względem:** serie tych wykresów bez normy rozróżnialnych hue (w UI teal / sky / szarości zbyt blisko siebie; wykresy godzin rotują te same cztery tokeny). Obowiązuje kontrast: ten sam kolor znacznika, etykiety i serii; teal / gold / rose na trzech wykresach słupkowych; paleta projektów na dwóch wykresach godzin; light i dark; WCAG 2.2 AA.
+- **`/admin` — Admin:** **tylko odczyt**. **PageHead** (tytuł PL / EN **„Admin”**). Źródło: BFF → `GET /statistics/admin` (cookie). UI **nie** składa tabeli z innych list ani z `GET /statistics/stats`. Tabela wszystkich użytkowników (z adminem), od najnowszej rejestracji; bez filtrów, sortowania przez użytkownika i paginacji. Kolumny PL / EN: **„Użytkownik”** / **„User”** (= `email` z odpowiedzi, czyli `login`); **„Liczba projektów”** / **„Project count”** (`projectCount`, nieusunięte); **„Liczba godzin”** / **„Hours”** (`workMs` przeliczone na godziny z **1** miejscem po przecinku); **„Data rejestracji”** / **„Registration date”** (dzień `registeredAt` w `Europe/Warsaw`). Stany: ładowanie (lokalnie w widoku), pusty (komunikat, bez pustej tabeli jako jedynej treści), błąd (toast + widok bez cichego blanku). Na wąskim ekranie tabela zostaje czytelna (scroll kontenera tabeli albo równoważny układ kolumn — bez wymuszania poziomego scrolla całej strony). Pozycja raila **„Admin”** w obu językach tylko przy `isAdmin`; ukrycie menu **nie** zastępuje 404 przy wejściu bez uprawnienia ani 401/403 z API. Pływający box: **tak** (trasa `(app)` poza `/home`). Chrome PL/EN z katalogu; loginy bez tłumaczenia.
+  - **Zmiana względem:** brak trasy `/admin`. Obowiązuje widok `/admin` wg powyżej.
 - **`/export`:** wybór filtrów (`projectId` / `employerId` / zakres dat) + ręczne wygenerowanie pliku **`.xlsx`** on-demand.
 - **`/sheets`:** **PageHead** z readoutami **„Aktywne”** (= liczba Sheet `status=active` z DB, typowo `meta.totalActive`) oraz **„Wszystkie”** (= `meta.totalItems` z trybu paginacji). Lista arkuszy wyłącznie z **DB** (BFF → `GET /sheets` z query `page` + `pageSize`) — **zakaz** live Google przy renderze listy / readoutów / kolumny „Wiersze”. Select rozmiaru strony: `10` / `25` / `50` / `100`, **domyślnie 25**. Przy `totalPages > 1` — nawigacja stron (prev/next / skok jak na `/summary`). Tabela (gdy nie empty): kolumny **Arkusz** / **Projekt** / **Status** / **Wiersze** / **Utworzony** (+ akcja Usuń). **Projekt:** dla `active` — żywa nazwa projektu; dla `archived` — denormalizowane `Sheet.projectName` (orphan: `projectId = null`). **Wiersze:** dla `active` = liczba `Tracking` z `isSynced=true` powiązanych z `projectId` arkusza; dla `archived` = zawsze prezentacja **„—”** (nie null z Google). Delete bez zmian semantyki: `active` = odpięcie + usunięcie Spreadsheet + metadane (projekt/trackingi zostają); `archived` = tylko Spreadsheet + metadane, bez weryfikacji projektu. Po Usuń: refresh bieżącej strony z tymi samymi `page`/`pageSize`; jeśli strona pusta a `page > 1` → zejście o 1 stronę i ponowny odczyt.
   - **Empty `/sheets` (bez pustej tabeli):** (1) **Brak credentiala Sheets** (`hasSheetsCredential === false` z `GET /auth/me`): komunikat **„Brak arkuszy”** + tekst **„Aby móc zarządzać arkuszami - zsynchronizuj Google Sheets”** + button **„Połącz z Sheets”** (ta sama akcja OAuth co pozycja w menu użytkownika). (2) **Credential OK, lista pusta** (`totalItems === 0`): tylko **„Brak arkuszy”** — bez CTA OAuth. Po powrocie z OAuth: domknięcie toastów z query `?sheets_oauth=` (sukces/błąd).
@@ -200,10 +208,10 @@ Bez domyślnego stacku systemowego jako jedynej typografii produktu. **Bez** Sor
 ### Spacing i layout
 
 - Skala spacing spójna z comfortable; więcej oddechu w tabelach i formach.
-- **Shell — rail:** stała szyna po prawej (desktop); stany **otwarty** / **zwinięty** (pamięć `localStorage`, klucz typu `tt-rail`); toggle na krawędzi raila; na mobile — overlay + scrim przy otwartym railu. Nav: **siedem** widoków po zalogowaniu (ikona + etykieta), kolejność: `/home`, `/employers`, `/projects`, `/sheets`, `/stats`, `/summary`, `/export`. **Bez** slim top bara jako kanonu nawigacji.
+- **Shell — rail:** stała szyna po prawej (desktop); stany **otwarty** / **zwinięty** (pamięć `localStorage`, klucz typu `tt-rail`); toggle na krawędzi raila; na mobile — overlay + scrim przy otwartym railu. Nav: **siedem** widoków po zalogowaniu (ikona + etykieta), kolejność: `/home`, `/employers`, `/projects`, `/sheets`, `/stats`, `/summary`, `/export`. Gdy `isAdmin` — dodatkowo **„Admin”** (`/admin`) na końcu tej listy. **Bez** slim top bara jako kanonu nawigacji.
 - **Brand w railu:** nazwa produktu; poza `/home` → link do `/home`; na `/home` brand widoczny **bez** nawigacji do innej trasy (lub bez sensownego self-linka).
 - **Mini sesja w railu (opcjonalny readout):** skrót stanu trackingu (np. czas segmentu) — wyłącznie z danych sesji UI / API, bez Google.
-- **Menu użytkownika:** w stopce raila; trigger = ikona użytkownika (iconify) + login/e-mail (z **`GET /auth/me`** przez BFF, w tym flaga `hasSheetsCredential` do empty `/sheets`) + animowana strzałka. Dropdown, kolejność: **switch motywu** → **język** → **Klucze API** → **Połącz z Sheets** → **Wyloguj**.
+- **Menu użytkownika:** w stopce raila; trigger = ikona użytkownika (iconify) + login/e-mail (z **`GET /auth/me`** przez BFF, w tym flaga `hasSheetsCredential` do empty `/sheets` oraz `isAdmin` do pozycji **„Admin”**) + animowana strzałka. Dropdown, kolejność: **switch motywu** → **język** → **Klucze API** → **Połącz z Sheets** → **Wyloguj**.
   - **Motyw:** Switch (shadcn); **off** = `dark`, **on** = `light`; pod switchem drobny tekst wartości (`dark` / `light`); **bez** osobnego labela „Motyw”.
   - **Język:** switcher locale `pl` / `en` (cookie next-intl); szczegóły w **Język UI (i18n)**.
   - **Klucze API:** pozycja **aktywna** — modal jak dotychczas (lista → create → reveal plaintext; limit **3**).
@@ -222,7 +230,7 @@ Dwujęzyczny chrome aplikacji: locale **`pl`** i **`en`**. Biblioteka produktowa
 | Zmiana po pierwszej wizycie | Switcher w dropdownie menu użytkownika (kolejność jak wyżej) |
 | Pliki tłumaczeń | `apps/frontend/locale/pl.json`, `apps/frontend/locale/en.json` |
 
-**Zakres tłumaczeń:** teksty aplikacji — chrome (nav, menu, PageHead, w tym etykiety nav / PageHead / chrome widoku `/stats`: KPI **„Czas pracy”**, **„Klienci / projekt własny / bez pracodawcy”**, **„Mediana odcinka pracy”**, **„Dni z pracą”**, **„Praca bez taska”**; sekcje **„Statystyki ogólne”** / **„General statistics”**, **„Statystyki czasu”** / **„Time statistics”**, **„Charakterystyka pracy”** / **„Work characteristics”**, **„Statystyki porównawcze”** / **„Comparative statistics”**; wykresy ogólne **„Pracodawca — liczba projektów”** / **„Employer — number of projects”**, **„Pracodawca — godziny pracy”** / **„Employer — hours worked”**, **„Projekt — godziny pracy”** / **„Project — work hours”**; bloki **„Podział czasu pracy”** / **„Work time split”**, **„Przepływ czasu”** / **„Time flow”**, **„Kiedy pracuję”** / **„When I work”** (w tym etykieta kalendarza **„Regularność”** / **„Consistency”**; etykiety widoku dnia: data dnia, **„Praca”** / **„Work”**, **„Przerwa”** / **„Pause”**; dostępna nazwa buttonu resetu PL **„Przywróć heatmapę tygodnia”** / EN **„Restore week heatmap”**; podpowiedź heatmapy, kalendarza, drill-downu i resetu buttonem), **„Kształt dnia”** / **„Day shape”**, **„Skupienie”** / **„Focus”** (w tym **„Długość odcinków pracy”** / **„Work segment length”**), **„Porównanie okresów”** / **„Period comparison”**, **„Gotowość rozliczenia”** / **„Settlement readiness”**; etykieta kubełka tygodnia **„tydzień od DD.MM.RRRR do DD.MM.RRRR”** / **„week from DD.MM.RRRR to DD.MM.RRRR”**), etykiety (w tym **„Łącznie”** na `/home`, kontrolki paginacji Interwałów dobowych, etykiety praca·przerwy przy projekcie w „Statystykach dziennych”), toasty UI, tytuły zakładek (`metadata.title`), login `/`. Etykiety zdjętych boxów KPI **nie** są treścią `/stats`; **„Czas pracy”** / **„Przerwy”** mogą zostać przy seriach wykresów. Znane `code` z envelope API mapowane na klucze i18n po stronie UI; surowy tekst z API **nie** jest kanonem tłumaczenia. Nazwy projektów / tasków / pracodawców **bez** tłumaczenia.
+**Zakres tłumaczeń:** teksty aplikacji — chrome (nav, menu, PageHead, w tym etykiety nav / PageHead / chrome widoku `/stats`: KPI **„Czas pracy”**, **„Klienci / projekt własny / bez pracodawcy”**, **„Mediana odcinka pracy”**, **„Dni z pracą”**, **„Praca bez taska”**; sekcje **„Statystyki ogólne”** / **„General statistics”**, **„Statystyki czasu”** / **„Time statistics”**, **„Charakterystyka pracy”** / **„Work characteristics”**, **„Statystyki porównawcze”** / **„Comparative statistics”**; wykresy ogólne **„Pracodawca — liczba projektów”** / **„Employer — number of projects”**, **„Pracodawca — godziny pracy”** / **„Employer — hours worked”**, **„Projekt — godziny pracy”** / **„Project — work hours”**; bloki **„Podział czasu pracy”** / **„Work time split”**, **„Przepływ czasu”** / **„Time flow”**, **„Kiedy pracuję”** / **„When I work”** (w tym etykieta kalendarza **„Regularność”** / **„Consistency”**; etykiety widoku dnia: data dnia, **„Praca”** / **„Work”**, **„Przerwa”** / **„Pause”**; dostępna nazwa buttonu resetu PL **„Przywróć heatmapę tygodnia”** / EN **„Restore week heatmap”**; podpowiedź heatmapy, kalendarza, drill-downu i resetu buttonem), **„Kształt dnia”** / **„Day shape”**, **„Skupienie”** / **„Focus”** (w tym **„Długość odcinków pracy”** / **„Work segment length”**), **„Porównanie okresów”** / **„Period comparison”**, **„Gotowość rozliczenia”** / **„Settlement readiness”**; etykieta kubełka tygodnia **„tydzień od DD.MM.RRRR do DD.MM.RRRR”** / **„week from DD.MM.RRRR to DD.MM.RRRR”**; widok `/admin`: nav / PageHead **„Admin”** w obu językach, kolumny **„Użytkownik”** / **„User”**, **„Liczba projektów”** / **„Project count”**, **„Liczba godzin”** / **„Hours”**, **„Data rejestracji”** / **„Registration date”**), etykiety (w tym **„Łącznie”** na `/home`, kontrolki paginacji Interwałów dobowych, etykiety praca·przerwy przy projekcie w „Statystykach dziennych”), toasty UI, tytuły zakładek (`metadata.title`), login `/`. Etykiety zdjętych boxów KPI **nie** są treścią `/stats`; **„Czas pracy”** / **„Przerwy”** mogą zostać przy seriach wykresów. Znane `code` z envelope API mapowane na klucze i18n po stronie UI; surowy tekst z API **nie** jest kanonem tłumaczenia. Nazwy projektów / tasków / pracodawców **bez** tłumaczenia.
 
 **Poza zakresem i18n:** treść wprowadzona przez użytkownika (nazwy projektów, tasków, notatki, input) — **bez** tłumaczenia i bez wrzucania do katalogu message.
 
@@ -242,4 +250,4 @@ Dwujęzyczny chrome aplikacji: locale **`pl`** i **`en`**. Biblioteka produktowa
 
 ## Poza v1
 
-Osobny brand book PDF, unit testy komponentów, RBAC; dodatkowe locale poza `pl`/`en`; tłumaczenie treści użytkownika; formaty eksportu inne niż `.xlsx`; polling / WebSocket jako kanon feedu `/home`; live Google przy liście `/sheets`.
+Osobny brand book PDF, unit testy komponentów, RBAC jako system ról; dodatkowe locale poza `pl`/`en`; tłumaczenie treści użytkownika; formaty eksportu inne niż `.xlsx`; polling / WebSocket jako kanon feedu `/home`; live Google przy liście `/sheets`. Widok `/admin` dla jednego administratora instancji — **w zakresie**.

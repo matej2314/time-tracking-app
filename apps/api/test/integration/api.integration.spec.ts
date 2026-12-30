@@ -178,7 +178,9 @@ describe("API integration", () => {
     expect(body.user.id.length).toBeGreaterThan(0);
     expect(typeof body.user.hasSheetsCredential).toBe("boolean");
     const userKeys = Object.keys(body.user).sort();
-    expect(userKeys).toEqual(["hasSheetsCredential", "id", "login"].sort());
+    expect(userKeys).toEqual(
+      ["hasSheetsCredential", "id", "isAdmin", "login"].sort(),
+    );
     expect(JSON.stringify(body)).not.toMatch(/googleRefreshToken/i);
   });
 

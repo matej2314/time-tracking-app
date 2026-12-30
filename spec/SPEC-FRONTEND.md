@@ -1,7 +1,7 @@
 ---
-wersja: 49
+wersja: 51
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-21
+data_modyfikacji: 2026-12-30
 ---
 
 # SPEC — Frontend / UX
@@ -12,7 +12,7 @@ Norma implementacji UI wg `docs/frontend_ux.md` (design system mockup 1 + zachow
 
 ## Wymagania
 
-F-1. Trasy App Router: `/` (login), `/home` (PageHead + tracking + Ribbon + zwijane „Statystyki dzienne” [Łącznie + paski work/pause; duration `HH:MM:SS`] + zwijane „Interwały dobowe” / spine + paginacja UI), `/employers` (opcjonalne `note`), `/projects` (lista ze `stack`/GitHub), `/sheets` (PageHead Aktywne/Wszystkie + tabela + empty states credential), `/stats` (układ analityczny, tylko odczyt, **cztery** zwijane sekcje wykresów — F-23), `/summary` (PageHead + „Wyczyść filtry” + zwijane „Statystyki” filter-aware + tabela z wyróżnikami / „Skocz do strony”), `/export`. Ścieżki bez prefixu = locale **`pl`**; wariant **`en`** = prefix `/en` (F-22). Kolejność raila po zalogowaniu: `/home`, `/employers`, `/projects`, `/sheets`, `/stats`, `/summary`, `/export`.
+F-1. Trasy App Router: `/` (login), `/home` (PageHead + tracking + Ribbon + zwijane „Statystyki dzienne” [Łącznie + paski work/pause; duration `HH:MM:SS`] + zwijane „Interwały dobowe” / spine + paginacja UI), `/employers` (opcjonalne `note`), `/projects` (lista ze `stack`/GitHub), `/sheets` (PageHead Aktywne/Wszystkie + tabela + empty states credential), `/stats` (układ analityczny, tylko odczyt, **cztery** zwijane sekcje wykresów — F-23), `/summary` (PageHead + „Wyczyść filtry” + zwijane „Statystyki” filter-aware + tabela z wyróżnikami / „Skocz do strony”), `/export`, `/admin` (tabela użytkowników, tylko odczyt — F-24; tylko gdy `isAdmin`). Ścieżki bez prefixu = locale **`pl`**; wariant **`en`** = prefix `/en` (F-22), w tym `/en/admin`. Kolejność raila po zalogowaniu: `/home`, `/employers`, `/projects`, `/sheets`, `/stats`, `/summary`, `/export`; gdy `isAdmin` — dodatkowo `/admin` na końcu.
 
 Zmiana względem: wcześniejsze F-1 z zestawem `/`, `/home`, `/employers`, `/projects`, `/summary` bez `/export` i `/sheets` oraz bez feedu/mutacji na tych trasach.
 
@@ -27,6 +27,8 @@ Zmiana względem: wcześniejsze F-1 z zestawem `/`, `/home`, `/employers`, `/pro
 **Zmiana względem:** F-1 `/stats` = układ analityczny F-23 bez grupowania sekcji. Obowiązuje ten sam układ F-23 ze zwijanymi sekcjami wykresów wg `docs/frontend_ux.md`.
 
 **Zmiana względem:** F-1 trzy zwijane sekcje na `/stats`. Obowiązuje **cztery** zwijane sekcje wykresów (F-23) wg `docs/frontend_ux.md`.
+
+**Zmiana względem:** F-1 bez `/admin`. Obowiązuje trasa `/admin` (F-24) i warunkowa pozycja raila wg `docs/frontend_ux.md`.
 
 F-2. BFF wyłącznie w `app/api`: Zod + proxy; **zero** reguł domenowych trackingu / syncu.
 
@@ -126,11 +128,13 @@ F-12. `/sheets`: **PageHead** (Aktywne = `meta.totalActive` / liczba `active`; W
 
 **Zmiana względem:** F-12 bez PageHead / kolumny „Wiersze” / empty states credential. Obowiązuje kontrakt powyżej.
 
-F-13. Shell = **rail boczny** (otwarty/zwinięty; pamięć `localStorage`) z linkami do `/home`, `/employers`, `/projects`, `/sheets`, `/stats`, `/summary`, `/export` + brand (F-17) + **menu użytkownika** (F-18). Motyw wyłącznie przez menu (F-5 / F-18). **Bez** slim top bara jako kanonu nawigacji.
+F-13. Shell = **rail boczny** (otwarty/zwinięty; pamięć `localStorage`) z linkami do `/home`, `/employers`, `/projects`, `/sheets`, `/stats`, `/summary`, `/export` + brand (F-17) + **menu użytkownika** (F-18). Gdy `GET /auth/me` zwraca `isAdmin: true` — dodatkowo pozycja **„Admin”** (`/admin`, `/en/admin`) na końcu nav; dla pozostałych brak pozycji. Motyw wyłącznie przez menu (F-5 / F-18). **Bez** slim top bara jako kanonu nawigacji.
 
 **Zmiana względem:** F-13 slim top bar + logo w top barze. Obowiązuje rail boczny wg `docs/frontend_ux.md` / mockupu 1.
 
 **Zmiana względem:** F-13 bez `/stats` oraz kolejność sześciu widoków. Obowiązuje siedem widoków w kolejności F-1 / `docs/frontend_ux.md`.
+
+**Zmiana względem:** F-13 bez pozycji **„Admin”**. Obowiązuje ósma pozycja tylko przy `isAdmin`; etykieta **„Admin”** w obu językach.
 
 F-15. Ephemeralne komunikaty sukcesu/błędu w UI (auth login/register, tracking w tym 403, katalog, summary, export, sheets w tym **`?sheets_oauth=`**, **ręczne Dodaj / Usuń interwału** z `/home` **oraz** Usuń Interval z `/summary`, **błąd odczytu `/stats`**) idą przez **Sonner** (shadcn; `Toaster` w shellu / root layout). Loading / empty list / etykiety pól oraz statyczny hint polityki hasła pozostają lokalnie w widoku — nie są toastami.
 
@@ -140,7 +144,7 @@ F-16. Na `/` pola **hasło (login)**, **hasło (register)** i **powtórz hasło*
 
 F-17. Brand w **railu** (po zalogowaniu): poza `/home` → nawigacja do `/home`; na `/home` brand widoczny **bez** nawigacji do innej trasy.
 
-F-18. Menu użytkownika w **railu**: trigger = ikona użytkownika (iconify) + login/e-mail zalogowanego (z **`GET /auth/me`** przez BFF / layout — w tym `hasSheetsCredential` dla F-12) + animowana strzałka (otwarty/zamknięty). Dropdown w kolejności: **switch motywu** (off = `dark`, on = `light`; pod switchem tekst `dark` / `light`; **bez** labela „Motyw”) → **język** (switcher `pl` / `en`, F-22) → **Klucze API** (**aktywne** — otwiera modal zarządzania) → **Połącz z Sheets** → **Wyloguj**. Semantyka Sheets / logout bez zmian — lokalizacja w railu; ta sama akcja OAuth co CTA empty `/sheets` (F-12). Motyw wyłącznie w tym menu (F-5).
+F-18. Menu użytkownika w **railu**: trigger = ikona użytkownika (iconify) + login/e-mail zalogowanego (z **`GET /auth/me`** przez BFF / layout — w tym `hasSheetsCredential` dla F-12 oraz `isAdmin` dla F-13 / F-24) + animowana strzałka (otwarty/zamknięty). Dropdown w kolejności: **switch motywu** (off = `dark`, on = `light`; pod switchem tekst `dark` / `light`; **bez** labela „Motyw”) → **język** (switcher `pl` / `en`, F-22) → **Klucze API** (**aktywne** — otwiera modal zarządzania) → **Połącz z Sheets** → **Wyloguj**. Semantyka Sheets / logout bez zmian — lokalizacja w railu; ta sama akcja OAuth co CTA empty `/sheets` (F-12). Motyw wyłącznie w tym menu (F-5).
 
 **Zmiana względem:** F-18 z kolejnością bez pozycji języka (motyw → Klucze API → …). Obowiązuje język po motywie, przed Klucze API — wg `docs/frontend_ux.md`.
 
@@ -160,9 +164,13 @@ F-18. Menu użytkownika w **railu**: trigger = ikona użytkownika (iconify) + lo
 
 **Zmiana względem:** F-18 z formularzem nazwy + „Wygeneruj klucz” widocznymi od otwarcia oraz inputem po create. Obowiązuje trzy stany: lista (**Dodaj** / **Zamknij**) → create (input + **Wygeneruj klucz**) → reveal (plaintext + **Kopiuj** + **Zapisz** bez formularza).
 
-F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu) — wartości z katalogu tłumaczeń wg aktywnego locale (F-22). Kanon `pl`: `/home` → `Tracking - Tracking App`; `/employers` → `Pracodawcy = Tracking App`; `/projects` → `Projekty = Tracking App`; `/summary` → `Podsumowanie = Tracking App`; `/stats` → `Statystyki = Tracking App`; `/export` → `Eksport = Tracking App`; `/sheets` → `Arkusze = Tracking App`. Szablon `{Widok} = Tracking App`; wyjątek `/home` jak wyżej. EN `/stats` → `Stats = Tracking App`. Trasa `/` **poza** tym wymaganiem tytułów (teksty loginu z katalogu — F-22). Norma dotyczy wyłącznie tytułu zakładki — **bez** wymogu zmiany widocznych `<h1>` ani etykiet nav poza i18n.
+F-19. Document title (`metadata.title`) dla tras `(app)` z F-1 (po zalogowaniu) — wartości z katalogu tłumaczeń wg aktywnego locale (F-22). Kanon `pl`: `/home` → `Tracking - Tracking App`; `/employers` → `Pracodawcy - Tracking App`; `/projects` → `Projekty - Tracking App`; `/summary` → `Podsumowanie - Tracking App`; `/stats` → `Statystyki - Tracking App`; `/export` → `Eksport - Tracking App`; `/sheets` → `Arkusze - Tracking App`; `/admin` → `Admin - Tracking App`. Szablon `{Widok} - Tracking App`; wyjątek `/home` jak wyżej. EN `/stats` → `Stats - Tracking App`. EN `/admin` → `Admin - Tracking App`. Trasa `/` **poza** tym wymaganiem tytułów (teksty loginu z katalogu — F-22). Norma dotyczy wyłącznie tytułu zakładki — **bez** wymogu zmiany widocznych `<h1>` ani etykiet nav poza i18n.
 
 **Zmiana względem:** brak wymogu document title w SPEC-FRONTEND. Obowiązuje kanon z `docs/frontend_ux.md` + locale.
+
+**Zmiana względem:** F-19 bez tytułu `/admin`. Obowiązuje `Admin - Tracking App` (PL i EN) wg `docs/frontend_ux.md`.
+
+**Zmiana względem:** F-19 z separatorem ` = ` w szablonie i tytułach. Obowiązuje ` - ` wg `docs/frontend_ux.md`.
 
 F-20. **Bramki sesji UI** (`/` i layout `(app)`) — ta sama polityka co `SPEC-BEZPIECZENSTWO.md` F-11 / `docs/frontend_ux.md` / `docs/auth_security.md`:
 
@@ -178,11 +186,11 @@ F-20. **Bramki sesji UI** (`/` i layout `(app)`) — ta sama polityka co `SPEC-B
 
 **Zmiana względem:** brzmienie pozwalające (implicit) wejść do apki / `/home` po samym `has(tt_access|tt_refresh)`. Obowiązuje walidacja / odnowienie + clear przy fail.
 
-F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home` (w tym `/stats`): powierzchnia `position: fixed` w **prawym dolnym** rogu viewportu — info o segmencie + sterowanie trackingiem. **Brak** boxa na `/` oraz na `/home` (także w idle). Semantyka boxa **bez zmian**; wizualnie dopasowany do DS mockupu 1 (connected controls jak F-3) — **bez** unieważniania tej normy.
+F-21. **Pływający box interwału** na trasach `(app)` **poza** `/home` (w tym `/stats` i `/admin`): powierzchnia `position: fixed` w **prawym dolnym** rogu viewportu — info o segmencie + sterowanie trackingiem. **Brak** boxa na `/` oraz na `/home` (także w idle). Semantyka boxa **bez zmian**; wizualnie dopasowany do DS mockupu 1 (connected controls jak F-3) — **bez** unieważniania tej normy.
 
 **Zmiana względem:** F-21 bez jawnej trasy `/stats`. Obowiązuje box także na `/stats` (trasa `(app)` poza `/home`).
 
-F-22. **Język UI (i18n):** locale **`pl`** i **`en`**; biblioteka **`next-intl`**; pliki `apps/frontend/locale/pl.json` oraz `apps/frontend/locale/en.json`. Routing: `localePrefix: 'as-needed'` (`pl` bez prefixu; `en` → `/en/...`). Preferencja początkowa: język przeglądarki; brak bezpośredniego wsparcia → **`en`**. Persystencja: cookie next-intl; **bez** pola języka w profilu API. Switcher w menu użytkownika (F-18). Po migracji: **zakaz** hardcodu copy UI poza katalogiem (chrome, etykiety — w tym **„Łącznie”**, kontrolki paginacji Interwałów dobowych, etykiety praca·przerwy przy projekcie — toasty UI, login `/`, `metadata.title`). Znane envelope `code` → klucze i18n po stronie UI; surowy message API **nie** jest kanonem tłumaczenia. **Poza tą normą:** tłumaczenie treści użytkownika (nazwy projektów/tasków, notatki, input).
+F-22. **Język UI (i18n):** locale **`pl`** i **`en`**; biblioteka **`next-intl`**; pliki `apps/frontend/locale/pl.json` oraz `apps/frontend/locale/en.json`. Routing: `localePrefix: 'as-needed'` (`pl` bez prefixu; `en` → `/en/...`). Preferencja początkowa: język przeglądarki; brak bezpośredniego wsparcia → **`en`**. Persystencja: cookie next-intl; **bez** pola języka w profilu API. Switcher w menu użytkownika (F-18). Po migracji: **zakaz** hardcodu copy UI poza katalogiem (chrome, etykiety — w tym **„Łącznie”**, kontrolki paginacji Interwałów dobowych, etykiety praca·przerwy przy projekcie, etykiety `/admin` z F-24 — toasty UI, login `/`, `metadata.title`). Znane envelope `code` → klucze i18n po stronie UI; surowy message API **nie** jest kanonem tłumaczenia. **Poza tą normą:** tłumaczenie treści użytkownika (nazwy projektów/tasków, notatki, input).
 
 **Zmiana względem:** UI „tylko PL” / i18n w „Poza zakresem” SPEC-FRONTEND. Obowiązuje PL/EN + katalog + switcher wg `docs/frontend_ux.md`.
 
@@ -224,12 +232,16 @@ F-23. Widok **`/stats`** (PL **„Statystyki”**, EN **„Stats”**): układ a
 
 **Zmiana względem:** F-23 bez normy kolorów serii tych wykresów. Obowiązuje kontrast etykiet i serii: ten sam kolor znacznika, etykiety i fill albo stroke; teal / gold / rose na trzech wykresach słupkowych; paleta projektów na dwóch wykresach godzin; light i dark; WCAG 2.2 AA.
 
+F-24. Widok **`/admin`** (PL / EN **„Admin”**): **tylko odczyt**. **PageHead**. Dane wyłącznie z BFF → `GET /statistics/admin` (`SPEC-KOMUNIKACJA.md` F-19). Tabela wszystkich użytkowników (z adminem), od najnowszej rejestracji; bez filtrów, sortowania przez użytkownika i paginacji. Kolumny i klucze i18n PL / EN: **„Użytkownik”** / **„User”** (`email`); **„Liczba projektów”** / **„Project count”** (`projectCount`); **„Liczba godzin”** / **„Hours”** (`workMs` → godziny z **1** miejscem po przecinku); **„Data rejestracji”** / **„Registration date”** (dzień `registeredAt` w `Europe/Warsaw`). Stany: ładowanie, pusty, błąd (toast; bez cichego blanku). Wąski ekran: tabela czytelna (scroll kontenera albo równoważny układ). Pozycja raila tylko przy `isAdmin` (F-13). Zalogowany nie-admin, który wejdzie na `/admin` → **404**. Ukrycie menu **nie** zastępuje 404 ani autoryzacji API. UI **nie** składa tabeli z innych list ani z F-23. Pływający box: tak (F-21). Loginy bez tłumaczenia.
+
+**Zmiana względem:** brak F-24 / brak trasy `/admin`. Obowiązuje F-24 wg `docs/frontend_ux.md`.
+
 ## Norma implementacji
 
 ### Wzorce i decyzje
 
 - Hooki do stanu i wywołań BFF; typy w `*.types.ts`.
-- Shell: **rail** z nav do siedmiu widoków + brand (F-17) + menu użytkownika (F-18; DS mockup 1); na trasach `(app)` poza `/home` — pływający box interwału (F-21).
+- Shell: **rail** z nav do siedmiu widoków + brand (F-17) + menu użytkownika (F-18; DS mockup 1); przy `isAdmin` dodatkowo **„Admin”** (F-13 / F-24); na trasach `(app)` poza `/home` — pływający box interwału (F-21).
 - PageHead / Ribbon / spine / connected controls / bar chart — wzorce z `mockups/1/` i `docs/frontend_ux.md`.
 - Pływający box (F-21): montaż w shellu / layoutcie app; widoczność wg trasy; `sessionStorage` expand/collapse; te same komendy BFF co panel `/home`.
 - Bramki `/` i `(app)`: wspólna definicja sesji ważnej / martwej; clear przy fail; cele `/home` vs `/` (F-20).
@@ -244,6 +256,7 @@ F-23. Widok **`/stats`** (PL **„Statystyki”**, EN **„Stats”**): układ a
 - Interwały dobowe / Ribbon details: czas trwania **`HH:MM:SS`**; zakres zegarowy spine bez wymogu sekund.
 - Statystyki na `/summary`: odczyt `GET /statistics/summary` przez BFF z filtrami treściowymi listy; stary wzorzec paska (tylko `work`); collapse lokalny; refetch przy zmianie filtrów treściowych oraz po Usuń Interval (F-4); ukrycie przy pustym agregacie w zakresie; wyróżniki (separatory + gradient) wg F-4; **bez** parity układu z F-10.
 - Widok `/stats` (F-23): odczyt `GET /statistics/stats` przez BFF; filtry + default miesiąca; cztery zwijane sekcje wykresów (start: otwarta **„Statystyki ogólne”**); ziarno i zwijanie lokalne z payloadu; read-only; duration `HH:MM:SS`.
+- Widok `/admin` (F-24): odczyt `GET /statistics/admin` przez BFF; tabela read-only; godziny z 1 miejscem po przecinku; dzień rejestracji w `Europe/Warsaw`.
 - Usuń Interval na `/summary`: ten sam endpoint co F-10; modal + toast; refresh listy — bez wymogu `DELETE /tracking`; Usuń do prawej na `&lt; md`.
 - Start trackingu: opcjonalny select aktywnych tasków; resume bez wyboru taska.
 - Linia kontekstu pod licznikiem (F-3): opcjonalny blok nazwy taska z `taskId` stanu panelu; bez odczytu taska z payloadu sesji.
@@ -309,6 +322,9 @@ F-23. Widok **`/stats`** (PL **„Statystyki”**, EN **„Stats”**): układ a
 - Ignorować WCAG 2.2 AA (kontrast / fokus / etykiety) w light lub dark (F-6a).
 - Hardcodować copy UI poza `apps/frontend/locale/{pl,en}.json` po migracji i18n (F-22).
 - Traktować surowy message z envelope API jako kanon tekstu UI zamiast mapowania znanych `code` → klucze i18n (F-22).
+- Pokazywać pozycję **„Admin”** albo treść `/admin` bez `isAdmin: true` (F-13 / F-24).
+- Składać tabelę `/admin` z list kont albo z `GET /statistics/stats` zamiast `GET /statistics/admin` (F-24).
+- Wprowadzać filtry, paginację albo mutacje na `/admin` (F-24).
 - Tłumaczyć treść użytkownika (nazwy projektów/tasków, notatki, input) albo wrzucać ją do katalogu message (F-22).
 - Trzymać równoległy katalog tłumaczeń UI w api/worker albo pole języka w profilu API (F-22).
 
@@ -322,7 +338,7 @@ F-23. Widok **`/stats`** (PL **„Statystyki”**, EN **„Stats”**): układ a
 
 ## Kryteria akceptacji
 
-- [ ] Zalogowany user nawiguje `/home` ↔ `/employers` ↔ `/projects` ↔ `/sheets` ↔ `/stats` ↔ `/summary` ↔ `/export` przez **rail** (kolejność F-1 / F-13).
+- [ ] Zalogowany user nawiguje `/home` ↔ `/employers` ↔ `/projects` ↔ `/sheets` ↔ `/stats` ↔ `/summary` ↔ `/export` przez **rail** (kolejność F-1 / F-13). Przy `isAdmin` w railu jest też **„Admin”**; bez `isAdmin` pozycji brak, wejście na `/admin` → 404.
 - [ ] Pause/resume resetuje widoczny licznik segmentu; `/home` ma PageHead, connected controls, Ribbon, zwijany blok „Statystyki dzienne” (Łącznie → Czas pracy → Przerwy → Udział przerw; paski projektów work/pause 13px z łącznie na końcu i praca/przerwy pod pracodawcą; ukryty przy pustej dobie; metryki z BFF/`GET /statistics/day`; refetch po SSE) oraz zwijany blok „Interwały dobowe” w układzie spine (SSE, newest-first; domyślnie zwinięty; paginacja client-side 10/strona + clamp).
 - [ ] `/summary`: „Wyczyść filtry” + „Skocz do strony” (lub równoważne); zmienia stronę i `pageSize` z widocznym efektem; Usuń widoczny na zamkniętym Interval, brak na otwartym; Usuń → modal → toast; po sukcesie lista i „Statystyki” spójne; zwijany blok „Statystyki” ze **starym** paskiem (tylko `work` — bez parity F-10); etykiety „Czas pracy” / „Przerwy” / „Projekty”; stats reagują na filtry treściowe (nie na `page`/`pageSize`); separatory okresów zawsze ON; gradient OFF przy filtrze `projectId`; na `&lt; md` Usuń do prawej.
 - [ ] `/export` generuje `.xlsx`; `/sheets`: PageHead Aktywne/Wszystkie; tabela z kolumną „Wiersze” (archived = „—”); empty bez credentiala vs pusta lista; zmiana `pageSize` / strony ma efekt; UI zawsze wysyła `page`+`pageSize`; po Usuń refresh z regułą pustej strony; toast `sheets_oauth`.
@@ -351,7 +367,7 @@ F-23. Widok **`/stats`** (PL **„Statystyki”**, EN **„Stats”**): układ a
 - [ ] Shell = rail (nie slim top bar); menu użytkownika z kolejnością: switch motywu → język → Klucze API (aktywne → modal) → Połącz z Sheets → Wyloguj; bez osobnego toggle motywu poza menu.
 - [ ] i18n (F-22): `pl` bez prefixu URL, `en` z `/en`; switcher zmienia locale + cookie; copy UI z `locale/*.json` (w tym „Łącznie”, paginacja Interwałów, etykiety praca·przerwy); treść użytkownika nietłumaczona; znane envelope `code` mapowane na klucze i18n.
 - [ ] Modal „Klucze API”: start = lista / „Brak kluczy API” + Dodaj + Zamknij; po Dodaj = input + Wygeneruj klucz; po create = lista + plaintext + Kopiuj + Zapisz (bez formularza); przy 3 kluczach bez Dodaj + komunikat limitu.
-- [ ] Siedem tras `(app)` ma `metadata.title` zgodny z F-19 / `docs/frontend_ux.md` (w tym wyjątek `/home` oraz `/stats`).
+- [ ] Trasy `(app)` mają `metadata.title` zgodny z F-19 / `docs/frontend_ux.md` (w tym wyjątek `/home`, `/stats` oraz `/admin` → `Admin - Tracking App`).
 - [ ] `/stats` (F-23): PageHead; filtry + „Wyczyść filtry”; default bieżący miesiąc `Europe/Warsaw`; pięć KPI („Czas pracy”, „Klienci / projekt własny / bez pracodawcy”, „Mediana odcinka pracy”, „Dni z pracą”, „Praca bez taska”) nad sekcjami; cztery zwijane sekcje „Statystyki ogólne” (start: otwarta; trzy wykresy: liczba projektów u pracodawcy, godziny pracodawcy, godziny projektu) → „Statystyki czasu” → „Charakterystyka pracy” → „Statystyki porównawcze” (start: zwinięte); otwarcie jednej zamyka pozostałe; brak zapisu stanu sekcji w `localStorage`; bloki sekcji 2–4 w kolejności „Podział czasu pracy” → „Przepływ czasu” → „Kiedy pracuję” (heatmapa tygodnia albo widok jednego dnia oraz kalendarz „Regularność”; klik dnia z pracą → dwa wiersze „Praca” / „Przerwa” i button resetu; reset buttonem do heatmapy tygodnia; ponowny klik tego samego dnia zostaje w widoku dnia; button tylko po kliku etykiety dnia z pracą, nie po samej zmianie filtrów; jeśli po filtrze dzień nadal ma `work` — dzień i button zostają; gdy dzień nie ma `work` — heatmapa tygodnia i button znika; dni bez pracy nieklikalne; filtry dat bez zmian; payload bez zmian) → „Kształt dnia” → „Skupienie” → „Porównanie okresów” (ukryte bez `from`/`to`; wtedy w sekcji porównawczej zostaje „Gotowość rozliczenia”) → „Gotowość rozliczenia”; heatmapa godzin odcinka; **bez** tabel jako treści i **bez** układu Fazy 41; ziarno i wybór dnia lokalne; duration `HH:MM:SS`; dane wyłącznie z BFF/`GET /statistics/stats`; UI nie liczy wykresów ogólnych z katalogu ani listy; empty zakresu przy katalogu albo historii zostawia „Statystyki ogólne”; katalog pusty i brak historii = cały widok empty bez sekcji; błąd → toast; pływający box; brak mutacji; na „Kształt dnia”, „Podział czasu pracy”, „Gotowość rozliczenia” / „Arkusze - synchronizacja”, „Pracodawca — godziny pracy” i „Projekt — godziny pracy” serie rozróżnialne (ten sam kolor znacznika, etykiety i fill albo stroke), w tym na liniach godzin.
 - [ ] Gate `/`: żywy access → `/home`; sam refresh → odnowienie, dopiero po sukcesie `/home`; fail → clear + login; brak auto-`/home` na samym `tt_refresh` (F-20).
 - [ ] Gate `(app)` spójny z F-20 / F-11: martwa sesja → clear → `/`; brak pętli redirectów.
@@ -359,10 +375,11 @@ F-23. Widok **`/stats`** (PL **„Statystyki”**, EN **„Stats”**): układ a
 - [ ] Tokeny / fonty zgodne z DS mockupu 1 (teal, Space Grotesk, Inter); terracotta / Sora **nie** obowiązują jako accent / display.
 - [ ] UI w pełni używalne w viewportach **320px** oraz **2560px+** (oraz typowych szerokościach pomiędzy): bez poziomego scrolla strony jako jedynego sposobu obsługi; rail/scrim i box działają w tym zakresie (F-6a).
 - [ ] Spełnione kryteria **WCAG 2.2 AA** dla kontrastu, widocznego fokusu i etykiet kontrolek w light i dark (F-6a).
+- [ ] `/admin` (F-24): admin widzi PageHead **„Admin”** i tabelę (Użytkownik, Liczba projektów, Liczba godzin z 1 miejscem po przecinku, Data rejestracji jako dzień `Europe/Warsaw`); dane z BFF/`GET /statistics/admin`; stany ładowanie / pusty / błąd; etykiety PL/EN z katalogu; nie-admin nie widzi pozycji menu i dostaje 404.
 
 ## Poza zakresem
 
-- Osobny brand book, RBAC; dodatkowe locale poza `pl`/`en`; tłumaczenie treści użytkownika; i18n API/worker jako SoT tekstów UI.
+- Osobny brand book, RBAC jako system ról; dodatkowe locale poza `pl`/`en`; tłumaczenie treści użytkownika; i18n API/worker jako SoT tekstów UI. Widok `/admin` dla jednego administratora (F-24) — **w zakresie**.
 - Visual regression / Storybook jako wymóg v1.
 - Edycja plików w `docs/mockups/` jako warunek zmiany układu.
 - Formaty eksportu inne niż `.xlsx`; polling / WebSocket jako kanon feedu `/home`.

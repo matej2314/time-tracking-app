@@ -360,3 +360,24 @@ describe("auth_me_has_sheets_credential_flag", () => {
     ).resolves.toBe(false);
   });
 });
+
+describe("auth_admin", () => {
+  const ADMIN = "Admin@example.com";
+  const serviceWith = (admin: string | undefined) =>
+    new AuthService(
+      {} as never,
+      noopApiKeys,
+      mockConfig({ JWT_SECRET: JWT_FOR_UNIT, ADMIN_EMAIL_ADDRESS: admin }),
+    );
+
+  it("matches only the exact login", () => {
+    const service = serviceWith(ADMIN);
+    expect(service.isAdmin(ADMIN)).toBe(true);
+    expect(service.isAdmin("admin@example.com")).toBe(false);
+  });
+
+  it("treats unset or empty variable as no admin", () => {
+    expect(serviceWith(undefined).isAdmin(ADMIN)).toBe(false);
+    expect(serviceWith("").isAdmin("")).toBe(false);
+  });
+});

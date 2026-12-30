@@ -1,7 +1,7 @@
 ---
-wersja: 11
+wersja: 12
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-13
+data_modyfikacji: 2026-12-30
 ---
 
 # Auth i bezpieczeństwo — Time Tracking App
@@ -24,7 +24,7 @@ Nie mylić: OAuth Sheets dla kont hasłowych **nie** loguje do UI; Google login 
 - JWT: access TTL **15m**, refresh TTL **7d**; claim `typ`: `access` | `refresh`.
 - Cookies httpOnly: `tt_access`, `tt_refresh`, path `/`.
 - Atrybuty (jak w kodzie): `sameSite: "lax"`; `secure` gdy `COOKIE_SECURE=true`.
-- Endpointy sesji: `POST /auth/login`, `/auth/refresh`, `/auth/logout`; odczyt tożsamości: **`GET /auth/me`** (wymaga ważnej sesji cookie **lub** Bearer) → `{ user: { id, login, hasSheetsCredential } }` — `hasSheetsCredential` informuje UI o **obecności** credentiala Sheets w DB (boolean); **bez** haseł, **bez** `googleRefreshToken` / ciphertext / plaintextu tokenów w odpowiedzi; używane m.in. przez shell (etykieta menu) oraz empty state `/sheets`.
+- Endpointy sesji: `POST /auth/login`, `/auth/refresh`, `/auth/logout`; odczyt tożsamości: **`GET /auth/me`** (wymaga ważnej sesji cookie **lub** Bearer) → `{ user: { id, login, hasSheetsCredential, isAdmin } }` — `hasSheetsCredential` informuje UI o **obecności** credentiala Sheets w DB (boolean); `isAdmin` liczone po stronie API (`User.login` dokładnie równy `ADMIN_EMAIL_ADDRESS`, porównanie rozróżnia wielkość liter; zmienna nieustawiona lub pusta → `false`); wartość zmiennej **nie** trafia do frontendu; **bez** haseł, **bez** `googleRefreshToken` / ciphertext / plaintextu tokenów w odpowiedzi; używane m.in. przez shell (etykieta menu, pozycja **„Admin”**) oraz empty state `/sheets`.
 - **Sesja ważna vs obecność cookie:** obecność `tt_access` / `tt_refresh` w jarze **nie** oznacza sesji ważnej. Sesja ważna = udowodniona tożsamość: ważny access (`GET /auth/me` OK) **albo** udane odnowienie przez refresh (BFF → Nest `/auth/refresh`, typowo Route Handler `refresh-redirect` z `Set-Cookie`). Sam `tt_refresh` wymaga odnowienia zanim BFF / layout uzna użytkownika za zalogowanego.
 - **Martwa sesja:** są cookies `tt_*`, ale nie da się ustalić tożsamości (`GET /auth/me` → 401) **i** odnowienie przez refresh się nie udaje (albo jest zablokowane one-shot bounce po nieudanym odzyskaniu). Przy martwej sesji / fail odnowienia BFF **musi** wyczyścić `tt_access`, `tt_refresh` oraz pomocnicze `tt_refresh_bounce`, potem dopiero pokazać logowanie (`/` / redirect na `/`).
 - **Happy path odnowienia:** wygasły access + **ważny** refresh → BFF odnawia sesję → dalsza praca w appce bez pętli redirectów.
@@ -36,7 +36,9 @@ Nie mylić: OAuth Sheets dla kont hasłowych **nie** loguje do UI; Google login 
 **Zmiana względem:** brak jawnego endpointu odczytu bieżącego użytkownika. Obowiązuje `GET /auth/me` przy ważnej sesji / Bearer.
 
 **Zmiana względem:** `/auth/me` bez sygnału o credentialu Sheets. Obowiązuje `hasSheetsCredential`; zakaz ekspozycji `googleRefreshToken` / ciphertext w odpowiedziach HTTP (w tym `/auth/me`).
-- **Rejestracja (production):** `POST /auth/register` — body: e-mail + hasło; konto od razu aktywne (bez potwierdzenia e-mail); **bez limitu** liczby użytkowników (kolejne rejestracje tworzą kolejne konta; konflikt tylko przy kolizji unikalnego e-mail/login). Endpoint aktywny **tylko** przy `NODE_ENV=production`; poza production niedostępny (dev bez zmian — seed / login jak dziś). Sukces rejestracji **nie** ustawia cookies; użytkownik loguje się osobno przez `POST /auth/login` albo Google login.
+
+**Zmiana względem:** `/auth/me` bez flagi administratora. Obowiązuje `isAdmin`; zakaz wysyłania `ADMIN_EMAIL_ADDRESS` do frontendu.
+- **Rejestracja (production):** `POST /auth/register` — body: e-mail + hasło; konto od razu aktywne (bez potwierdzenia e-mail); **bez limitu** liczby użytkowników (kolejne rejestracje tworzą kolejne konta; konflikt **409** przy kolizji unikalnego e-mail/login **oraz** gdy e-mail jest dokładnie równy `ADMIN_EMAIL_ADDRESS` — ta sama odpowiedź 409 co zajęty adres, bo rejestracja nie potwierdza e-maila). Endpoint aktywny **tylko** przy `NODE_ENV=production`; poza production niedostępny (dev bez zmian — seed / login jak dziś). Sukces rejestracji **nie** ustawia cookies; użytkownik loguje się osobno przez `POST /auth/login` albo Google login.
 - **Polityka hasła (tylko register):** hasło musi mieć długość **12–32** znaków oraz ≥1 cyfrę `0-9`, ≥1 wielką literę `A-Z` i ≥1 znak specjalny z listy ``!@#$%^&*()_+-=[]{}|;:,.<>?``. Alfabet liter/cyfr: tylko ASCII; klasy nie zastępują się nawzajem; znaki spoza listy specjalnych nie liczą się jako „specjalny”. **Bez** wymogu małej litery. API = SoT odrzucenia (przed hashem/zapisem); BFF może lustrzać te same reguły (jak mismatch haseł). Istniejące konta: bez wymuszonej zmiany hasła.
 - **`POST /auth/login`:** weryfikacja hasła jak dziś (hash / match) — **bez** rewalidacji złożoności; słabsze hasła istniejących kont nadal logują się. Login e-mail+hasło i register pozostają **pełnoprawnym fallbackiem** obok Google.
 
@@ -45,6 +47,19 @@ Nie mylić: OAuth Sheets dla kont hasłowych **nie** loguje do UI; Google login 
 **Zmiana względem:** brak reguł złożoności hasła przy register. Obowiązuje: polityka 12–32 + klasy wyłącznie przy `POST /auth/register`; login bez tej walidacji.
 
 **Zmiana względem:** „Google login UI poza v1”. Obowiązuje: Google OAuth login UI w **production** (cookies `tt_*`); niedostępny poza production.
+
+**Zmiana względem:** konflikt rejestracji wyłącznie przy kolizji unikalnego e-mail/login. Obowiązuje także odrzucenie adresu admina tą samą odpowiedzią **409**.
+
+## Administrator instancji
+
+- Admin = konto, którego `User.login` jest **dokładnie** równy `ADMIN_EMAIL_ADDRESS`; porównanie rozróżnia wielkość liter. Brak osobnej tabeli ról.
+- Zmienna nieustawiona lub pusta → nikt nie jest adminem; aplikacja startuje normalnie.
+- Przed ustawieniem zmiennej operator sprawdza, że konto o tym adresie należy do administratora albo nie istnieje. W production konto admina powstaje przed ustawieniem zmiennej albo przez logowanie Google (kolejność: `deployment.md`).
+- Poza production (brak rejestracji i logowania Google) adminem jest istniejące konto, którego `login` zgadza się ze zmienną.
+- `GET /statistics/admin`: sesja **wyłącznie** z cookie. Brak sesji lub `Authorization: Bearer` → **401**; zalogowany nie-admin → **403**. Autoryzacja egzekwowana w API; ukrycie menu nie wystarcza.
+- To **jawny wyjątek** od izolacji per `userId` i od „RBAC poza zakresem”: jeden admin, bez systemu ról, tylko agregaty widoku `/admin`.
+
+**Zmiana względem:** brak roli administratora; RBAC poza v1 bez wyjątku. Obowiązuje pojedynczy admin wg powyżej.
 
 ## Bearer (MCP / API)
 
@@ -79,4 +94,4 @@ Nie mylić: OAuth Sheets dla kont hasłowych **nie** loguje do UI; Google login 
 
 ## Poza v1
 
-MFA, RBAC, multi-tenancy SaaS, rate limit logowania, Sentry; rotacja / TTL / scopes / rate limit per klucz API.
+MFA, RBAC jako system ról (wielu adminów, uprawnienia, zarządzanie użytkownikami), multi-tenancy SaaS, rate limit logowania, Sentry; rotacja / TTL / scopes / rate limit per klucz API. Jeden administrator instancji i odczyt `/admin` — **w zakresie** (`dokumentacja_koncepcyjna.md`).
