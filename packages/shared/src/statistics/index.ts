@@ -193,6 +193,10 @@ export type AdminStatisticsUser = {
   email: string;
   projectCount: number;
   workMs: number;
+  /** ISO-8601 UTC; koniec najpóźniejszego zamkniętego `work` */
+  lastActivityAt: string | null;
+  /** ISO-8601 UTC; start niezatrzymanej sesji */
+  openSessionStartedAt: string | null;
   /** ISO-8601 UTC */
   registeredAt: string;
 };

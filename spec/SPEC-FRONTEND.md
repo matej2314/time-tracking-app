@@ -1,5 +1,5 @@
 ---
-wersja: 51
+wersja: 52
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-30
 ---
@@ -232,9 +232,11 @@ F-23. Widok **`/stats`** (PL **„Statystyki”**, EN **„Stats”**): układ a
 
 **Zmiana względem:** F-23 bez normy kolorów serii tych wykresów. Obowiązuje kontrast etykiet i serii: ten sam kolor znacznika, etykiety i fill albo stroke; teal / gold / rose na trzech wykresach słupkowych; paleta projektów na dwóch wykresach godzin; light i dark; WCAG 2.2 AA.
 
-F-24. Widok **`/admin`** (PL / EN **„Admin”**): **tylko odczyt**. **PageHead**. Dane wyłącznie z BFF → `GET /statistics/admin` (`SPEC-KOMUNIKACJA.md` F-19). Tabela wszystkich użytkowników (z adminem), od najnowszej rejestracji; bez filtrów, sortowania przez użytkownika i paginacji. Kolumny i klucze i18n PL / EN: **„Użytkownik”** / **„User”** (`email`); **„Liczba projektów”** / **„Project count”** (`projectCount`); **„Liczba godzin”** / **„Hours”** (`workMs` → godziny z **1** miejscem po przecinku); **„Data rejestracji”** / **„Registration date”** (dzień `registeredAt` w `Europe/Warsaw`). Stany: ładowanie, pusty, błąd (toast; bez cichego blanku). Wąski ekran: tabela czytelna (scroll kontenera albo równoważny układ). Pozycja raila tylko przy `isAdmin` (F-13). Zalogowany nie-admin, który wejdzie na `/admin` → **404**. Ukrycie menu **nie** zastępuje 404 ani autoryzacji API. UI **nie** składa tabeli z innych list ani z F-23. Pływający box: tak (F-21). Loginy bez tłumaczenia.
+F-24. Widok **`/admin`** (PL / EN **„Admin”**): **tylko odczyt**. **PageHead**. Dane wyłącznie z BFF → `GET /statistics/admin` (`SPEC-KOMUNIKACJA.md` F-19). Tabela wszystkich użytkowników (z adminem), od najnowszej rejestracji; bez filtrów, sortowania przez użytkownika i paginacji. Kolumny i klucze i18n PL / EN: **„Użytkownik”** / **„User”** (`email`); **„Liczba projektów”** / **„Project count”** (`projectCount`); **„Praca łącznie (h)”** / **„Total work (h)”** (klucz `colHours`; `workMs` → godziny z **1** miejscem po przecinku); **„Ostatnia aktywność”** / **„Last activity”** (klucz `colLastActivity`, między godzinami a datą rejestracji; komórka: **„sesja otwarta od {data}”** / **„session open since {date}”** gdy `openSessionStartedAt` nie jest `null`, w przeciwnym razie dzień `lastActivityAt`, w przeciwnym razie **„—”**; dzień w `Europe/Warsaw`); **„Data rejestracji”** / **„Registration date”** (dzień `registeredAt` w `Europe/Warsaw`). Stany: ładowanie, pusty, błąd (toast; bez cichego blanku). Wąski ekran: tabela czytelna (scroll kontenera albo równoważny układ). Pozycja raila tylko przy `isAdmin` (F-13). Zalogowany nie-admin, który wejdzie na `/admin` → **404**. Ukrycie menu **nie** zastępuje 404 ani autoryzacji API. UI **nie** składa tabeli z innych list ani z F-23. Pływający box: tak (F-21). Loginy bez tłumaczenia.
 
 **Zmiana względem:** brak F-24 / brak trasy `/admin`. Obowiązuje F-24 wg `docs/frontend_ux.md`.
+
+**Zmiana względem:** F-24 z czterema kolumnami i nagłówkiem „Liczba godzin” / „Hours”. Obowiązuje pięć kolumn i nagłówek „Praca łącznie (h)” / „Total work (h)” wg `docs/frontend_ux.md`.
 
 ## Norma implementacji
 
@@ -256,7 +258,7 @@ F-24. Widok **`/admin`** (PL / EN **„Admin”**): **tylko odczyt**. **PageHead
 - Interwały dobowe / Ribbon details: czas trwania **`HH:MM:SS`**; zakres zegarowy spine bez wymogu sekund.
 - Statystyki na `/summary`: odczyt `GET /statistics/summary` przez BFF z filtrami treściowymi listy; stary wzorzec paska (tylko `work`); collapse lokalny; refetch przy zmianie filtrów treściowych oraz po Usuń Interval (F-4); ukrycie przy pustym agregacie w zakresie; wyróżniki (separatory + gradient) wg F-4; **bez** parity układu z F-10.
 - Widok `/stats` (F-23): odczyt `GET /statistics/stats` przez BFF; filtry + default miesiąca; cztery zwijane sekcje wykresów (start: otwarta **„Statystyki ogólne”**); ziarno i zwijanie lokalne z payloadu; read-only; duration `HH:MM:SS`.
-- Widok `/admin` (F-24): odczyt `GET /statistics/admin` przez BFF; tabela read-only; godziny z 1 miejscem po przecinku; dzień rejestracji w `Europe/Warsaw`.
+- Widok `/admin` (F-24): odczyt `GET /statistics/admin` przez BFF; tabela read-only; praca łącznie w godzinach z 1 miejscem po przecinku; ostatnia aktywność (otwarta sesja / dzień / „—”) i dzień rejestracji w `Europe/Warsaw`.
 - Usuń Interval na `/summary`: ten sam endpoint co F-10; modal + toast; refresh listy — bez wymogu `DELETE /tracking`; Usuń do prawej na `&lt; md`.
 - Start trackingu: opcjonalny select aktywnych tasków; resume bez wyboru taska.
 - Linia kontekstu pod licznikiem (F-3): opcjonalny blok nazwy taska z `taskId` stanu panelu; bez odczytu taska z payloadu sesji.
@@ -375,7 +377,7 @@ F-24. Widok **`/admin`** (PL / EN **„Admin”**): **tylko odczyt**. **PageHead
 - [ ] Tokeny / fonty zgodne z DS mockupu 1 (teal, Space Grotesk, Inter); terracotta / Sora **nie** obowiązują jako accent / display.
 - [ ] UI w pełni używalne w viewportach **320px** oraz **2560px+** (oraz typowych szerokościach pomiędzy): bez poziomego scrolla strony jako jedynego sposobu obsługi; rail/scrim i box działają w tym zakresie (F-6a).
 - [ ] Spełnione kryteria **WCAG 2.2 AA** dla kontrastu, widocznego fokusu i etykiet kontrolek w light i dark (F-6a).
-- [ ] `/admin` (F-24): admin widzi PageHead **„Admin”** i tabelę (Użytkownik, Liczba projektów, Liczba godzin z 1 miejscem po przecinku, Data rejestracji jako dzień `Europe/Warsaw`); dane z BFF/`GET /statistics/admin`; stany ładowanie / pusty / błąd; etykiety PL/EN z katalogu; nie-admin nie widzi pozycji menu i dostaje 404.
+- [ ] `/admin` (F-24): admin widzi PageHead **„Admin”** i tabelę (Użytkownik, Liczba projektów, Praca łącznie (h) z 1 miejscem po przecinku, Ostatnia aktywność: otwarta sesja / dzień / „—”, Data rejestracji jako dzień `Europe/Warsaw`); dane z BFF/`GET /statistics/admin`; stany ładowanie / pusty / błąd; etykiety PL/EN z katalogu; nie-admin nie widzi pozycji menu i dostaje 404.
 
 ## Poza zakresem
 

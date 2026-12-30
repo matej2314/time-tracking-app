@@ -1,5 +1,5 @@
 ---
-wersja: 14
+wersja: 15
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-30
 ---
@@ -49,13 +49,15 @@ F-14. Start procesów **api** i **worker**: `ConfigModule.forRoot` + walidacja e
 
 **Zmiana względem:** F-14 bez `ADMIN_EMAIL_ADDRESS`. Obowiązuje opcjonalna zmienna w `validateApiEnv` i odczyt przez `ConfigService` wg `docs/deployment.md`.
 
-F-15. Agregacja odczytu `stats` oraz `GET /statistics/admin` zostaje w istniejącym `apps/api/src/statistics/` oraz kontrakcie `packages/shared/src/statistics/` (typy odpowiedzi admin w `packages/shared`). Dopuszczalny odczyt katalogu projektów w tym module pod grupy ogólne (liczba projektów) oraz odczyt użytkowników / projektów / interwałów pod tabelę `/admin`. **Bez** nowego brand ID, **bez** nowego procesu, **bez** nowej tabeli. Dopuszczalny feature folder frontendu pod widok `/stats` oraz `/admin` zgodny z `docs/architektura_katalogi_pliki.md` — bez nowego drzewa obowiązkowego poza tym.
+F-15. Agregacja odczytu `stats` oraz `GET /statistics/admin` zostaje w istniejącym `apps/api/src/statistics/` oraz kontrakcie `packages/shared/src/statistics/` (typy odpowiedzi admin w `packages/shared`). Dopuszczalny odczyt katalogu projektów w tym module pod grupy ogólne (liczba projektów) oraz odczyt użytkowników / projektów / interwałów / otwartych sesji (`Tracking`) pod tabelę `/admin`. **Bez** nowego brand ID, **bez** nowego procesu, **bez** nowej tabeli. Dopuszczalny feature folder frontendu pod widok `/stats` oraz `/admin` zgodny z `docs/architektura_katalogi_pliki.md` — bez nowego drzewa obowiązkowego poza tym.
 
 **Zmiana względem:** trzy procesy bez wzmianki o agregacji `stats` w module `statistics`. Obowiązuje F-15 wg `docs/architektura.md`. Granice procesów bez zmian; statistics nadal w api.
 
 **Zmiana względem:** F-15 bez wzmianki o liczbie projektów katalogu w agregacie `stats`. Obowiązuje dopuszczalny odczyt katalogu projektów w module `statistics` pod grupy ogólne; bez przenoszenia liczenia do frontendu; bez nowego procesu / tabeli.
 
 **Zmiana względem:** F-15 tylko agregacja `stats`. Obowiązuje także agregacja `GET /statistics/admin` w `apps/api/src/statistics/` oraz typy odpowiedzi w `packages/shared`; bez nowego procesu i bez zmiany schematu bazy.
+
+**Zmiana względem:** F-15 bez odczytu sesji. Obowiązuje odczyt otwartych `Tracking` pod `/admin`; bez zmiany schematu bazy.
 
 ## Norma implementacji
 

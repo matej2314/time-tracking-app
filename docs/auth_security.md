@@ -1,5 +1,5 @@
 ---
-wersja: 12
+wersja: 13
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-30
 ---
@@ -57,7 +57,8 @@ Nie mylić: OAuth Sheets dla kont hasłowych **nie** loguje do UI; Google login 
 - Przed ustawieniem zmiennej operator sprawdza, że konto o tym adresie należy do administratora albo nie istnieje. W production konto admina powstaje przed ustawieniem zmiennej albo przez logowanie Google (kolejność: `deployment.md`).
 - Poza production (brak rejestracji i logowania Google) adminem jest istniejące konto, którego `login` zgadza się ze zmienną.
 - `GET /statistics/admin`: sesja **wyłącznie** z cookie. Brak sesji lub `Authorization: Bearer` → **401**; zalogowany nie-admin → **403**. Autoryzacja egzekwowana w API; ukrycie menu nie wystarcza.
-- To **jawny wyjątek** od izolacji per `userId` i od „RBAC poza zakresem”: jeden admin, bez systemu ról, tylko agregaty widoku `/admin`.
+- To **jawny wyjątek** od izolacji per `userId` i od „RBAC poza zakresem”: jeden admin, bez systemu ról, tylko dane widoku `/admin`: agregaty oraz daty `lastActivityAt` i `openSessionStartedAt`, bez wglądu w projekty, taski i odcinki.
+- **Zmiana względem:** wyjątek obejmujący same agregaty. Obowiązuje rozszerzenie o dwie daty aktywności innych kont.
 
 **Zmiana względem:** brak roli administratora; RBAC poza v1 bez wyjątku. Obowiązuje pojedynczy admin wg powyżej.
 

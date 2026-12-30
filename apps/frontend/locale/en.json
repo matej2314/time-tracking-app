@@ -42,7 +42,9 @@
     "pageTitle": "Admin",
     "colUser": "User",
     "colProjectCount": "Project count",
-    "colHours": "Hours",
+    "colHours": "Total work (h)",
+    "colLastActivity": "Last activity",
+    "sessionOpenSince": "session open since {date}",
     "colRegisteredAt": "Registration date",
     "empty": "No users.",
     "loadFailed": "Could not load the user list."

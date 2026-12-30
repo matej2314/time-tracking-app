@@ -1,5 +1,5 @@
 ---
-wersja: 17
+wersja: 18
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-30
 ---
@@ -52,10 +52,29 @@ F-2c. Przy wdrożonym zakresie widoku `/admin` — scenariusze kontraktowe integ
 | Projekt soft-deleted | nie wchodzi do `projectCount`; zamknięty `work` tego projektu **wchodzi** do `workMs` |
 | Interwał `pause` | poza `workMs` |
 | Otwarty interwał (`endedAt` puste) | poza `workMs` |
+| Konto bez interwałów i sesji | `lastActivityAt` = `null`, `openSessionStartedAt` = `null` |
+| Konto tylko z interwałami `pause` | `lastActivityAt` = `null` |
+| Interwał `pause` późniejszy niż ostatni `work` | nie przesuwa `lastActivityAt` |
+| Otwarta sesja w pracy albo na pauzie | `openSessionStartedAt` = start sesji; otwarty interwał nie wpływa na `lastActivityAt` |
+| Sesja po stop | `openSessionStartedAt` = `null` |
+| Zamknięty `work` z usuniętego projektu | liczy się do `lastActivityAt` |
 
 Kontrakt `GET /statistics/day` / `summary` / `stats` bez regresji z powodu F-2c.
 
 **Zmiana względem:** brak F-2c. Obowiązuje F-2c wg `SPEC-KOMUNIKACJA.md` F-19 / `SPEC-BEZPIECZENSTWO.md` F-12.
+
+**Zmiana względem:** F-2c bez scenariuszy `lastActivityAt` i `openSessionStartedAt`. Obowiązują wiersze powyżej.
+
+F-2d. Cięcie doby w `GET /statistics/day` — scenariusze kontraktowe integracji (`SPEC-KOMUNIKACJA.md` F-14):
+
+| Scenariusz | Oczekiwany wynik |
+|------------|------------------|
+| `work` 23:00–01:00 | po 1 h w każdej z dwóch dób |
+| Interwał dłuższy niż doba, odczyt środkowego dnia | nie więcej niż długość doby |
+| `pause` przez północ | przycięta tak samo jak `work` |
+| Interwał w całości w dobie | liczony bez zmian |
+
+**Zmiana względem:** brak scenariuszy granic doby. Obowiązuje F-2d wg `docs/testy.md`.
 
 F-3. E2E v1 używa **Playwright** i obejmuje co najmniej: login → start/pause/resume/stop → podsumowanie. Dozwolony smoke paneli `/home` (zwijane „Statystyki dzienne” + „Interwały dobowe”; opcjonalnie Dodaj / Usuń), smoke bloku „Statystyki” na `/summary`, opcjonalny smoke **Usuń Interval** na `/summary` oraz smoke wejścia na `/stats` z raila (pozycja między Sheets a Summary) obok ścieżki krytycznej — bez zastępowania jej. Bez nowego obowiązku E2E resetu ani kliku dnia. Smoke wejścia na `/stats` zostaje.
 
@@ -124,7 +143,8 @@ Warstwa: E2E Playwright i/lub test BFF/layout — byle asercja pokrywała clear 
 - [ ] Przy wdrożonym zakresie bramek sesji (F-8): fail refresh / martwa sesja → login bez pętli + cookies wyczyszczone; happy path wygasły access + ważny refresh → wejście do appki bez pętli.
 - [ ] Przy wdrożonym zakresie `/stats` (F-2b): integracja `GET /statistics/stats` (happy path bez tabel i bez `kpi` Fazy 41; cięcie doby, heatmapa godzin, godziny dni zakresu z `work` i `pause`, pięć KPI, kubełki pracodawcy, porównanie, `isSynced`; grupy ogólne i ich niezależność od query; 401, izolacja, filtr, wykluczenie otwartego interwału; `day` / `summary` bez regresji); UI nie sumuje metryk `/stats`.
 - [ ] Przy wdrożonym zakresie `/stats`: smoke E2E wejścia z raila nie zastępuje ścieżki krytycznej i nie wymaga nowej roli. Zakres `/stats` bez nowej bramki E2E resetu; integracja payloadu bez zmian z tego powodu.
-- [ ] Przy wdrożonym zakresie `/admin` (F-2c): integracja pokrywa admin → 200 z licznikami i `workMs`; inny użytkownik → 403; brak sesji i Bearer → 401; brak zmiennej → 403 i `isAdmin: false`; register adresu admina → 409; zera bez projektów; soft-deleted poza `projectCount` i w `workMs`; `pause` i otwarty interwał poza `workMs`.
+- [ ] Przy wdrożonym zakresie `/admin` (F-2c): integracja pokrywa admin → 200 z licznikami i `workMs`; inny użytkownik → 403; brak sesji i Bearer → 401; brak zmiennej → 403 i `isAdmin: false`; register adresu admina → 409; zera bez projektów; soft-deleted poza `projectCount` i w `workMs`; `pause` i otwarty interwał poza `workMs`; `lastActivityAt` i `openSessionStartedAt` wg wierszy F-2c.
+- [ ] Cięcie doby w `GET /statistics/day` (F-2d): północ dla `work` i `pause`, odcinek dłuższy niż doba, odcinek w całości w dobie.
 
 ## Poza zakresem
 

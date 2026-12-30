@@ -1,5 +1,5 @@
 ---
-wersja: 13
+wersja: 14
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-30
 ---
@@ -66,9 +66,11 @@ F-11. **Sesja UI ważna vs obecność cookie:** obecność `tt_access` / `tt_ref
 
 **Zmiana względem:** domniemanie / cisza pozwalające traktować „cookie w jarze” jako sesję ważną. Obowiązuje walidacja / odnowienie + clear przy fail — wg `docs/auth_security.md`.
 
-F-12. **Administrator instancji** (wg `docs/auth_security.md`, `docs/dokumentacja_komunikacji.md`): konto, którego `User.login` jest **dokładnie** równy `ADMIN_EMAIL_ADDRESS`; porównanie rozróżnia wielkość liter. Zmienna nieustawiona lub pusta → nikt nie jest adminem; aplikacja startuje normalnie. `GET /auth/me` zwraca `isAdmin: boolean` liczone w API. `POST /auth/register` odrzuca adres admina tą samą odpowiedzią **409** co zajęty adres. `GET /statistics/admin`: sesja **wyłącznie** z cookie; brak sesji lub `Authorization: Bearer` → **401**; zalogowany nie-admin → **403**. Autoryzacja egzekwowana w **API** — ukrycie pozycji menu **nie** wystarcza. To **jawny wyjątek** od izolacji per `userId` i od „RBAC poza zakresem”: jeden admin, bez systemu ról, tylko agregaty widoku `/admin` (`email`/`login`, `projectCount`, `workMs`, `registeredAt`). Przed ustawieniem zmiennej operator sprawdza, że konto o tym adresie należy do administratora albo nie istnieje.
+F-12. **Administrator instancji** (wg `docs/auth_security.md`, `docs/dokumentacja_komunikacji.md`): konto, którego `User.login` jest **dokładnie** równy `ADMIN_EMAIL_ADDRESS`; porównanie rozróżnia wielkość liter. Zmienna nieustawiona lub pusta → nikt nie jest adminem; aplikacja startuje normalnie. `GET /auth/me` zwraca `isAdmin: boolean` liczone w API. `POST /auth/register` odrzuca adres admina tą samą odpowiedzią **409** co zajęty adres. `GET /statistics/admin`: sesja **wyłącznie** z cookie; brak sesji lub `Authorization: Bearer` → **401**; zalogowany nie-admin → **403**. Autoryzacja egzekwowana w **API** — ukrycie pozycji menu **nie** wystarcza. To **jawny wyjątek** od izolacji per `userId` i od „RBAC poza zakresem”: jeden admin, bez systemu ról, tylko dane widoku `/admin` (`email`/`login`, `projectCount`, `workMs`, `lastActivityAt`, `openSessionStartedAt`, `registeredAt`), bez wglądu w projekty, taski i interwały. Przed ustawieniem zmiennej operator sprawdza, że konto o tym adresie należy do administratora albo nie istnieje.
 
 **Zmiana względem:** brak normy administratora; izolacja per `userId` bez wyjątku. Obowiązuje F-12.
+
+**Zmiana względem:** F-12 z wyjątkiem ograniczonym do agregatów. Obowiązują także daty `lastActivityAt` i `openSessionStartedAt`.
 
 ## Norma implementacji
 
@@ -76,7 +78,7 @@ F-12. **Administrator instancji** (wg `docs/auth_security.md`, `docs/dokumentacj
 
 - Guard / `APP_GUARD`: zasoby chronione (poza `/api-keys*`) akceptują **albo** ważną sesję cookie (subject = `userId`), **albo** poprawny Bearer klucza użytkownika (lookup hasha → `userId`).
 - Endpointy `/api-keys*` — **tylko** cookie; Bearer odrzucany.
-- Chronione listy i mutacje działają w kontekście zalogowanego `userId` — bez wglądu w dane innych użytkowników. **Wyjątek F-12:** `GET /statistics/admin` (cookie, tylko admin) zwraca agregaty wszystkich użytkowników.
+- Chronione listy i mutacje działają w kontekście zalogowanego `userId` — bez wglądu w dane innych użytkowników. **Wyjątek F-12:** `GET /statistics/admin` (cookie, tylko admin) zwraca agregaty oraz daty `lastActivityAt` i `openSessionStartedAt` wszystkich użytkowników.
 - `GET /statistics/admin` **nie** przyjmuje Bearer (F-12).
 - Refresh rotuje/odnawia cookies zgodnie z serwisem auth; logout czyści cookies.
 - BFF: przed uznaniem sesji UI za ważną — me OK albo udane odnowienie; przy fail / martwej sesji clear `tt_*` (+ bounce) przed loginem (F-11).

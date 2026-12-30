@@ -1,5 +1,5 @@
 ---
-wersja: 27
+wersja: 28
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-30
 ---
@@ -291,7 +291,9 @@ UI ──BFF (opcjonalny snapshot)──► API ──► DB (interwały bieżą
 UI → BFF → GET /statistics/day → API (moduł statistics) → DB (agregacja interwałów bieżącej doby)
 ```
 
-- Zakres doby = **ta sama** semantyka bieżącej doby lokalnej co feed (sekcja 6a).
+- Granice bieżącej doby lokalnej (`from` / `to` klienta) **te same** co w feedzie (sekcja 6a), ale inna zasada włączania odcinków: agregat bierze każdy zamknięty odcinek (`work` i `pause`) nachodzący na `[from, to]` i liczy tylko część w tych granicach (sumy doby, sumy per projekt, czasy segmentów).
+- Feed bez zmian: pokazuje odcinki rozpoczęte w danej dobie, więc odcinek sprzed północy liczy się w sumach, a na liście go nie ma.
+- **Zmiana względem:** „ta sama semantyka doby co feed” i liczenie pełnej długości odcinka.
 - Odpowiedź na poziomie doby: suma `work`, suma `pause` (bez liczby interwałów).
 - Lista per projekt: nazwa + suma `work` + suma `pause` + **uporządkowane segmenty** (typ `work` \| `pause` + czas w ms) — pod pasek „Projekty” jak Ribbon na `/home`.
 - UI **nie** wylicza sum ani segmentów z elementów feedu — czyta gotowy agregat.
@@ -349,17 +351,19 @@ UI (/stats) → BFF → GET /statistics/stats?[filtry] → API (moduł statistic
 ## 6a⁗. Widok `/admin` (tabela użytkowników)
 
 ```text
-UI (/admin) → BFF → GET /statistics/admin → API (moduł statistics) → DB (użytkownicy + liczba nieusuniętych projektów + suma zamkniętego work)
+UI (/admin) → BFF → GET /statistics/admin → API (moduł statistics) → DB (użytkownicy + liczba nieusuniętych projektów + suma zamkniętego work + koniec ostatniego odcinka work + start otwartej sesji)
 ```
 
 - Osobny od przepływów 6a′ (`day`), 6a″ (`summary`) i 6a‴ (`/stats`). Kontrakt tych trzech **bez zmian**.
 - Auth: sesja **wyłącznie** z cookie. Brak sesji lub `Authorization: Bearer` → **401**; zalogowany nie-admin → **403**. Autoryzacja w API.
 - Admin = `User.login` dokładnie równy `ADMIN_EMAIL_ADDRESS` (wielkość liter ma znaczenie). Zmienna nieustawiona lub pusta → nikt nie jest adminem; endpoint → 403 dla zalogowanych, `isAdmin: false` w `GET /auth/me`.
-- Odpowiedź: `{ users: [{ userId, email, projectCount, workMs, registeredAt }] }`. Wszyscy użytkownicy (z adminem), od najnowszej rejestracji. `projectCount` = nieusunięte projekty. `workMs` = suma zamkniętych interwałów `work` z całej historii, także z usuniętych projektów; pauza i otwarty interwał poza sumą. `registeredAt` ISO-8601 UTC; UI pokazuje dzień w `Europe/Warsaw`. Godziny w UI z 1 miejscem po przecinku.
+- Odpowiedź: `{ users: [{ userId, email, projectCount, workMs, lastActivityAt, openSessionStartedAt, registeredAt }] }`. Wszyscy użytkownicy (z adminem), od najnowszej rejestracji. `projectCount` = nieusunięte projekty. `workMs` = suma zamkniętych interwałów `work` z całej historii, także z usuniętych projektów; pauza i otwarty interwał poza sumą. `lastActivityAt` = koniec najpóźniejszego zamkniętego interwału `work` z całej historii, także z usuniętych projektów; `openSessionStartedAt` = start niezatrzymanej sesji (praca lub pauza), bez progu wieku; oba ISO-8601 UTC albo `null`. Komórka „Ostatnia aktywność”: otwarta sesja, w przeciwnym razie `lastActivityAt`, w przeciwnym razie „—”. `registeredAt` ISO-8601 UTC; UI pokazuje dni w `Europe/Warsaw`. Godziny w UI z 1 miejscem po przecinku.
 - UI **nie** składa tabeli z list użytkowników ani z `GET /statistics/stats`. Bez filtrów, paginacji i mutacji.
 - `GET /auth/me` (BFF → API) niesie `isAdmin` — shell pokazuje pozycję **„Admin”** tylko przy `true`. Wartość `ADMIN_EMAIL_ADDRESS` nie idzie do frontendu.
 
 **Zmiana względem:** brak przepływu odczytu `/admin`. Obowiązuje sekcja 6a⁗.
+
+**Zmiana względem:** 6a⁗ bez dat aktywności. Obowiązuje odczyt ostatniego odcinka `work` i otwartej sesji każdego konta.
 
 ---
 

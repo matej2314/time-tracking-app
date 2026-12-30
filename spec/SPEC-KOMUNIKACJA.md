@@ -1,5 +1,5 @@
 ---
-wersja: 38
+wersja: 39
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-30
 ---
@@ -86,11 +86,13 @@ F-12. `GET /events/day-feed` dostarcza SSE feedu dnia (bieżąca doba lokalna, w
 
 F-13. `GET /export` generuje `.xlsx` on-demand z filtrami łączonymi `projectId` / `employerId` / zakres dat; bez trwałego magazynu pliku; inne formaty pliku poza zakresem v1.
 
-F-14. `GET /statistics/day` zwraca agregat **bieżącej doby lokalnej** zalogowanego użytkownika (ta sama semantyka doby co feed dnia / F-12): suma czasu `work`, suma czasu `pause`; lista per projekt (nazwa + suma `work` + suma `pause` + uporządkowane segmenty typ `work`\|`pause` + czas w ms); **bez** liczby interwałów. Auth cookie lub Bearer; izolacja per `userId`. Agregacja z istniejących interwałów w DB — **bez** osobnego magazynu. BFF: cienkie proxy (lustrzana ścieżka); UI **nie** wylicza sum ani segmentów wyłącznie z listy feedu.
+F-14. `GET /statistics/day` zwraca agregat **bieżącej doby lokalnej** zalogowanego użytkownika (te same granice doby co feed dnia / F-12): suma czasu `work`, suma czasu `pause`; lista per projekt (nazwa + suma `work` + suma `pause` + uporządkowane segmenty typ `work`\|`pause` + czas w ms); **bez** liczby interwałów. Auth cookie lub Bearer; izolacja per `userId`. Agregacja z istniejących interwałów w DB — **bez** osobnego magazynu. BFF: cienkie proxy (lustrzana ścieżka); UI **nie** wylicza sum ani segmentów wyłącznie z listy feedu. Z każdego zamkniętego interwału `work` i `pause` nachodzącego na `[from, to]` liczy się **tylko część w tych granicach** (sumy doby, sumy per projekt, czasy segmentów); granice przesyła klient. Włączanie różni się od feedu: feed pokazuje odcinki rozpoczęte w dobie i pozostaje bez zmian, więc odcinek sprzed północy liczy się w agregacie, a w feedzie go nie ma.
 
 **Zmiana względem:** brak normy dziennego agregatu `statistics`. Obowiązuje F-14 wg `docs/dokumentacja_komunikacji.md` i `docs/data_flow.md` (sekcja 6a′).
 
 **Zmiana względem:** F-14 per projekt = tylko suma `work`. Obowiązuje także suma `pause` + uporządkowane segmenty (typ + ms) — spójnie z `docs/data_flow.md` 6a′.
+
+**Zmiana względem:** F-14 z „tą samą semantyką doby co feed” i pełną długością każdego nachodzącego odcinka. Obowiązuje przycinanie do `[from, to]` wg `docs/data_flow.md` 6a′.
 
 F-15. `GET /statistics/summary` zwraca agregat **zamkniętych** interwałów zalogowanego użytkownika: suma czasu `work`, suma czasu `pause`, lista per projekt (nazwa + suma `work`); **bez** liczby interwałów; **bez** wymogu `pause` per projekt ani segmentów w tym etapie. Auth cookie lub Bearer; izolacja per `userId`. Agregacja z istniejących interwałów w DB — **bez** osobnego magazynu. BFF: cienkie proxy (forward filtrów); UI `/summary` **nie** sumuje wierszy tabeli ani stron paginacji.
 
@@ -152,9 +154,11 @@ F-18. `GET /statistics/stats` zwraca jeden response gotowy do wizualizacji widok
 
 **Zmiana względem:** F-18 bez godzin jednego dnia. Obowiązuje F-18 z godzinami dni zakresu (`work` i `pause`) w tym samym response; pola `heatmap` i `calendar` bez zmiany nazw. UI przełącza dzień lokalnie; query, auth, BFF, F-14 i F-15 bez zmian.
 
-F-19. `GET /statistics/admin` zwraca `{ users: [{ userId, email, projectCount, workMs, registeredAt }] }` pod widok `/admin`. Wszyscy użytkownicy (z adminem), od najnowszej rejestracji; tylko odczyt; bez filtrów i paginacji. `email` = `login`. `projectCount` = nieusunięte projekty. `workMs` = suma zamkniętych interwałów `work` z całej historii, także z usuniętych projektów; pauza i otwarty interwał poza sumą. `registeredAt` = `createdAt` w ISO-8601 UTC. Auth: sesja **wyłącznie** z cookie. Brak sesji lub `Authorization: Bearer` → **401**; zalogowany nie-admin → **403**. Admin = `User.login` dokładnie równy `ADMIN_EMAIL_ADDRESS` (F-12 w `SPEC-BEZPIECZENSTWO.md`). Agregacja w api (moduł `statistics`). BFF: cienkie proxy `/api/statistics/admin` (forward cookie); zero reguł domenowych. UI **nie** składa tabeli z innych list ani z F-18. Kontrakt F-14, F-15 i F-18 **bez zmian**.
+F-19. `GET /statistics/admin` zwraca `{ users: [{ userId, email, projectCount, workMs, lastActivityAt, openSessionStartedAt, registeredAt }] }` pod widok `/admin`. Wszyscy użytkownicy (z adminem), od najnowszej rejestracji; tylko odczyt; bez filtrów i paginacji. `email` = `login`. `projectCount` = nieusunięte projekty. `workMs` = suma zamkniętych interwałów `work` z całej historii, także z usuniętych projektów; pauza i otwarty interwał poza sumą. `lastActivityAt` = koniec najpóźniejszego zamkniętego interwału `work` z całej historii, także z usuniętych projektów; `openSessionStartedAt` = `startedAt` niezatrzymanej sesji (praca lub pauza), bez progu wieku; oba w ISO-8601 UTC albo `null`. `registeredAt` = `createdAt` w ISO-8601 UTC. Auth: sesja **wyłącznie** z cookie. Brak sesji lub `Authorization: Bearer` → **401**; zalogowany nie-admin → **403**. Admin = `User.login` dokładnie równy `ADMIN_EMAIL_ADDRESS` (F-12 w `SPEC-BEZPIECZENSTWO.md`). Agregacja w api (moduł `statistics`). BFF: cienkie proxy `/api/statistics/admin` (forward cookie); zero reguł domenowych. UI **nie** składa tabeli z innych list ani z F-18. F-19 nie zmienia kontraktu F-14, F-15 ani F-18.
 
 **Zmiana względem:** brak F-19; „Poza zakresem” wykluczało endpointy `/statistics/*` inne niż `day`, `summary` i `stats`. Obowiązuje F-19 wg `docs/dokumentacja_komunikacji.md` / `docs/data_flow.md` (sekcja 6a⁗).
+
+**Zmiana względem:** F-19 bez `lastActivityAt` i `openSessionStartedAt`. Obowiązują oba pola wg `docs/dokumentacja_komunikacji.md`.
 
 ## Norma implementacji
 
@@ -164,7 +168,7 @@ F-19. `GET /statistics/admin` zwraca `{ users: [{ userId, email, projectCount, w
 - Pause/resume/stop/start jako akcje na zasobie trackingu; start z opcjonalnym `taskId`; resume z dziedziczeniem; `POST /tracking/manual` dla zamkniętej sesji z `/home` (opcjonalne `taskId`); `PATCH`/`DELETE /tracking/:trackingId` dla mutacji Tracking (Faza 9); `DELETE /intervals/:intervalId` dla Usuń Interval z `/home` **i** `/summary`.
 - Filtry i paginacja `GET /intervals` egzekwowane w api (query → zapytanie DB), nie w BFF jako „biznes”; elementy listy + day-feed upsert z opcjonalnym `taskId`/`taskName`.
 - Opcjonalna paginacja `GET /sheets` (F-16) egzekwowana w api; BFF tylko forward `page`/`pageSize`.
-- Agregaty `GET /statistics/day`, `GET /statistics/summary`, `GET /statistics/stats` oraz `GET /statistics/admin` wyliczane w api (moduł `statistics`) z interwałów DB; `stats` dodatkowo czyta katalog projektów pod grupy ogólne; `admin` czyta użytkowników i liczniki wg F-19; BFF tylko proxy.
+- Agregaty `GET /statistics/day`, `GET /statistics/summary`, `GET /statistics/stats` oraz `GET /statistics/admin` wyliczane w api (moduł `statistics`) z interwałów DB; `stats` dodatkowo czyta katalog projektów pod grupy ogólne; `admin` czyta użytkowników, liczniki, ostatnie zamknięte interwały `work` i otwarte sesje wg F-19; BFF tylko proxy.
 - OAuth Sheets Connect izolowany od login/hasło UI (prefiks `/integrations/sheets/*`); Google login UI pod `/auth/google*` (production-only) — osobna ścieżka od Connect.
 - Orkiestracja stop/manual/sync/sweeper i mutacji wierszy zgodna z `docs/data_flow.md` (kolejność commit → enqueue; fail-soft na Sheets; payload wiersza z DB obejmuje **nazwę taska** sesji).
 - Delete projektu: Sheet → `archived`; soft delete tasków; **bez** enqueue delete spreadsheet.
@@ -231,12 +235,12 @@ F-19. `GET /statistics/admin` zwraca `{ users: [{ userId, email, projectCount, w
 - [ ] `PATCH` nazwy projektu ze Sheet `active` publikuje `sheets.update-spreadsheet-title`; bez zmiany nazwy / bez Sheet `active` — bez tego joba; BFF nie enqueue’uje Sheets.
 - [ ] `GET /export` zwraca `.xlsx`; inne formaty nie są częścią kontraktu v1.
 - [ ] Feed dnia używa SSE (`GET /events/day-feed`), nie pollingu jako kanonu; upsert / `DayFeedInterval` niesie opcjonalne `taskId`/`taskName`; brak osobnego endpointu details.
-- [ ] `GET /statistics/day` (cookie lub Bearer) zwraca sumy `work`/`pause` na poziomie doby + listę per projekt z sumą `work`, sumą `pause` i uporządkowanymi segmentami (typ + ms) w zakresie bieżącej doby lokalnej; bez sesji → 401; izolacja per `userId`; BFF proxy bez reguł domenowych.
+- [ ] `GET /statistics/day` (cookie lub Bearer) zwraca sumy `work`/`pause` na poziomie doby + listę per projekt z sumą `work`, sumą `pause` i uporządkowanymi segmentami (typ + ms) w zakresie bieżącej doby lokalnej, przy czym z odcinka nachodzącego na dobę liczy się tylko część w `[from, to]`; bez sesji → 401; izolacja per `userId`; BFF proxy bez reguł domenowych.
 - [ ] `GET /statistics/summary` (cookie lub Bearer) zwraca sumy `work`/`pause` + listę per projekt dla `work`; bez filtrów treściowych → pełna historia zamkniętych; z `projectId`/`employerId`/`type`/`from`/`to` → agregat w zakresie filtrów (**nie** strona tabeli); `page`/`pageSize` bez wpływu; **bez** wymogu segmentów / `pause` per projekt; bez sesji → 401; izolacja per `userId`; BFF proxy bez reguł domenowych.
 - [ ] `GET /statistics/stats` (cookie lub Bearer): happy path **nie** wymaga tabel ani `kpi` Fazy 41; payload niesie grupy pól pod pięć KPI, trzy wykresy **„Statystyki ogólne”** (katalog per pracodawca, narastający zamknięty `work` per pracodawca i per projekt, doby `Europe/Warsaw`) i bloki analityczne, nachodzenie na zakres i cięcie doby, heatmapę godzin, godziny dni zakresu (`work` i `pause`), trzy kubełki pracodawcy, porównanie okresu (gdy są daty) i liczniki `isSynced` z DB; query zakresu/treści **nie** zmienia grup ogólnych i nadal zmienia dotychczasowe KPI i bloki; bez sesji → 401; izolacja per `userId`; filtr treściowy zawęża dotychczasowy agregat; otwarty interwał **nie** wchodzi; BFF `/api/statistics/stats` = Zod + forward query bez reguł domenowych; UI nie składa godzin dnia z `GET /intervals`.
 - [ ] Register z hasłem poniżej polityki → błąd walidacji (envelope), nie 409; 409 przy kolizji e-mail/login **oraz** przy adresie `ADMIN_EMAIL_ADDRESS`.
 - [ ] `GET /auth/me` z ważną sesją (cookie lub Bearer) → `{ user: { id, login, hasSheetsCredential, isAdmin } }`; bez sesji → 401 + envelope; odpowiedź bez haseł / tokenów / ciphertext Sheets / wartości `ADMIN_EMAIL_ADDRESS`.
-- [ ] `GET /statistics/admin` (tylko cookie, F-19): admin → 200 z `{ users: [{ userId, email, projectCount, workMs, registeredAt }] }`, wszyscy użytkownicy od najnowszej rejestracji; nie-admin → 403; brak sesji lub Bearer → 401; BFF `/api/statistics/admin` = proxy cookie bez reguł domenowych; F-14 / F-15 / F-18 bez regresji.
+- [ ] `GET /statistics/admin` (tylko cookie, F-19): admin → 200 z `{ users: [{ userId, email, projectCount, workMs, lastActivityAt, openSessionStartedAt, registeredAt }] }`, wszyscy użytkownicy od najnowszej rejestracji; nie-admin → 403; brak sesji lub Bearer → 401; BFF `/api/statistics/admin` = proxy cookie bez reguł domenowych; F-14 / F-15 / F-18 bez regresji.
 
 ## Poza zakresem
 

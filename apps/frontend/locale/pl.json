@@ -42,7 +42,9 @@
     "pageTitle": "Admin",
     "colUser": "Użytkownik",
     "colProjectCount": "Liczba projektów",
-    "colHours": "Liczba godzin",
+    "colHours": "Praca łącznie (h)",
+    "colLastActivity": "Ostatnia aktywność",
+    "sessionOpenSince": "sesja otwarta od {date}",
     "colRegisteredAt": "Data rejestracji",
     "empty": "Brak użytkowników.",
     "loadFailed": "Nie udało się wczytać listy użytkowników."

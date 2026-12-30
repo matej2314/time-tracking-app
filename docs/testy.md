@@ -1,7 +1,7 @@
 ---
-wersja: 10
+wersja: 11
 data_utworzenia: 2026-11-29
-data_modyfikacji: 2026-12-21
+data_modyfikacji: 2026-12-30
 ---
 
 # Strategia testów — Time Tracking App
@@ -53,6 +53,8 @@ Warstwa: E2E Playwright i/lub test BFF/layout — byle asercja pokrywała clear 
   - **Zmiana względem:** happy path bez grup ogólnych. Obowiązuje asercja trzech grup **„Statystyki ogólne”** i niezależności tych grup od query.
   - **Zmiana względem:** happy path bez godzin jednego dnia. Obowiązuje asercja godzin dni zakresu (`work` i `pause`) w payloadzie `GET /statistics/stats`.
   - Reset **„Kiedy pracuję”** jest zachowaniem UI; integracja `GET /statistics/stats` bez nowej asercji z tego powodu. Payload bez zmian.
+- Integracja API — cięcie doby w `GET /statistics/day`: `work` 23:00–01:00 daje po 1 h w każdej z dwóch dób; odcinek dłuższy niż doba daje w środkowym dniu nie więcej niż długość doby; `pause` przez północ jest przycinana tak samo; odcinek w całości w dobie liczy się bez zmian.
+  - **Zmiana względem:** brak scenariuszy granic doby dla `GET /statistics/day`.
 - Worker: unit/handler z **mockiem** `SheetsPort`; sweeper bez żywego Google.
 - Adapter Google (unit / mock `googleapis`): zapis nowego wiersza przez `values.update` na zakres od kolumny A; ścieżka sync **nie** woła `values.append` przy ukrytej A (regresja shifta — `sheets_integracja.md`).
 - Sync Sheets „na żywo”: poza obowiązkowym CI E2E v1 (osobny / ręczny smoke przy OAuth).

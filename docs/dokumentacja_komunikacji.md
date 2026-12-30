@@ -1,5 +1,5 @@
 ---
-wersja: 38
+wersja: 39
 data_utworzenia: 2026-11-29
 data_modyfikacji: 2026-12-30
 ---
@@ -213,10 +213,10 @@ Paginację i wyliczenie „Wierszy” / `totalActive` egzekwuje **api** (query �
 
 | Metoda | Ścieżka | Opis |
 |--------|---------|------|
-| `GET` | `/statistics/day` | agregat **bieżącej doby lokalnej** zalogowanego użytkownika (ta sama semantyka doby co feed dnia): suma czasu `work`, suma czasu `pause`; lista per projekt (nazwa + suma `work` + suma `pause` + uporządkowane segmenty typ `work`\|`pause` + czas w ms); **bez** liczby interwałów; auth cookie/Bearer; izolacja per `userId`; agregacja z istniejących interwałów w DB (bez osobnego magazynu) |
+| `GET` | `/statistics/day` | agregat **bieżącej doby lokalnej** zalogowanego użytkownika (te same granice doby co feed dnia; z każdego zamkniętego odcinka `work` i `pause` nachodzącego na `[from, to]` liczy się tylko część w tych granicach, w sumach doby, sumach per projekt i czasach segmentów; obejmuje to także odcinek rozpoczęty przed dobą, którego feed nie pokazuje): suma czasu `work`, suma czasu `pause`; lista per projekt (nazwa + suma `work` + suma `pause` + uporządkowane segmenty typ `work`\|`pause` + czas w ms); **bez** liczby interwałów; auth cookie/Bearer; izolacja per `userId`; agregacja z istniejących interwałów w DB (bez osobnego magazynu) |
 | `GET` | `/statistics/summary` | agregat **zamkniętych** interwałów zalogowanego użytkownika: suma czasu `work`, suma czasu `pause`, lista per projekt (nazwa + suma `work`); **bez** liczby interwałów; **bez** wymogu `pause` per projekt ani segmentów w tym etapie; auth cookie/Bearer; izolacja per `userId`; agregacja z istniejących interwałów w DB (bez osobnego magazynu) |
 | `GET` | `/statistics/stats` | odczyt **wyłącznie** pod widok `/stats`: jeden response gotowy do wizualizacji pięciu KPI, sekcji **„Statystyki ogólne”** (trzy wykresy) i bloków analitycznych (Podział czasu pracy, Przepływ czasu, Kiedy pracuję — heatmapa tygodnia, kalendarz dni „Regularność” oraz godziny 0–23 dni zakresu z `work` i `pause`, Kształt dnia, Skupienie, Porównanie okresów, Gotowość rozliczenia); UI przełącza widok jednego dnia lokalnie z tego payloadu, bez drugiego endpointu; czasy w **ms**; auth cookie/Bearer; izolacja per `userId`; tylko zamknięte sesje (`stoppedAt`) i interwały (`endedAt`); strefa **`Europe/Warsaw`** (IANA; DST); klient **nie** podaje `timeZone`; interwał wchodzi, gdy nachodzi na `[from, to]`, czas po przycięciu; interwał przez północ dzieli się na doby `Europe/Warsaw`; query `from` / `to` nadal ISO-8601 UTC; agregacja z istniejących interwałów w DB oraz odczyt katalogu projektów pod liczbę projektów (bez osobnego magazynu) |
-| `GET` | `/statistics/admin` | odczyt **wyłącznie** pod widok `/admin`: wszyscy użytkownicy (z adminem), od najnowszej rejestracji; tylko odczyt; bez filtrów i paginacji. Auth: sesja **wyłącznie** z cookie. Brak sesji lub `Authorization: Bearer` → **401**; zalogowany nie-admin → **403**. Odpowiedź: `{ users: [{ userId, email, projectCount, workMs, registeredAt }] }`; `email` = `login`; `projectCount` = nieusunięte projekty; `workMs` = suma zamkniętych interwałów `work` z całej historii, także z usuniętych projektów (pauza i otwarty interwał poza sumą); `registeredAt` = `createdAt` w ISO-8601 UTC. `GET /statistics/day`, `/summary`, `/stats` **bez zmian**. |
+| `GET` | `/statistics/admin` | odczyt **wyłącznie** pod widok `/admin`: wszyscy użytkownicy (z adminem), od najnowszej rejestracji; tylko odczyt; bez filtrów i paginacji. Auth: sesja **wyłącznie** z cookie. Brak sesji lub `Authorization: Bearer` → **401**; zalogowany nie-admin → **403**. Odpowiedź: `{ users: [{ userId, email, projectCount, workMs, lastActivityAt, openSessionStartedAt, registeredAt }] }`; `email` = `login`; `projectCount` = nieusunięte projekty; `workMs` = suma zamkniętych interwałów `work` z całej historii, także z usuniętych projektów (pauza i otwarty interwał poza sumą); `lastActivityAt` = koniec najpóźniejszego zamkniętego interwału `work` z całej historii, także z usuniętych projektów (ISO-8601 UTC albo `null`); `openSessionStartedAt` = start niezatrzymanej sesji, w pracy lub na pauzie, bez progu wieku (ISO-8601 UTC albo `null`); `registeredAt` = `createdAt` w ISO-8601 UTC. |
 
 **Query (`GET /statistics/summary` — filtry treściowe, opcjonalne):** te same pola co lista `GET /intervals` **bez** paginacji: `projectId`, `employerId`, `type`, `from`, `to`. **Brak** tych parametrów → pełna historia zamkniętych interwałów użytkownika. **Z** filtrami → wszystkie pasujące zamknięte interwały (**nie** strona tabeli). `page` / `pageSize` **nie** należą do tego endpointu. Kontrakt `GET /statistics/day` i `GET /statistics/summary` **bez zmian**.
 
@@ -248,6 +248,10 @@ Paginację i wyliczenie „Wierszy” / `totalActive` egzekwuje **api** (query �
 **Zmiana względem:** `GET /statistics/day` per projekt = tylko suma `work`. Obowiązuje także suma `pause` + uporządkowane segmenty (typ + ms) — spójnie z `data_flow.md` 6a′; `summary` bez cichego rozszerzenia o te same segmenty. Prezentacja duration `HH:MM:SS` na `/home` **nie** zmienia kontraktu day / intervals (nadal ms).
 
 **Zmiana względem:** brak `GET /statistics/admin`. Obowiązuje endpoint cookie-only pod widok `/admin`; `day` / `summary` / `stats` bez zmian.
+
+**Zmiana względem:** odpowiedź `GET /statistics/admin` bez dat aktywności. Obowiązują pola `lastActivityAt` i `openSessionStartedAt`.
+
+**Zmiana względem:** `GET /statistics/day` liczył pełną długość każdego odcinka nachodzącego na dobę. Obowiązuje liczenie wyłącznie części w `[from, to]`; kształt odpowiedzi bez zmian.
 
 ### Integracja Sheets (OAuth)
 
@@ -320,5 +324,5 @@ Sheets ≠ źródło prawdy. Niepowodzenie syncu / update / delete wiersza nie c
 5. Statystyki dzienne na `/home` z **`GET /statistics/day`** (BFF → API; w tym `pause` + segmenty per projekt); UI nie sumuje feedu lokalnie ani nie buduje segmentów z listy; po zdarzeniu SSE — ponowny odczyt agregatu.
 6. Statystyki na `/summary` z **`GET /statistics/summary`** (BFF → API) z tymi samymi filtrami treściowymi co lista (bez `page`/`pageSize`); UI nie sumuje tabeli / stron; przy braku filtrów — pełna historia; refetch przy zmianie filtrów treściowych oraz po Usuń Interval.
 7. Widok `/stats` czyta wyłącznie **`GET /statistics/stats`** (BFF → `/api/statistics/stats`); UI nie liczy metryk z listy interwałów ani z katalogu; default zakresu po stronie klienta = bieżący miesiąc (`Europe/Warsaw`); grupy **„Statystyki ogólne”** ignorują query zakresu i treści; kontrakt `day` / `summary` bez zmian.
-8. Widok `/admin` czyta wyłącznie **`GET /statistics/admin`** (BFF → `/api/statistics/admin`) przy sesji cookie; UI pokazuje godziny z `workMs` (1 miejsce po przecinku) i dzień rejestracji z `registeredAt` w `Europe/Warsaw`; pozycja menu z `isAdmin` z `GET /auth/me`. Kontrakt `day` / `summary` / `stats` bez zmian.
+8. Widok `/admin` czyta wyłącznie **`GET /statistics/admin`** (BFF → `/api/statistics/admin`) przy sesji cookie; UI pokazuje godziny z `workMs` (1 miejsce po przecinku) i dzień rejestracji z `registeredAt` w `Europe/Warsaw`; komórka „Ostatnia aktywność” bierze `openSessionStartedAt`, przy `null` dzień z `lastActivityAt`, a przy obu `null` pokazuje „—”; pozycja menu z `isAdmin` z `GET /auth/me`. Kontrakt `day` / `summary` / `stats` bez zmian.
 9. Format dat w arkuszach może być prezentacyjny; kontrakt API pozostaje UTC ISO-8601.

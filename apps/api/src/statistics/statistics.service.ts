@@ -72,7 +72,7 @@ export class StatisticsService {
 
   /** Agregaty wszystkich kont: celowo bez filtra `userId` (wyjątek F-19). */
   async admin(): Promise<AdminStatistics> {
-    const [users, intervals] = await Promise.all([
+    const [users, intervals, openSessions] = await Promise.all([
       this.prisma.user.findMany({
         orderBy: { createdAt: "desc" },
         select: {
@@ -91,9 +91,15 @@ export class StatisticsService {
           tracking: { select: { userId: true } },
         },
       }),
+      // Najwyżej jedna na konto (indeks `Tracking_one_active_per_user`).
+      this.prisma.tracking.findMany({
+        where: { stoppedAt: null },
+        select: { userId: true, startedAt: true },
+      }),
     ]);
 
     const workMsByUser = new Map<string, number>();
+    const lastWorkEndByUser = new Map<string, Date>();
     for (const { startedAt, endedAt, tracking } of intervals) {
       if (!endedAt) continue;
       workMsByUser.set(
@@ -101,7 +107,14 @@ export class StatisticsService {
         (workMsByUser.get(tracking.userId) ?? 0) +
           Math.max(0, endedAt.getTime() - startedAt.getTime()),
       );
+      const last = lastWorkEndByUser.get(tracking.userId);
+      if (!last || endedAt > last) {
+        lastWorkEndByUser.set(tracking.userId, endedAt);
+      }
     }
+    const openStartByUser = new Map<string, Date>(
+      openSessions.map((s) => [s.userId, s.startedAt]),
+    );
 
     return {
       users: users.map((user) => ({
@@ -109,6 +122,9 @@ export class StatisticsService {
         email: user.login,
         projectCount: user._count.projects,
         workMs: workMsByUser.get(user.id) ?? 0,
+        lastActivityAt: lastWorkEndByUser.get(user.id)?.toISOString() ?? null,
+        openSessionStartedAt:
+          openStartByUser.get(user.id)?.toISOString() ?? null,
         registeredAt: user.createdAt.toISOString(),
       })),
     };

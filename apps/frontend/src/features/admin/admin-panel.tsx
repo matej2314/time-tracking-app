@@ -3,7 +3,10 @@
 import { useEffect, useState, type ReactElement } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { STATS_TIME_ZONE } from "@time-tracking/shared";
+import {
+  STATS_TIME_ZONE,
+  type AdminStatisticsUser,
+} from "@time-tracking/shared";
 import {
   Table,
   TableBody,
@@ -63,6 +66,16 @@ export function AdminPanel(): ReactElement {
     day: "2-digit",
     timeZone: STATS_TIME_ZONE,
   });
+  const lastActivity = (user: AdminStatisticsUser): string => {
+    if (user.openSessionStartedAt !== null) {
+      return t("sessionOpenSince", {
+        date: day.format(new Date(user.openSessionStartedAt)),
+      });
+    }
+    return user.lastActivityAt === null
+      ? "—"
+      : day.format(new Date(user.lastActivityAt));
+  };
 
   return (
     <Table data-testid="admin-table">
@@ -71,6 +84,7 @@ export function AdminPanel(): ReactElement {
           <TableHead>{t("colUser")}</TableHead>
           <TableHead>{t("colProjectCount")}</TableHead>
           <TableHead>{t("colHours")}</TableHead>
+          <TableHead>{t("colLastActivity")}</TableHead>
           <TableHead>{t("colRegisteredAt")}</TableHead>
         </TableRow>
       </TableHeader>
@@ -82,6 +96,7 @@ export function AdminPanel(): ReactElement {
             <TableCell className="tabular-nums">
               {hours.format(user.workMs / 3_600_000)}
             </TableCell>
+            <TableCell className="tabular-nums">{lastActivity(user)}</TableCell>
             <TableCell className="tabular-nums">
               {day.format(new Date(user.registeredAt))}
             </TableCell>

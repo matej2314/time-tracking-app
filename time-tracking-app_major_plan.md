@@ -2797,6 +2797,85 @@
 
 ---
 
+## Faza 48 — Aktywność użytkowników w widoku Admin
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Rozszerzenie względem **Fazy 47** (`WYKONANY`): odpowiedź `GET /statistics/admin` i tabela `/admin`. Nowe pola `lastActivityAt` i `openSessionStartedAt`, kolumna „Ostatnia aktywność” / „Last activity”, nagłówek „Praca łącznie (h)” / „Total work (h)”. Normy: `SPEC-KOMUNIKACJA.md` F-19, `SPEC-FRONTEND.md` F-24, `SPEC-BEZPIECZENSTWO.md` F-12, `SPEC-GRANICE.md` F-15, `SPEC-TESTY.md` F-2c. Bez zmian schematu bazy, sortowania, filtrów i mutacji.
+
+**DoD (faza):**
+
+- Admin widzi pięć kolumn; komórka aktywności pokazuje otwartą sesję, w przeciwnym razie dzień ostatniej pracy, w przeciwnym razie „—”.
+- `GET /statistics/admin` zwraca oba pola wg F-19; autoryzacja bez zmian; `workMs` i kolejność wierszy bez zmian.
+- Scenariusze F-2c mają oczekiwany wynik.
+
+### Krok 48.1 — Typy w `packages/shared`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** `lastActivityAt` i `openSessionStartedAt` (`string | null`, ISO-8601 UTC) w typie użytkownika odpowiedzi admin (F-19).
+
+**DoD (krok):**
+
+- api i frontend używają pól z shared bez dublowania typu.
+
+### Krok 48.2 — API: agregacja i testy integracyjne
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** W module `statistics` koniec ostatniego zamkniętego `work` i start otwartej sesji każdego konta. Testy integracyjne wg F-2c.
+
+**DoD (krok):**
+
+- Endpoint spełnia F-19, a scenariusze F-2c przechodzą.
+
+### Krok 48.3 — Frontend: parser, tabela, i18n
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Walidacja nowych pól w odpowiedzi, kolumna `colLastActivity`, nowa wartość `colHours`, teksty `pl` / `en` wg F-24.
+
+**DoD (krok):**
+
+- Trzy stany komórki i oba języki są zgodne z F-24.
+
+---
+
+## MILESTONE — Aktywność użytkowników w widoku Admin
+
+**Opis:** Bramka po **Fazie 48**. Admin widzi na `/admin` ostatnią aktywność i otwarte sesje; pozostali nadal nie mają dostępu.
+
+---
+
+## Faza 49 — Cięcie doby w `GET /statistics/day`
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Refaktor agregacji statystyk dziennych względem **Fazy 20.5** i **Fazy 37** (bez ich przepisywania): z każdego zamkniętego odcinka `work` i `pause` liczy się tylko część w `[from, to]` (`SPEC-KOMUNIKACJA.md` F-14). Kształt odpowiedzi, feed dnia, `/summary` i `/stats` bez zmian.
+
+**DoD (faza):**
+
+- Odczyty „Czas pracy dziś” i „Przerwy dziś” oraz blok „Statystyki dzienne” nie zawierają czasu spoza doby.
+- Scenariusze F-2d mają oczekiwany wynik.
+
+### Krok 49.1 — Przycinanie odcinków i testy integracyjne
+
+**Status:** `NIE_ROZPOCZĘTY`
+
+**Opis:** Przycinanie do granic doby w module `statistics` (sumy doby, sumy per projekt, czasy segmentów). Testy integracyjne wg `SPEC-TESTY.md` F-2d.
+
+**DoD (krok):**
+
+- Scenariusze F-2d przechodzą; izolacja per `userId` bez regresji.
+
+---
+
+## MILESTONE — Cięcie doby w statystykach dziennych
+
+**Opis:** Bramka po **Fazie 49**. Statystyki dzienne liczą wyłącznie czas w granicach doby.
+
+---
+
 ## Mapa odwołań (lekka)
 
 | Obszar | Docs | SPEC |
@@ -2812,6 +2891,8 @@
 | Statystyki na `/summary` (`GET /statistics/summary`) | frontend_ux, komunikacja, data_flow, dictionary, koncepcja, architektura | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md` |
 | Widok `/stats` + `GET /statistics/stats` (Faza 40 — pierwsze wdrożenie; Faza 41 — przebudowa na pełny rdzeń analityczny: nowy payload, cięcie doby, bloki od „Dla kogo” do „Gotowość rozliczenia”; Faza 42 — zwijane sekcje UI; payload F-18 bez zmian; Faza 43 — sekcja ogólna, grupy payloadu, cztery sekcje; Faza 44 — drill-down dnia na „Kiedy pracuję”; payload godzin dni; bez nowego endpointu; Faza 45 — kontrast kolorów etykiet i serii wykresów; bez nowego endpointu; Faza 46 — reset widoku dnia; bez nowego endpointu; nie obejmuje daily/summary stats) | `frontend_ux.md`, `dokumentacja_komunikacji.md`, `data_flow.md`, `dictionary.md`, koncepcja, `architektura.md`, `testy.md` | `SPEC-KOMUNIKACJA.md` F-18, `SPEC-FRONTEND.md` F-23, `SPEC-TESTY.md`, `SPEC-GRANICE.md` F-15 |
 | Widok `/admin` + `GET /statistics/admin` (Faza 47; cookie-only; `isAdmin`; wyjątek od izolacji `userId` i od RBAC jako systemu ról; Fazy 40–41 / `GET /statistics/stats` bez zmian) | `dokumentacja_koncepcyjna.md`, `auth_security.md`, `dokumentacja_komunikacji.md`, `data_flow.md`, `frontend_ux.md`, `deployment.md` | `SPEC-BEZPIECZENSTWO.md` F-12, `SPEC-KOMUNIKACJA.md` F-19, `SPEC-FRONTEND.md` F-24, `SPEC-GRANICE.md` F-14 / F-15, `SPEC-TESTY.md` F-2c |
+| Aktywność użytkowników w `/admin` (Faza 48; rozszerzenie Fazy 47; `lastActivityAt`, `openSessionStartedAt`) | `dokumentacja_koncepcyjna.md`, `auth_security.md`, `dokumentacja_komunikacji.md`, `data_flow.md`, `frontend_ux.md` | `SPEC-BEZPIECZENSTWO.md` F-12, `SPEC-KOMUNIKACJA.md` F-19, `SPEC-FRONTEND.md` F-24, `SPEC-GRANICE.md` F-15, `SPEC-TESTY.md` F-2c |
+| Cięcie doby w `GET /statistics/day` (Faza 49; baza 20.5 / 37) | `dokumentacja_komunikacji.md`, `data_flow.md`, `dictionary.md`, `testy.md` | `SPEC-KOMUNIKACJA.md` F-14, `SPEC-TESTY.md` F-2d |
 | Ręczne interwały dnia (`/home`, Faza 20.6) | koncepcja, frontend_ux, komunikacja, data_flow, dictionary, sheets_integracja | `SPEC-KOMUNIKACJA.md`, `SPEC-FRONTEND.md`, `SPEC-PERSISTENCE.md`, `SPEC-SHEETS.md` |
 | Usuń Interval z `/summary` (`DELETE /intervals/:intervalId`, Faza 20.7) | frontend_ux, koncepcja, dictionary, data_flow, komunikacja | `SPEC-FRONTEND.md`, `SPEC-KOMUNIKACJA.md` |
 | Zapis nowego wiersza Sheets przez update (Faza 20.8) | `sheets_integracja.md`, `data_flow.md`, `dokumentacja_komunikacji.md`, `testy.md` | `SPEC-SHEETS.md` |

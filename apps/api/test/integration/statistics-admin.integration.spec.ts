@@ -138,7 +138,7 @@ describe("GET /statistics/admin", () => {
         },
       },
     });
-    await prisma.tracking.create({
+    const open = await prisma.tracking.create({
       data: {
         userId: other.id,
         projectId: active.id,
@@ -158,9 +158,68 @@ describe("GET /statistics/admin", () => {
       email: OTHER,
       projectCount: 1,
       workMs: 90 * 60_000,
+      // z usuniętego projektu; otwarty `work` od 11:00 nie liczy się
+      lastActivityAt: at("10:30").toISOString(),
+      openSessionStartedAt: at("11:00").toISOString(),
       registeredAt: other.createdAt.toISOString(),
     });
-    expect(own[1]).toMatchObject({ projectCount: 0, workMs: 0 });
+    expect(own[1]).toMatchObject({
+      projectCount: 0,
+      workMs: 0,
+      lastActivityAt: null,
+      openSessionStartedAt: null,
+    });
+
+    const activityOf = async (email: string) => {
+      const response = await get("/statistics/admin", { cookie: adminJar });
+      const { users } = (await response.json()) as AdminStatistics;
+      const user = users.find((u) => u.email === email);
+      return [user?.lastActivityAt, user?.openSessionStartedAt];
+    };
+
+    // Konto tylko z `pause`.
+    const adminUser = await prisma.user.findUniqueOrThrow({
+      where: { login: ADMIN },
+    });
+    const pauseOnly = await prisma.project.create({
+      data: { name: "Pause only", userId: adminUser.id },
+    });
+    await prisma.tracking.create({
+      data: {
+        userId: adminUser.id,
+        projectId: pauseOnly.id,
+        startedAt: at("07:00"),
+        stoppedAt: at("07:10"),
+        intervals: {
+          create: { type: "pause", startedAt: at("07:00"), endedAt: at("07:10") },
+        },
+      },
+    });
+    expect(await activityOf(ADMIN)).toEqual([null, null]);
+
+    // Sesja na pauzie.
+    await prisma.trackingInterval.updateMany({
+      where: { trackingId: open.id, endedAt: null },
+      data: { endedAt: at("11:20") },
+    });
+    await prisma.trackingInterval.create({
+      data: { trackingId: open.id, type: "pause", startedAt: at("11:20") },
+    });
+    expect(await activityOf(OTHER)).toEqual([
+      at("11:20").toISOString(),
+      at("11:00").toISOString(),
+    ]);
+
+    // Po stop; późniejsza `pause` nie przesuwa `lastActivityAt`.
+    await prisma.trackingInterval.updateMany({
+      where: { trackingId: open.id, endedAt: null },
+      data: { endedAt: at("11:40") },
+    });
+    await prisma.tracking.update({
+      where: { id: open.id },
+      data: { stoppedAt: at("11:40") },
+    });
+    expect(await activityOf(OTHER)).toEqual([at("11:20").toISOString(), null]);
 
     expect((await get("/statistics/admin")).status).toBe(401);
     expect((await get("/statistics/admin", { cookie: otherJar })).status).toBe(403);

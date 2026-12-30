@@ -5,17 +5,31 @@ export type AdminStatisticsResult =
   | { ok: true; users: AdminStatisticsUser[] }
   | { ok: false; status: number; body: unknown };
 
+function isDateOrNull(value: unknown): value is string | null {
+  return (
+    value === null ||
+    (typeof value === "string" && !Number.isNaN(Date.parse(value)))
+  );
+}
+
 function parseUser(raw: unknown): AdminStatisticsUser | null {
   if (typeof raw !== "object" || raw === null) return null;
-  const { userId, email, projectCount, workMs, registeredAt } = raw as Record<
-    string,
-    unknown
-  >;
+  const {
+    userId,
+    email,
+    projectCount,
+    workMs,
+    lastActivityAt,
+    openSessionStartedAt,
+    registeredAt,
+  } = raw as Record<string, unknown>;
   if (
     typeof userId !== "string" ||
     typeof email !== "string" ||
     typeof projectCount !== "number" ||
     typeof workMs !== "number" ||
+    !isDateOrNull(lastActivityAt) ||
+    !isDateOrNull(openSessionStartedAt) ||
     typeof registeredAt !== "string" ||
     Number.isNaN(Date.parse(registeredAt))
   ) {
@@ -26,6 +40,8 @@ function parseUser(raw: unknown): AdminStatisticsUser | null {
     email,
     projectCount,
     workMs,
+    lastActivityAt,
+    openSessionStartedAt,
     registeredAt,
   };
 }
