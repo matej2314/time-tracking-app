@@ -35,7 +35,11 @@ export default async function AppLayout({
     nextRedirect("/api/auth/clear-session");
   }
   if (decision.kind === "authed") {
-    return <AppShell userLogin={decision.userLogin}>{children}</AppShell>;
+    return (
+      <AppShell userLogin={decision.userLogin} isAdmin={decision.isAdmin}>
+        {children}
+      </AppShell>
+    );
   }
 
   redirect({ href: "/", locale });

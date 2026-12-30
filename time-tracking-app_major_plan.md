@@ -2722,7 +2722,7 @@
 
 ## Faza 47 — Widok „Admin” i `GET /statistics/admin`
 
-**Status:** `W_TRAKCIE`
+**Status:** `WYKONANY`
 
 **Opis:** Po Fazach 40–41 (`GET /statistics/stats` **bez zmian**) oraz Fazach 12–13 (multi-user, izolacja `userId`). **Wyjątek** od nagłówka **„Poza planem v1: … RBAC”** i od izolacji per `userId`: jeden administrator instancji (`User.login` dokładnie równy `ADMIN_EMAIL_ADDRESS`, porównanie z wielkością liter), bez systemu ról. Brak / pusta zmienna → nikt nie jest adminem; start aplikacji normalny. `GET /auth/me` zwraca `isAdmin`; wartość zmiennej nie idzie do frontendu. Register adresu admina → 409 jak zajęty adres. `GET /statistics/admin` tylko cookie: brak sesji lub Bearer → 401; nie-admin → 403. Trasa `/admin` (`/en/admin`), menu **„Admin”**; nie-admin → 404. Tabela: wszyscy użytkownicy od najnowszej rejestracji; kolumny login, liczba nieusuniętych projektów, godziny zamkniętego `work` z całej historii (także soft-deleted projektów; API ms, UI 1 miejsce po przecinku), data rejestracji (dzień `Europe/Warsaw`). Odpowiedź `{ users: [{ userId, email, projectCount, workMs, registeredAt }] }`. Kontrakt: `docs/dokumentacja_koncepcyjna.md`, `docs/auth_security.md`, `docs/dokumentacja_komunikacji.md`, `docs/data_flow.md`, `docs/frontend_ux.md`, `docs/deployment.md`, `SPEC-BEZPIECZENSTWO.md` F-12, `SPEC-KOMUNIKACJA.md` F-19, `SPEC-FRONTEND.md` F-24, `SPEC-GRANICE.md` F-14 / F-15, `SPEC-TESTY.md` F-2c. Fazy 40–46 i ich milestone’y `OSIĄGNIĘTY` bez zmian treści.
 
@@ -2767,7 +2767,7 @@
 
 ### Krok 47.4 — BFF i UI `/admin`, menu, i18n
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** BFF `/api/statistics/admin` (proxy cookie). Trasa `/admin` i `/en/admin`; PageHead **„Admin”**; tabela z kolumnami F-24; godziny z 1 miejscem po przecinku; dzień rejestracji `Europe/Warsaw`; stany ładowanie / pusty / błąd. Pozycja raila tylko przy `isAdmin`; wejście nie-admina → 404. Klucze i18n PL/EN. `metadata.title` `Admin - Tracking App`.
 
@@ -2790,6 +2790,8 @@
 ---
 
 ## MILESTONE — Widok Admin
+
+**Status:** `OSIĄGNIĘTY`
 
 **Opis:** Bramka po **Fazie 47**. Admin widzi tabelę użytkowników na `/admin`; pozostali nie mają dostępu w UI (brak pozycji, 404) ani w API (403 / 401). Milestone’y Faz 40–46 zostają bez zmiany statusu.
 

@@ -39,6 +39,12 @@ const NAV = [
   { href: "/export", labelKey: "export", icon: "mdi:download-outline" },
 ] as const;
 
+const ADMIN_NAV = {
+  href: "/admin",
+  labelKey: "admin",
+  icon: "mdi:shield-account-outline",
+} as const;
+
 function readRailOpenInitial(): boolean {
   try {
     const stored = window.localStorage.getItem(RAIL_STORAGE_KEY);
@@ -61,10 +67,13 @@ function persistRailOpen(open: boolean): void {
 export function AppShell({
   children,
   userLogin,
+  isAdmin,
 }: {
   children: ReactNode;
   userLogin: string;
+  isAdmin: boolean;
 }): ReactElement {
+  const navItems = isAdmin ? [...NAV, ADMIN_NAV] : NAV;
   const tNav = useTranslations("nav");
   const tMenu = useTranslations("menu");
   const tBrand = useTranslations("brand");
@@ -272,7 +281,7 @@ export function AppShell({
             inert={!railOpen ? true : undefined}
             aria-hidden={!railOpen}
           >
-            {NAV.map((item) => {
+            {navItems.map((item) => {
               const current = pathname === item.href;
               return (
                 <Link

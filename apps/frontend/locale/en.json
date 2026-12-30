@@ -11,6 +11,7 @@
     "stats": "Stats",
     "summary": "Summary",
     "export": "Export",
+    "admin": "Admin",
     "section": "Menu",
     "ariaMain": "Main navigation",
     "ariaRail": "Navigation",
@@ -34,7 +35,17 @@
     "summary": "Summary - Tracking App",
     "export": "Export - Tracking App",
     "sheets": "Sheets - Tracking App",
+    "admin": "Admin - Tracking App",
     "template": "{view} - Tracking App"
+  },
+  "admin": {
+    "pageTitle": "Admin",
+    "colUser": "User",
+    "colProjectCount": "Project count",
+    "colHours": "Hours",
+    "colRegisteredAt": "Registration date",
+    "empty": "No users.",
+    "loadFailed": "Could not load the user list."
   },
   "auth": {
     "loginTab": "Sign in",

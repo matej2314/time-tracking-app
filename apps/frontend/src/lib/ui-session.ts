@@ -8,7 +8,7 @@ import {
 
 export type UiSessionDecision =
   | { kind: "anonymous" }
-  | { kind: "authed"; userLogin: string }
+  | { kind: "authed"; userLogin: string; isAdmin: boolean }
   | { kind: "renew" }
   | { kind: "dead" };
 
@@ -23,6 +23,13 @@ function loginFromMeBody(body: unknown): string | null {
   if (!user || typeof user !== "object") return null;
   const login = (user as { login?: unknown }).login;
   return typeof login === "string" && login.length > 0 ? login : null;
+}
+
+export function isAdminFromMeBody(body: unknown): boolean {
+  if (!body || typeof body !== "object") return false;
+  const user = (body as { user?: unknown }).user;
+  if (!user || typeof user !== "object") return false;
+  return (user as { isAdmin?: unknown }).isAdmin === true;
 }
 
 /**
@@ -45,7 +52,11 @@ export async function decideUiSession(
     if (me.status === 200) {
       const userLogin = loginFromMeBody(me.body);
       if (userLogin) {
-        return { kind: "authed", userLogin };
+        return {
+          kind: "authed",
+          userLogin,
+          isAdmin: isAdminFromMeBody(me.body),
+        };
       }
       return { kind: "dead" };
     }
