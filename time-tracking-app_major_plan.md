@@ -2799,7 +2799,7 @@
 
 ## Faza 48 — Aktywność użytkowników w widoku Admin
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Rozszerzenie względem **Fazy 47** (`WYKONANY`): odpowiedź `GET /statistics/admin` i tabela `/admin`. Nowe pola `lastActivityAt` i `openSessionStartedAt`, kolumna „Ostatnia aktywność” / „Last activity”, nagłówek „Praca łącznie (h)” / „Total work (h)”. Normy: `SPEC-KOMUNIKACJA.md` F-19, `SPEC-FRONTEND.md` F-24, `SPEC-BEZPIECZENSTWO.md` F-12, `SPEC-GRANICE.md` F-15, `SPEC-TESTY.md` F-2c. Bez zmian schematu bazy, sortowania, filtrów i mutacji.
 
@@ -2811,7 +2811,7 @@
 
 ### Krok 48.1 — Typy w `packages/shared`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** `lastActivityAt` i `openSessionStartedAt` (`string | null`, ISO-8601 UTC) w typie użytkownika odpowiedzi admin (F-19).
 
@@ -2821,7 +2821,7 @@
 
 ### Krok 48.2 — API: agregacja i testy integracyjne
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** W module `statistics` koniec ostatniego zamkniętego `work` i start otwartej sesji każdego konta. Testy integracyjne wg F-2c.
 
@@ -2831,7 +2831,7 @@
 
 ### Krok 48.3 — Frontend: parser, tabela, i18n
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Walidacja nowych pól w odpowiedzi, kolumna `colLastActivity`, nowa wartość `colHours`, teksty `pl` / `en` wg F-24.
 
@@ -2843,13 +2843,15 @@
 
 ## MILESTONE — Aktywność użytkowników w widoku Admin
 
+**Status:** `OSIĄGNIĘTY`
+
 **Opis:** Bramka po **Fazie 48**. Admin widzi na `/admin` ostatnią aktywność i otwarte sesje; pozostali nadal nie mają dostępu.
 
 ---
 
 ## Faza 49 — Cięcie doby w `GET /statistics/day`
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Refaktor agregacji statystyk dziennych względem **Fazy 20.5** i **Fazy 37** (bez ich przepisywania): z każdego zamkniętego odcinka `work` i `pause` liczy się tylko część w `[from, to]` (`SPEC-KOMUNIKACJA.md` F-14). Kształt odpowiedzi, feed dnia, `/summary` i `/stats` bez zmian.
 
@@ -2860,7 +2862,7 @@
 
 ### Krok 49.1 — Przycinanie odcinków i testy integracyjne
 
-**Status:** `NIE_ROZPOCZĘTY`
+**Status:** `WYKONANY`
 
 **Opis:** Przycinanie do granic doby w module `statistics` (sumy doby, sumy per projekt, czasy segmentów). Testy integracyjne wg `SPEC-TESTY.md` F-2d.
 
@@ -2871,6 +2873,8 @@
 ---
 
 ## MILESTONE — Cięcie doby w statystykach dziennych
+
+**Status:** `OSIĄGNIĘTY`
 
 **Opis:** Bramka po **Fazie 49**. Statystyki dzienne liczą wyłącznie czas w granicach doby.
 

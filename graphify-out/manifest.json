@@ -1692,15 +1692,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/statistics/statistics.service.spec.ts": {
-    "mtime": 1797865411.7319002,
-    "seen": 1797877842.1041324,
-    "ast_hash": "78d10cff095d76ccf1dbec5eb674a8c8",
+    "mtime": 1798635887.8241715,
+    "seen": 1798635893.4656432,
+    "ast_hash": "fd5667154fc49262c418537a06648792",
     "semantic_hash": ""
   },
   "apps/api/src/statistics/statistics.service.ts": {
-    "mtime": 1798633825.1888235,
-    "seen": 1798633869.898227,
-    "ast_hash": "12f8b9a2db0bc8b49406b81bc66c21fa",
+    "mtime": 1798634937.7305696,
+    "seen": 1798634992.9212146,
+    "ast_hash": "660591f422fce6a1f7d115d6c6ea5f38",
     "semantic_hash": ""
   },
   "apps/frontend/src/app/api/statistics/day/route.ts": {
@@ -2367,6 +2367,12 @@
     "mtime": 1798633825.291614,
     "seen": 1798633869.8999243,
     "ast_hash": "c87edc735f443dd93c9ee3b5336dccf9",
+    "semantic_hash": ""
+  },
+  "apps/api/test/integration/statistics-day.integration.spec.ts": {
+    "mtime": 1798634937.7311802,
+    "seen": 1798634992.9214706,
+    "ast_hash": "8b4fc235dfe2c7422c668fed8939f7da",
     "semantic_hash": ""
   }
 }

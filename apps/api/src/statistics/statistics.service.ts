@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import {
   asProjectId,
   asUserId,
+  clipSpan,
   overlapsRange,
   previousWarsawPeriodBounds,
   type AdminStatistics,
@@ -67,7 +68,7 @@ export class StatisticsService {
       orderBy: { startedAt: "asc" },
     });
 
-    return this.aggregateDay(rows);
+    return this.aggregateDay(rows, from, to);
   }
 
   /** Agregaty wszystkich kont: celowo bez filtra `userId` (wyjątek F-19). */
@@ -312,7 +313,13 @@ export class StatisticsService {
     });
   }
 
-  private aggregateDay(rows: IntervalAggRow[]): DayStatistics {
+  private aggregateDay(
+    rows: IntervalAggRow[],
+    from: Date,
+    to: Date,
+  ): DayStatistics {
+    // `to` to ostatnia milisekunda doby włącznie, więc koniec cięcia to +1 ms.
+    const end = new Date(to.getTime() + 1);
     let workDurationMs = 0;
     let pauseDurationMs = 0;
     const byProject = new Map<string, ProjectDayBucket>();
@@ -325,10 +332,10 @@ export class StatisticsService {
       .sort((a, b) => a.startedAt.getTime() - b.startedAt.getTime());
 
     for (const row of closed) {
-      const durationMs = Math.max(
-        0,
-        row.endedAt.getTime() - row.startedAt.getTime(),
-      );
+      const clipped = clipSpan(row.startedAt, row.endedAt, from, end);
+      if (clipped == null) continue;
+      const durationMs =
+        clipped.endedAt.getTime() - clipped.startedAt.getTime();
       const projectId = row.tracking.projectId;
       let bucket = byProject.get(projectId);
       if (bucket == null) {

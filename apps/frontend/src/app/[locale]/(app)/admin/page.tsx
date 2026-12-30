@@ -49,7 +49,7 @@ export default async function AdminPage({
   return (
     <>
       <PageHead title={t("pageTitle")} />
-      <div className="mx-auto w-full max-w-[var(--measure)] px-[clamp(1rem,3vw,2.2rem)] pt-6">
+      <div className="mx-auto w-full max-w-(--measure) px-[clamp(1rem,3vw,2.2rem)] pt-6">
         <AdminPanel />
       </div>
     </>

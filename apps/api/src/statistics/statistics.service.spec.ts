@@ -96,6 +96,48 @@ describe("StatisticsService.day", () => {
     ]);
   });
 
+  it("counts only the part of each interval inside [from, to]", async () => {
+    const row = (
+      type: "work" | "pause",
+      startedAt: string,
+      endedAt: string,
+    ) => ({
+      type,
+      startedAt: new Date(startedAt),
+      endedAt: new Date(endedAt),
+      tracking: {
+        projectId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        project: { name: "Alpha" },
+      },
+    });
+    const findMany = jest.fn(async () => [
+      row("work", "2026-03-07T23:00:00.000Z", "2026-03-08T01:00:00.000Z"),
+      row("pause", "2026-03-08T23:30:00.000Z", "2026-03-09T00:30:00.000Z"),
+      // kończy się na `from` — poza dobą
+      row("work", "2026-03-07T22:00:00.000Z", "2026-03-08T00:00:00.000Z"),
+    ]);
+    const service = new StatisticsService({
+      trackingInterval: { findMany },
+    } as never);
+
+    const result = await service.day(userId, from, to);
+
+    expect(result.workDurationMs).toBe(3_600_000);
+    expect(result.pauseDurationMs).toBe(1_800_000);
+    expect(result.projects).toEqual([
+      {
+        projectId: asProjectId("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"),
+        projectName: "Alpha",
+        workDurationMs: 3_600_000,
+        pauseDurationMs: 1_800_000,
+        segments: [
+          { type: "work", durationMs: 3_600_000 },
+          { type: "pause", durationMs: 1_800_000 },
+        ],
+      },
+    ]);
+  });
+
   it("rejects from > to", async () => {
     const service = new StatisticsService({
       trackingInterval: { findMany: jest.fn() },
